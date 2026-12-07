@@ -58,6 +58,34 @@ testRule({
       code: '.class { min-block-size: 100vb; }',
       description: 'min-block-size is not validated by default',
     },
+    {
+      code: '.hero { height: 100vh; height: 100dvh; }',
+      description: '100vh fallback followed by 100dvh in the same rule',
+    },
+    {
+      code: '.hero { block-size: 100vb; block-size: 100dvb; }',
+      description: '100vb fallback followed by 100dvb in the same rule',
+    },
+    {
+      code: '.hero { height: 100vh; color: red; height: 100svh; }',
+      description: '100vh fallback followed by a small viewport unit later in the rule',
+    },
+    {
+      code: '.hero { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }',
+      description: 'calc() fallback followed by a dynamic calc() in the same rule',
+    },
+    {
+      code: '.hero { height: 100vh; } @supports (height: 100dvh) { .hero { height: 100dvh; } }',
+      description: '100vh fallback paired with an @supports block for the same selector',
+    },
+    {
+      code: '@supports not (height: 100dvh) { .hero { height: 100vh; } }',
+      description: '100vh inside an @supports not query for dynamic viewport units',
+    },
+    {
+      code: '.hero { height: 100vh; @supports (height: 100dvh) { height: 100dvh; } }',
+      description: '100vh fallback paired with a nested @supports block',
+    },
   ],
 
   reject: [
@@ -97,6 +125,27 @@ testRule({
       message: messages.warning('block-size'),
     },
     {
+      code: '.hero { height: 100dvh; height: 100vh; }',
+      description: '100vh declared after 100dvh overrides it and is not a fallback',
+      message: messages.warning('height'),
+    },
+    {
+      code: '.hero { height: 100vh; min-height: 100dvh; }',
+      description: 'a dynamic unit on a different property is not a fallback pair',
+      message: messages.warning('height'),
+    },
+    {
+      code: '.hero { height: 100vh; } @supports (height: 100dvh) { .other { height: 100dvh; } }',
+      description: '@supports block for a different selector is not a fallback pair',
+      message: messages.warning('height'),
+    },
+    {
+      code: '.hero { height: 100vh; } @supports (display: grid) { .hero { height: 100dvh; } }',
+      description:
+        '@supports block unrelated to dynamic viewport units is not a fallback pair',
+      message: messages.warning('height'),
+    },
+    {
       code: '.class { height: 100vh; block-size: 100vb; }',
       description: 'multiple properties with static viewport units',
       warnings: [
@@ -121,6 +170,14 @@ testRule({
     {
       code: '.class { height: 100dvh; }',
       description: 'dynamic viewport height (dvh)',
+    },
+    {
+      code: '.hero { height: 100vh; height: 100dvh; }',
+      description: '100vh fallback is not rewritten when followed by 100dvh',
+    },
+    {
+      code: '.hero { height: 100vh; } @supports (height: 100dvh) { .hero { height: 100dvh; } }',
+      description: '100vh fallback is not rewritten when paired with @supports',
     },
   ],
 
