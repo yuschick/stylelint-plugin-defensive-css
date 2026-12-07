@@ -50,6 +50,14 @@ testRule({
       code: '.class { height: 100rem; }',
       description: 'rem units',
     },
+    {
+      code: '.class { min-height: 100vh; }',
+      description: 'min-height is not validated by default',
+    },
+    {
+      code: '.class { min-block-size: 100vb; }',
+      description: 'min-block-size is not validated by default',
+    },
   ],
 
   reject: [
@@ -183,6 +191,29 @@ testRule({
       code: '.class { block-size: 100vh; }',
       description: 'block-size with 100vh warning',
       message: messages.warning('block-size'),
+    },
+  ],
+  /* eslint-enable sort-keys */
+});
+
+/* min-* properties can be opted into */
+testRule({
+  config: [true, { properties: { 'min-block-size': true, 'min-height': true } }],
+  fix: true,
+  ruleName: name,
+  /* eslint-disable sort-keys */
+  reject: [
+    {
+      code: '.class { min-height: 100vh; }',
+      fixed: '.class { min-height: 100dvh; }',
+      description: 'min-height is validated when enabled',
+      message: messages.warning('min-height'),
+    },
+    {
+      code: '.class { min-block-size: 100vb; }',
+      fixed: '.class { min-block-size: 100dvb; }',
+      description: 'min-block-size is validated when enabled',
+      message: messages.warning('min-block-size'),
     },
   ],
   /* eslint-enable sort-keys */
