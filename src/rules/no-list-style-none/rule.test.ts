@@ -110,6 +110,31 @@ testRule({
       code: 'nav.class { .child { list-style: none; } }',
       description: 'list-style shorthand nested within a nav selector',
     },
+    {
+      code: 'ul { list-style: square none; }',
+      description: 'none sets list-style-image when a list-style-type is present',
+    },
+    {
+      code: 'ul { list-style: none disc; }',
+      description: 'none before the list-style-type sets list-style-image',
+    },
+    {
+      code: 'ul { list-style: none inside "-"; }',
+      description: 'none sets list-style-image when the type is a string',
+    },
+    {
+      code: 'ul { list-style: symbols(cyclic "*") none; }',
+      description: 'none sets list-style-image when the type is symbols()',
+    },
+    {
+      code: 'ul { list-style: var(--marker) none; }',
+      description:
+        'none is not assumed to be the type when a custom property may provide it',
+    },
+    {
+      code: 'ul { list-style: "none"; }',
+      description: 'a quoted "none" string is a list-style-type string, not the keyword',
+    },
   ],
   reject: [
     {
@@ -171,6 +196,16 @@ testRule({
       code: 'section:not(nav) > ul { list-style: none; }',
       description: 'section excluding nav as parent',
       message: messages.rejected('section:not(nav) > ul'),
+    },
+    {
+      code: 'ul { list-style: none none; }',
+      description: 'two none values set both list-style-type and list-style-image',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { list-style: none url("bullet.png"); }',
+      description: 'none with an image sets list-style-type to none',
+      message: messages.rejected('ul'),
     },
     {
       code: 'ul { list-style: none; list-style-type: none; }',
@@ -256,6 +291,24 @@ testRule({
       fixed: `:not(nav) { .child { list-style-type: ""; } }`,
       description: 'auto-fix list-style-type none in parent :not(nav) selector',
       message: messages.rejected('.child'),
+    },
+    {
+      code: 'ul { list-style: none none; }',
+      fixed: 'ul { list-style: "" none; }',
+      description: 'auto-fix only the none that sets list-style-type',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { list-style: none inside none; }',
+      fixed: 'ul { list-style: "" inside none; }',
+      description: 'auto-fix only the first none when position separates them',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { list-style: url("bullet.png") none; }',
+      fixed: 'ul { list-style: url("bullet.png") ""; }',
+      description: 'auto-fix none alongside an image',
+      message: messages.rejected('ul'),
     },
     {
       code: 'ul { list-style: none; list-style-type: none; }',
