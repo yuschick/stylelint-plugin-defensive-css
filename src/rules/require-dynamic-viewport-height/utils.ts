@@ -20,8 +20,9 @@ export const recommendedOptions: Properties = {
   height: [true, { severity: 'warning' }],
   'max-block-size': [true, { severity: 'warning' }],
   'max-height': [true, { severity: 'warning' }],
-  'min-block-size': [true, { severity: 'warning' }],
-  'min-height': [true, { severity: 'warning' }],
+  /* min-* sizes do not clip content when the viewport shrinks, so they are opt-in */
+  'min-block-size': [false, { severity: 'warning' }],
+  'min-height': [false, { severity: 'warning' }],
 };
 
 export const strictOptions: Properties = {

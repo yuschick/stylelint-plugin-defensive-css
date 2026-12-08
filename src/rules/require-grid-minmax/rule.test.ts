@@ -97,6 +97,22 @@ testRule({
       code: `.class { grid-template-columns: repeat(auto-fit, minmax(var(--min-width, 250px), 1fr)); }`,
       description: 'should allow 1fr as minmax() value',
     },
+    {
+      code: '.class { grid-template-columns: minmax(min(100%, var(--x)), 1fr); }',
+      description: 'should allow 1fr in minmax() with a nested function argument',
+    },
+    {
+      code: '.class { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10rem, calc(var(--x) * 2))), 1fr)); }',
+      description: 'should allow 1fr in minmax() with deeply nested function arguments',
+    },
+    {
+      code: '.class { grid-template-columns: fit-content(min(100%, var(--x))) minmax(0, 1fr); }',
+      description: 'should allow fit-content() with a nested function argument',
+    },
+    {
+      code: '.class { grid-template-columns: 11fr 2.1fr; }',
+      description: 'should not treat other fr values containing "1fr" as raw 1fr',
+    },
   ],
   reject: [
     {
@@ -206,6 +222,14 @@ testRule({
     },
   ],
   reject: [
+    {
+      code: '.class { grid-template-columns: minmax(min(100%, var(--x)), 1fr) 1fr; }',
+      fixed:
+        '.class { grid-template-columns: minmax(min(100%, var(--x)), 1fr) minmax(0, 1fr); }',
+      description:
+        'fix only the raw 1fr next to a minmax() with a nested function argument',
+      message: messages.rejected(),
+    },
     {
       code: '.class { grid-template-columns: 1fr 250px; }',
       fixed: '.class { grid-template-columns: minmax(0, 1fr) 250px; }',

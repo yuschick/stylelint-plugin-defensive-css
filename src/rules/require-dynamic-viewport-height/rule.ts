@@ -2,6 +2,7 @@ import stylelint, { Rule } from 'stylelint';
 import { messages, meta, name } from './meta';
 import { fixOption, FixProps, severityOption, SeverityProps } from '../../utils/types';
 import { hasStaticViewportHeight, Properties, recommendedOptions } from './utils';
+import { isStaticViewportFallback } from './fallback';
 import { validateBasicOption } from '../../utils/validation';
 
 const { report, validateOptions } = stylelint.utils;
@@ -78,7 +79,7 @@ export const requireDynamicViewportHeight: Rule = (
         return;
       }
 
-      if (hasStaticViewportHeight(value)) {
+      if (hasStaticViewportHeight(value) && !isStaticViewportFallback(decl)) {
         report({
           fix: () => {
             decl.value = value
