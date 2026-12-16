@@ -15,6 +15,9 @@ export function hasMatchingAncestor({
 }: HasMatchingAncestorOptions): boolean {
   let ancestor: Node | undefined = node.parent;
 
+  // TODO: remove with this helper once the Milestone 3 traversal module narrows
+  // node types without assertions (see ROADMAP.md)
+  /* eslint-disable @typescript-eslint/no-unsafe-class-instance-assignment -- PostCSS `type` checks don't narrow `Node`, so each ancestor is asserted */
   while (ancestor) {
     if (ancestor.type === 'root') {
       if (predicate(ancestor as Root)) {
@@ -36,6 +39,7 @@ export function hasMatchingAncestor({
 
     ancestor = ancestor.parent;
   }
+  /* eslint-enable @typescript-eslint/no-unsafe-class-instance-assignment */
 
   return false;
 }
