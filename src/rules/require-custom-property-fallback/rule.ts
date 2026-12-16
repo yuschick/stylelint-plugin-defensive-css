@@ -25,7 +25,7 @@ export const requireCustomPropertyFallback: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -46,7 +46,7 @@ export const requireCustomPropertyFallback: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 

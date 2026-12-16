@@ -2,7 +2,9 @@ import { resolve } from 'node:path';
 
 import { defineConfig } from 'vitest/config';
 
-const fromRoot = (path: string) => resolve(import.meta.dirname, path);
+function fromRoot(path: string) {
+  return resolve(import.meta.dirname, path);
+}
 
 export default defineConfig({
   resolve: {

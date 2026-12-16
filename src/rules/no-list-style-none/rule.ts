@@ -21,7 +21,7 @@ export const noListStyleNone: Rule = (
   secondaryOptions: SeverityProps & FixProps = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -35,7 +35,7 @@ export const noListStyleNone: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
@@ -70,12 +70,12 @@ export const noListStyleNone: Rule = (
         }
 
         // Replace only the 'none' that sets list-style-type, keeping any list-style-image
-        const fix = () => {
+        function fix() {
           decl.value =
             decl.value.slice(0, noneIndex) +
             '""' +
             decl.value.slice(noneIndex + 'none'.length);
-        };
+        }
 
         report({
           fix,

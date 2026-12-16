@@ -72,32 +72,40 @@ function getRuleTemplate({ isFixable, names }: TemplateOptions): string {
         },`
     : '';
 
-  return `import type { Declaration } from 'postcss';
-import type { Rule } from 'stylelint';
+  return `import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { messages, meta, name } from './meta';
 
 const { report, validateOptions } = stylelint.utils;
 
-// TODO: return true when the declaration breaks the rule
-function isRejected(_decl: Declaration): boolean {
+// TODO: return true when the value breaks the rule
+function isRejected(_value: string): boolean {
   return false;
 }
 
+/**
+ * TODO: one sentence on what this rule enforces, and why.
+ *
+ * Reports:
+ * - TODO: each pattern this rule reports
+ *
+ * Allows:
+ * - TODO: valid code that looks similar and is deliberately not reported
+ */
 export const ${names.camelName}: Rule = (primaryOption) => {
   return (root, result) => {
-    const validOptions = validateOptions(result, name, {
+    const hasValidOptions = validateOptions(result, name, {
       actual: primaryOption,
       possible: [true],
     });
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
     root.walkDecls((decl) => {
-      if (!isRejected(decl)) {
+      if (!isRejected(decl.value)) {
         return;
       }
 

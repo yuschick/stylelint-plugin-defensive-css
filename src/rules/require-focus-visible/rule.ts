@@ -24,7 +24,7 @@ export const requireFocusVisible: Rule = (
   secondaryOptions: SeverityProps = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -38,7 +38,7 @@ export const requireFocusVisible: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 

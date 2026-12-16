@@ -5,7 +5,7 @@ export function tokenizeGridValue(value: string): string[] {
   const tokens: string[] = [];
   let current = '';
   let depth = 0;
-  let inBrackets = false;
+  let isInBrackets = false;
 
   for (const char of value) {
     if (char === '(') {
@@ -15,12 +15,12 @@ export function tokenizeGridValue(value: string): string[] {
       depth--;
       current += char;
     } else if (char === '[') {
-      inBrackets = true;
+      isInBrackets = true;
       current += char;
     } else if (char === ']') {
-      inBrackets = false;
+      isInBrackets = false;
       current += char;
-    } else if (char === ' ' && depth === 0 && !inBrackets) {
+    } else if (char === ' ' && depth === 0 && !isInBrackets) {
       if (current.trim()) {
         tokens.push(current.trim());
         current = '';
@@ -91,9 +91,9 @@ export function isValueInvalidForLineNames(value: string): boolean {
       }
 
       const previousToken = tokens[index - 1] ?? '';
-      const previousWasLineName = /^\[[^\]]+\]$/.test(previousToken);
+      const isPreviousLineName = /^\[[^\]]+\]$/.test(previousToken);
 
-      if (!previousWasLineName) {
+      if (!isPreviousLineName) {
         return true; // Invalid - track without preceding line name
       }
     }

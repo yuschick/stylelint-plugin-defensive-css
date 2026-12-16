@@ -90,7 +90,7 @@ export const requireGridMinmax: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -112,7 +112,7 @@ export const requireGridMinmax: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
@@ -148,9 +148,9 @@ export const requireGridMinmax: Rule = (
       }
 
       /* A raw '1fr' value has been found, report and fix only the unprotected values */
-      const fix = () => {
+      function fix() {
         decl.value = replaceUnprotectedFr(decl.value);
-      };
+      }
 
       report({
         fix,

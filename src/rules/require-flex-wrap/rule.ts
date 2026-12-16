@@ -21,7 +21,7 @@ export const requireFlexWrap: Rule = (
   secondaryOptions: SeverityProps = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -35,7 +35,7 @@ export const requireFlexWrap: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 

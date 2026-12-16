@@ -31,7 +31,7 @@ export const requireOverscrollBehavior: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -49,16 +49,16 @@ export const requireOverscrollBehavior: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
     // Default both to true
-    const checkX = secondaryOptions.x !== false;
-    const checkY = secondaryOptions.y !== false;
+    const shouldCheckX = secondaryOptions.x !== false;
+    const shouldCheckY = secondaryOptions.y !== false;
 
     // If both are disabled, nothing to check
-    if (!checkX && !checkY) {
+    if (!shouldCheckX && !shouldCheckY) {
       return;
     }
 
@@ -120,7 +120,7 @@ export const requireOverscrollBehavior: Rule = (
       });
 
       if (
-        checkX &&
+        shouldCheckX &&
         state.hasScrollableOverflowX &&
         !state.hasOverscrollBehaviorX &&
         state.overflowNode
@@ -138,7 +138,7 @@ export const requireOverscrollBehavior: Rule = (
       }
 
       if (
-        checkY &&
+        shouldCheckY &&
         state.hasScrollableOverflowY &&
         !state.hasOverscrollBehaviorY &&
         state.overflowNode
@@ -151,8 +151,6 @@ export const requireOverscrollBehavior: Rule = (
           severity: ySeverity,
           word: ruleNode.selector,
         });
-
-        return;
       }
     });
   };

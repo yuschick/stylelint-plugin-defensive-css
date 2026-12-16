@@ -7,8 +7,13 @@ How code in this repository is written. Every rule carries a permanent ID so it 
 | [general.md](general.md)       | `GEN-*`         | Everything      | Lint discipline and naming               |
 | [structure.md](structure.md)   | `FS-*`, `RX-*`  | `src/**`        | Files, folders, imports and exports      |
 | [typescript.md](typescript.md) | `TS-*`          | `**/*.{ts,mts}` | Types, interfaces and functions          |
+| [naming.md](naming.md)         | `NAME-*`        | `**/*.{ts,mts}` | Function prefixes and CSS vocabulary     |
+| [comments.md](comments.md)     | `DOC-*`         | `**/*.{ts,mts,mjs}` | What comments explain, and their style |
+| [rules.md](rules.md)           | `RULE-*`        | `src/rules/**`  | Rule scope, decisions and reporting      |
 
-These rules are adapted from the author's shared standards. IDs match the originals, so gaps in the numbering are rules that don't apply to a Stylelint plugin.
+`GEN`, `FS`, `RX` and `TS` are adapted from the author's shared standards. Their IDs match the originals, so gaps in the numbering are rules that don't apply to a Stylelint plugin. `NAME`, `DOC` and `RULE` were written for this repository.
+
+Rules that ESLint can't check are applied to existing code as each rule is audited in Milestone 4, and to all new code from the start.
 
 ## Precedence
 

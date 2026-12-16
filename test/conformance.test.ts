@@ -20,9 +20,15 @@ const PACKAGE_NAME = 'stylelint-plugin-defensive-css';
 const DOCS_BASE_URL = `https://github.com/yuschick/${PACKAGE_NAME}/blob/main/src/rules`;
 const REQUIRED_FILES = ['index.ts', 'meta.ts', 'rule.test.ts', 'rule.ts'];
 
-type CheckName = 'docs' | 'fixable' | 'messageArgs' | 'url';
+type CheckName = 'docs' | 'fixable' | 'messageArgs' | 'scope' | 'url';
 
-const CHECK_NAMES: CheckName[] = ['docs', 'fixable', 'messageArgs', 'url'];
+const CHECK_NAMES: CheckName[] = [
+  'docs',
+  'fixable',
+  'messageArgs',
+  'scope',
+  'url',
+];
 
 /**
  * Rules that predate a check, until the milestone that brings them into line.
@@ -57,6 +63,30 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   fixable: [],
   // Milestone 3 adopts `messageArgs`
   messageArgs: [
+    'no-accidental-hover',
+    'no-fixed-sizes',
+    'no-list-style-none',
+    'no-mixed-vendor-prefixes',
+    'no-unsafe-clamp-font-size',
+    'no-unsafe-will-change',
+    'no-user-select-none',
+    'require-at-layer',
+    'require-background-repeat',
+    'require-custom-property-fallback',
+    'require-dynamic-viewport-height',
+    'require-flex-wrap',
+    'require-focus-visible',
+    'require-forced-colors-focus',
+    'require-grid-minmax',
+    'require-named-grid-lines',
+    'require-overscroll-behavior',
+    'require-prefers-reduced-motion',
+    'require-pure-selectors',
+    'require-scrollbar-gutter',
+    'require-system-font-fallback',
+  ],
+  // Milestone 4 states each rule's scope as it is audited (RULE-01)
+  scope: [
     'no-accidental-hover',
     'no-fixed-sizes',
     'no-list-style-none',
@@ -252,6 +282,8 @@ const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {
       ? ['the rule is not registered']
       : reportCalls.flatMap((call) => getMessageProblems({ call, rule })),
 
+  scope: ({ folder }) => getScopeProblems(folder),
+
   url: ({ folder, rule }) => {
     const expectedUrl = `${DOCS_BASE_URL}/${folder}/README.md`;
 
@@ -260,6 +292,35 @@ const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {
       : [`meta.url must be ${expectedUrl}`];
   },
 };
+
+/**
+ * The body of the TSDoc comment directly above `export const <name>: Rule`,
+ * but not a comment separated from it by other code
+ */
+const scopeCommentPattern =
+  /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export const \w+: Rule\b/;
+
+// RULE-01: a summary, then the "Reports:" and "Allows:" lists
+function getScopeProblems(folder: string): string[] {
+  const source = readFileSync(join(RULES_DIR, folder, 'rule.ts'), 'utf8');
+  const comment = scopeCommentPattern.exec(source)?.[1];
+
+  if (comment === undefined) {
+    return ['the exported rule has no scope comment'];
+  }
+
+  const summary = comment.split(/^\s*\* Reports:/m)[0]?.replace(/[\s*]/g, '');
+
+  return [
+    ...(summary ? [] : ['the scope comment has no summary']),
+    ...(/^\s*\* Reports:$/m.test(comment)
+      ? []
+      : ['the scope comment has no "Reports:" list']),
+    ...(/^\s*\* Allows:$/m.test(comment)
+      ? []
+      : ['the scope comment has no "Allows:" list']),
+  ];
+}
 
 function hasDefaultConfig(module: unknown): module is { default: Config } {
   return typeof module === 'object' && module !== null && 'default' in module;

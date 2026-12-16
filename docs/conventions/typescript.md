@@ -150,6 +150,26 @@ function isAtRule(node: Node): node is AtRule {
 const atRule = node as AtRule;
 ```
 
+### TS-10 · Function Declarations for Named Functions
+
+- A named function **MUST** be written as a `function` declaration, not an arrow function assigned to a `const`.
+- **Exception:** a `const` with a type annotation keeps its arrow function, because the annotation types it. This covers Stylelint rules declared as `Rule`.
+- Arrow functions remain correct for callbacks and inline expressions.
+
+```ts
+/* ✅ Correct */
+export function isFlexDisplay(value: string): boolean {
+  return /^(inline-)?flex$/i.test(value);
+}
+
+export const requireFlexWrap: Rule = (primaryOption) => {};
+
+/* ❌ Incorrect */
+export const isFlexDisplay = (value: string): boolean => {
+  return /^(inline-)?flex$/i.test(value);
+};
+```
+
 ---
 
 ## Pre-Submission Checklist
@@ -161,3 +181,4 @@ const atRule = node as AtRule;
 - [ ] String-literal unions, never `enum` (TS-07)
 - [ ] Invalid internal combinations are compile-time errors (TS-08)
 - [ ] No casts where an annotation, `satisfies` or a type guard works, and no `as const` inside a function (TS-09)
+- [ ] Named functions are `function` declarations, unless a type annotation types them (TS-10)

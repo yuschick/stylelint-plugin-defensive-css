@@ -32,7 +32,7 @@ export const requirePureSelectors: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -51,7 +51,7 @@ export const requirePureSelectors: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
@@ -66,7 +66,7 @@ export const requirePureSelectors: Rule = (
       });
 
       if (impureNode) {
-        const usesNestingSelector = /&/.test(selector);
+        const hasNestingSelector = /&/.test(selector);
 
         const shouldSkip = hasMatchingAncestor({
           node: ruleNode,
@@ -76,7 +76,7 @@ export const requirePureSelectors: Rule = (
             }
 
             return (
-              usesNestingSelector &&
+              hasNestingSelector &&
               ancestor.type === 'rule' &&
               !findImpureElement({
                 options: secondaryOptions,
