@@ -1,0 +1,212 @@
+{
+  "presets": [
+    {
+      "name": "accessibility",
+      "rules": [
+        "defensive-css/no-accidental-hover",
+        "defensive-css/no-list-style-none",
+        "defensive-css/no-unsafe-clamp-font-size",
+        "defensive-css/no-user-select-none",
+        "defensive-css/require-focus-visible",
+        "defensive-css/require-forced-colors-focus",
+        "defensive-css/require-prefers-reduced-motion"
+      ]
+    },
+    {
+      "name": "recommended",
+      "rules": [
+        "defensive-css/no-accidental-hover",
+        "defensive-css/no-list-style-none",
+        "defensive-css/no-mixed-vendor-prefixes",
+        "defensive-css/no-unsafe-clamp-font-size",
+        "defensive-css/no-unsafe-will-change",
+        "defensive-css/no-user-select-none",
+        "defensive-css/require-background-repeat",
+        "defensive-css/require-dynamic-viewport-height",
+        "defensive-css/require-flex-wrap",
+        "defensive-css/require-focus-visible",
+        "defensive-css/require-forced-colors-focus",
+        "defensive-css/require-grid-minmax",
+        "defensive-css/require-named-grid-lines",
+        "defensive-css/require-prefers-reduced-motion",
+        "defensive-css/require-pure-selectors",
+        "defensive-css/require-system-font-fallback"
+      ]
+    },
+    {
+      "name": "strict",
+      "rules": [
+        "defensive-css/no-accidental-hover",
+        "defensive-css/no-fixed-sizes",
+        "defensive-css/no-list-style-none",
+        "defensive-css/no-mixed-vendor-prefixes",
+        "defensive-css/no-unsafe-clamp-font-size",
+        "defensive-css/no-unsafe-will-change",
+        "defensive-css/no-user-select-none",
+        "defensive-css/require-at-layer",
+        "defensive-css/require-background-repeat",
+        "defensive-css/require-custom-property-fallback",
+        "defensive-css/require-dynamic-viewport-height",
+        "defensive-css/require-flex-wrap",
+        "defensive-css/require-focus-visible",
+        "defensive-css/require-forced-colors-focus",
+        "defensive-css/require-grid-minmax",
+        "defensive-css/require-named-grid-lines",
+        "defensive-css/require-overscroll-behavior",
+        "defensive-css/require-prefers-reduced-motion",
+        "defensive-css/require-pure-selectors",
+        "defensive-css/require-scrollbar-gutter",
+        "defensive-css/require-system-font-fallback"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/no-accidental-hover",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/no-fixed-sizes",
+      "presets": ["strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": true,
+      "name": "defensive-css/no-list-style-none",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/no-mixed-vendor-prefixes",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/no-unsafe-clamp-font-size",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/no-unsafe-will-change",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/no-user-select-none",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-at-layer",
+      "presets": ["strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-background-repeat",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-custom-property-fallback",
+      "presets": ["strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": true,
+      "name": "defensive-css/require-dynamic-viewport-height",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-flex-wrap",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-focus-visible",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-forced-colors-focus",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": true,
+      "name": "defensive-css/require-grid-minmax",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-named-grid-lines",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-overscroll-behavior",
+      "presets": ["strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-prefers-reduced-motion",
+      "presets": ["accessibility", "recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-pure-selectors",
+      "presets": ["recommended", "strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-scrollbar-gutter",
+      "presets": ["strict"]
+    },
+    {
+      "hasDocPage": false,
+      "isDeprecated": false,
+      "isFixable": false,
+      "name": "defensive-css/require-system-font-fallback",
+      "presets": ["recommended", "strict"]
+    }
+  ]
+}

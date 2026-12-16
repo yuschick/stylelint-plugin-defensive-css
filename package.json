@@ -42,7 +42,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "check:package": "publint && attw --pack . --profile esm-only"
+    "check:package": "publint && attw --pack . --profile esm-only",
+    "baseline": "node scripts/baseline/index.ts"
   },
   "dependencies": {
     "postcss-selector-parser": "^7.2.1"
@@ -59,6 +60,8 @@
     "eslint-plugin-import-x": "^4.20.3",
     "globals": "^17.15.0",
     "jiti": "^2.7.0",
+    "postcss-less": "^9.0.0",
+    "postcss-scss": "^4.0.9",
     "prettier": "^3.10.3",
     "publint": "^0.3.25",
     "release-it": "^21.3.0",

@@ -21,6 +21,7 @@ Use the Node version in `.nvmrc`.
 | `npm run format`                | Format everything with Prettier                   |
 | `npm run build`                 | Build `dist/` with tsdown                         |
 | `npm run check:package`         | Validate the packed package with publint and attw |
+| `npm run baseline`              | Record a baseline of the plugin in `baselines/`   |
 | `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests |
 
 Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18.
@@ -37,6 +38,7 @@ test/
 ├── conformance.test.ts Structural checks over every rule
 └── testRule.ts         The `testRule` adapter used by rule tests
 scripts/                Contributor scripts, such as the rule scaffold
+baselines/              Measurements of released versions, for comparing releases
 docs/conventions/       Code conventions, each with a permanent ID
 ```
 
