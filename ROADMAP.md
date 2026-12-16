@@ -12,7 +12,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 | Module format | ESM only. Stylelint 17 and 18 are ESM-only, and 16 can load ESM plugins. |
 | v2 | Frozen at 2.10.0. All fixes ship in v3, and the accuracy gains are a reason to upgrade. |
 | Branching | All v3 work happens on `release/v3.0.0`, which acts as the release's main branch. `main` stays on v2 until 3.0.0 ships, so v2 work needs no cherry-picking. |
-| Testing releases | Each qualifying merge into `release/v3.0.0` publishes an RC to the `next` dist-tag, so `latest` stays on v2 until 3.0.0. |
+| Testing releases | Each qualifying merge into `release/v3.0.0` stages an RC for the `next` dist-tag, which goes live once approved, so `latest` stays on v2 until 3.0.0. |
 | Landing v3 | The official release workflow publishes 3.0.0 and merges the branch into `main` with a merge commit, preserving the history. |
 | Code conventions | Imported from an existing source and audited for this codebase. Anything a linter can check is enforced by CI, and the rest is written guidance. |
 | Nesting | Native CSS nesting is the reference behavior. A nested selector must produce the same result as its flat equivalent, and syntax that only a preprocessor can resolve must never crash a rule or produce a misleading report. |
@@ -100,7 +100,7 @@ The conformance test enforces the rules. Skills speed up the writing, and the te
 
 ## Milestone 2: Release pipeline
 
-**Outcome:** merging publishes a testable RC automatically, and an official release is one button in GitHub with nothing to type. No token ever needs regenerating, and every npm version carries provenance.
+**Outcome:** merging stages a testable RC automatically, and an official release is one button in GitHub with nothing to type. Nothing reaches npm until the owner approves it with 2FA. No token ever needs regenerating, and every npm version carries provenance.
 
 ### Current problems
 
@@ -123,7 +123,8 @@ One workflow, `release.yaml`, handles both paths, so npm needs only one trusted 
 
 1. Verify: install, lint, typecheck, build and test.
 2. Set the version to `3.0.0-rc.<workflow run number>` in CI only.
-3. Publish to the `next` dist-tag. Nothing is committed back, so there are no CI loops or tag clutter.
+3. Stage it for the `next` dist-tag with `npm stage publish`. Nothing is committed back, so there are no CI loops or tag clutter.
+4. Approve it under **Staged Packages** on npmjs.com, or with `npm stage approve <stage-id>`, to publish it. Reject RCs you don't need.
 
 Test the latest RC with `npm install -D stylelint-plugin-defensive-css@next`.
 
@@ -132,10 +133,11 @@ Test the latest RC with `npm install -D stylelint-plugin-defensive-css@next`.
 1. Verify as above, and confirm the branch merges cleanly into `main` before anything is published.
 2. Mint the GitHub App token.
 3. Let `release-it` set the version, write the changelog, commit, tag, push and create the GitHub release.
-4. Publish to npm from the new tag.
-5. Merge the release branch into `main` with a merge commit.
+4. Merge the release branch into `main` with a merge commit.
+5. Stage the release on npm from the new tag.
+6. Approve it on npmjs.com, or with `npm stage approve <stage-id>`. This is the moment it goes live.
 
-Each step skips work that already succeeded, so a failed run can simply be re-run. Publishing comes after the push, so a blocked push never leaves npm ahead of the repository.
+Each step skips work that already succeeded, so a failed run can simply be re-run. Staging comes last, so a re-run only repeats it when staging itself failed, and npm is never ahead of the repository. If a staged release is rejected, ship the fix as the next patch version.
 
 Later v2 work uses the same flow from a branch such as `release/v2.10.2`. A release older than the current `latest` publishes to `v2-latest`, and its RCs to `v2-next`, so it never moves `latest` or `next` back to v2. Its GitHub release isn't marked as the latest either.
 
@@ -153,7 +155,7 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
    - Repository: `stylelint-plugin-defensive-css`
    - Workflow filename: `release.yaml`
    - Environment name: `npm`
-   - Allowed actions: `npm publish`
+   - Allowed actions: leave **Allow `npm publish`** and **Allow `npm dist-tag`** unchecked, so only `npm stage publish` is allowed and every version needs a 2FA approval
 
 #### Part B: GitHub environment
 
@@ -184,7 +186,8 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 - [x] Set permissions to `id-token: write` and `contents: read`, and run both jobs in the `npm` environment. The App token handles pushes.
 - [x] Mint the App token with `actions/create-github-app-token`, in the official job only.
 - [x] Use `actions/setup-node` with `registry-url` set, `package-manager-cache: false`, and Node 24.
-- [x] Add a step that fails unless npm is 11.5.1 or newer.
+- [x] Install npm 11.21.3 in the jobs that publish, since Node 24.15 ships 11.12.1, and fail unless npm is 11.15.0 or newer, as staged publishing needs.
+- [x] Stage every version with `npm stage publish`, so nothing reaches npm without a 2FA approval.
 - [x] Remove the step that writes an auth token to `.npmrc`.
 - [x] Set `npm.skipChecks: true` in the `release-it` config, because `npm whoami` has no token under OIDC.
 - [x] Remove `requireCleanWorkingDir: false` and `requireBranch: false`, and require `release/*`.
@@ -193,7 +196,7 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 - [x] Choose the dist-tag from the versions already on npm, so a maintenance release of an older line never moves `latest` or `next`.
 - [ ] Open the bootstrap pull request to `main` with `release.yaml`, removing the old workflow, so **Run workflow** appears.
 
-**Exit test:** a merge into `release/v3.0.0` publishes `3.0.0-rc.<n>` to `next` with provenance and leaves `latest` on 2.10.0. A `release-it` dry run also succeeds on the branch and generates the expected changelog.
+**Exit test:** a merge into `release/v3.0.0` stages `3.0.0-rc.<n>`, and once approved it is on `next` with provenance while `latest` stays on v2. A `release-it` dry run also succeeds on the branch and generates the expected changelog.
 
 ### Changelog and release notes
 
@@ -430,7 +433,7 @@ Individual rules are deliberately not defined yet. This milestone starts only on
 
 ## Milestone 8: Release
 
-RCs publish continuously to `next` from Milestone 2 onward. These checkpoints decide when to ask for wider testing and when to ship.
+RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and published when approved. These checkpoints decide when to ask for wider testing and when to ship.
 
 | Checkpoint | Dist-tag | Exit criteria |
 | --- | --- | --- |
