@@ -116,7 +116,11 @@ jobs:
           package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Require npm 11.5.1 or newer for trusted publishing
+      # Node 24.15 ships npm 11.12.1, and staged publishing needs 11.15.0
+      - name: Install npm
+        run: npm install --global --ignore-scripts npm@11.21.3
+
+      - name: Require npm 11.15.0 or newer for staged publishing
         run: node .github/scripts/check-npm-version.mjs
 
       # Install scripts never run in a job that can publish
@@ -133,12 +137,13 @@ jobs:
       - name: Build
         run: npm run build
 
-      # `next`, unless a newer release line already has RCs there
-      - name: Publish the release candidate
+      # `next`, unless a newer release line already has RCs there. It goes live
+      # once a maintainer approves it with 2FA under Staged Packages on npmjs.com
+      - name: Stage the release candidate
         run: |
           tag="$(node .github/scripts/dist-tag.mjs rc "$(node -p "require('./package.json').version")")"
-          echo "Publishing to the '$tag' dist-tag"
-          npm publish --tag "$tag"
+          echo "Staging for the '$tag' dist-tag"
+          npm stage publish --provenance --tag "$tag"
 
   official:
     name: Publish official release
@@ -178,7 +183,11 @@ jobs:
           package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Require npm 11.5.1 or newer for trusted publishing
+      # Node 24.15 ships npm 11.12.1, and staged publishing needs 11.15.0
+      - name: Install npm
+        run: npm install --global --ignore-scripts npm@11.21.3
+
+      - name: Require npm 11.15.0 or newer for staged publishing
         run: node .github/scripts/check-npm-version.mjs
 
       - name: Install dependencies
@@ -205,7 +214,7 @@ jobs:
           fi
 
       # Bumps the version, writes the changelog, commits, tags, pushes and
-      # creates the GitHub release. npm publishing is the next step
+      # creates the GitHub release
       - name: Create the release
         if: steps.released.outputs.tag != 'true'
         env:
@@ -217,25 +226,7 @@ jobs:
             npx release-it "$VERSION" --ci
           fi
 
-      # `latest`, unless this is a maintenance release of an older line
-      - name: Publish to npm
-        if: steps.released.outputs.npm != 'true'
-        run: |
-          tag="$(node .github/scripts/dist-tag.mjs official "$VERSION")"
-
-          # A dry run doesn't bump the version, so show the package instead
-          if [[ "$DRY_RUN" == 'true' ]]; then
-            echo "Would publish $VERSION to the '$tag' dist-tag"
-            npm run build
-            npm pack --dry-run
-            exit 0
-          fi
-
-          git checkout "v$VERSION"
-          echo "Publishing $VERSION to the '$tag' dist-tag"
-          npm run build
-          npm publish --tag "$tag"
-
+      # Does nothing on a re-run once main already contains the branch
       - name: Merge the release branch into main
         if: ${{ !inputs.dry-run }}
         run: |
@@ -243,3 +234,24 @@ jobs:
           git checkout -B main origin/main
           git merge --no-ff "origin/$BRANCH" -m "chore: merge $BRANCH into main"
           git push origin main
+
+      # Last, so a re-run only repeats it when staging itself failed. `latest`,
+      # unless this is a maintenance release of an older line. It goes live once
+      # a maintainer approves it with 2FA under Staged Packages on npmjs.com
+      - name: Stage on npm
+        if: steps.released.outputs.npm != 'true'
+        run: |
+          tag="$(node .github/scripts/dist-tag.mjs official "$VERSION")"
+
+          # A dry run doesn't bump the version, so show the package instead
+          if [[ "$DRY_RUN" == 'true' ]]; then
+            echo "Would stage $VERSION for the '$tag' dist-tag"
+            npm run build
+            npm pack --dry-run
+            exit 0
+          fi
+
+          git checkout "v$VERSION"
+          echo "Staging $VERSION for the '$tag' dist-tag"
+          npm run build
+          npm stage publish --provenance --tag "$tag"
