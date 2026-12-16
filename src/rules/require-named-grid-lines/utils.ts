@@ -68,6 +68,12 @@ export function isValueInvalidForLineNames(value: string): boolean {
     return false;
   }
 
+  // A subgrid adopts the parent grid's tracks and line names. It defines no track
+  // sizes of its own, and anything following the keyword is an optional line-name list.
+  if (tokens[0]?.toLowerCase() === 'subgrid') {
+    return false;
+  }
+
   // Check each token
   for (const [index, token] of tokens.entries()) {
     const isLineName = /^\[[^\]]+\]$/.test(token);

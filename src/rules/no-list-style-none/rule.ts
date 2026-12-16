@@ -12,7 +12,7 @@ import type { FixProps, SeverityProps } from '@package-utils/types';
 import { fixOption, severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import { isNavSelector, isListStyleNone, listStyleProperties } from './utils';
+import { findListStyleTypeNone, isNavSelector } from './utils';
 
 const { report, validateOptions } = stylelint.utils;
 
@@ -61,21 +61,20 @@ export const noListStyleNone: Rule = (
           return;
         }
 
-        // Skip if the value doesn't resolve to 'none'
-        if (!isListStyleNone(decl.value)) {
+        const prop = decl.prop.toLowerCase();
+        const noneIndex = findListStyleTypeNone({ prop, value: decl.value });
+
+        // Skip if list-style-type doesn't resolve to 'none'
+        if (noneIndex === -1) {
           return;
         }
 
+        // Replace only the 'none' that sets list-style-type, keeping any list-style-image
         const fix = () => {
-          if (decl.prop === listStyleProperties.listStyle) {
-            decl.value = decl.value.replace(/none/gi, '""');
-            return;
-          }
-
-          if (decl.prop === listStyleProperties.listStyleType) {
-            decl.value = '""';
-            return;
-          }
+          decl.value =
+            decl.value.slice(0, noneIndex) +
+            '""' +
+            decl.value.slice(noneIndex + 'none'.length);
         };
 
         report({

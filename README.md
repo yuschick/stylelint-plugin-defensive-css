@@ -1188,6 +1188,23 @@ interface SecondaryOptions {
   min-height: 100vh;
 }
 
+/* Static fallbacks followed by a dynamic viewport unit are allowed */
+.hero {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Static fallbacks paired with an @supports block are allowed */
+.banner {
+  height: 100vh;
+}
+
+@supports (height: 100dvh) {
+  .banner {
+    height: 100dvh;
+  }
+}
+
 /* Width properties are not affected */
 .wide {
   width: 100vw;

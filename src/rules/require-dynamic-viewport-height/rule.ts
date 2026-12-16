@@ -5,6 +5,7 @@ import type { FixProps, SeverityProps } from '@package-utils/types';
 import { fixOption, severityOption } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
+import { isStaticViewportFallback } from './fallback';
 import { messages, meta, name } from './meta';
 import type { Properties } from './utils';
 import { hasStaticViewportHeight, recommendedOptions } from './utils';
@@ -93,7 +94,7 @@ export const requireDynamicViewportHeight: Rule = (
         return;
       }
 
-      if (hasStaticViewportHeight(value)) {
+      if (hasStaticViewportHeight(value) && !isStaticViewportFallback(decl)) {
         report({
           fix: () => {
             decl.value = value
