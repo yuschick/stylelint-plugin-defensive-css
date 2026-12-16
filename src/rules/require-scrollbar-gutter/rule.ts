@@ -27,7 +27,7 @@ export const requireScrollbarGutter: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -45,16 +45,16 @@ export const requireScrollbarGutter: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
     // Default both to true
-    const checkX = secondaryOptions.x !== false;
-    const checkY = secondaryOptions.y !== false;
+    const shouldCheckX = secondaryOptions.x !== false;
+    const shouldCheckY = secondaryOptions.y !== false;
 
     // If both are disabled, nothing to check
-    if (!checkX && !checkY) {
+    if (!shouldCheckX && !shouldCheckY) {
       return;
     }
 
@@ -106,7 +106,7 @@ export const requireScrollbarGutter: Rule = (
       });
 
       if (
-        checkX &&
+        shouldCheckX &&
         state.hasScrollableOverflowX &&
         !state.hasScrollbarGutter &&
         state.overflowNode
@@ -124,7 +124,7 @@ export const requireScrollbarGutter: Rule = (
       }
 
       if (
-        checkY &&
+        shouldCheckY &&
         state.hasScrollableOverflowY &&
         !state.hasScrollbarGutter &&
         state.overflowNode
@@ -137,8 +137,6 @@ export const requireScrollbarGutter: Rule = (
           severity: ySeverity,
           word: ruleNode.selector,
         });
-
-        return;
       }
     });
   };

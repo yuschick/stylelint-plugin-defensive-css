@@ -99,6 +99,20 @@ export default defineConfig(
           format: ['camelCase', 'UPPER_CASE'],
         },
         { selector: 'parameter', format: ['camelCase'] },
+        // Destructured option names, such as `ignore` or `strict`, are public API
+        {
+          selector: ['variable', 'parameter'],
+          modifiers: ['destructured'],
+          types: ['boolean'],
+          format: null,
+        },
+        // TS-02: booleans start with a prefix that reads as a question
+        {
+          selector: ['variable', 'parameter'],
+          types: ['boolean'],
+          format: ['PascalCase'],
+          prefix: ['is', 'has', 'can', 'should'],
+        },
         // Names that need quotes, such as CSS properties, are exempt
         {
           selector: [
@@ -134,6 +148,8 @@ export default defineConfig(
 
       curly: ['error', 'all'],
       eqeqeq: ['error', 'always'],
+      // TS-10: named functions are declarations, unless a type annotates them
+      'func-style': ['error', 'declaration', { allowTypeAnnotation: true }],
       // GEN-02: descriptive identifiers
       'id-length': [
         'error',
@@ -172,6 +188,11 @@ export default defineConfig(
       ],
 
       'no-console': 'error',
+      // GEN-04: return early
+      'no-else-return': ['error', { allowElseIf: false }],
+      'no-lonely-if': 'error',
+      // GEN-03: nothing that does nothing
+      'no-useless-return': 'error',
       'no-extra-boolean-cast': ['error', { enforceForInnerExpressions: true }],
       'no-prototype-builtins': 'off',
       'no-restricted-imports': [

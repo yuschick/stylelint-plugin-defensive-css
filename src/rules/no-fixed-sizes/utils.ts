@@ -22,7 +22,7 @@ const VALIDATED_FUNCTIONS = [
  *   - Legacy: (min-width: 768px)
  *   - Range: (width >= 768px) or (768px <= width <= 1024px)
  */
-export const isValidAtRule = (params: string): boolean => {
+export function isValidAtRule(params: string): boolean {
   const normalized = params.replace(/\s+/g, ' ');
 
   // Pattern 1: Legacy syntax (min-width: 768px)
@@ -49,13 +49,13 @@ export const isValidAtRule = (params: string): boolean => {
   }
 
   return true;
-};
+}
 
 /**
  * Check if a CSS declaration value contains pixel values
  * Validates both regular values and CSS functions
  */
-export const isValidValue = (value: string): boolean => {
+export function isValidValue(value: string): boolean {
   const normalized = value.toLowerCase();
 
   const functionPattern = new RegExp(
@@ -85,4 +85,4 @@ export const isValidValue = (value: string): boolean => {
   }
 
   return true;
-};
+}

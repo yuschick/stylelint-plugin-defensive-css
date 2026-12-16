@@ -228,13 +228,14 @@ The changelog is generated, and the migration guide is written by hand. Commits 
 
 These come first, so the refactors start from current dependencies and complete conventions.
 
-- [ ] Update every dependency to its latest compatible version. Hold `@types/node` at 22 to match the `engines` floor, so code can't call APIs that Node 22 lacks. TypeScript 7 waits until typescript-eslint and tsdown support it.
-- [ ] Extend `docs/conventions/` with rules drawn from the existing code, each with a permanent ID:
+- [x] Update every dependency to its latest compatible version. Hold `@types/node` at 22 to match the `engines` floor, so code can't call APIs that Node 22 lacks. TypeScript 7 waits until typescript-eslint and tsdown support it.
+- [x] Extend `docs/conventions/` with rules drawn from the existing code, each with a permanent ID:
   - `GEN-03` minimal surface: no option, parameter or export without a caller, and no helper with a single caller unless it names a concept
   - `DOC-*` comments: what a comment explains, TSDoc on exports and file headers
+  - `GEN-04` return early, and `TS-10` function declarations for named functions
   - `NAME-*` naming: predicates, iterators, parsers and what they return
-  - rule decisions live in pure functions over parsed values and conditions, not in PostCSS node handling
-- [ ] Move each new convention that a linter can check into `eslint.config.mts`.
+  - `RULE-*` rule authoring: each rule states its scope, decisions live in pure functions over values, every problem is reported in one run, and unknown values are never reported
+- [x] Move each new convention that a linter can check into `eslint.config.mts`, and add a conformance check for each rule's scope comment (`RULE-01`).
 
 ### Rule setup and tree traversal
 

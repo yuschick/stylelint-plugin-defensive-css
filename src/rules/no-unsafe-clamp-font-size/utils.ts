@@ -3,9 +3,9 @@
  * @param value - The declaration value to parse
  * @returns Tuple of [min, preferred, max] or null if not valid clamp()
  */
-export const parseClampArguments = (
+export function parseClampArguments(
   value: string,
-): [string, string, string] | null => {
+): [string, string, string] | null {
   const clampFunctionPrefix = 'clamp(';
   const clampFunctionStartIndex = value
     .toLowerCase()
@@ -68,4 +68,4 @@ export const parseClampArguments = (
     extraValues.length === 0
     ? [min, preferred, max]
     : null;
-};
+}

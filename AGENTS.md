@@ -62,6 +62,7 @@ A rule must:
 - Pass the message arguments to `report()` as `messageArgs`, and pass the message function itself as `message`, so users can override messages.
 - Set `meta.fixable: true` only when it passes a `fix` callback to `report()`. Never mutate the tree outside that callback.
 - Set `meta.url` to its own `README.md` on GitHub.
+- State its scope in a TSDoc comment on the exported rule, with a summary and **Reports:** and **Allows:** lists (`RULE-01`).
 - Be registered in `src/index.ts`. The scaffold does this.
 
 `test/conformance.test.ts` enforces these. It keeps a temporary exemption list for each check, covering rules that predate the check. The lists may only shrink: a new rule never goes on one, and the test fails when an exempted rule starts passing, so remove it from the list.
@@ -102,6 +103,9 @@ The rules in [docs/conventions/](docs/conventions/README.md) apply to all code, 
 - [general.md](docs/conventions/general.md): lint discipline and descriptive names (`GEN-*`)
 - [structure.md](docs/conventions/structure.md): files, folders, imports and exports (`FS-*`, `RX-*`)
 - [typescript.md](docs/conventions/typescript.md): types and function signatures (`TS-*`)
+- [naming.md](docs/conventions/naming.md): function prefixes and the CSS vocabulary (`NAME-*`)
+- [comments.md](docs/conventions/comments.md): what comments explain, and how they are written (`DOC-*`)
+- [rules.md](docs/conventions/rules.md): a rule's scope, decisions and reports (`RULE-*`)
 
 Most of these are enforced by ESLint and TypeScript. Fix violations instead of suppressing them. An unavoidable suppression names the exact rule and gives a reason (`GEN-01`).
 

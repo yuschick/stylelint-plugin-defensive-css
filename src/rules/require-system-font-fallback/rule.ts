@@ -28,7 +28,7 @@ export const requireSystemFontFallback: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -50,7 +50,7 @@ export const requireSystemFontFallback: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 

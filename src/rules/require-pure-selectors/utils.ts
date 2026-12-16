@@ -21,7 +21,7 @@ export function findImpureElement({
     ignoreElements,
     strict,
   } = options;
-  const allowAttributeModifiers =
+  const shouldAllowAttributeModifiers =
     ignoreAttributeModifiers ?? ignoreAttributeSelectors;
   const mode: Mode = strict ? 'strict' : 'loose';
 
@@ -61,7 +61,7 @@ export function findImpureElement({
           const nextNode = node.next();
           const hasAttributeModifier = nextNode?.type === 'attribute';
 
-          if (allowAttributeModifiers && hasAttributeModifier) {
+          if (shouldAllowAttributeModifiers && hasAttributeModifier) {
             return;
           }
 
@@ -75,10 +75,10 @@ export function findImpureElement({
         if (node.type === 'attribute') {
           const prevNode = node.prev();
 
-          const allowAttributeModifier = state.hasIgnoredTag
+          const shouldAllowAttributeModifier = state.hasIgnoredTag
             ? // If the root tag is ignored, ignore the attribute modifier
               true
-            : allowAttributeModifiers
+            : shouldAllowAttributeModifiers
               ? // If attribute modifiers are allowed, check if the previous node exists to prevent global attribute selectors
                 !!prevNode?.type
               : // if attribute modifiers are not allowed, only allow class, id, and nesting selectors
@@ -86,7 +86,7 @@ export function findImpureElement({
                 prevNode?.type === 'id' ||
                 prevNode?.type === 'nesting';
 
-          if (allowAttributeModifier) {
+          if (shouldAllowAttributeModifier) {
             return;
           }
 
@@ -109,7 +109,6 @@ export function findImpureElement({
           }
 
           state.isStrictlyPure = false;
-          return;
         }
       });
 

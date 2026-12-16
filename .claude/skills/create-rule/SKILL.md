@@ -44,6 +44,8 @@ Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.
 
 ## 4. Implement
 
+- Replace the scaffold's scope comment on the exported rule with the summary, **Reports:** and **Allows:** agreed in step 1 (`RULE-01`).
+- Decide in functions that take values, and keep walking and reporting in `rule.ts` (`RULE-02`).
 - Keep the scaffold's `report()` shape: pass `message: messages.<key>` and its arguments as `messageArgs`.
 - Prefer a parser to regular expressions on raw values, and use the helpers in `src/utils/` before writing new ones.
 - Change nodes only inside the `fix` callback.
@@ -54,6 +56,8 @@ Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.
 Fill in the rule's `README.md`. Replace every `TODO` with a real explanation and real examples, and check that the examples match the tests.
 
 ## 6. Verify
+
+Check the change against the checklists in [docs/conventions/](../../../docs/conventions/README.md).
 
 ```bash
 npm run lint

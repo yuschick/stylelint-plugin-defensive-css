@@ -27,7 +27,7 @@ export const noUnsafeClampFontSize: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -47,7 +47,7 @@ export const noUnsafeClampFontSize: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
@@ -81,9 +81,9 @@ export const noUnsafeClampFontSize: Rule = (
        * If the preferred value isn't sized with a viewport unit, return early.
        */
       const [min, preferred, max] = clampArgs;
-      const preferredHasViewportUnit = viewportUnitPattern.test(preferred);
+      const hasPreferredViewportUnit = viewportUnitPattern.test(preferred);
 
-      if (!preferredHasViewportUnit) {
+      if (!hasPreferredViewportUnit) {
         return;
       }
 

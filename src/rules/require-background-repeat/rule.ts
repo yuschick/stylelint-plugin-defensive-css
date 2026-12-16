@@ -27,7 +27,7 @@ export const requireBackgroundRepeat: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -45,26 +45,27 @@ export const requireBackgroundRepeat: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
     // Default both to true
-    const checkBackgroundRepeat =
+    const shouldCheckBackgroundRepeat =
       secondaryOptions['background-repeat'] !== false;
-    const checkMaskRepeat = secondaryOptions['mask-repeat'] !== false;
+    const shouldCheckMaskRepeat = secondaryOptions['mask-repeat'] !== false;
 
-    if (!checkBackgroundRepeat && !checkMaskRepeat) {
+    if (!shouldCheckBackgroundRepeat && !shouldCheckMaskRepeat) {
       return;
     }
 
     const { severity } = secondaryOptions;
-    const backgroundRepeatSeverity: Severity | undefined = checkBackgroundRepeat
-      ? Array.isArray(secondaryOptions['background-repeat'])
-        ? secondaryOptions['background-repeat'][1].severity
-        : severity
-      : 'error';
-    const maskRepeatSeverity: Severity | undefined = checkMaskRepeat
+    const backgroundRepeatSeverity: Severity | undefined =
+      shouldCheckBackgroundRepeat
+        ? Array.isArray(secondaryOptions['background-repeat'])
+          ? secondaryOptions['background-repeat'][1].severity
+          : severity
+        : 'error';
+    const maskRepeatSeverity: Severity | undefined = shouldCheckMaskRepeat
       ? Array.isArray(secondaryOptions['mask-repeat'])
         ? secondaryOptions['mask-repeat'][1].severity
         : severity
@@ -90,7 +91,7 @@ export const requireBackgroundRepeat: Rule = (
       ruleNode.walkDecls((decl) => {
         const { prop, value } = decl;
 
-        if (checkBackgroundRepeat) {
+        if (shouldCheckBackgroundRepeat) {
           // Check for background-image or background shorthand
           if (
             prop === 'background-image' ||
@@ -112,7 +113,7 @@ export const requireBackgroundRepeat: Rule = (
           }
         }
 
-        if (checkMaskRepeat) {
+        if (shouldCheckMaskRepeat) {
           // Check for mask-image or mask shorthand
           if (
             prop === 'mask-image' ||
@@ -136,7 +137,7 @@ export const requireBackgroundRepeat: Rule = (
       });
 
       if (
-        checkBackgroundRepeat &&
+        shouldCheckBackgroundRepeat &&
         declMap.hasBackgroundImage &&
         !declMap.hasBackgroundRepeat &&
         declMap.backgroundImageNode
@@ -152,7 +153,7 @@ export const requireBackgroundRepeat: Rule = (
       }
 
       if (
-        checkMaskRepeat &&
+        shouldCheckMaskRepeat &&
         declMap.hasMaskImage &&
         !declMap.hasMaskRepeat &&
         declMap.maskImageNode

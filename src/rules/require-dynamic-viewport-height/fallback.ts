@@ -3,24 +3,25 @@ import type { AtRule, ChildNode, Declaration, Rule } from 'postcss';
 import { hasMatchingAncestor } from '@package-utils/traversal';
 
 /* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
-export const hasDynamicViewportHeight = (value: string): boolean => {
+export function hasDynamicViewportHeight(value: string): boolean {
   return /\d[dsl]v[hb]\b/i.test(value);
-};
+}
 
-const isSupportsAtRule = (node: ChildNode | AtRule): node is AtRule => {
+function isSupportsAtRule(node: ChildNode | AtRule): node is AtRule {
   return node.type === 'atrule' && node.name.toLowerCase() === 'supports';
-};
+}
 
-const isDynamicSupportsQuery = (node: ChildNode | AtRule): node is AtRule => {
+function isDynamicSupportsQuery(node: ChildNode | AtRule): node is AtRule {
   return isSupportsAtRule(node) && hasDynamicViewportHeight(node.params);
-};
+}
 
-const isNegatedDynamicSupportsQuery = (node: AtRule): boolean => {
+function isNegatedDynamicSupportsQuery(node: AtRule): boolean {
   return isDynamicSupportsQuery(node) && /\bnot\b/i.test(node.params);
-};
+}
 
-const normalizeSelector = (selector: string): string =>
-  selector.replace(/\s+/g, ' ').trim();
+function normalizeSelector(selector: string): string {
+  return selector.replace(/\s+/g, ' ').trim();
+}
 
 /* Check whether a container directly declares the property with a dynamic viewport unit */
 interface DeclaresDynamicPropertyOptions {
@@ -28,10 +29,10 @@ interface DeclaresDynamicPropertyOptions {
   prop: string;
 }
 
-const declaresDynamicProperty = ({
+function declaresDynamicProperty({
   container,
   prop,
-}: DeclaresDynamicPropertyOptions): boolean => {
+}: DeclaresDynamicPropertyOptions): boolean {
   return (container.nodes ?? []).some((node) => {
     return (
       node.type === 'decl' &&
@@ -39,7 +40,7 @@ const declaresDynamicProperty = ({
       hasDynamicViewportHeight(node.value)
     );
   });
-};
+}
 
 /**
  * Check whether a static viewport declaration is an intentional fallback for browsers
@@ -49,7 +50,7 @@ const declaresDynamicProperty = ({
  * - it is inside an @supports not (...) query for dynamic units
  * - an @supports block for dynamic units redeclares the property for the same selector
  */
-export const isStaticViewportFallback = (decl: Declaration): boolean => {
+export function isStaticViewportFallback(decl: Declaration): boolean {
   const prop = decl.prop.toLowerCase();
 
   let sibling = decl.next();
@@ -119,4 +120,4 @@ export const isStaticViewportFallback = (decl: Declaration): boolean => {
   });
 
   return hasSupportsPair;
-};
+}

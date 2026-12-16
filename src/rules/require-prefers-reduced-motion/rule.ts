@@ -28,7 +28,7 @@ export const requirePrefersReducedMotion: Rule = (
   secondaryOptions: SeverityProps = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -42,7 +42,7 @@ export const requirePrefersReducedMotion: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 

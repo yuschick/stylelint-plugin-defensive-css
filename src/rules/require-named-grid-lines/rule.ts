@@ -30,7 +30,7 @@ export const requireNamedGridLines: Rule = (
   secondaryOptions: SecondaryOptions = {},
 ) => {
   return (root, result) => {
-    const validOptions = validateOptions(
+    const hasValidOptions = validateOptions(
       result,
       name,
       {
@@ -48,16 +48,16 @@ export const requireNamedGridLines: Rule = (
       },
     );
 
-    if (!validOptions) {
+    if (!hasValidOptions) {
       return;
     }
 
     // Default both to true
-    const validateColumns = secondaryOptions.columns !== false;
-    const validateRows = secondaryOptions.rows !== false;
+    const shouldValidateColumns = secondaryOptions.columns !== false;
+    const shouldValidateRows = secondaryOptions.rows !== false;
 
     // If both are disabled, nothing to check
-    if (!validateColumns && !validateRows) {
+    if (!shouldValidateColumns && !shouldValidateRows) {
       return;
     }
 
@@ -77,7 +77,7 @@ export const requireNamedGridLines: Rule = (
       const { prop, value } = decl;
 
       // Check grid-template-columns
-      if (prop === 'grid-template-columns' && validateColumns) {
+      if (prop === 'grid-template-columns' && shouldValidateColumns) {
         if (isValueInvalidForLineNames(value)) {
           report({
             message: messages.rejected(decl.prop + ': ' + decl.value),
@@ -92,7 +92,7 @@ export const requireNamedGridLines: Rule = (
       }
 
       // Check grid-template-rows
-      if (prop === 'grid-template-rows' && validateRows) {
+      if (prop === 'grid-template-rows' && shouldValidateRows) {
         if (isValueInvalidForLineNames(value)) {
           report({
             message: messages.rejected(decl.prop + ': ' + decl.value),
@@ -115,25 +115,25 @@ export const requireNamedGridLines: Rule = (
         }
 
         const { rows: rowsValue, columns: colsValue } = parsed;
-        let invalidRows = false;
-        let invalidCols = false;
+        let hasInvalidRows = false;
+        let hasInvalidColumns = false;
 
         // Validate rows
-        if (validateRows) {
-          const skipRowsValidation = shouldSkipRowsValidation(rowsValue);
+        if (shouldValidateRows) {
+          const shouldSkipRows = shouldSkipRowsValidation(rowsValue);
 
-          if (!skipRowsValidation && isValueInvalidForLineNames(rowsValue)) {
-            invalidRows = true;
+          if (!shouldSkipRows && isValueInvalidForLineNames(rowsValue)) {
+            hasInvalidRows = true;
           }
         }
 
         // Validate columns
-        if (validateColumns && isValueInvalidForLineNames(colsValue)) {
-          invalidCols = true;
+        if (shouldValidateColumns && isValueInvalidForLineNames(colsValue)) {
+          hasInvalidColumns = true;
         }
 
         // Report if either is invalid
-        if (invalidRows || invalidCols) {
+        if (hasInvalidRows || hasInvalidColumns) {
           report({
             message: messages.rejected(decl.prop + ': ' + decl.value),
             node: decl,

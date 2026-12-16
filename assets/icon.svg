@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Defensive CSS</title>
+  <rect width="512" height="512" rx="116" fill="#F24518"/>
+  <path d="M208 112H176C152 112 140 124 140 148V222C140 242 130 250 110 250C130 250 140 258 140 278V292C140 350 182 394 238 416" stroke="#FFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M304 112H336C360 112 372 124 372 148V222C372 242 382 250 402 250C382 250 372 258 372 278V292C372 350 330 394 274 416" stroke="#FFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M214.4 200H297.6C304.533 200 308 203.467 308 210.4V261C308 297.6 276.8 313.46 256 322C235.2 313.46 204 297.6 204 261V210.4C204 203.467 207.467 200 214.4 200Z" fill="#17130E"/>
+</svg>

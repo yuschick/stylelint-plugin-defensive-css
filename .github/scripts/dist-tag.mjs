@@ -15,13 +15,14 @@ if (!(channel in CHANNEL_TAGS) || !version) {
 }
 
 // Compares major.minor.patch only, so 3.0.0-rc.4 counts as 3.0.0
-const toParts = (value) =>
-  value
+function toParts(value) {
+  return value
     .split('-')[0]
     .split('.')
     .map((part) => Number.parseInt(part, 10));
+}
 
-const isAtLeast = ({ candidate, current }) => {
+function isAtLeast({ candidate, current }) {
   const candidateParts = toParts(candidate);
   const currentParts = toParts(current);
   const index = candidateParts.findIndex(
@@ -30,7 +31,7 @@ const isAtLeast = ({ candidate, current }) => {
   return (
     index === -1 || (candidateParts[index] ?? 0) > (currentParts[index] ?? 0)
   );
-};
+}
 
 const { name } = JSON.parse(readFileSync('package.json', 'utf8'));
 const distTags = JSON.parse(
