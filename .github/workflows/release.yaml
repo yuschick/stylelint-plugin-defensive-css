@@ -15,6 +15,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsdown.config.ts'
+      - '.github/scripts/**'
       - '.github/workflows/release.yaml'
   workflow_dispatch:
     inputs:
@@ -132,8 +133,12 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Publish to the next dist-tag
-        run: npm publish --tag next
+      # `next`, unless a newer release line already has RCs there
+      - name: Publish the release candidate
+        run: |
+          tag="$(node .github/scripts/dist-tag.mjs rc "$(node -p "require('./package.json').version")")"
+          echo "Publishing to the '$tag' dist-tag"
+          npm publish --tag "$tag"
 
   official:
     name: Publish official release
@@ -212,19 +217,24 @@ jobs:
             npx release-it "$VERSION" --ci
           fi
 
+      # `latest`, unless this is a maintenance release of an older line
       - name: Publish to npm
         if: steps.released.outputs.npm != 'true'
         run: |
+          tag="$(node .github/scripts/dist-tag.mjs official "$VERSION")"
+
           # A dry run doesn't bump the version, so show the package instead
           if [[ "$DRY_RUN" == 'true' ]]; then
+            echo "Would publish $VERSION to the '$tag' dist-tag"
             npm run build
             npm pack --dry-run
             exit 0
           fi
 
           git checkout "v$VERSION"
+          echo "Publishing $VERSION to the '$tag' dist-tag"
           npm run build
-          npm publish
+          npm publish --tag "$tag"
 
       - name: Merge the release branch into main
         if: ${{ !inputs.dry-run }}

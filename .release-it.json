@@ -6,6 +6,7 @@
     "tagName": "v${version}"
   },
   "github": {
+    "makeLatest": "legacy",
     "release": true,
     "releaseName": "v${version}"
   },

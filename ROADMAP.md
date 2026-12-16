@@ -12,7 +12,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 | Module format | ESM only. Stylelint 17 and 18 are ESM-only, and 16 can load ESM plugins. |
 | v2 | Frozen at 2.10.0. All fixes ship in v3, and the accuracy gains are a reason to upgrade. |
 | Branching | All v3 work happens on `release/v3.0.0`, which acts as the release's main branch. `main` stays on v2 until 3.0.0 ships, so v2 work needs no cherry-picking. |
-| Testing releases | Each qualifying merge into `release/v3.0.0` publishes an RC to the `next` dist-tag, so `latest` stays on 2.10.0 until 3.0.0. |
+| Testing releases | Each qualifying merge into `release/v3.0.0` publishes an RC to the `next` dist-tag, so `latest` stays on v2 until 3.0.0. |
 | Landing v3 | The official release workflow publishes 3.0.0 and merges the branch into `main` with a merge commit, preserving the history. |
 | Code conventions | Imported from an existing source and audited for this codebase. Anything a linter can check is enforced by CI, and the rest is written guidance. |
 | Nesting | Native CSS nesting is the reference behavior. A nested selector must produce the same result as its flat equivalent, and syntax that only a preprocessor can resolve must never crash a rule or produce a misleading report. |
@@ -44,7 +44,7 @@ Milestone 6 can continue in 3.x if time runs short, because new rules are not br
 ### Release branch
 
 - [x] Create `release/v3.0.0` from `main` at v2.10.0, so changelog generation has a reachable starting tag.
-- [x] Add a `release/**` ruleset that requires pull requests and squash merges, so each pull request is one changelog entry.
+- [x] Extend the `Main` ruleset to `release/**`, requiring pull requests and squash merges, so each pull request is one changelog entry.
 - [ ] Open one bootstrap pull request to `main` containing the new `release.yaml`. Dependabot's `target-branch: release/v3.0.0` already landed in #246. GitHub reads manually triggered workflows and Dependabot config from the default branch.
 - [ ] If `main` ever gets a v2 fix, merge `main` into `release/v3.0.0`.
 
@@ -66,7 +66,7 @@ This work comes before the Milestone 3 refactors, so all later code follows it.
 - [x] Set the 16.x floor from what the matrix proves, then update `peerDependencies`. The floor is 16.7.0: 27 autofix tests fail on 16.6.1 and every earlier version tested.
 - [x] Add `engines.node` and raise `.nvmrc` to at least 24.15. It is on 24.10, below Stylelint 18's minimum.
 - [x] Validate the published package shape with `publint` and `@arethetypeswrong/cli`.
-- [ ] Mark the required checks in the `Main` and `release/**` rulesets.
+- [x] Mark the required checks in the `Main` ruleset, which covers `main` and `release/**`.
 - [x] Lint pull request titles as Conventional Commits, because squash merges turn the title into the changelog entry.
 
 ### Dependencies
@@ -137,7 +137,7 @@ Test the latest RC with `npm install -D stylelint-plugin-defensive-css@next`.
 
 Each step skips work that already succeeded, so a failed run can simply be re-run. Publishing comes after the push, so a blocked push never leaves npm ahead of the repository.
 
-Later v2 work uses the same flow from a branch such as `release/v2.10.1`.
+Later v2 work uses the same flow from a branch such as `release/v2.10.2`. A release older than the current `latest` publishes to `v2-latest`, and its RCs to `v2-next`, so it never moves `latest` or `next` back to v2. Its GitHub release isn't marked as the latest either.
 
 ### Setup steps for the repository owner
 
@@ -168,7 +168,7 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 4. Allow installation only on your own account and create the app.
 5. Generate a private key, then install the app on this repository only.
 6. In the repository's Actions settings, add a variable `RELEASE_APP_CLIENT_ID` with the App's **Client ID**, not its App ID, and a secret `RELEASE_APP_PRIVATE_KEY` with the whole private key file.
-7. In **Settings**, **Rules**, add the app to the bypass list with **Always** on both the `Main` and `release/**` rulesets.
+7. In **Settings**, **Rules**, add the app to the bypass list with **Always** on the `Main` ruleset, which covers both `main` and `release/**`. Select **Save changes** at the bottom of the page.
 
 #### Part D: After the first successful RC and official-release dry run
 
@@ -178,7 +178,7 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 ### Workflow and configuration changes
 
 - [x] Replace the old workflow with `release.yaml`, triggered by `push` to `release/**` for RCs and `workflow_dispatch` for official releases, with only a dry-run checkbox as input.
-- [x] Limit RCs to changes under `src/` and to `package.json`, `package-lock.json`, build config and the release workflow itself.
+- [x] Limit RCs to changes under `src/` and to `package.json`, `package-lock.json`, build config, and the release workflow and its scripts.
 - [x] Refuse to run unless the branch name matches `release/v<major>.<minor>.<patch>`.
 - [x] Add a concurrency group so two releases can't overlap.
 - [x] Set permissions to `id-token: write` and `contents: read`, and run both jobs in the `npm` environment. The App token handles pushes.
@@ -190,6 +190,7 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 - [x] Remove `requireCleanWorkingDir: false` and `requireBranch: false`, and require `release/*`.
 - [x] Pin every action in the release workflow to a commit SHA.
 - [x] Install with `--ignore-scripts` in the jobs that can publish.
+- [x] Choose the dist-tag from the versions already on npm, so a maintenance release of an older line never moves `latest` or `next`.
 - [ ] Open the bootstrap pull request to `main` with `release.yaml`, removing the old workflow, so **Run workflow** appears.
 
 **Exit test:** a merge into `release/v3.0.0` publishes `3.0.0-rc.<n>` to `next` with provenance and leaves `latest` on 2.10.0. A `release-it` dry run also succeeds on the branch and generates the expected changelog.
@@ -201,7 +202,7 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 - [x] Hide `build`, `ci`, `chore`, `refactor`, `style` and `test`, so tooling work stays out of user-facing notes. A breaking commit of a hidden type still appears, under both **Breaking Changes** and its own section.
 - [x] Publish the same content to `CHANGELOG.md` and the GitHub release.
 - [ ] Link the migration guide from the 3.0.0 release notes.
-- [x] Generate the 3.0.0 changelog from `v2.10.0` to the release commit. RCs create no tags, so it reads as one complete summary.
+- [x] Generate the 3.0.0 changelog from the latest v2 tag on the branch to the release commit. RCs create no tags, so it reads as one complete summary. Once `main` is merged in, that tag is `v2.10.1`, so fixes already shipped in v2 aren't repeated.
 
 The changelog is generated, and the migration guide is written by hand. Commits explain what changed, while the guide explains what to do about it.
 

@@ -118,7 +118,7 @@ Most of these are enforced by ESLint and TypeScript. Fix violations instead of s
 
 Releases are automated by `.github/workflows/release.yaml`, and never published by hand:
 
-- **Release candidates:** a merge into a `release/**` branch that changes `src/`, dependencies or build config publishes `<version>-rc.<run>` to the `next` dist-tag.
+- **Release candidates:** a merge into a `release/**` branch that changes `src/`, dependencies or build config publishes `<version>-rc.<run>` to the `next` dist-tag, or to `v<major>-next` for an older release line.
 - **Official releases:** the repository owner runs the **Release** workflow on the release branch.
 
 Run `npm run changelog:preview` to see the notes the next release will generate.
