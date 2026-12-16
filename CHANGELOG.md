@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.10.1](https://github.com/yuschick/stylelint-plugin-defensive-css/compare/v2.10.0...v2.10.1) (2026-12-16)
+
+### Bug Fixes
+
+* **no-list-style-none:** only report when list-style-type resolves to none ([354f031](https://github.com/yuschick/stylelint-plugin-defensive-css/commit/354f03135f7f7a6e9e1efe7abf37face4eae6b95)), closes [#250](https://github.com/yuschick/stylelint-plugin-defensive-css/issues/250)
+* **require-dynamic-viewport-height:** allow static viewport fallbacks ([2ee07f4](https://github.com/yuschick/stylelint-plugin-defensive-css/commit/2ee07f417ccb34eb4a115dea9847729d76880fb4)), closes [#250](https://github.com/yuschick/stylelint-plugin-defensive-css/issues/250)
+* **require-dynamic-viewport-height:** stop validating min-* sizes by default ([57c5c7c](https://github.com/yuschick/stylelint-plugin-defensive-css/commit/57c5c7c71b9eec8792e3a53ee8cff436774ba15d)), closes [#250](https://github.com/yuschick/stylelint-plugin-defensive-css/issues/250)
+* **require-grid-minmax:** allow nested functions inside minmax() and fit-content() ([a08f5ab](https://github.com/yuschick/stylelint-plugin-defensive-css/commit/a08f5ab3b5c88c1bb8a634421b3a7eca7441f8a9))
+* **require-named-grid-lines:** allow subgrid track templates ([e167c95](https://github.com/yuschick/stylelint-plugin-defensive-css/commit/e167c9530a6fd45ba03b1fb1404b23504690ce9a))
+
 ## [2.10.0](https://github.com/yuschick/stylelint-plugin-defensive-css/compare/v2.9.7...v2.10.0) (2026-11-09)
 
 ### Features
