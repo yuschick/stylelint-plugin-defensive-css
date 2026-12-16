@@ -1,5 +1,9 @@
-![Stylelint Plugin - Defensive CSS Logo](./assets/logo--dark.webp#gh-dark-mode-only)
-![Stylelint Plugin - Defensive CSS Logo](./assets/logo--light.webp#gh-light-mode-only)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.avif" type="image/avif">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.webp" type="image/webp">
+  <source srcset="./assets/banner--light.avif" type="image/avif">
+  <img src="./assets/banner--light.webp" width="1920" height="1080" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
+</picture>
 
 ![Stylelint Plugin Defensive CSS License](https://img.shields.io/github/license/yuschick/stylelint-plugin-defensive-css?style=for-the-badge)
 ![Stylelint Plugin Defensive CSS Latest NPM Version](https://img.shields.io/npm/v/stylelint-plugin-defensive-css?style=for-the-badge)
