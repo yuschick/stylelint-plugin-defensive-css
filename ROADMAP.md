@@ -19,6 +19,12 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 | Docs | Structured Markdown that can move to a site later without rewriting. Each rule's page is the `README.md` in its folder, so GitHub shows it beside the source. |
 | New presets | Undecided. Revisit once the new rules are known. |
 | Breaking changes | Anything that changes what gets reported or fixed ships in 3.0.0. |
+| Conditions | Conditions are evaluated, not pattern matched, so an inverse form such as `not (prefers-reduced-motion: no-preference)` gives the same result as `(prefers-reduced-motion: reduce)`. |
+| Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
+| Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 8 as opt-in. A value that stays unknown is never reported. |
+| Rule logic | Rules walk the tree with PostCSS, but make their decisions in pure functions over parsed values and conditions. These can be tested without Stylelint, and a port to other tools, such as StyleX through ESLint, stays possible without building for one. |
+| Performance | Every test run is recorded and each rule is benchmarked, so a slowdown shows up as the plugin grows. |
+| Legacy `@nest` | Not supported. It was removed from the spec and never shipped in a browser. Rules must only not crash on it. |
 
 ## Milestones
 
@@ -31,9 +37,10 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 | 5 | Documentation | Jan–Feb | 4 |
 | 6 | New rule development | Feb | 4, 5 |
 | 7 | Agent integrations and migration | Feb–Mar | 5 |
-| 8 | Beta, release candidate and 3.0.0 | Mar | All |
+| 8 | Custom property resolution | Mar | 4 |
+| 9 | Beta, release candidate and 3.0.0 | Mar | All |
 
-Milestone 6 can continue in 3.x if time runs short, because new rules are not breaking changes unless they join an existing preset.
+Milestones 6 and 8 can continue in 3.x if time runs short. New rules are not breaking changes unless they join an existing preset, and custom property resolution is opt-in.
 
 ---
 
@@ -215,17 +222,37 @@ The changelog is generated, and the migration guide is written by hand. Commits 
 
 ## Milestone 3: Shared architecture
 
-**Outcome:** rules contain only their CSS logic, and each kind of parsing has one tested implementation.
+**Outcome:** rules contain only their CSS logic, each kind of parsing has one tested implementation, and the test suite makes deep coverage the easy path.
+
+### Groundwork
+
+These come first, so the refactors start from current dependencies and complete conventions.
+
+- [ ] Update every dependency to its latest compatible version. Hold `@types/node` at 22 to match the `engines` floor, so code can't call APIs that Node 22 lacks. TypeScript 7 waits until typescript-eslint and tsdown support it.
+- [ ] Extend `docs/conventions/` with rules drawn from the existing code, each with a permanent ID:
+  - `GEN-03` minimal surface: no option, parameter or export without a caller, and no helper with a single caller unless it names a concept
+  - `DOC-*` comments: what a comment explains, TSDoc on exports and file headers
+  - `NAME-*` naming: predicates, iterators, parsers and what they return
+  - rule decisions live in pure functions over parsed values and conditions, not in PostCSS node handling
+- [ ] Move each new convention that a linter can check into `eslint.config.mts`.
+
+### Rule setup and tree traversal
 
 - [ ] Add `createRule()` to replace the option validation, metadata attachment and `createPlugin` setup repeated in all 21 rules. If it mirrors Stylelint's signature, it needs a described TS-03 suppression.
 - [ ] Remove the remaining type assertions as rules move to the traversal module, then enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09.
-- [ ] Choose the parsing stack. Evaluate `@csstools/css-tokenizer`, `@csstools/css-parser-algorithms` and `@csstools/media-query-list-parser`, all of which Stylelint 18 already depends on, and keep `postcss-selector-parser`.
-- [ ] Build one tree traversal module, so loops and tree logic live in one place:
+- [ ] Choose the parsing stack. Evaluate `@csstools/css-tokenizer`, `@csstools/css-parser-algorithms` and `@csstools/media-query-list-parser`, all of which Stylelint 18 already depends on, and keep `postcss-selector-parser`. Add them as runtime dependencies at the ranges Stylelint 18 uses, so installs share one copy.
+- [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. Design it so it could become its own package later without changes:
+  - It imports only PostCSS types and the parsers, never Stylelint or anything else in `src/`. `import-x/no-restricted-paths` enforces this.
+  - It has one `index.ts` as its public API, with TSDoc on every export.
+  - Its type guards narrow, so `closest(decl, isAtRule('media'))` returns an `AtRule` without an assertion.
+  - It has type tests with `expectTypeOf`, and a 100% coverage threshold for the folder.
+- [ ] The module provides:
   - a single `ancestors(node)` iterator containing the only upward loop
   - `closest()` and `hasAncestor()` built on that iterator
   - type-safe checks for a node's direct parent
   - `ownDeclarations(rule)`, which collects a rule's declarations without entering nested rules
-  - at-rule guard helpers such as "inside `@media (hover: hover)`", built on the media query parser
+  - `conditionsOf(node)`, which returns the parsed `@media`, `@supports`, `@container`, `@layer` and `@scope` conditions that apply to a node
+  - guard checks such as "inside `@media (hover: hover)`", built on the condition model below
 - [ ] Replace the current mix of traversal code: `hasMatchingAncestor` (7 callers), hand-written `while` loops in `require-at-layer` and `require-prefers-reduced-motion` (2), direct `.parent` checks in 4 rules, and media query regular expressions in 3 rules.
 - [ ] Add a lint restriction against manual `.parent` traversal outside the traversal module.
 - [ ] Add shared helpers for:
@@ -234,6 +261,65 @@ The changelog is generated, and the migration guide is written by hand. Commits 
   - normalizing property and function case
   - skipping non-standard syntax such as SCSS and Less
   - matching `ignore` patterns using Stylelint's string and `/regex/` conventions
+
+### Conditions and inverses
+
+Conditions are evaluated with one model instead of pattern matching, so an inverse form gets the same result as its positive equivalent.
+
+- [ ] Give each discrete media feature its set of possible values, such as `hover: none | hover` and `prefers-reduced-motion: no-preference | reduce`.
+- [ ] Evaluate a query as the values it allows: `not` takes the complement, `and` intersects, and commas and `or` combine. A boolean form such as `(hover)` allows every value except `none`. Nested at-rules combine with `and`.
+- [ ] A context is guarded by a condition when every combination of values it allows also satisfies the condition. The sets are small, so every combination is checked.
+- [ ] Treat range features such as `width`, and anything unrecognized, as unknown. Unknown never counts as a guard.
+- [ ] Match feature names and values regardless of case.
+- [ ] Apply the same model to `@supports not (…)` and `@container`.
+- [ ] Give selectors polarity: `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback.
+- [ ] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
+- [ ] Test the model against every row of this table, in both directions:
+
+| Written | Equivalent to |
+| --- | --- |
+| `(prefers-reduced-motion: reduce)` | `not (prefers-reduced-motion: no-preference)`, `(prefers-reduced-motion)` |
+| `(prefers-reduced-motion: no-preference)` | `not (prefers-reduced-motion: reduce)`, `not all and (prefers-reduced-motion: reduce)` |
+| `(hover: hover)` | `not (hover: none)`, `(hover)` |
+| `not (pointer: coarse)` | `(pointer: none), (pointer: fine)`, which is wider than `(pointer: fine)` alone |
+| `:focus` | `:not(:not(:focus))`, `:is(:focus)` |
+
+### Values and custom properties
+
+- [ ] Parse values with the tokenizer, with `var()` as a node of its own.
+- [ ] Check a `var()` fallback as a candidate value, as in `var(--x, 1fr)`.
+- [ ] Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown.
+- [ ] Leave a value that is still unknown unreported.
+
+Definitions in the same file and imported token files come in Milestone 8.
+
+### Performance
+
+The plugin must never be the reason someone's lint is slow.
+
+- [ ] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry.
+- [ ] Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early.
+- [ ] Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
+- [ ] Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
+- [ ] Add a benchmark that lints a large vendored stylesheet with Stylelint's `TIMING=1`, reporting each rule's time next to Stylelint's built-in rules.
+
+### Test utilities
+
+- [ ] Range markers: write `a { «display: flex»; }`, and the adapter strips the markers and checks `line`, `column`, `endLine` and `endColumn`.
+- [ ] A `parsers: ['scss', 'less']` option that reruns a rule's cases under each custom syntax, reported as its own clearly labeled group.
+- [ ] Run every fix twice, and fail unless the second run changes nothing.
+- [ ] `testStandardOptions(ruleName, sampleReject)`, which generates the `disableFix`, custom `message` with `%s`, `severity`, and string and `/regex/` `ignore` cases from one reject case. The conformance test requires every rule to call it.
+- [ ] Opt-in case variants that uppercase property names and keywords, but never selectors, because class names are case-sensitive.
+- [ ] A test proving a file with several problems reports all of them in one run.
+
+### Test output and run history
+
+- [ ] Add a custom Vitest reporter: a banner, then one row per rule with its test count and time, then rows for the conformance test, the nesting matrix, each parser and the doc examples, then a summary. Failures print Vitest's full output. CI and non-interactive runs use the default and `github-actions` reporters.
+- [ ] Add `npm run test:compat`, which packs the package, installs the tarball into a temporary project for each supported Stylelint version, and lints a fixture with known results under each parser. CI tests the source today, so this is the first test of what users actually install.
+- [ ] Record every test run: the time, commit, branch, whether there were uncommitted changes, which tests ran, Node, Stylelint, the OS and CPU, the total time and each group's time.
+  - Local runs append to a gitignored `.test-history/runs.jsonl`, and `npm run test:history` shows the trend across full runs.
+  - CI runs write the record to the job summary and upload it as an artifact.
+  - Each official release commits a snapshot with the benchmark results to `docs/performance/<version>.json`, so the history stays in the repository.
 
 ### Nesting and selector model
 
@@ -249,7 +335,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 | Nested at-rules | `@media`, `@supports`, `@container` and `@layer` inside a rule, and rules inside each of those, at multiple depths |
 | Scoping | `@scope`, with `:scope` and `&` |
 | Preprocessor only | `&__element`, `&-suffix`, `#{&}`, `@at-root`, Less mixins and guards |
-| Legacy | `@nest` |
+| Legacy | `@nest`, which only needs to not crash a rule |
 
 - [ ] Start with a spike: run all 21 rules against this matrix and record what each one does before any refactoring.
 - [ ] Add a selector module that gives each rule its selectors resolved against their parents, evaluating `@csstools/selector-resolve-nested` first. Stylelint 18 already depends on it.
@@ -294,6 +380,8 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Uses the shared parsers instead of regular expressions on raw values
 - [ ] Uses the traversal module for all tree navigation
 - [ ] Handles uppercase and mixed-case CSS
+- [ ] Gives inverse conditions and selectors the same result as their positive equivalents
+- [ ] Reports every problem in a file in one run
 - [ ] Passes the shared nesting test suite for every form in the Milestone 3 matrix
 - [ ] Ignores matches inside strings, comments, URLs and longer identifiers
 - [ ] Handles selector lists item by item
@@ -325,6 +413,10 @@ Every rule gets one pull request. Each case below starts as a failing test.
 | `require-focus-visible` | `a:focus, b:focus-visible` | Missed | Reports `a:focus` |
 | `require-focus-visible` | `a:not(:focus) b:focus` | Missed | Reports `b:focus` |
 | `no-accidental-hover` | `@media (hover: none) { a:hover {} }` | Treated as guarded | Reported |
+| `no-accidental-hover` | `@media not all and (hover: hover) { a:hover {} }` | Treated as guarded | Reported |
+| `no-accidental-hover` | `@media (hover: hover), (pointer: coarse) { a:hover {} }` | Treated as guarded | Reported, because the second query is unguarded |
+| `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
+| `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
@@ -433,7 +525,22 @@ Individual rules are deliberately not defined yet. This milestone starts only on
 
 ---
 
-## Milestone 8: Release
+## Milestone 8: Custom property resolution
+
+**Outcome:** design tokens are linted by their values, instead of skipped because they are written as `var()`.
+
+Every rule skips a `var()` today, because its value can't be known reliably. A team that routes everything through tokens therefore bypasses the plugin almost entirely. Stylelint lints one file at a time and can't see the cascade, so resolution can only ever be a known source of values the team opts into, never a guess.
+
+- [ ] Resolve custom properties defined in the same file. Use them only when every definition in the file agrees, since another file can still override them.
+- [ ] Add an option that points at a team's token files, so their values are known in every file. Look at `importFrom` in `stylelint-value-no-unknown-custom-properties` as prior art.
+- [ ] Decide how the option is shared across rules, since Stylelint has no plugin-wide settings.
+- [ ] Simplify `calc()` with `@csstools/css-calc` once its values are known.
+- [ ] Keep both off by default, so this is not a breaking change and can ship in 3.x if time runs short.
+- [ ] Name the token and the file it came from in any report that depends on a resolved value.
+
+---
+
+## Milestone 9: Release
 
 RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and published when approved. These checkpoints decide when to ask for wider testing and when to ship.
 
