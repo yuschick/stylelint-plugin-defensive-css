@@ -64,6 +64,10 @@ export function isValueInvalidForLineNames(value: string): boolean {
   // If there are no tokens, nothing to validate
   if (tokens.length === 0) return false;
 
+  // A subgrid adopts the parent grid's tracks and line names. It defines no track
+  // sizes of its own, and anything following the keyword is an optional line-name list.
+  if (tokens[0].toLowerCase() === 'subgrid') return false;
+
   // Check each token
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];

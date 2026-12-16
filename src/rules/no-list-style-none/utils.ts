@@ -16,10 +16,81 @@ export function isNavSelector(selector: string): boolean {
   return true;
 }
 
-export const isListStyleNone = (value: string): boolean => {
-  const parts = [...new Intl.Segmenter('en', { granularity: 'word' }).segment(value)].map(
-    (part) => part.segment,
-  );
+interface ValueToken {
+  start: number;
+  text: string;
+}
 
-  return parts.some((part) => part.trim().toLowerCase() === 'none');
-};
+const listStylePositionKeywords = ['inside', 'outside'];
+
+const imageFunctionPattern =
+  /^(?:-webkit-)?(?:url|image|image-set|cross-fade|element|(?:repeating-)?(?:linear|radial|conic)-gradient)\(/i;
+
+/* Split a value on whitespace outside of functions and quoted strings */
+function tokenizeValue(value: string): ValueToken[] {
+  const tokens: ValueToken[] = [];
+  let depth = 0;
+  let quote: string | null = null;
+  let start = -1;
+
+  for (let i = 0; i <= value.length; i++) {
+    const char = value[i];
+    const isBoundary = char === undefined || (/\s/.test(char) && depth === 0 && !quote);
+
+    if (isBoundary) {
+      if (start !== -1) {
+        tokens.push({ start, text: value.slice(start, i) });
+        start = -1;
+      }
+      continue;
+    }
+
+    if (start === -1) start = i;
+
+    if (quote) {
+      if (char === '\\') i++;
+      else if (char === quote) quote = null;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '(') {
+      depth++;
+    } else if (char === ')') {
+      depth = Math.max(0, depth - 1);
+    }
+  }
+
+  return tokens;
+}
+
+/**
+ * Find the `none` keyword that sets `list-style-type` to `none`, if any.
+ *
+ * In the `list-style` shorthand a `none` only applies to `list-style-type` when no
+ * other value provides the type; otherwise it sets `list-style-image` (CSS Lists 3).
+ * Returns the character offset of that `none`, or -1 when the type is not `none`.
+ */
+export function findListStyleTypeNone(prop: string, value: string): number {
+  const tokens = tokenizeValue(value);
+
+  if (prop === listStyleProperties.listStyleType) {
+    return tokens.length === 1 && tokens[0].text.toLowerCase() === 'none'
+      ? tokens[0].start
+      : -1;
+  }
+
+  const noneTokens = tokens.filter((token) => token.text.toLowerCase() === 'none');
+
+  if (noneTokens.length === 0) return -1;
+
+  const hasTypeValue = tokens.some((token) => {
+    const text = token.text.toLowerCase();
+
+    return (
+      text !== 'none' &&
+      !listStylePositionKeywords.includes(text) &&
+      !imageFunctionPattern.test(text)
+    );
+  });
+
+  return hasTypeValue ? -1 : noneTokens[0].start;
+}

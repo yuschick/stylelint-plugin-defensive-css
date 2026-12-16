@@ -46,6 +46,26 @@ testRule({
       code: '.class { grid-template-columns: [a] repeat(auto-fill, [b] 100px [c]) [d]; }',
       description: 'grid-template-columns with auto-fill repeat and named lines',
     },
+    {
+      code: '.class { grid-template-columns: subgrid; }',
+      description: 'subgrid inherits tracks and line names from the parent grid',
+    },
+    {
+      code: '.class { grid-template-rows: subgrid; }',
+      description: 'subgrid rows inherit tracks and line names from the parent grid',
+    },
+    {
+      code: '.class { grid-template-columns: subgrid [a] [b]; }',
+      description: 'subgrid with its own line-name list',
+    },
+    {
+      code: '.class { grid-template-columns: subgrid repeat(2, [a] [b]); }',
+      description: 'subgrid with a repeated line-name list',
+    },
+    {
+      code: '.class { grid: subgrid / subgrid; }',
+      description: 'grid shorthand with subgrid rows and columns',
+    },
   ],
 
   reject: [
