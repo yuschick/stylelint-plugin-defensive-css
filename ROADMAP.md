@@ -45,8 +45,8 @@ Milestone 6 can continue in 3.x if time runs short, because new rules are not br
 
 - [x] Create `release/v3.0.0` from `main` at v2.10.0, so changelog generation has a reachable starting tag.
 - [x] Extend the `Main` ruleset to `release/**`, requiring pull requests and squash merges, so each pull request is one changelog entry.
-- [ ] Open one bootstrap pull request to `main` containing the new `release.yaml`. Dependabot's `target-branch: release/v3.0.0` already landed in #246. GitHub reads manually triggered workflows and Dependabot config from the default branch.
-- [ ] If `main` ever gets a v2 fix, merge `main` into `release/v3.0.0`.
+- [x] Open one bootstrap pull request to `main` containing the new `release.yaml` (#258). Dependabot's `target-branch: release/v3.0.0` already landed in #246. GitHub reads manually triggered workflows and Dependabot config from the default branch.
+- [x] If `main` ever gets a v2 fix, merge `main` into `release/v3.0.0`. Done for 2.10.1 in #259. Squashing loses the merge, so open the pull request for review and CI, then land it by fast-forwarding the branch: `git push origin <branch>:release/v3.0.0`.
 
 ### Code conventions
 
@@ -194,9 +194,11 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 - [x] Pin every action in the release workflow to a commit SHA.
 - [x] Install with `--ignore-scripts` in the jobs that can publish.
 - [x] Choose the dist-tag from the versions already on npm, so a maintenance release of an older line never moves `latest` or `next`.
-- [ ] Open the bootstrap pull request to `main` with `release.yaml`, removing the old workflow, so **Run workflow** appears.
+- [x] Open the bootstrap pull request to `main` with `release.yaml`, removing the old workflow, so **Run workflow** appears (#258).
 
 **Exit test:** a merge into `release/v3.0.0` stages `3.0.0-rc.<n>`, and once approved it is on `next` with provenance while `latest` stays on v2. A `release-it` dry run also succeeds on the branch and generates the expected changelog.
+
+**Met on December 16, 2026:** `3.0.0-rc.2` was staged, approved and published to `next` with SLSA provenance. The official-release dry run passed, starting the 3.0.0 changelog at `v2.10.1` and choosing the `latest` dist-tag. `NPM_TOKEN` and `GH_TOKEN` are deleted.
 
 ### Changelog and release notes
 
