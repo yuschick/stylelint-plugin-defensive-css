@@ -61,6 +61,7 @@ Create new rules with `npm run scaffold:rule -- <rule-name>` rather than by copy
 
 A rule must:
 
+- Leave to Stylelint whatever it already provides, such as severity, custom messages and fixes, and follow its built-in rules' patterns before adding our own (`RULE-05`).
 - Be made with `createRule()` from `@package-utils/create-rule`, which validates the options and attaches the metadata. A rule with its own secondary options lists what each accepts in `possibleOptions`.
 - Pass the message arguments to `report()` as `messageArgs`, and pass the message function itself as `message`, so users can override messages.
 - Set `meta.fixable: true` only when it passes a `fix` callback to `report()`. Never mutate the tree outside that callback.

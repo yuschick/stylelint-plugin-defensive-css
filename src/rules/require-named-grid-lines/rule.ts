@@ -61,7 +61,8 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
       if (prop === 'grid-template-columns' && shouldValidateColumns) {
         if (isValueInvalidForLineNames(value)) {
           report({
-            message: messages.rejected(decl.prop + ': ' + decl.value),
+            message: messages.rejected,
+            messageArgs: [`${decl.prop}: ${decl.value}`],
             node: decl,
             result,
             ruleName: name,
@@ -76,7 +77,8 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
       if (prop === 'grid-template-rows' && shouldValidateRows) {
         if (isValueInvalidForLineNames(value)) {
           report({
-            message: messages.rejected(decl.prop + ': ' + decl.value),
+            message: messages.rejected,
+            messageArgs: [`${decl.prop}: ${decl.value}`],
             node: decl,
             result,
             ruleName: name,
@@ -116,7 +118,8 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
         // Report if either is invalid
         if (hasInvalidRows || hasInvalidColumns) {
           report({
-            message: messages.rejected(decl.prop + ': ' + decl.value),
+            message: messages.rejected,
+            messageArgs: [`${decl.prop}: ${decl.value}`],
             node: decl,
             result,
             ruleName: name,

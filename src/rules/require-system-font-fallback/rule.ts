@@ -81,7 +81,8 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
       // Strict mode requires a CSS system font fallback for maximum support
       if (strict && !hasSystemFallback) {
         report({
-          message: messages.strictReject(decl.value),
+          message: messages.strictReject,
+          messageArgs: [decl.value],
           node: decl,
           result,
           ruleName: name,
@@ -92,7 +93,8 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
       // Loose mode requires either a web safe or CSS system font fallback
       if (!strict && !hasWebSafeFallback && !hasSystemFallback) {
         report({
-          message: messages.looseReject(decl.value),
+          message: messages.looseReject,
+          messageArgs: [decl.value],
           node: decl,
           result,
           ruleName: name,

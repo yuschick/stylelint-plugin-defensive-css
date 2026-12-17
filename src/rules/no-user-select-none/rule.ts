@@ -56,7 +56,7 @@ export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
       }
 
       report({
-        message: messages.rejected(),
+        message: messages.rejected,
         node: decl,
         result,
         ruleName: name,

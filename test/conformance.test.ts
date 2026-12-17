@@ -65,30 +65,7 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-system-font-fallback',
   ],
   fixable: [],
-  // Milestone 3 adopts `messageArgs`
-  messageArgs: [
-    'no-accidental-hover',
-    'no-fixed-sizes',
-    'no-list-style-none',
-    'no-mixed-vendor-prefixes',
-    'no-unsafe-clamp-font-size',
-    'no-unsafe-will-change',
-    'no-user-select-none',
-    'require-at-layer',
-    'require-background-repeat',
-    'require-custom-property-fallback',
-    'require-dynamic-viewport-height',
-    'require-flex-wrap',
-    'require-focus-visible',
-    'require-forced-colors-focus',
-    'require-grid-minmax',
-    'require-named-grid-lines',
-    'require-overscroll-behavior',
-    'require-prefers-reduced-motion',
-    'require-pure-selectors',
-    'require-scrollbar-gutter',
-    'require-system-font-fallback',
-  ],
+  messageArgs: [],
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
     'no-accidental-hover',
@@ -234,6 +211,23 @@ function getReportCalls(folder: string): ts.ObjectLiteralExpression[] {
   return calls;
 }
 
+// The keys of `messages.<key>`, or of both branches of a condition choosing
+// between two, such as one message per severity
+function findMessageKeys(expression: ts.Expression): string[] | undefined {
+  if (ts.isPropertyAccessExpression(expression)) {
+    return [expression.name.text];
+  }
+
+  if (!ts.isConditionalExpression(expression)) {
+    return undefined;
+  }
+
+  const whenTrue = findMessageKeys(expression.whenTrue);
+  const whenFalse = findMessageKeys(expression.whenFalse);
+
+  return whenTrue && whenFalse ? [...whenTrue, ...whenFalse] : undefined;
+}
+
 // A message must be `messages.<key>` and, when that message is a function,
 // its arguments must be passed as `messageArgs`
 function getMessageProblems({
@@ -244,22 +238,27 @@ function getMessageProblems({
   rule: Rule;
 }): string[] {
   const message = getProperty({ call, name: 'message' });
+  const messageKeys =
+    message !== undefined && ts.isPropertyAssignment(message)
+      ? findMessageKeys(message.initializer)
+      : undefined;
 
-  if (
-    message === undefined ||
-    !ts.isPropertyAssignment(message) ||
-    !ts.isPropertyAccessExpression(message.initializer)
-  ) {
+  if (messageKeys === undefined) {
     return ['report() must pass `message: messages.<key>`'];
   }
 
-  const messageKey = message.initializer.name.text;
   const hasMessageArgs =
     getProperty({ call, name: 'messageArgs' }) !== undefined;
 
-  return typeof rule.messages[messageKey] === 'function' && !hasMessageArgs
-    ? [`report() passing messages.${messageKey} must also pass messageArgs`]
-    : [];
+  return messageKeys
+    .filter(
+      (messageKey) =>
+        typeof rule.messages[messageKey] === 'function' && !hasMessageArgs,
+    )
+    .map(
+      (messageKey) =>
+        `report() passing messages.${messageKey} must also pass messageArgs`,
+    );
 }
 
 const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {

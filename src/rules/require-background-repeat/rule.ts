@@ -124,7 +124,8 @@ export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
         declMap.backgroundImageNode
       ) {
         report({
-          message: messages.rejectedBackground(selector),
+          message: messages.rejectedBackground,
+          messageArgs: [selector],
           node: declMap.backgroundImageNode,
           result,
           ruleName: name,
@@ -140,7 +141,8 @@ export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
         declMap.maskImageNode
       ) {
         report({
-          message: messages.rejectedMask(selector),
+          message: messages.rejectedMask,
+          messageArgs: [selector],
           node: declMap.maskImageNode,
           result,
           ruleName: name,

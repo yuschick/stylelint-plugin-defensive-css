@@ -25,7 +25,8 @@ export const noMixedVendorPrefixes: Rule = createRule<SeverityProps>({
 
       if (hasMultiplePrefixes) {
         report({
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: ruleNode,
           result,
           ruleName: name,

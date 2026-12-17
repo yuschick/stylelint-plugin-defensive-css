@@ -22,6 +22,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 | Conditions | Conditions are evaluated, not pattern matched, so an inverse form such as `not (prefers-reduced-motion: no-preference)` gives the same result as `(prefers-reduced-motion: reduce)`. |
 | Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
 | Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 8 as opt-in. A value that stays unknown is never reported. |
+| Stylelint first | Anything Stylelint provides for every rule, such as severity, messages, fixes and option validation, is left to Stylelint, following the patterns of its built-in rules. Handling of our own is added only where Stylelint has no equivalent (`RULE-05`). |
 | Rule logic | Rules walk the tree with PostCSS, but make their decisions in pure functions over parsed values and conditions. These can be tested without Stylelint, and a port to other tools, such as StyleX through ESLint, stays possible without building for one. |
 | Performance | Every test run is recorded and each rule is benchmarked, so a slowdown shows up as the plugin grows. |
 | Baselines | 2.10.1 is measured and kept in `baselines/`, and 3.0.0 is measured the same way, so the launch shows the change in real data. |
@@ -364,7 +365,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 ### Adopt Stylelint's built-in behavior
 
 - [ ] Replace the custom `fix` option with Stylelint's `disableFix`. **Breaking.**
-- [ ] Pass `messageArgs` to `report()` so custom `message` options work.
+- [x] Pass `messageArgs` to `report()` so custom `message` options work.
 - [ ] Stop declaring `severity` in rule validation, and remove redundant `severity: 'error'` from presets where possible. Per-axis severities stay.
 - [ ] Give each rule its own `meta.url`, pointing at its `README.md`.
 - [ ] Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.

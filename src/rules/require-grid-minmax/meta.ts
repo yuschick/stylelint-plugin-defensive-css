@@ -6,7 +6,7 @@ const { ruleMessages } = stylelint.utils;
 export const name = 'defensive-css/require-grid-minmax';
 
 export const messages = ruleMessages(name, {
-  rejected: () =>
+  rejected:
     'Unexpected column size of "1fr". To prevent potential grid content blowouts, use "minmax(0, 1fr)" instead.',
 });
 

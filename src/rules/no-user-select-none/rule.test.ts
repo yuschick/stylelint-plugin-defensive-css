@@ -50,27 +50,27 @@ testRule({
     {
       code: '.class { user-select: none; }',
       description: 'user-select: none is not acceptable',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { -webkit-user-select: none; }',
       description: '-webkit-user-select: none is not acceptable',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.a { user-select: none; } .b { user-select: text; }',
       description: 'only .a is flagged — .b has acceptable value',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '@media (min-width: 768px) { .class { user-select: none; } }',
       description: 'user-select: none inside media query is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.parent { .child { user-select: none; } }',
       description: 'user-select: none in nested CSS is flagged.',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
   ],
 });
@@ -110,12 +110,12 @@ testRule({
     {
       code: '.other { user-select: none; }',
       description: 'non-ignored selector is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.btn-icon { user-select: none; }',
       description: 'selector not matching regex is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
   ],
 });

@@ -43,7 +43,8 @@ export const requireFocusVisible: Rule = createRule<SeverityProps>({
 
       // Report the violation
       report({
-        message: messages.rejected(selector),
+        message: messages.rejected,
+        messageArgs: [selector],
         node: ruleNode,
         result,
         ruleName: name,

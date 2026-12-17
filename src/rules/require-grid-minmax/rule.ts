@@ -136,7 +136,7 @@ export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
 
       report({
         fix,
-        message: messages.rejected(),
+        message: messages.rejected,
         node: decl,
         result,
         ruleName: name,
