@@ -32,8 +32,6 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 export const requireCustomPropertyFallback: Rule = createRule<SecondaryOptions>(
   {
     lint: ({ result, root, secondaryOptions }) => {
-      const { severity } = secondaryOptions;
-
       const ignorePatterns = secondaryOptions.ignore || [];
 
       root.walkDecls((decl) => {
@@ -61,7 +59,6 @@ export const requireCustomPropertyFallback: Rule = createRule<SecondaryOptions>(
             node: decl,
             result,
             ruleName: name,
-            severity,
             word: property,
           });
         });

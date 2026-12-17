@@ -8,24 +8,16 @@ import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { createRule } from '@package-utils/create-rule';
-import type { PossibleOptions } from '@package-utils/create-rule';
 import { hasMatchingAncestor } from '@package-utils/traversal';
-import type { FixProps, SeverityProps } from '@package-utils/types';
-import { fixOption } from '@package-utils/types';
+import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { findListStyleTypeNone, isNavSelector } from './utils';
 
 const { report } = stylelint.utils;
 
-const possibleOptions: PossibleOptions<SeverityProps & FixProps> = {
-  ...fixOption,
-};
-
-export const noListStyleNone: Rule = createRule<SeverityProps & FixProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+export const noListStyleNone: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
 
@@ -69,7 +61,6 @@ export const noListStyleNone: Rule = createRule<SeverityProps & FixProps>({
           node: decl,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       });
@@ -78,5 +69,4 @@ export const noListStyleNone: Rule = createRule<SeverityProps & FixProps>({
   messages,
   meta,
   name,
-  possibleOptions,
 });

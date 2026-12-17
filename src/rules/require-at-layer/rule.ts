@@ -26,7 +26,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const requireAtLayer: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { severity, supportedLayerNames = [] } = secondaryOptions;
+    const { supportedLayerNames = [] } = secondaryOptions;
 
     root.walkRules((ruleNode) => {
       // Skip rules nested inside another rule (only check top-level style rules)
@@ -43,7 +43,6 @@ export const requireAtLayer: Rule = createRule<SecondaryOptions>({
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
         });
 
         return;
@@ -59,7 +58,6 @@ export const requireAtLayer: Rule = createRule<SecondaryOptions>({
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
         });
       }
     });

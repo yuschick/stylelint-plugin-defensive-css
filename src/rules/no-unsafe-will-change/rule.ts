@@ -29,11 +29,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const {
-      ignore = [],
-      maxProperties = 2,
-      severity = 'error',
-    } = secondaryOptions;
+    const { ignore = [], maxProperties = 2 } = secondaryOptions;
 
     root.walkDecls('will-change', (decl) => {
       const { parent, value } = decl;
@@ -51,7 +47,6 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
             node: decl,
             result,
             ruleName: name,
-            severity,
           });
         }
       }
@@ -69,7 +64,6 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
 
@@ -91,7 +85,6 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
     });

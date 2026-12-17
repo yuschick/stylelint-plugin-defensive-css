@@ -30,16 +30,17 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { severity = 'error', maxRatio = 2.5 } = secondaryOptions;
+    const { maxRatio = 2.5 } = secondaryOptions;
 
     const reportUnresolvableOption =
       secondaryOptions.reportUnresolvable ?? true;
     const shouldReportUnresolvable = Array.isArray(reportUnresolvableOption)
       ? reportUnresolvableOption[0]
       : reportUnresolvableOption;
+    // Without a severity of its own, the option takes the rule's severity
     const unresolvableSeverity = Array.isArray(reportUnresolvableOption)
-      ? reportUnresolvableOption[1].severity || severity
-      : severity;
+      ? reportUnresolvableOption[1].severity
+      : undefined;
 
     const dimensionPattern = /^\s*(\d*\.?\d+)\s*([a-z%]+)\s*$/i;
     const viewportUnitPattern = /(^|[^a-z-])[dsl]?v(?:w|h|min|max|i|b)\b/i;
@@ -138,7 +139,6 @@ export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
     });

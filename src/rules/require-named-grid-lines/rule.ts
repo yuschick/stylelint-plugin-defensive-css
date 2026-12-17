@@ -4,7 +4,7 @@
  * @license MIT
  */
 
-import type { Rule, Severity } from 'stylelint';
+import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { createRule } from '@package-utils/create-rule';
@@ -42,17 +42,13 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
       return;
     }
 
-    const { severity } = secondaryOptions;
-    const columnsSeverity: Severity | undefined = Array.isArray(
-      secondaryOptions.columns,
-    )
+    // Without a severity of its own, an option takes the rule's severity
+    const columnsSeverity = Array.isArray(secondaryOptions.columns)
       ? secondaryOptions.columns[1].severity
-      : severity;
-    const rowsSeverity: Severity | undefined = Array.isArray(
-      secondaryOptions.rows,
-    )
+      : undefined;
+    const rowsSeverity = Array.isArray(secondaryOptions.rows)
       ? secondaryOptions.rows[1].severity
-      : severity;
+      : undefined;
 
     root.walkDecls((decl) => {
       const { prop, value } = decl;

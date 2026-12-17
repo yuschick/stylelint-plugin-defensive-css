@@ -17,9 +17,7 @@ import { hasWrapValue, isColumnDirection, isFlexDisplay } from './utils';
 const { report } = stylelint.utils;
 
 export const requireFlexWrap: Rule = createRule<SeverityProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
       const state: {
@@ -72,7 +70,6 @@ export const requireFlexWrap: Rule = createRule<SeverityProps>({
           node: state.displayNode,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       }

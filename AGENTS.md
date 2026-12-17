@@ -97,7 +97,7 @@ testRule({
 ```
 
 - Every reject case needs a `message`. Add `line`, `column`, `endLine` and `endColumn` when the range matters, or use `warnings` for several problems.
-- With `fix: true`, every reject case needs `fixed`. The adapter also checks that accept cases are unchanged by the fix and that fixed output lints to the same result.
+- With `fix: true`, every reject case needs `fixed`, or `unfixable: true` when the problem is reported but deliberately not fixed, such as with `disableFix`. The adapter also checks that accept cases are unchanged by the fix and that fixed output lints to the same result.
 - Cover nested CSS. Native nesting is the reference: a nested selector must give the same result as its flat equivalent, and syntax only a preprocessor can resolve must never crash a rule or produce a misleading report.
 
 ## Conventions

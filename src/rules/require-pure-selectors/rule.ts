@@ -37,8 +37,6 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
 
@@ -88,7 +86,6 @@ export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
           word: impureNode.value,
         });
       }

@@ -216,3 +216,33 @@ testRule({
 
   reject: [],
 });
+
+/* An option without a severity of its own takes the rule's */
+testRule({
+  config: [true, { severity: 'warning' }],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { overflow-x: auto; }',
+      description: 'the x axis takes the rule severity',
+      message: messages.rejected('.class'),
+      severity: 'warning',
+    },
+  ],
+});
+
+/* An option's own severity overrides the rule's */
+testRule({
+  config: [true, { x: [true, { severity: 'error' }], severity: 'warning' }],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { overflow-x: auto; }',
+      description: 'the x axis takes its own severity',
+      message: messages.rejected('.class'),
+      severity: 'error',
+    },
+  ],
+});

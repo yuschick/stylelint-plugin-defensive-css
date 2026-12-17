@@ -20,9 +20,7 @@ import {
 const { report } = stylelint.utils;
 
 export const requireFocusVisible: Rule = createRule<SeverityProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
 
@@ -48,7 +46,6 @@ export const requireFocusVisible: Rule = createRule<SeverityProps>({
         node: ruleNode,
         result,
         ruleName: name,
-        severity,
         word: selector,
       });
     });

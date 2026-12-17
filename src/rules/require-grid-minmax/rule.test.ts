@@ -355,3 +355,19 @@ testRule({
     },
   ],
 });
+
+/* Stylelint's `disableFix` reports the problem without fixing it */
+testRule({
+  config: [true, { disableFix: true }],
+  fix: true,
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { grid-template-columns: 1fr 1fr; }',
+      description: 'is left unchanged with disableFix',
+      message: messages.rejected,
+      unfixable: true,
+    },
+  ],
+});

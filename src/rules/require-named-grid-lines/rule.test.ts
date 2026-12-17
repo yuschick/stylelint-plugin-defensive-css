@@ -207,3 +207,36 @@ testRule({
 
   reject: [],
 });
+
+/* An option without a severity of its own takes the rule's */
+testRule({
+  config: [true, { severity: 'warning' }],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { grid-template-columns: 1fr 2fr; }',
+      description: 'columns takes the rule severity',
+      message: messages.rejected('grid-template-columns: 1fr 2fr'),
+      severity: 'warning',
+    },
+  ],
+});
+
+/* An option's own severity overrides the rule's */
+testRule({
+  config: [
+    true,
+    { columns: [true, { severity: 'error' }], severity: 'warning' },
+  ],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { grid-template-columns: 1fr 2fr; }',
+      description: 'columns takes its own severity',
+      message: messages.rejected('grid-template-columns: 1fr 2fr'),
+      severity: 'error',
+    },
+  ],
+});

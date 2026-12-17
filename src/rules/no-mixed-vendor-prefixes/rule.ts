@@ -16,9 +16,7 @@ import { findVendorPrefixes } from './utils';
 const { report } = stylelint.utils;
 
 export const noMixedVendorPrefixes: Rule = createRule<SeverityProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
       const hasMultiplePrefixes = findVendorPrefixes(selector);
@@ -30,7 +28,6 @@ export const noMixedVendorPrefixes: Rule = createRule<SeverityProps>({
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       }

@@ -31,7 +31,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { ignore = [], severity } = secondaryOptions;
+    const { ignore = [] } = secondaryOptions;
 
     root.walkDecls(/^(-(webkit|moz)-)?user-select$/, (decl) => {
       if (decl.value.trim().toLowerCase() !== 'none') {
@@ -60,7 +60,6 @@ export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
         node: decl,
         result,
         ruleName: name,
-        severity,
       });
     });
   },

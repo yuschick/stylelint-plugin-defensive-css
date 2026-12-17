@@ -1,6 +1,6 @@
 import { inspect } from 'node:util';
 
-import type { Config, LinterResult, LintResult } from 'stylelint';
+import type { Config, LinterResult, LintResult, Severity } from 'stylelint';
 import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
@@ -17,16 +17,20 @@ interface ExpectedWarning {
   endLine?: number;
   line?: number;
   message?: string;
+  severity?: Severity;
 }
 
 interface RejectTestCase extends TestCase, ExpectedWarning {
   fixed?: string;
+  /** The problem is reported but not fixed, as in `jest-preset-stylelint` */
+  unfixable?: boolean;
   warnings?: ExpectedWarning[];
 }
 
 interface TestSchema {
   accept?: TestCase[];
   config: unknown;
+  defaultSeverity?: Severity;
   fix?: boolean;
   reject?: RejectTestCase[];
   ruleName: string;
@@ -62,6 +66,7 @@ function toExpectedWarning({
   endLine,
   line,
   message,
+  severity,
 }: ExpectedWarning) {
   expect(message, 'Reject cases must have a message').toBeDefined();
 
@@ -71,14 +76,26 @@ function toExpectedWarning({
       endColumn,
       endLine,
       line,
+      severity,
       text: message,
     }).filter(([, value]) => value !== undefined),
   );
 }
 
 export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
-  return ({ accept = [], config, fix = false, reject = [], ruleName }) => {
-    const stylelintConfig: Config = { plugins, rules: { [ruleName]: config } };
+  return ({
+    accept = [],
+    config,
+    defaultSeverity,
+    fix = false,
+    reject = [],
+    ruleName,
+  }) => {
+    const stylelintConfig: Config = {
+      defaultSeverity,
+      plugins,
+      rules: { [ruleName]: config },
+    };
     const title = inspect(config);
 
     describe(ruleName, () => {
@@ -106,7 +123,12 @@ export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
 
       describe.runIf(reject.length > 0)('reject', () => {
         it.each(reject)(`${title} $code: $description`, async (testCase) => {
-          const { code, fixed, warnings = [testCase] } = testCase;
+          const {
+            code,
+            fixed,
+            unfixable = false,
+            warnings = [testCase],
+          } = testCase;
           const result = getResult(
             await lint({ code, config: stylelintConfig }),
           );
@@ -128,8 +150,10 @@ export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
             return;
           }
 
-          if (fixed === undefined) {
-            throw new Error('With `fix: true`, reject cases must have `fixed`');
+          if (fixed === undefined && !unfixable) {
+            throw new Error(
+              'With `fix: true`, reject cases must have `fixed` or `unfixable`',
+            );
           }
 
           const fixedOutput = await lint({
@@ -138,6 +162,12 @@ export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
             fix: true,
           });
           const fixedCode = getFixedCode(fixedOutput);
+
+          if (unfixable) {
+            expect(fixedCode).toBe(code);
+
+            return;
+          }
 
           expect(fixedCode).toBe(fixed);
           expect(fixedCode).not.toBe(code);

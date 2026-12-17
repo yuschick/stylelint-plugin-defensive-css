@@ -378,3 +378,41 @@ testRule({
     },
   ],
 });
+
+/* Stylelint applies the severity, so `defaultSeverity` is respected */
+testRule({
+  config: [true],
+  defaultSeverity: 'warning',
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.title { font-size: clamp(10px, 5vw, 50px); }',
+      description: 'an unsafe ratio takes the default severity',
+      message: messages.exceedsRatio('10px', '50px', 2.5),
+      severity: 'warning',
+    },
+    {
+      code: '.title { font-size: clamp(1rem, 5vw, 50px); }',
+      description: 'an unresolvable ratio takes the default severity',
+      message: messages.unresolvable('clamp(1rem, 5vw, 50px)'),
+      severity: 'warning',
+    },
+  ],
+});
+
+/* An option's own severity overrides the rule's */
+testRule({
+  config: [true, { reportUnresolvable: [true, { severity: 'error' }] }],
+  defaultSeverity: 'warning',
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.title { font-size: clamp(1rem, 5vw, 50px); }',
+      description: 'an unresolvable ratio takes its own severity',
+      message: messages.unresolvable('clamp(1rem, 5vw, 50px)'),
+      severity: 'error',
+    },
+  ],
+});

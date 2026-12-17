@@ -364,9 +364,9 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 
 ### Adopt Stylelint's built-in behavior
 
-- [ ] Replace the custom `fix` option with Stylelint's `disableFix`. **Breaking.**
+- [x] Replace the custom `fix` option with Stylelint's `disableFix`. **Breaking.**
 - [x] Pass `messageArgs` to `report()` so custom `message` options work.
-- [ ] Stop declaring `severity` in rule validation, and remove redundant `severity: 'error'` from presets where possible. Per-axis severities stay.
+- [x] Stop declaring `severity` in rule validation, and remove redundant `severity: 'error'` from presets where possible. Per-axis severities stay.
 - [x] Give each rule its own `meta.url`, pointing at its `README.md`.
 - [ ] Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.
 - [ ] Use `result.stylelint.postcss` when creating nodes. It is new in Stylelint 18, so 16 and 17 need a fallback.
