@@ -24,6 +24,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 | Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 8 as opt-in. A value that stays unknown is never reported. |
 | Rule logic | Rules walk the tree with PostCSS, but make their decisions in pure functions over parsed values and conditions. These can be tested without Stylelint, and a port to other tools, such as StyleX through ESLint, stays possible without building for one. |
 | Performance | Every test run is recorded and each rule is benchmarked, so a slowdown shows up as the plugin grows. |
+| Baselines | 2.10.1 is measured and kept in `baselines/`, and 3.0.0 is measured the same way, so the launch shows the change in real data. |
 | Legacy `@nest` | Not supported. It was removed from the spec and never shipped in a browser. Rules must only not crash on it. |
 
 ## Milestones
@@ -302,7 +303,7 @@ The plugin must never be the reason someone's lint is slow.
 - [ ] Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early.
 - [ ] Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
 - [ ] Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
-- [ ] Add a benchmark that lints a large vendored stylesheet with Stylelint's `TIMING=1`, reporting each rule's time next to Stylelint's built-in rules.
+- [ ] Add a benchmark that lints a large vendored stylesheet with Stylelint's `TIMING=1`, reporting each rule's time next to Stylelint's built-in rules. Record it for 2.10.1 in `baselines/2.10.1/`, like the nesting baseline.
 
 ### Test utilities
 
@@ -320,7 +321,7 @@ The plugin must never be the reason someone's lint is slow.
 - [ ] Record every test run: the time, commit, branch, whether there were uncommitted changes, which tests ran, Node, Stylelint, the OS and CPU, the total time and each group's time.
   - Local runs append to a gitignored `.test-history/runs.jsonl`, and `npm run test:history` shows the trend across full runs.
   - CI runs write the record to the job summary and upload it as an artifact.
-  - Each official release commits a snapshot with the benchmark results to `docs/performance/<version>.json`, so the history stays in the repository.
+  - Each official release commits a snapshot with the benchmark results to `baselines/<version>/`, so the history stays in the repository.
 
 ### Nesting and selector model
 
@@ -338,7 +339,13 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 | Preprocessor only | `&__element`, `&-suffix`, `#{&}`, `@at-root`, Less mixins and guards |
 | Legacy | `@nest`, which only needs to not crash a rule |
 
-- [ ] Start with a spike: run all 21 rules against this matrix and record what each one does before any refactoring.
+- [x] Start with a spike: run all 21 rules against this matrix and record what each one does before any refactoring. `npm run baseline` records it in [`baselines/2.10.1/`](baselines/2.10.1/summary.md), as part of the 2.10.1 baseline:
+  - 802 of 872 nested forms give the same result as their flat equivalent, and none crash.
+  - 20 of 44 coverage cases are correct for the four pairing rules.
+  - The current code gives the same result as 2.10.1 in every case.
+  - The defects found are in the Milestone 4 table. Most come from walking every nested declaration as if it were the rule's own.
+- [ ] Decide whether `@scope (.p) { div {} }` is pure for `require-pure-selectors`, as `.p div` is, since the scope root limits where `div` matches.
+- [ ] Decide deliberately how rules treat forms they can't resolve. Today `@nest`, SCSS `@at-root` and Less guards are skipped without a report by 6 rules, which is safe but not yet tested.
 - [ ] Add a selector module that gives each rule its selectors resolved against their parents, evaluating `@csstools/selector-resolve-nested` first. Stylelint 18 already depends on it.
 - [ ] Have that module clearly mark selectors it cannot resolve, so each rule handles them deliberately.
 - [ ] Add a guard check that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`.
@@ -403,10 +410,18 @@ Every rule gets one pull request. Each case below starts as a failing test.
 | `require-grid-minmax` | `--grid-template-columns: 1fr` | Reported | Not reported |
 | `require-grid-minmax` | `GRID-TEMPLATE-COLUMNS: 1FR` | Missed | Reported |
 | `require-grid-minmax`, `no-list-style-none`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
-| `require-flex-wrap` | `.a { display: flex; .b { flex-wrap: wrap } }` | Missed | Reported on `.a` |
+| `require-flex-wrap`, `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | `.a { display: flex; .b { flex-wrap: wrap } }`, and the requirement in `&:hover` or a nested `@media` | Missed | Reported on `.a` |
+| The same four rules | `.a { flex-wrap: wrap; &.b { display: flex } }` | Reported | Not reported, because `.a.b` is also `.a` |
+| The same four rules | `.p { & .a { display: flex } }` | Reported twice, once per ancestor rule | Reported once |
 | `require-flex-wrap` | `DISPLAY: FLEX` | Missed | Reported |
 | `require-flex-wrap` | `a { display: flex }` | Highlights the "a" in `display` | Correct range |
 | `require-scrollbar-gutter` | Parent `overflow`, gutter only in nested child | Missed | Reported on parent |
+| `no-list-style-none` | `ul { @media (min-width: 40em) { list-style: none } }`, and the same in `@container` or `@layer` | Missed | Reported |
+| `no-accidental-hover` | `.btn:hover { @media (hover: hover) { color: red } }` | Reported | Not reported |
+| `require-at-layer` | `div { @layer components { color: red } }` | Reported | Not reported |
+| `require-at-layer` | `.p { & div { color: red } }` | Reports `.p`, which has no declarations of its own | Reports `& div` only |
+| `require-at-layer` | A Less mixin definition | Reported | Not reported |
+| `require-pure-selectors` | `.p { div { color: red } }` | Reported | Not reported, like `.p div` |
 | `require-custom-property-fallback` | `var(--a, var(--b))` | Inner `--b` missed | Reported |
 | `require-custom-property-fallback` | `VAR(--a)` | Missed | Reported |
 | `require-custom-property-fallback` | `"var(--a)"` in a string | Reported | Not reported |
@@ -556,7 +571,43 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
 - [ ] Add a README note pointing v2 users to the migration guide.
-- [ ] Write a launch post covering what the audit found and why accuracy was the priority.
+- [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
+- [ ] Write a launch post covering what the audit found and why accuracy was the priority, using the baseline comparison as its data.
+
+## Baselines
+
+**Outcome:** the release notes, migration guide, docs and launch post show what v3 improves over v2 with measured data, not claims.
+
+`npm run baseline -- --version <version>` records each part below in `baselines/<version>/`, as JSON with a readable `summary.md`. Version 2.10.1 is the reference. Every part that lints uses the same Stylelint for every version, so the plugin is the only difference. Not every comparison needs to be published, but every one is recorded.
+
+| Part | Measures | Status |
+| --- | --- | --- |
+| Inventory | Rules, fixable rules, deprecated rules, presets, and rules with their own doc page | Recorded for 2.10.1 |
+| Package | Tarball and unpacked size, install footprint, shipped JavaScript raw and gzipped, runtime dependencies, module conditions, types, and the Stylelint and Node ranges | Recorded for 2.10.1 |
+| Tests | Test count per rule, and results on the lowest and latest release of every Stylelint major the version claims to support | Recorded for 2.10.1 |
+| Nesting | Whether every nesting form matches its flat equivalent, and coverage cases for pairing rules | Recorded for 2.10.1 |
+| Correctness | v3's rule tests run against each version, by category, such as letter case, strings and comments, `var()`, inverse conditions and nesting | Needs the Milestone 3 test utilities |
+| Autofix | Whether each fix gives valid CSS, is stable when run twice, and matches the expected output | Comes with correctness |
+| Options | Whether custom messages with arguments, `disableFix`, `ignore` patterns and `severity` work, per rule | Comes with `testStandardOptions()` |
+| Real-world CSS | Problems reported per rule on vendored, MIT-licensed stylesheets: Bootstrap 5 as CSS and SCSS, Open Props, Pico CSS and modern-normalize | Comes with the benchmark |
+| Performance | Each rule's time and the total, as the median of several runs over the same stylesheets | Comes with the benchmark |
+
+What 2.10.1 already shows:
+
+- It claims Stylelint 14 and newer, but can't be loaded by 14.0.0, and its autofix tests fail on every release from 14.16.1 through 16.0.0.
+- None of its 21 rules has a documentation page of its own.
+
+Tasks:
+
+- [x] Record inventory, package, tests and nesting for 2.10.1.
+- [ ] Correctness: collect every case from the rule tests through a collecting `testRule`, and run each against a published version. Compare problem counts, positions and fixed output, but not message text, which can change. Count cases that need a v3-only option separately, not as failures.
+- [ ] Group correctness results by the categories the shared test utilities generate.
+- [ ] Autofix and options, as parts of correctness.
+- [ ] Real-world CSS and performance, recorded with the Milestone 3 benchmark for both 2.10.1 and the current code.
+- [ ] Decide at launch whether to classify a sample of real-world reports by hand as real problems or false alarms.
+- [ ] Add `npm run baseline:compare -- 2.10.1 3.0.0`, which turns two baselines into a summary of percentages and changes for the release notes.
+- [ ] Record 2.10.1 again whenever a part's cases change, so comparisons stay like for like.
+- [ ] At launch, record 2.10.1 and 3.0.0 on one machine in one session, since timings vary between machines and over time.
 
 ## Breaking changes so far
 
