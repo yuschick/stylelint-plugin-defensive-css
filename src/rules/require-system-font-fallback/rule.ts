@@ -35,7 +35,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { ignore = [], strict, severity } = secondaryOptions;
+    const { ignore = [], strict } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/, (decl) => {
       const isFontFaceDeclaration = hasMatchingAncestor({
@@ -86,7 +86,6 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
 
@@ -98,7 +97,6 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
     });

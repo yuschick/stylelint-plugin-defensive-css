@@ -22,9 +22,7 @@ import {
 const { report } = stylelint.utils;
 
 export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+  lint: ({ result, root }) => {
     let hasVisibleOutline = true;
 
     root.walkRules((ruleNode) => {
@@ -104,7 +102,6 @@ export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
         });
       }
     });

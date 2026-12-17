@@ -24,9 +24,7 @@ import {
 const { report } = stylelint.utils;
 
 export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+  lint: ({ result, root }) => {
     root.walkDecls((decl) => {
       // Check if already inside prefers-reduced-motion media query
       if (
@@ -37,7 +35,7 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
       }
 
       const { prop, value } = decl;
-      const problem = { node: decl, result, ruleName: name, severity };
+      const problem = { node: decl, result, ruleName: name };
 
       /* Check against @view-transitions */
       if (

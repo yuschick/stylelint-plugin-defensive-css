@@ -23,9 +23,7 @@ const possibleOptions: PossibleOptions<SeverityProps & FixProps> = {
 };
 
 export const noListStyleNone: Rule = createRule<SeverityProps & FixProps>({
-  lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
 
@@ -69,7 +67,6 @@ export const noListStyleNone: Rule = createRule<SeverityProps & FixProps>({
           node: decl,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       });

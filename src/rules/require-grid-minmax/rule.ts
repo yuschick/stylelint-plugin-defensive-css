@@ -98,7 +98,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { ignore = [], severity } = secondaryOptions;
+    const { ignore = [] } = secondaryOptions;
 
     root.walkDecls(/grid-template-columns|grid-auto-columns/, (decl) => {
       /* Skip the declaration if any ancestor selector should be ignored */
@@ -140,7 +140,6 @@ export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
         node: decl,
         result,
         ruleName: name,
-        severity,
       });
     });
   },

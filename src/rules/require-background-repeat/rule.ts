@@ -5,7 +5,7 @@
  */
 
 import type { Declaration } from 'postcss';
-import type { Rule, Severity } from 'stylelint';
+import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { createRule } from '@package-utils/create-rule';
@@ -39,18 +39,15 @@ export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
       return;
     }
 
-    const { severity } = secondaryOptions;
-    const backgroundRepeatSeverity: Severity | undefined =
-      shouldCheckBackgroundRepeat
-        ? Array.isArray(secondaryOptions['background-repeat'])
-          ? secondaryOptions['background-repeat'][1].severity
-          : severity
-        : 'error';
-    const maskRepeatSeverity: Severity | undefined = shouldCheckMaskRepeat
-      ? Array.isArray(secondaryOptions['mask-repeat'])
-        ? secondaryOptions['mask-repeat'][1].severity
-        : severity
-      : 'error';
+    // Without a severity of its own, an option takes the rule's severity
+    const backgroundRepeatSeverity = Array.isArray(
+      secondaryOptions['background-repeat'],
+    )
+      ? secondaryOptions['background-repeat'][1].severity
+      : undefined;
+    const maskRepeatSeverity = Array.isArray(secondaryOptions['mask-repeat'])
+      ? secondaryOptions['mask-repeat'][1].severity
+      : undefined;
 
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;

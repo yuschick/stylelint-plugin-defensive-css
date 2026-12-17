@@ -114,3 +114,36 @@ testRule({
     },
   ],
 });
+
+/* An option without a severity of its own takes the rule's */
+testRule({
+  config: [true, { severity: 'warning' }],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { background-image: url("image.jpg"); }',
+      description: 'background-repeat takes the rule severity',
+      message: messages.rejectedBackground('.class'),
+      severity: 'warning',
+    },
+  ],
+});
+
+/* An option's own severity overrides the rule's */
+testRule({
+  config: [
+    true,
+    { 'background-repeat': [true, { severity: 'error' }], severity: 'warning' },
+  ],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { background-image: url("image.jpg"); }',
+      description: 'background-repeat takes its own severity',
+      message: messages.rejectedBackground('.class'),
+      severity: 'error',
+    },
+  ],
+});

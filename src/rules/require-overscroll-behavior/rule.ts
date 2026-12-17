@@ -5,7 +5,7 @@
  */
 
 import type { Declaration } from 'postcss';
-import type { Rule, Severity } from 'stylelint';
+import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { createRule } from '@package-utils/create-rule';
@@ -43,13 +43,13 @@ export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
       return;
     }
 
-    const { severity } = secondaryOptions;
-    const xSeverity: Severity | undefined = Array.isArray(secondaryOptions.x)
+    // Without a severity of its own, an option takes the rule's severity
+    const xSeverity = Array.isArray(secondaryOptions.x)
       ? secondaryOptions.x[1].severity
-      : severity;
-    const ySeverity: Severity | undefined = Array.isArray(secondaryOptions.y)
+      : undefined;
+    const ySeverity = Array.isArray(secondaryOptions.y)
       ? secondaryOptions.y[1].severity
-      : severity;
+      : undefined;
 
     root.walkRules((ruleNode) => {
       const state: {

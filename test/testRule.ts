@@ -1,6 +1,6 @@
 import { inspect } from 'node:util';
 
-import type { Config, LinterResult, LintResult } from 'stylelint';
+import type { Config, LinterResult, LintResult, Severity } from 'stylelint';
 import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
@@ -17,6 +17,7 @@ interface ExpectedWarning {
   endLine?: number;
   line?: number;
   message?: string;
+  severity?: Severity;
 }
 
 interface RejectTestCase extends TestCase, ExpectedWarning {
@@ -27,6 +28,7 @@ interface RejectTestCase extends TestCase, ExpectedWarning {
 interface TestSchema {
   accept?: TestCase[];
   config: unknown;
+  defaultSeverity?: Severity;
   fix?: boolean;
   reject?: RejectTestCase[];
   ruleName: string;
@@ -62,6 +64,7 @@ function toExpectedWarning({
   endLine,
   line,
   message,
+  severity,
 }: ExpectedWarning) {
   expect(message, 'Reject cases must have a message').toBeDefined();
 
@@ -71,14 +74,26 @@ function toExpectedWarning({
       endColumn,
       endLine,
       line,
+      severity,
       text: message,
     }).filter(([, value]) => value !== undefined),
   );
 }
 
 export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
-  return ({ accept = [], config, fix = false, reject = [], ruleName }) => {
-    const stylelintConfig: Config = { plugins, rules: { [ruleName]: config } };
+  return ({
+    accept = [],
+    config,
+    defaultSeverity,
+    fix = false,
+    reject = [],
+    ruleName,
+  }) => {
+    const stylelintConfig: Config = {
+      defaultSeverity,
+      plugins,
+      rules: { [ruleName]: config },
+    };
     const title = inspect(config);
 
     describe(ruleName, () => {

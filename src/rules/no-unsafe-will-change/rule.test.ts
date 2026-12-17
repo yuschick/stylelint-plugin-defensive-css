@@ -321,3 +321,19 @@ testRule({
     },
   ],
 });
+
+/* Stylelint applies the severity, so `defaultSeverity` is respected */
+testRule({
+  config: [true],
+  defaultSeverity: 'warning',
+  ruleName: name,
+
+  reject: [
+    {
+      code: 'div { will-change: transform, opacity, perspective; }',
+      description: 'takes the default severity from the config',
+      message: messages.exceedsLimit(3, 2),
+      severity: 'warning',
+    },
+  ],
+});
