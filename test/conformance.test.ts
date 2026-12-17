@@ -90,30 +90,7 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-scrollbar-gutter',
     'require-system-font-fallback',
   ],
-  // Milestone 3 gives each rule its own `meta.url`
-  url: [
-    'no-accidental-hover',
-    'no-fixed-sizes',
-    'no-list-style-none',
-    'no-mixed-vendor-prefixes',
-    'no-unsafe-clamp-font-size',
-    'no-unsafe-will-change',
-    'no-user-select-none',
-    'require-at-layer',
-    'require-background-repeat',
-    'require-custom-property-fallback',
-    'require-dynamic-viewport-height',
-    'require-flex-wrap',
-    'require-focus-visible',
-    'require-forced-colors-focus',
-    'require-grid-minmax',
-    'require-named-grid-lines',
-    'require-overscroll-behavior',
-    'require-prefers-reduced-motion',
-    'require-pure-selectors',
-    'require-scrollbar-gutter',
-    'require-system-font-fallback',
-  ],
+  url: [],
 };
 
 interface RuleContext {

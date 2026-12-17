@@ -13,5 +13,5 @@ export const messages = ruleMessages(name, {
 export const meta: RuleMeta = {
   deprecated: false,
   fixable: true,
-  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css',
+  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-grid-minmax/README.md',
 };
