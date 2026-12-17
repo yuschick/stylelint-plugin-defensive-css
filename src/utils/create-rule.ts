@@ -53,9 +53,10 @@ type CreateRuleOptions<
  * Creates a Stylelint rule that validates its options and carries its name,
  * messages and metadata, so the rule itself holds only its CSS logic.
  *
- * The primary option must be `true`. Secondary options are optional, and any
- * option the rule doesn't list is rejected, except those Stylelint applies to
- * every rule, such as `severity`.
+ * The primary option must be `true`. Secondary options are optional. For a
+ * rule with its own, any option it doesn't list is rejected, except those
+ * Stylelint applies to every rule, such as `severity`. A rule without its own
+ * leaves secondary options unchecked, as Stylelint's built-in rules do.
  */
 export function createRule<
   SecondaryOptions extends object,
@@ -77,15 +78,21 @@ export function createRule<
     secondaryOptions,
   ) => {
     return (root, result) => {
+      // Stylelint reports any secondary options as a misconfiguration when
+      // `possible` is empty, before it skips the ones it applies itself
       const hasValidOptions = stylelint.utils.validateOptions(
         result,
         name,
         { actual: primaryOption, possible: [true] },
-        {
-          actual: secondaryOptions,
-          optional: true,
-          possible: possibleOptions ?? {},
-        },
+        ...(possibleOptions
+          ? [
+              {
+                actual: secondaryOptions,
+                optional: true,
+                possible: possibleOptions,
+              },
+            ]
+          : []),
       );
 
       if (!hasValidOptions) {
