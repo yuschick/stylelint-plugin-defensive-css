@@ -367,7 +367,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 - [x] Replace the custom `fix` option with Stylelint's `disableFix`. **Breaking.**
 - [x] Pass `messageArgs` to `report()` so custom `message` options work.
 - [x] Stop declaring `severity` in rule validation, and remove redundant `severity: 'error'` from presets where possible. Per-axis severities stay.
-- [ ] Give each rule its own `meta.url`, pointing at its `README.md`.
+- [x] Give each rule its own `meta.url`, pointing at its `README.md`.
 - [ ] Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.
 - [ ] Use `result.stylelint.postcss` when creating nodes. It is new in Stylelint 18, so 16 and 17 need a fallback.
 - [ ] Use `utils.checkAgainstRule()` wherever a built-in rule already does the work.
@@ -578,6 +578,7 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
 - [ ] Add a README note pointing v2 users to the migration guide.
+- [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 5 pages land there.
 - [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
 - [ ] Write a launch post covering what the audit found and why accuracy was the priority, using the baseline comparison as its data.
 

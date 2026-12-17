@@ -15,5 +15,5 @@ export const messages = ruleMessages(name, {
 export const meta: RuleMeta = {
   deprecated: false,
   fixable: false,
-  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css',
+  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-unsafe-clamp-font-size/README.md',
 };
