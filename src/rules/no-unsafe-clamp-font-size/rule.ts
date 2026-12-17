@@ -7,50 +7,29 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import { checkForCustomProperty } from '@package-utils/css';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { parseClampArguments } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   maxRatio?: number;
   reportUnresolvable?: boolean | [boolean, SeverityProps];
 }
 
-export const noUnsafeClampFontSize: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          maxRatio: [
-            (value: unknown) => typeof value === 'number' && value > 0,
-          ],
-          reportUnresolvable: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  maxRatio: [(value: unknown) => typeof value === 'number' && value > 0],
+  reportUnresolvable: [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity = 'error', maxRatio = 2.5 } = secondaryOptions;
 
     const reportUnresolvableOption =
@@ -160,9 +139,9 @@ export const noUnsafeClampFontSize: Rule = (
         });
       }
     });
-  };
-};
-
-noUnsafeClampFontSize.ruleName = name;
-noUnsafeClampFontSize.messages = messages;
-noUnsafeClampFontSize.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

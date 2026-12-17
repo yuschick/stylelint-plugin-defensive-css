@@ -7,53 +7,34 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import { checkForCustomProperty, globalKeywords } from '@package-utils/css';
 import { matchesIgnorePattern } from '@package-utils/ignore';
 import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { cssSystemFonts, webSafeFonts } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (string | RegExp)[];
   strict?: boolean;
 }
 
-export const requireSystemFontFallback: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          strict: [true, false],
-          ...severityOption,
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [
+    (value: unknown) => {
+      return typeof value === 'string' || value instanceof RegExp;
+    },
+  ],
+  strict: [true, false],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { ignore = [], strict, severity } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/, (decl) => {
@@ -119,9 +100,9 @@ export const requireSystemFontFallback: Rule = (
         });
       }
     });
-  };
-};
-
-requireSystemFontFallback.ruleName = name;
-requireSystemFontFallback.messages = messages;
-requireSystemFontFallback.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

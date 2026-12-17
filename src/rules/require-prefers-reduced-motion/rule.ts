@@ -8,8 +8,8 @@ import type { PropertiesHyphen } from 'csstype';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import {
@@ -21,31 +21,10 @@ import {
   isInsidePrefersReducedMotionReduce,
 } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requirePrefersReducedMotion: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     root.walkDecls((decl) => {
@@ -137,9 +116,8 @@ export const requirePrefersReducedMotion: Rule = (
         severity,
       });
     });
-  };
-};
-
-requirePrefersReducedMotion.ruleName = name;
-requirePrefersReducedMotion.messages = messages;
-requirePrefersReducedMotion.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

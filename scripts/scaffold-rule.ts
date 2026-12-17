@@ -75,9 +75,12 @@ function getRuleTemplate({ isFixable, names }: TemplateOptions): string {
   return `import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 // TODO: return true when the value breaks the rule
 function isRejected(_value: string): boolean {
@@ -93,17 +96,8 @@ function isRejected(_value: string): boolean {
  * Allows:
  * - TODO: valid code that looks similar and is deliberately not reported
  */
-export const ${names.camelName}: Rule = (primaryOption) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(result, name, {
-      actual: primaryOption,
-      possible: [true],
-    });
-
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const ${names.camelName}: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     root.walkDecls((decl) => {
       if (!isRejected(decl.value)) {
         return;
@@ -118,12 +112,11 @@ export const ${names.camelName}: Rule = (primaryOption) => {
         word: decl.prop,
       });
     });
-  };
-};
-
-${names.camelName}.ruleName = name;
-${names.camelName}.messages = messages;
-${names.camelName}.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});
 `;
 }
 

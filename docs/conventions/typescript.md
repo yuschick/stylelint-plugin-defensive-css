@@ -53,7 +53,7 @@ export function hasMatchingAncestor({
 
 /* ✅ Correct: our function mirrors a Stylelint shape, with a described suppression */
 // eslint-disable-next-line no-restricted-syntax -- TS-03: mirrors Stylelint's (primary, secondary) rule signature
-function createRule(primary: unknown, secondary: SecondaryOptions) {}
+function wrapRule(primary: unknown, secondary: SecondaryOptions) {}
 
 /* ❌ Incorrect: positional parameters on our own helper */
 export function hasMatchingAncestor(
@@ -118,7 +118,7 @@ export enum OverflowAxis {
 ### TS-08 · Invalid Option Combinations as Compile-Time Errors
 
 - Mutually exclusive or interdependent internal types **MUST** be modeled with discriminated unions, using `never` to forbid conflicting members.
-- Options arriving from a user's config are unknown at compile time, so they **MUST** also be checked with `validateOptions`.
+- Options arriving from a user's config are unknown at compile time, so they **MUST** also be checked at runtime, by listing what each accepts in `createRule()`'s `possibleOptions`.
 
 ```ts
 /* ✅ Correct: a check is either by axis or across both */

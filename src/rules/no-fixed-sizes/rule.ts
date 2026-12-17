@@ -7,8 +7,9 @@ import type * as CSS from 'csstype';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import type { AtRules, Properties } from './categories';
@@ -21,84 +22,56 @@ import {
 import { messages, meta, name } from './meta';
 import { isValidAtRule, isValidValue } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ['at-rules']?: AtRules;
   properties?: Properties;
 }
 
-export const noFixedSizes: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          'at-rules': [
-            (value: unknown) => {
-              if (
-                typeof value !== 'object' ||
-                value === null ||
-                Array.isArray(value)
-              ) {
-                return false;
-              }
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  'at-rules': [
+    (value: unknown) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return false;
+      }
 
-              const props = value as Record<string, unknown>;
-              const completeAtRules = [
-                ...Object.keys(defaultAtRules),
-                ...nonDimensionalAtRules,
-              ];
+      const props = value as Record<string, unknown>;
+      const completeAtRules = [
+        ...Object.keys(defaultAtRules),
+        ...nonDimensionalAtRules,
+      ];
 
-              return Object.entries(props).every(([key, val]) => {
-                if (!completeAtRules.includes(key)) {
-                  return false;
-                }
+      return Object.entries(props).every(([key, val]) => {
+        if (!completeAtRules.includes(key)) {
+          return false;
+        }
 
-                return validateBasicOption(val);
-              });
-            },
-          ],
-          properties: [
-            (value: unknown) => {
-              if (
-                typeof value !== 'object' ||
-                value === null ||
-                Array.isArray(value)
-              ) {
-                return false;
-              }
+        return validateBasicOption(val);
+      });
+    },
+  ],
+  properties: [
+    (value: unknown) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return false;
+      }
 
-              const props = value as Record<string, unknown>;
+      const props = value as Record<string, unknown>;
 
-              return Object.entries(props).every(([key, val]) => {
-                if (!(key in strictOptions)) {
-                  return false;
-                }
+      return Object.entries(props).every(([key, val]) => {
+        if (!(key in strictOptions)) {
+          return false;
+        }
 
-                return validateBasicOption(val);
-              });
-            },
-          ],
-        },
-      },
-    );
+        return validateBasicOption(val);
+      });
+    },
+  ],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const noFixedSizes: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     const completeAtRulesOptions: AtRules = {
@@ -197,9 +170,9 @@ export const noFixedSizes: Rule = (
         });
       }
     });
-  };
-};
-
-noFixedSizes.ruleName = name;
-noFixedSizes.messages = messages;
-noFixedSizes.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

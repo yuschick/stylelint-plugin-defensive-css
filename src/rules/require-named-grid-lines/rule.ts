@@ -7,8 +7,9 @@
 import type { Rule, Severity } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
@@ -18,40 +19,20 @@ import {
   shouldSkipRowsValidation,
 } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   columns?: boolean | [boolean, SeverityProps];
   rows?: boolean | [boolean, SeverityProps];
 }
 
-export const requireNamedGridLines: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          columns: [(value: unknown) => validateBasicOption(value)],
-          rows: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  columns: [(value: unknown) => validateBasicOption(value)],
+  rows: [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     // Default both to true
     const shouldValidateColumns = secondaryOptions.columns !== false;
     const shouldValidateRows = secondaryOptions.rows !== false;
@@ -144,9 +125,9 @@ export const requireNamedGridLines: Rule = (
         }
       }
     });
-  };
-};
-
-requireNamedGridLines.ruleName = name;
-requireNamedGridLines.messages = messages;
-requireNamedGridLines.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

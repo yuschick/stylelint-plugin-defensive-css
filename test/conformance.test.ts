@@ -20,9 +20,11 @@ const PACKAGE_NAME = 'stylelint-plugin-defensive-css';
 const DOCS_BASE_URL = `https://github.com/yuschick/${PACKAGE_NAME}/blob/main/src/rules`;
 const REQUIRED_FILES = ['index.ts', 'meta.ts', 'rule.test.ts', 'rule.ts'];
 
-type CheckName = 'docs' | 'fixable' | 'messageArgs' | 'scope' | 'url';
+type CheckName =
+  'createRule' | 'docs' | 'fixable' | 'messageArgs' | 'scope' | 'url';
 
 const CHECK_NAMES: CheckName[] = [
+  'createRule',
   'docs',
   'fixable',
   'messageArgs',
@@ -36,6 +38,7 @@ const CHECK_NAMES: CheckName[] = [
  * when an exempted rule starts passing, so it must then be removed.
  */
 const EXEMPTIONS: Record<CheckName, string[]> = {
+  createRule: [],
   // Milestone 5 writes every rule's README.md
   docs: [
     'no-accidental-hover',
@@ -259,6 +262,13 @@ function getMessageProblems({
 }
 
 const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {
+  createRule: ({ folder }) =>
+    /\bcreateRule[<(]/.test(
+      readFileSync(join(RULES_DIR, folder, 'rule.ts'), 'utf8'),
+    )
+      ? []
+      : ['rule.ts must make the rule with createRule()'],
+
   docs: ({ folder }) =>
     existsSync(join(RULES_DIR, folder, 'README.md'))
       ? []

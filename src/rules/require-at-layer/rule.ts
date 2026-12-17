@@ -7,44 +7,25 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { findRootLevelLayer } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   supportedLayerNames?: string[];
 }
 
-export const requireAtLayer: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          supportedLayerNames: [(value: unknown) => typeof value === 'string'],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  supportedLayerNames: [(value: unknown) => typeof value === 'string'],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireAtLayer: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity, supportedLayerNames = [] } = secondaryOptions;
 
     root.walkRules((ruleNode) => {
@@ -83,9 +64,9 @@ export const requireAtLayer: Rule = (
         });
       }
     });
-  };
-};
-
-requireAtLayer.ruleName = name;
-requireAtLayer.messages = messages;
-requireAtLayer.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

@@ -1,0 +1,166 @@
+import type { RuleOptionsPossible, Warning } from 'stylelint';
+import stylelint from 'stylelint';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import type { PossibleOptions } from './create-rule';
+import { createRule } from './create-rule';
+import type { SeverityProps } from './types';
+
+const RULE_NAME = 'defensive-css/test-rule';
+const META = { url: 'https://example.com' };
+
+interface SecondaryOptions {
+  maxCount?: number;
+}
+
+const messages = stylelint.utils.ruleMessages(RULE_NAME, {
+  rejected: (prop: string) => `Unexpected "${prop}"`,
+});
+
+const testRule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { maxCount = 1 } = secondaryOptions;
+
+    root.walkDecls((decl, index) => {
+      if (index < maxCount) {
+        return;
+      }
+
+      stylelint.utils.report({
+        message: messages.rejected,
+        messageArgs: [decl.prop],
+        node: decl,
+        result,
+        ruleName: RULE_NAME,
+      });
+    });
+  },
+  messages,
+  meta: META,
+  name: RULE_NAME,
+  possibleOptions: {
+    maxCount: [(value: unknown) => typeof value === 'number'],
+  },
+});
+
+const optionlessRule = createRule<SeverityProps>({
+  lint: () => undefined,
+  messages,
+  meta: META,
+  name: 'defensive-css/optionless-rule',
+});
+
+async function lintWith(options: unknown): Promise<{
+  invalidOptions: string[];
+  warnings: Warning[];
+}> {
+  const output = await stylelint.lint({
+    code: 'a { color: red; margin: 0; }',
+    config: {
+      plugins: [stylelint.createPlugin(RULE_NAME, testRule)],
+      rules: { [RULE_NAME]: options },
+    },
+  });
+  const [result] = output.results;
+
+  if (!result) {
+    throw new TypeError('Stylelint returned no results');
+  }
+
+  return {
+    invalidOptions: result.invalidOptionWarnings.map(({ text }) => text),
+    warnings: result.warnings,
+  };
+}
+
+describe('createRule', () => {
+  it('carries the rule name, messages and metadata', () => {
+    expect(testRule.ruleName).toBe(RULE_NAME);
+    expect(testRule.messages).toBe(messages);
+    expect(testRule.meta).toBe(META);
+  });
+
+  it('lints with the secondary options', async () => {
+    expect((await lintWith(true)).warnings).toHaveLength(1);
+    expect((await lintWith([true, { maxCount: 2 }])).warnings).toEqual([]);
+  });
+
+  it.each([false, 'always', [true, { maxCount: 'two' }]])(
+    'rejects %j without linting',
+    async (options) => {
+      const { invalidOptions, warnings } = await lintWith(options);
+
+      expect(invalidOptions).toHaveLength(1);
+      expect(warnings).toEqual([]);
+    },
+  );
+
+  it('rejects a secondary option the rule does not list', async () => {
+    const { invalidOptions } = await lintWith([true, { maxCuont: 2 }]);
+
+    expect(invalidOptions).toEqual([
+      `Invalid option name "maxCuont" for rule "${RULE_NAME}"`,
+    ]);
+  });
+
+  it('rejects any secondary option for a rule without its own', async () => {
+    const output = await stylelint.lint({
+      code: 'a {}',
+      config: {
+        plugins: [
+          stylelint.createPlugin(optionlessRule.ruleName, optionlessRule),
+        ],
+        rules: { [optionlessRule.ruleName]: [true, { maxCount: 2 }] },
+      },
+    });
+
+    expect(output.results[0]?.invalidOptionWarnings).toHaveLength(1);
+  });
+
+  it('leaves the options Stylelint applies to every rule to Stylelint', async () => {
+    const { invalidOptions, warnings } = await lintWith([
+      true,
+      {
+        disableFix: true,
+        message: 'Custom %s',
+        severity: 'warning',
+        url: 'https://example.com/docs',
+      },
+    ]);
+
+    expect(invalidOptions).toEqual([]);
+    // Stylelint 16.7 doesn't append the rule name to a custom message, and
+    // later versions do
+    expect(warnings.map(({ severity }) => severity)).toEqual(['warning']);
+    expect(warnings[0]?.text).toMatch(/^Custom margin\b/);
+  });
+});
+
+describe('PossibleOptions', () => {
+  it('requires every option except those Stylelint applies', () => {
+    expectTypeOf<
+      PossibleOptions<{ ignore?: string; severity?: 'error' }>
+    >().toEqualTypeOf<{
+      ignore: RuleOptionsPossible[];
+    }>();
+  });
+
+  it('requires possibleOptions only for a rule with its own options', () => {
+    // @ts-expect-error -- a rule with its own options must list them
+    createRule<SecondaryOptions>({
+      lint: () => undefined,
+      messages,
+      meta: META,
+      name: RULE_NAME,
+    });
+
+    createRule<SeverityProps>({
+      lint: () => undefined,
+      messages,
+      meta: META,
+      name: RULE_NAME,
+      // @ts-expect-error -- a rule without its own options lists none
+      possibleOptions: { severity: ['error'] },
+    });
+  });
+});

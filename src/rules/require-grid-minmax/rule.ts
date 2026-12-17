@@ -7,14 +7,16 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import { matchesIgnorePattern } from '@package-utils/ignore';
 import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { FixProps, SeverityProps } from '@package-utils/types';
-import { fixOption, severityOption } from '@package-utils/types';
+import { fixOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps, FixProps {
   ignore?: (string | RegExp)[];
@@ -85,37 +87,17 @@ function replaceUnprotectedFr(value: string): string {
     .join('');
 }
 
-export const requireGridMinmax: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          ...severityOption,
-          ...fixOption,
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [
+    (value: unknown) => {
+      return typeof value === 'string' || value instanceof RegExp;
+    },
+  ],
+  ...fixOption,
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { ignore = [], severity } = secondaryOptions;
 
     root.walkDecls(/grid-template-columns|grid-auto-columns/, (decl) => {
@@ -161,9 +143,9 @@ export const requireGridMinmax: Rule = (
         severity,
       });
     });
-  };
-};
-
-requireGridMinmax.ruleName = name;
-requireGridMinmax.messages = messages;
-requireGridMinmax.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});
