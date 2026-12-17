@@ -118,7 +118,9 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
 
       if (!isValid) {
         report({
-          message: messages[resolvedSeverity](atRuleName),
+          message:
+            resolvedSeverity === 'warning' ? messages.warning : messages.error,
+          messageArgs: [atRuleName],
           node: atRule,
           result,
           ruleName: name,
@@ -161,7 +163,9 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
 
       if (!isValid) {
         report({
-          message: messages[resolvedSeverity](prop),
+          message:
+            resolvedSeverity === 'warning' ? messages.warning : messages.error,
+          messageArgs: [prop],
           node: decl,
           result,
           ruleName: name,

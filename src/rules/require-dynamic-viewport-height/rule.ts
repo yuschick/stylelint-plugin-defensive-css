@@ -79,7 +79,8 @@ export const requireDynamicViewportHeight: Rule = createRule<SecondaryOptions>({
               .replace(/\b100vh\b/gi, '100dvh')
               .replace(/\b100vb\b/gi, '100dvb');
           },
-          message: messages[resolvedSeverity](prop),
+          message: messages.rejected,
+          messageArgs: [prop],
           node: decl,
           result,
           ruleName: name,

@@ -24,22 +24,22 @@ testRule({
     {
       code: 'div { color: red; }',
       description: 'not wrapped in a @layer rule',
-      message: messages.notWrapped(['ds.components']),
+      message: messages.notWrapped('ds.components'),
     },
     {
       code: '@layer components { div { color: red; } }',
       description: 'wrapped in unsupported layer name',
-      message: messages.unsupportedName('components', ['ds.components']),
+      message: messages.unsupportedName('components', 'ds.components'),
     },
     {
       code: '@media (min-width: 768px) { div { color: red; } }',
       description: 'wrapped in @media but not @layer',
-      message: messages.notWrapped(['ds.components']),
+      message: messages.notWrapped('ds.components'),
     },
     {
       code: 'div { color: red; background: white; @layer { font-size: 16px; } }',
       description: 'non-root level layer',
-      message: messages.notWrapped(['ds.components']),
+      message: messages.notWrapped('ds.components'),
     },
   ],
 });
@@ -64,12 +64,12 @@ testRule({
     {
       code: 'div { color: red; }',
       description: 'not wrapped in any @layer rule',
-      message: messages.notWrapped([]),
+      message: messages.notWrapped(''),
     },
     {
       code: '@media (min-width: 768px) { div { color: red; } }',
       description: 'wrapped in @media but not @layer',
-      message: messages.notWrapped([]),
+      message: messages.notWrapped(''),
     },
   ],
 });
@@ -94,10 +94,7 @@ testRule({
     {
       code: '@layer theme { div { color: red; } }',
       description: 'wrapped in unsupported layer name',
-      message: messages.unsupportedName('theme', [
-        'ds.components',
-        'ds.utilities',
-      ]),
+      message: messages.unsupportedName('theme', 'ds.components, ds.utilities'),
     },
   ],
 });

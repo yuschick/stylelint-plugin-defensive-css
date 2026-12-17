@@ -47,6 +47,7 @@ Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.
 - Replace the scaffold's scope comment on the exported rule with the summary, **Reports:** and **Allows:** agreed in step 1 (`RULE-01`).
 - Decide in functions that take values, and keep walking and reporting in `rule.ts` (`RULE-02`).
 - Keep the scaffold's `report()` shape: pass `message: messages.<key>` and its arguments as `messageArgs`.
+- Leave severity, custom messages and fixes to Stylelint, and check how its built-in rules solve a problem before writing handling of our own (`RULE-05`).
 - Prefer a parser to regular expressions on raw values, and use the helpers in `src/utils/` before writing new ones.
 - Change nodes only inside the `fix` callback.
 - Logic used only by this rule goes in the rule's `utils.ts` (`FS-04`).

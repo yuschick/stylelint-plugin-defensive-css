@@ -99,7 +99,8 @@ export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
         !indicators.hasVisibleBorder
       ) {
         report({
-          message: messages.rejected(ruleNode.selector),
+          message: messages.rejected,
+          messageArgs: [ruleNode.selector],
           node: ruleNode,
           result,
           ruleName: name,

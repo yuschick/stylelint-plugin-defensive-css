@@ -38,7 +38,8 @@ export const requireAtLayer: Rule = createRule<SecondaryOptions>({
 
       if (!rootLayer) {
         report({
-          message: messages.notWrapped(supportedLayerNames),
+          message: messages.notWrapped,
+          messageArgs: [supportedLayerNames.join(', ')],
           node: ruleNode,
           result,
           ruleName: name,
@@ -53,10 +54,8 @@ export const requireAtLayer: Rule = createRule<SecondaryOptions>({
         !supportedLayerNames.includes(rootLayer.name)
       ) {
         report({
-          message: messages.unsupportedName(
-            rootLayer.name,
-            supportedLayerNames,
-          ),
+          message: messages.unsupportedName,
+          messageArgs: [rootLayer.name, supportedLayerNames.join(', ')],
           node: ruleNode,
           result,
           ruleName: name,

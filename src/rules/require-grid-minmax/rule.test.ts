@@ -125,97 +125,97 @@ testRule({
     {
       code: '.class { display: grid; grid-template-columns: 1fr 250px; }',
       description: 'grid-template-columns with a single raw 1fr is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: 1fr; }',
       description: 'grid-template-columns with only a raw 1fr is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: 1fr 1fr 1fr; }',
       description:
         'grid-template-columns with multiple raw 1fr values is rejected once',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: 250px 1fr 2fr; }',
       description:
         'grid-template-columns mixing fixed, raw 1fr, and other fr units is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(3, 1fr); }',
       description:
         'grid-template-columns with a raw 1fr inside repeat() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: minmax(0, 1fr) 1fr; }',
       description:
         'grid-template-columns with a raw 1fr alongside a protected minmax() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: fit-content(1fr) 1fr; }',
       description:
         'grid-template-columns with a raw 1fr alongside a protected fit-content() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(auto-fit, 1fr); }',
       description:
         'grid-template-columns with a raw 1fr inside an auto-fit repeat() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(auto-fill, 1fr); }',
       description:
         'grid-template-columns with a raw 1fr inside an auto-fill repeat() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(2,1fr); }',
       description:
         'grid-template-columns with a raw 1fr inside repeat() with no spacing is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(2, minmax(0, 1fr)) 1fr; }',
       description:
         'grid-template-columns with a raw 1fr after a protected repeat() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) 1fr; }',
       description:
         'grid-template-columns with a raw 1fr among multiple protected minmax() values is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-auto-columns: 1fr; }',
       description: 'grid-auto-columns with a raw 1fr is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-auto-columns: 1fr 1fr; }',
       description:
         'grid-auto-columns with multiple raw 1fr values is rejected once',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-auto-columns: minmax(0, 1fr) 1fr; }',
       description:
         'grid-auto-columns with a raw 1fr alongside a protected minmax() is rejected',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: 1fr; grid-auto-columns: 1fr; }',
       description:
         'both grid-template-columns and grid-auto-columns are reported independently',
       warnings: [
-        { message: messages.rejected() },
-        { message: messages.rejected() },
+        { message: messages.rejected },
+        { message: messages.rejected },
       ],
     },
   ],
@@ -240,54 +240,54 @@ testRule({
         '.class { grid-template-columns: minmax(min(100%, var(--x)), 1fr) minmax(0, 1fr); }',
       description:
         'fix only the raw 1fr next to a minmax() with a nested function argument',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: 1fr 250px; }',
       fixed: '.class { grid-template-columns: minmax(0, 1fr) 250px; }',
       description: 'fix a single raw 1fr to minmax(0, 1fr)',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: 1fr 1fr 1fr; }',
       fixed:
         '.class { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }',
       description: 'fix every raw 1fr to minmax(0, 1fr)',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(3, 1fr); }',
       fixed: '.class { grid-template-columns: repeat(3, minmax(0, 1fr)); }',
       description: 'fix a raw 1fr inside repeat()',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: minmax(0, 1fr) 1fr; }',
       fixed: '.class { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }',
       description:
         'fix only the raw 1fr and leave the protected minmax() untouched',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(auto-fit, 1fr); }',
       fixed:
         '.class { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }',
       description: 'fix a raw 1fr inside an auto-fit repeat()',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(auto-fill, 1fr); }',
       fixed:
         '.class { grid-template-columns: repeat(auto-fill, minmax(0, 1fr)); }',
       description: 'fix a raw 1fr inside an auto-fill repeat()',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: repeat(2, minmax(0, 1fr)) 1fr; }',
       fixed:
         '.class { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1fr); }',
       description: 'fix only the raw 1fr after a protected repeat()',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) 1fr; }',
@@ -295,13 +295,13 @@ testRule({
         '.class { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) minmax(0, 1fr); }',
       description:
         'fix only the raw 1fr among multiple protected minmax() values',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { grid-auto-columns: 1fr; }',
       fixed: '.class { grid-auto-columns: minmax(0, 1fr); }',
       description: 'fix a raw 1fr on grid-auto-columns',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
   ],
 });
@@ -339,19 +339,19 @@ testRule({
     {
       code: '.other { grid-template-columns: 1fr 250px; }',
       description: 'non-ignored selector is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.layout-grid { grid-template-columns: 1fr; }',
       description:
         'selector not matching the anchored regex pattern is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.wrapper { .child { grid-template-columns: minmax(0, 1fr) 1fr; } }',
       description:
         'raw 1fr is still flagged when no ancestor selector matches the ignore pattern',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
   ],
 });

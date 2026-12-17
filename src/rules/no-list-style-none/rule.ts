@@ -64,7 +64,8 @@ export const noListStyleNone: Rule = createRule<SeverityProps & FixProps>({
 
         report({
           fix,
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: decl,
           result,
           ruleName: name,

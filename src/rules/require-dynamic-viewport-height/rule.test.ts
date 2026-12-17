@@ -96,71 +96,71 @@ testRule({
     {
       code: '.class { height: 100vh; }',
       description: 'height with 100vh',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { block-size: 100vb; }',
       description: 'block-size with 100vb',
-      message: messages.warning('block-size'),
+      message: messages.rejected('block-size'),
     },
     {
       code: '.class { max-height: 100vh; }',
       description: 'max-height with 100vh',
-      message: messages.warning('max-height'),
+      message: messages.rejected('max-height'),
     },
     {
       code: '.class { max-block-size: 100vb; }',
       description: 'max-block-size with 100vb',
-      message: messages.warning('max-block-size'),
+      message: messages.rejected('max-block-size'),
     },
     {
       code: '.class { height: 100VH; }',
       description: 'height with 100VH (uppercase)',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { height: calc(100vh - 20px); }',
       description: 'calc with 100vh',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { block-size: clamp(100vb, 50vb, 100vb); }',
       description: 'clamp with 100vb',
-      message: messages.warning('block-size'),
+      message: messages.rejected('block-size'),
     },
     {
       code: '.hero { height: 100dvh; height: 100vh; }',
       description:
         '100vh declared after 100dvh overrides it and is not a fallback',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.hero { height: 100vh; min-height: 100dvh; }',
       description:
         'a dynamic unit on a different property is not a fallback pair',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.hero { height: 100vh; } @supports (height: 100dvh) { .other { height: 100dvh; } }',
       description:
         '@supports block for a different selector is not a fallback pair',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.hero { height: 100vh; } @supports (display: grid) { .hero { height: 100dvh; } }',
       description:
         '@supports block unrelated to dynamic viewport units is not a fallback pair',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { height: 100vh; block-size: 100vb; }',
       description: 'multiple properties with static viewport units',
       warnings: [
         {
-          message: messages.warning('height'),
+          message: messages.rejected('height'),
         },
         {
-          message: messages.warning('block-size'),
+          message: messages.rejected('block-size'),
         },
       ],
     },
@@ -192,31 +192,31 @@ testRule({
       code: '.class { height: 100vh; }',
       fixed: '.class { height: 100dvh; }',
       description: 'fix 100vh to 100dvh',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { block-size: 100vb; }',
       fixed: '.class { block-size: 100dvb; }',
       description: 'fix 100vb to 100dvb',
-      message: messages.warning('block-size'),
+      message: messages.rejected('block-size'),
     },
     {
       code: '.class { height: 100VH; }',
       fixed: '.class { height: 100dvh; }',
       description: 'fix uppercase 100VH to 100dvh',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { height: calc(100vh - 20px); }',
       fixed: '.class { height: calc(100dvh - 20px); }',
       description: 'fix 100vh inside calc',
-      message: messages.warning('height'),
+      message: messages.rejected('height'),
     },
     {
       code: '.class { block-size: clamp(100vb, 50vb, 100vb); }',
       fixed: '.class { block-size: clamp(100dvb, 50vb, 100dvb); }',
       description: 'fix multiple 100vb inside clamp',
-      message: messages.warning('block-size'),
+      message: messages.rejected('block-size'),
     },
     {
       code: '.class { height: 100vh; block-size: 100vb; }',
@@ -224,10 +224,10 @@ testRule({
       description: 'fix multiple properties',
       warnings: [
         {
-          message: messages.warning('height'),
+          message: messages.rejected('height'),
         },
         {
-          message: messages.warning('block-size'),
+          message: messages.rejected('block-size'),
         },
       ],
     },
@@ -258,7 +258,7 @@ testRule({
     {
       code: '.class { block-size: 100vh; }',
       description: 'block-size with 100vh warning',
-      message: messages.warning('block-size'),
+      message: messages.rejected('block-size'),
     },
   ],
 });
@@ -277,13 +277,13 @@ testRule({
       code: '.class { min-height: 100vh; }',
       fixed: '.class { min-height: 100dvh; }',
       description: 'min-height is validated when enabled',
-      message: messages.warning('min-height'),
+      message: messages.rejected('min-height'),
     },
     {
       code: '.class { min-block-size: 100vb; }',
       fixed: '.class { min-block-size: 100dvb; }',
       description: 'min-block-size is validated when enabled',
-      message: messages.warning('min-block-size'),
+      message: messages.rejected('min-block-size'),
     },
   ],
 });

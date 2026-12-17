@@ -1,8 +1,9 @@
 ---
 description: 'How a Stylelint rule in this plugin is written, from its scope to its reports.'
-applyTo: 'src/rules/**'
+applyTo: 'src/{rules,utils}/**'
 paths:
   - 'src/rules/**'
+  - 'src/utils/**'
 ---
 
 # Rule Authoring Rules
@@ -110,6 +111,36 @@ if (decl.value.includes('fr')) {
 }
 ```
 
+### RULE-05 · Stylelint's Behavior Comes First
+
+- Behavior Stylelint provides for every rule **MUST** be left to Stylelint, never rebuilt. This covers `severity`, custom `message`, `url`, `disableFix`, `reportDisables`, building the message from `messageArgs`, and applying fixes through the `fix` callback.
+- Before adding handling of our own, the change **MUST** follow what Stylelint's built-in rules and widely used plugins do, checked in their source. For example, a rule without secondary options validates only its primary option, as theirs do.
+- Handling of our own is added only where Stylelint has no equivalent, and the pull request **MUST** say why.
+- Use Stylelint's utilities, such as `utils.checkAgainstRule()` and `validateOptions()`, wherever one already does the work.
+
+```ts
+/* ✅ Correct: Stylelint builds the message and applies the severity */
+report({
+  message: messages.rejected,
+  messageArgs: [decl.prop],
+  node: decl,
+  result,
+  ruleName: name,
+});
+
+/* ❌ Incorrect: the message is built here, so a custom `message` can't use
+   `%s`, and `severity` is validated and passed again by hand */
+const possibleOptions = { severity: ['error', 'warning'] };
+
+report({
+  message: messages.rejected(decl.prop),
+  node: decl,
+  result,
+  ruleName: name,
+  severity: secondaryOptions.severity,
+});
+```
+
 ---
 
 ## Pre-Submission Checklist
@@ -118,3 +149,4 @@ if (decl.value.includes('fr')) {
 - [ ] Decisions live in functions that take values, never `result` or `report()` (RULE-02)
 - [ ] Every problem is reported in one run, once, on its own node (RULE-03)
 - [ ] Unknown values, conditions and selectors are never reported, and a test proves it (RULE-04)
+- [ ] Nothing Stylelint already provides is rebuilt, and handling of our own says why Stylelint has no equivalent (RULE-05)

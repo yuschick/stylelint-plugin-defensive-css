@@ -56,7 +56,8 @@ export const requireCustomPropertyFallback: Rule = createRule<SecondaryOptions>(
 
         violatingProperties.forEach((property) => {
           report({
-            message: messages.rejected(property),
+            message: messages.rejected,
+            messageArgs: [property],
             node: decl,
             result,
             ruleName: name,

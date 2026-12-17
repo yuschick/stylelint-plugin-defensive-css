@@ -243,28 +243,28 @@ testRule({
     {
       code: 'div { scroll-behavior: smooth; }',
       description: 'scroll behavior smooth without prefers-reduced-motion',
-      message: messages.scrollBehavior(),
+      message: messages.scrollBehavior,
     },
     {
       code: 'div { background-attachment: fixed; }',
       description: 'background attachment fixed without prefers-reduced-motion',
-      message: messages.backgroundAttachment(),
+      message: messages.backgroundAttachment,
     },
     {
       code: 'div { background: url(fixed.jpg) fixed, linear-gradient(#000, #fff); }',
       description:
         'multiple background shorthand values with fixed attachment without prefers-reduced-motion',
-      message: messages.backgroundAttachment(),
+      message: messages.backgroundAttachment,
     },
     {
       code: '@view-transition { navigation: auto; }',
       description: 'view-transition without prefers-reduced-motion',
-      message: messages.viewTransition(),
+      message: messages.viewTransition,
     },
     {
       code: 'body { view-transition-name: slide; }',
       description: 'view-transition-name without prefers-reduced-motion',
-      message: messages.viewTransition(),
+      message: messages.viewTransition,
     },
     {
       code: '.box { transition: transform 0.3s; }',
@@ -274,12 +274,12 @@ testRule({
     {
       code: '.box { animation: slide 1s ease; }',
       description: 'animation without prefers-reduced-motion',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: '.box { animation-duration: 0.5s; }',
       description: 'animation-duration without prefers-reduced-motion',
-      message: messages.animationDuration(),
+      message: messages.animationDuration,
     },
     {
       code: `
@@ -293,7 +293,7 @@ testRule({
     {
       code: '.box { animation: slide 1s, fade 0.5s; }',
       description: 'multiple animations without prefers-reduced-motion',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: `
@@ -324,7 +324,7 @@ testRule({
       `,
       description:
         'animation with duration inside prefers-reduced-motion: reduce (anti-pattern)',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: `
@@ -334,7 +334,7 @@ testRule({
       `,
       description:
         'animation-duration inside prefers-reduced-motion: reduce (anti-pattern)',
-      message: messages.animationDuration(),
+      message: messages.animationDuration,
     },
     {
       code: `
@@ -344,7 +344,7 @@ testRule({
     `,
       description:
         'animation inside not (prefers-reduced-motion: no-preference) - equivalent to reduce (anti-pattern)',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: `

@@ -37,7 +37,7 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
       }
 
       const { prop, value } = decl;
-      let message;
+      const problem = { node: decl, result, ruleName: name, severity };
 
       /* Check against @view-transitions */
       if (
@@ -45,13 +45,7 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
         decl.parent.name === 'view-transition'
       ) {
         if (prop === 'navigation' && value !== 'none') {
-          report({
-            message: messages.viewTransition(),
-            node: decl,
-            result,
-            ruleName: name,
-            severity,
-          });
+          report({ ...problem, message: messages.viewTransition });
           return;
         }
       }
@@ -63,26 +57,26 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
       switch (prop) {
         case 'animation': {
           if (value !== 'none' && !isInstantValue(value)) {
-            message = messages.animation();
+            report({ ...problem, message: messages.animation });
           }
           break;
         }
         case 'animation-duration': {
           if (!isInstantValue(value)) {
-            message = messages.animationDuration();
+            report({ ...problem, message: messages.animationDuration });
           }
           break;
         }
         case 'background':
         case 'background-attachment': {
           if (hasMotionBackgroundAttachment(value)) {
-            message = messages.backgroundAttachment();
+            report({ ...problem, message: messages.backgroundAttachment });
           }
           break;
         }
         case 'scroll-behavior': {
           if (value === 'smooth') {
-            message = messages.scrollBehavior();
+            report({ ...problem, message: messages.scrollBehavior });
           }
           break;
         }
@@ -91,30 +85,20 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
             getInvalidTransitionProperties(value);
 
           if (invalidTransitionProperties.length > 0) {
-            message = messages.transition(
-              invalidTransitionProperties.join(', '),
-            );
+            report({
+              ...problem,
+              message: messages.transition,
+              messageArgs: [invalidTransitionProperties.join(', ')],
+            });
           }
           break;
         }
         case 'view-transition-name':
           if (value !== 'none') {
-            message = messages.viewTransition();
+            report({ ...problem, message: messages.viewTransition });
           }
           break;
       }
-
-      if (!message) {
-        return;
-      }
-
-      report({
-        message,
-        node: decl,
-        result,
-        ruleName: name,
-        severity,
-      });
     });
   },
   messages,

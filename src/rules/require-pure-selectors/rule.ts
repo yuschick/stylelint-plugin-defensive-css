@@ -83,7 +83,8 @@ export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
         }
 
         report({
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: ruleNode,
           result,
           ruleName: name,

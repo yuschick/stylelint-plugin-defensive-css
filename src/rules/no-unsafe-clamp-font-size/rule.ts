@@ -83,7 +83,8 @@ export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
       if (!minMatch || !maxMatch) {
         if (shouldReportUnresolvable) {
           report({
-            message: messages.unresolvable(decl.value),
+            message: messages.unresolvable,
+            messageArgs: [decl.value],
             node: decl,
             result,
             ruleName: name,
@@ -108,7 +109,8 @@ export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
       if (minUnit !== maxUnit) {
         if (shouldReportUnresolvable) {
           report({
-            message: messages.unresolvable(decl.value),
+            message: messages.unresolvable,
+            messageArgs: [decl.value],
             node: decl,
             result,
             ruleName: name,
@@ -127,11 +129,12 @@ export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
 
       if (ratio > maxRatio) {
         report({
-          message: messages.exceedsRatio(
+          message: messages.exceedsRatio,
+          messageArgs: [
             `${minValue}${minUnit}`,
             `${maxValue}${maxUnit}`,
             maxRatio,
-          ),
+          ],
           node: decl,
           result,
           ruleName: name,

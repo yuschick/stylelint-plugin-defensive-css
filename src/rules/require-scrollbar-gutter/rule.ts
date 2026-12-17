@@ -93,7 +93,8 @@ export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
         state.overflowNode
       ) {
         report({
-          message: messages.rejected(ruleNode.selector),
+          message: messages.rejected,
+          messageArgs: [ruleNode.selector],
           node: state.overflowNode,
           result,
           ruleName: name,
@@ -111,7 +112,8 @@ export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
         state.overflowNode
       ) {
         report({
-          message: messages.rejected(ruleNode.selector),
+          message: messages.rejected,
+          messageArgs: [ruleNode.selector],
           node: state.overflowNode,
           result,
           ruleName: name,

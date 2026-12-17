@@ -46,7 +46,8 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
 
         if (hasUniversalSelector) {
           report({
-            message: messages.invalidSelector(parent.selector),
+            message: messages.invalidSelector,
+            messageArgs: [parent.selector],
             node: decl,
             result,
             ruleName: name,
@@ -63,7 +64,8 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
       // If the amount of properties exceeds maxProperties, error
       if (properties.length > maxProperties) {
         report({
-          message: messages.exceedsLimit(properties.length, maxProperties),
+          message: messages.exceedsLimit,
+          messageArgs: [properties.length, maxProperties],
           node: decl,
           result,
           ruleName: name,
@@ -84,7 +86,8 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
 
       if (nonCompositeProperties.length > 0) {
         report({
-          message: messages.invalidProperty(nonCompositeProperties.join(', ')),
+          message: messages.invalidProperty,
+          messageArgs: [nonCompositeProperties.join(', ')],
           node: decl,
           result,
           ruleName: name,

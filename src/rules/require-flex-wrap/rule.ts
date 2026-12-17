@@ -67,7 +67,8 @@ export const requireFlexWrap: Rule = createRule<SeverityProps>({
         state.displayNode
       ) {
         report({
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: state.displayNode,
           result,
           ruleName: name,

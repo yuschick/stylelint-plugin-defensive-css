@@ -44,7 +44,8 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
       // Report if :hover is not wrapped in appropriate media query
       if (!isWrappedInHoverMedia) {
         report({
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: ruleNode,
           result,
           ruleName: name,
