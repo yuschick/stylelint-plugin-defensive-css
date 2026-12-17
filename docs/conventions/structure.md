@@ -33,11 +33,11 @@ Rule IDs are permanent: rules may be reordered or retired, but an ID is never re
 ### FS-05 · Where Tests Live
 
 - Each rule's tests **MUST** be in the sibling `rule.test.ts`.
-- Shared utilities **MUST** have a sibling test file named after them, such as `src/utils/traversal.test.ts`.
+- Shared utilities **MUST** have a sibling test file named after them, such as `src/utils/create-rule.test.ts`.
 
 ### FS-06 · Aliased Imports
 
-- An import that climbs more than one folder **MUST** use a path alias from `tsconfig.json` (`@package-configs/*`, `@package-rules/*`, `@package-utils/*`) instead of a `../../` chain. A sibling (`./`) or a single `../` stays relative.
+- An import that climbs more than one folder **MUST** use a path alias from `tsconfig.json` (`@package-configs/*`, `@package-lib/*`, `@package-rules/*`, `@package-utils/*`) instead of a `../../` chain. A sibling (`./`) or a single `../` stays relative.
 
 ```ts
 /* ✅ Correct */

@@ -7,11 +7,11 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { ancestors } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { checkForCustomProperty, globalKeywords } from '@package-utils/css';
 import { matchesIgnorePattern } from '@package-utils/ignore';
-import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -38,11 +38,10 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
     const { ignore = [], strict } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/, (decl) => {
-      const isFontFaceDeclaration = hasMatchingAncestor({
-        node: decl,
-        predicate: (ancestor) =>
+      const isFontFaceDeclaration = ancestors(decl).some(
+        (ancestor) =>
           ancestor.type === 'atrule' && ancestor.name === 'font-face',
-      });
+      );
 
       if (isFontFaceDeclaration) {
         return;

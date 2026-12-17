@@ -13,6 +13,7 @@
     "noUncheckedIndexedAccess": true,
     "paths": {
       "@package-configs/*": ["./src/configs/*"],
+      "@package-lib/*": ["./src/lib/*"],
       "@package-rules/*": ["./src/rules/*"],
       "@package-utils/*": ["./src/utils/*"]
     },

@@ -7,8 +7,8 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { ancestors } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
-import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -23,11 +23,10 @@ export const noListStyleNone: Rule = createRule<SeverityProps>({
 
       const isWrappedInNavSelector =
         isNavSelector(selector) ||
-        hasMatchingAncestor({
-          node: ruleNode,
-          predicate: (ancestor) =>
+        ancestors(ruleNode).some(
+          (ancestor) =>
             ancestor.type === 'rule' && isNavSelector(ancestor.selector),
-        });
+        );
 
       ruleNode.walkDecls(/^list-style(?:-type)?$/, (decl) => {
         if (isWrappedInNavSelector) {
