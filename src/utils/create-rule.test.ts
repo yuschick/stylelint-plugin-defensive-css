@@ -129,9 +129,10 @@ describe('createRule', () => {
     ]);
 
     expect(invalidOptions).toEqual([]);
-    expect(warnings).toMatchObject([
-      { severity: 'warning', text: `Custom margin (${RULE_NAME})` },
-    ]);
+    // Stylelint 16.7 doesn't append the rule name to a custom message, and
+    // later versions do
+    expect(warnings.map(({ severity }) => severity)).toEqual(['warning']);
+    expect(warnings[0]?.text).toMatch(/^Custom margin\b/);
   });
 });
 
