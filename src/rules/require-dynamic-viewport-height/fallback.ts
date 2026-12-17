@@ -1,6 +1,6 @@
 import type { AtRule, ChildNode, Declaration, Rule } from 'postcss';
 
-import { hasMatchingAncestor } from '@package-utils/traversal';
+import { ancestors } from '@package-lib/css-context';
 
 /* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
 export function hasDynamicViewportHeight(value: string): boolean {
@@ -77,11 +77,10 @@ export function isStaticViewportFallback(decl: Declaration): boolean {
   }
 
   if (
-    hasMatchingAncestor({
-      node: decl,
-      predicate: (ancestor) =>
+    ancestors(decl).some(
+      (ancestor) =>
         ancestor.type === 'atrule' && isNegatedDynamicSupportsQuery(ancestor),
-    })
+    )
   ) {
     return true;
   }

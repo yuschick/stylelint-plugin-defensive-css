@@ -7,10 +7,10 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { ancestors } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { matchesIgnorePattern } from '@package-utils/ignore';
-import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -39,17 +39,14 @@ export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
       }
 
       if (
-        hasMatchingAncestor({
-          node: decl,
-          predicate: (ancestor) => {
-            return (
-              ancestor.type === 'rule' &&
-              matchesIgnorePattern({
-                patterns: ignore,
-                value: ancestor.selector,
-              })
-            );
-          },
+        ancestors(decl).some((ancestor) => {
+          return (
+            ancestor.type === 'rule' &&
+            matchesIgnorePattern({
+              patterns: ignore,
+              value: ancestor.selector,
+            })
+          );
         })
       ) {
         return;

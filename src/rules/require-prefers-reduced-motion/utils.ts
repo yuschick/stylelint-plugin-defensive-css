@@ -1,7 +1,7 @@
 import type { PropertiesHyphen } from 'csstype';
 import type { ChildNode } from 'postcss';
 
-import { hasMatchingAncestor } from '@package-utils/traversal';
+import { ancestors } from '@package-lib/css-context';
 
 export const motionAtRules = ['@view-transition'] as const;
 export type MotionAtRule = (typeof motionAtRules)[number];
@@ -75,9 +75,8 @@ export function hasMotionBackgroundAttachment(value: string): boolean {
 }
 
 export function isInsidePrefersReducedMotion(node: ChildNode): boolean {
-  return hasMatchingAncestor({
-    node,
-    predicate: (ancestor) =>
+  return ancestors(node).some(
+    (ancestor) =>
       ancestor.type === 'atrule' &&
       ancestor.name === 'media' &&
       // (prefers-reduced-motion: no-preference) or not (prefers-reduced-motion: reduce)
@@ -85,13 +84,12 @@ export function isInsidePrefersReducedMotion(node: ChildNode): boolean {
         /not\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/.test(
           ancestor.params,
         )),
-  });
+  );
 }
 
 export function isInsidePrefersReducedMotionReduce(node: ChildNode): boolean {
-  return hasMatchingAncestor({
-    node,
-    predicate: (ancestor) =>
+  return ancestors(node).some(
+    (ancestor) =>
       ancestor.type === 'atrule' &&
       ancestor.name === 'media' &&
       // (prefers-reduced-motion: reduce), excluding its negation, or the
@@ -103,7 +101,7 @@ export function isInsidePrefersReducedMotionReduce(node: ChildNode): boolean {
         /not\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/.test(
           ancestor.params,
         )),
-  });
+  );
 }
 
 export function getInvalidTransitionProperties(value: string): string[] {

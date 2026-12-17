@@ -7,8 +7,8 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { ancestors } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
-import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -31,13 +31,12 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
       }
 
       // Check if wrapped in @media (hover: hover) or @media (hover)
-      const isWrappedInHoverMedia = hasMatchingAncestor({
-        node: ruleNode,
-        predicate: (ancestor) =>
+      const isWrappedInHoverMedia = ancestors(ruleNode).some(
+        (ancestor) =>
           ancestor.type === 'atrule' &&
           ancestor.name === 'media' &&
           /hover(:\s*hover)?/.test(ancestor.params),
-      });
+      );
 
       // Report if :hover is not wrapped in appropriate media query
       if (!isWrappedInHoverMedia) {
