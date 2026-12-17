@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Config, Plugin, Rule } from 'stylelint';
+import stylelint from 'stylelint';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
@@ -389,20 +390,38 @@ describe.each(ruleFolders)('%s', (folder) => {
   it.todo('is registered with the nesting test suite from Milestone 3');
 });
 
+async function getPreset(file: string): Promise<Config> {
+  const module: unknown = await import(join(CONFIGS_DIR, file));
+
+  if (!hasDefaultConfig(module)) {
+    throw new TypeError(`${file} has no default export`);
+  }
+
+  return module.default;
+}
+
 describe.each(presetFiles)('preset %s', (file) => {
   it('loads this plugin and references only its existing rules', async () => {
-    const module: unknown = await import(join(CONFIGS_DIR, file));
-
-    if (!hasDefaultConfig(module)) {
-      throw new TypeError(`${file} has no default export`);
-    }
-
-    const { plugins: presetPlugins, rules = {} } = module.default;
+    const { plugins: presetPlugins, rules = {} } = await getPreset(file);
     const ruleNames = ruleFolders.map(toRuleName);
 
     expect(presetPlugins).toEqual([PACKAGE_NAME]);
     expect(
       Object.keys(rules).filter((ruleName) => !ruleNames.includes(ruleName)),
+    ).toEqual([]);
+  });
+
+  it('configures every rule with valid options', async () => {
+    // The source plugins stand in for the package name the preset loads
+    const output = await stylelint.lint({
+      code: 'a { color: red; }',
+      config: { ...(await getPreset(file)), plugins },
+    });
+
+    expect(
+      output.results.flatMap(({ invalidOptionWarnings }) =>
+        invalidOptionWarnings.map(({ text }) => text),
+      ),
     ).toEqual([]);
   });
 });

@@ -43,11 +43,23 @@ const testRule = createRule<SecondaryOptions>({
   },
 });
 
+const OPTIONLESS_RULE_NAME = 'defensive-css/optionless-rule';
+
 const optionlessRule = createRule<SeverityProps>({
-  lint: () => undefined,
+  lint: ({ result, root }) => {
+    root.walkDecls((decl) => {
+      stylelint.utils.report({
+        message: messages.rejected,
+        messageArgs: [decl.prop],
+        node: decl,
+        result,
+        ruleName: OPTIONLESS_RULE_NAME,
+      });
+    });
+  },
   messages,
   meta: META,
-  name: 'defensive-css/optionless-rule',
+  name: OPTIONLESS_RULE_NAME,
 });
 
 async function lintWith(options: unknown): Promise<{
@@ -103,18 +115,26 @@ describe('createRule', () => {
     ]);
   });
 
-  it('rejects any secondary option for a rule without its own', async () => {
+  it('lints a rule without its own options when given Stylelint options', async () => {
     const output = await stylelint.lint({
-      code: 'a {}',
+      code: 'a { color: red; }',
       config: {
-        plugins: [
-          stylelint.createPlugin(optionlessRule.ruleName, optionlessRule),
-        ],
-        rules: { [optionlessRule.ruleName]: [true, { maxCount: 2 }] },
+        plugins: [stylelint.createPlugin(OPTIONLESS_RULE_NAME, optionlessRule)],
+        rules: {
+          [OPTIONLESS_RULE_NAME]: [
+            true,
+            { message: 'Custom %s', severity: 'warning' },
+          ],
+        },
       },
     });
+    const [result] = output.results;
 
-    expect(output.results[0]?.invalidOptionWarnings).toHaveLength(1);
+    expect(result?.invalidOptionWarnings).toEqual([]);
+    expect(result?.warnings.map(({ severity }) => severity)).toEqual([
+      'warning',
+    ]);
+    expect(result?.warnings[0]?.text).toMatch(/^Custom color\b/);
   });
 
   it('leaves the options Stylelint applies to every rule to Stylelint', async () => {
