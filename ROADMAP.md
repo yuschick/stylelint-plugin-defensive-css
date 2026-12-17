@@ -535,7 +535,7 @@ Proposed rules, not yet committed to the final list.
 
 ### v2 to v3 migration
 
-- [ ] Keep a register of every breaking change in `migrations/v3.json`.
+- [ ] Keep a register of every breaking change in `migrations/v3.json`. Started in Milestone 3, and each breaking pull request adds its entry.
 - [ ] Ship a migration skill that reads the register and:
   - updates the Stylelint config and peer version
   - replaces `fix` options with `disableFix`

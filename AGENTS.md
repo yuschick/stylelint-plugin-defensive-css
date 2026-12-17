@@ -119,6 +119,8 @@ Most of these are enforced by ESLint and TypeScript. Fix violations instead of s
 - Pull requests are squash merged, so the title becomes the changelog entry. Titles must follow Conventional Commits, scoped to the rule when one rule changes, such as `fix(require-flex-wrap): handle nested rules`.
 - `feat`, `fix`, `perf`, `revert` and `docs` appear in the changelog. `build`, `chore`, `ci`, `refactor`, `style` and `test` don't.
 - Mark a breaking change with `!`, and explain what users must do in a `BREAKING CHANGE:` footer in the squash commit body. That footer becomes the release note.
+- Squash merges keep only the title, so the footer must be typed into GitHub's merge dialog. A breaking pull request opens its description with the exact footer, ready to paste.
+- A breaking pull request also adds an entry to [`migrations/v3.json`](migrations/v3.json), the register the migration guide and skill are built from.
 - Keep one rule per pull request when changing rule behavior.
 - Never push to `main` or force-push a shared branch.
 
