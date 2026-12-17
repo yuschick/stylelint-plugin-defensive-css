@@ -246,20 +246,49 @@ These come first, so the refactors start from current dependencies and complete 
 - [ ] Remove the remaining type assertions as rules move to the traversal module, then enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09.
 - [x] Choose the parsing stack. Evaluate `@csstools/css-tokenizer`, `@csstools/css-parser-algorithms` and `@csstools/media-query-list-parser`, all of which Stylelint 18 already depends on, and keep `postcss-selector-parser`. The result is in the **Parsing** decision above.
 - [ ] Add the chosen parsers as runtime dependencies with their first use, in the traversal module: `@csstools/css-tokenizer` and `@csstools/css-parser-algorithms` at `^4.0.3`, and `@csstools/media-query-list-parser` at `^5.0.3`. These match the copies Stylelint 17 and 18 install. `media-query-list-parser` 5.0.3 needs 4.0.3 of the other two.
-- [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. Design it so it could become its own package later without changes:
-  - It imports only PostCSS types and the parsers, never Stylelint or anything else in `src/`. `import-x/no-restricted-paths` enforces this.
+- [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. It is a central part of this library, not a future package of its own:
   - It has one `index.ts` as its public API, with TSDoc on every export.
-  - Its type guards narrow, so `closest(decl, isAtRule('media'))` returns an `AtRule` without an assertion.
-  - It has type tests with `expectTypeOf`, and a 100% coverage threshold for the folder.
-- [ ] The module provides:
-  - a single `ancestors(node)` iterator containing the only upward loop
-  - `closest()` and `hasAncestor()` built on that iterator
-  - type-safe checks for a node's direct parent
-  - `ownDeclarations(rule)`, which collects a rule's declarations without entering nested rules
-  - `conditionsOf(node)`, which returns the parsed `@media`, `@supports`, `@container`, `@layer` and `@scope` conditions that apply to a node
-  - guard checks such as "inside `@media (hover: hover)`", built on the condition model below
-- [ ] Replace the current mix of traversal code: `hasMatchingAncestor` (7 callers), hand-written `while` loops in `require-at-layer` and `require-prefers-reduced-motion` (2), direct `.parent` checks in 4 rules, and media query regular expressions in 3 rules.
-- [ ] Add a lint restriction against manual `.parent` traversal outside the traversal module.
+  - Its type guards narrow, so `ancestors(decl).find(isAtRule('media'))` returns an `AtRule` without an assertion.
+  - It has type tests with `expectTypeOf`, which `npm run typecheck` checks, and a 100% coverage threshold for the folder that every `npm test` enforces.
+  - It never throws. Syntax it doesn't recognize, and any parser failure, becomes unknown, so a parser change can't crash Stylelint.
+  - It grows by adding table rows, not API: a media feature such as `prefers-contrast`, a vendor alias such as `@-webkit-keyframes`, or an at-rule's classification.
+- [ ] The module provides only what the existing rules need:
+  - **Structure:**
+    - `ancestors(node)`, the only upward loop, which stops at the node's `Root`
+    - `followingSiblings(node)`
+    - `styleRules(root)` and `isStyleRule(node)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`
+  - **Ownership:**
+    - `getOwner(decl)`, the block a declaration styles: a style rule, a keyframe, a descriptor block (`@font-face`, `@font-palette-values`, `@view-transition`) or unknown
+    - `getOwnDeclarations(ruleNode)`, which returns the declarations that style the rule's element, including through `@media`, `@supports`, `@container`, `@layer` and a bare `@scope`. It also returns `unresolved` content that may contribute but can't be read, such as `@include`, `@apply`, `@extend`, Less mixin calls, interpolated properties, unknown at-rule blocks and `@scope (<selector>)`.
+  - **At-rules:**
+    - `getAtRuleName(atRule)`, lowercased, with vendor names resolved only through an explicit alias table
+    - `isAtRule(...names)`, typed so a misspelled name fails to compile
+    - `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer.
+  - **Conditions:**
+    - `getCondition(node)`, the combined condition of every enclosing at-rule, cached per node and invalidated when `params` change
+    - `getCoverage()`, which answers whether a condition always falls within another, with `covered`, `not-covered` or `unknown`
+    - typed builders for the condition being asked about, such as `mediaFeature('hover', 'hover')`, and `supportsDeclaration(matches)`, so every `@supports` test whose value uses a dynamic viewport unit counts as the same capability
+- [ ] Decide how a rule asks about a union or an inverse. The options are `anyOf()` and `not()` builders, or `within: [a, b]` and `outside: c` options on `getCoverage()`. Today's callers never nest them, so options are enough unless a pairing rule needs "wrap, unless a later `nowrap` cancels it". The builders also need a decision on `NAME-01`, since they have no verb prefix.
+- [ ] Classify at-rules on two axes, condition and ownership. Everything not in this table is unknown, which keeps SCSS, Less and Tailwind names such as `@function`, `@mixin`, `@apply` and `@else` safe until the module knows the syntax.
+
+  | At-rule | Condition | Ownership |
+  | --- | --- | --- |
+  | `@media`, `@supports` | Parsed | Passes through |
+  | `@container`, `@starting-style` | Independent atom | Passes through |
+  | `@layer`, bare `@scope` | None | Passes through |
+  | `@scope (<selector>)` | None | Unknown |
+  | `@keyframes` and its `-webkit-`, `-moz-` and `-o-` aliases | None | Keyframe |
+  | `@font-face`, `@font-palette-values`, `@view-transition` | None | Descriptors |
+  | Anything else | Unknown | Unknown, and its contents are unresolved |
+
+- [ ] Keep the boundary: the module answers where and when a node applies. What a value contains, such as the `px` in `@media` params for `no-fixed-sizes`, belongs to the value helpers.
+- [ ] Rules ask about declarations, not rules, so `.a:hover { @media (hover: hover) { color: red } }` is judged by the declaration's condition. Until the selector module resolves nested selectors, a rule with no declarations of its own falls back to its own condition.
+- [ ] Deliver it in small steps, each tested before the next:
+  - **First:** `ancestors()` with its tooling, which replaces `hasMatchingAncestor` in its 9 files and removes `src/utils/traversal.ts`, with no change to what rules report. The tooling is the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, and the Vitest v8 coverage provider.
+  - **Then:** structure and ownership piloted on `require-system-font-fallback`, then conditions piloted on `no-accidental-hover`. Each remaining rule then moves in its own pull request.
+  - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
+- [ ] Replace the current mix of traversal code: the upward `while` loop in `require-at-layer`, the sibling loop in `require-dynamic-viewport-height`, direct `.parent` reads in 6 rules, regular expressions on `params` in 5 rules, and `walkRules` in 11 rules, which all visit keyframe selectors.
+- [ ] Once the last caller has moved, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Add shared helpers for:
   - finding functions and dimensions in values
   - walking selectors, including `:not()` and selector lists
@@ -274,7 +303,16 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
 - [ ] Give each discrete media feature its set of possible values, such as `hover: none | hover` and `prefers-reduced-motion: no-preference | reduce`.
 - [ ] Evaluate a query as the values it allows: `not` takes the complement, `and` intersects, and commas and `or` combine. A boolean form such as `(hover)` allows every value except `none`. Nested at-rules combine with `and`.
 - [ ] A context is guarded by a condition when every combination of values it allows also satisfies the condition. The sets are small, so every combination is checked.
-- [ ] Treat range features such as `width`, and anything unrecognized, as unknown. Unknown never counts as a guard.
+- [ ] Sort each part of a condition into one of three classes:
+  - **Modelled:** discrete features and media types, whose values are checked exactly. These start with `hover`, `any-hover`, `prefers-reduced-motion`, `forced-colors` and `all`, `screen` and `print`.
+  - **Independent:** any other parsed media feature, such as `width` or `(hover: maybe)`, an `@container` query, an `@supports` test, and `@starting-style`. Each belongs to a group: media, container, supports or starting-style. A part is trusted when it is the only one of its group in the question. With two or more, they may depend on each other, so none of them is trusted.
+  - **Unknown:** params that can't be parsed such as `#{$q}`, `@phone` and `${mq}`, custom media such as `(--narrow)`, and unknown at-rules such as `@include`. These are never trusted.
+- [ ] Parts with the same normalized text are the same part. Normalize tokens, not raw text, so values, strings and custom properties keep their case.
+- [ ] Define the three answers exactly:
+  - **Covered:** no combination of values makes the condition true and the one asked about false.
+  - **Not covered:** some combination of modelled and trusted parts makes the condition true and the one asked about false, whatever the untrusted parts are.
+  - **Unknown:** anything else, including a question with more than 4,096 combinations. Unknown is never reported.
+- [ ] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
 - [ ] Match feature names and values regardless of case.
 - [ ] Apply the same model to `@supports not (…)` and `@container`.
 - [ ] Give selectors polarity: `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback.
@@ -356,7 +394,8 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - A nested `.b` never satisfies `.a`, because it targets a different element.
   - `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` is reported, because `flex-wrap` is undefined below 40em.
   - `.a { @media (min-width: 40em) { display: flex; flex-wrap: wrap } }` passes, because both declarations share the same condition.
-  - Conditions that can't be proven to cover the trigger are treated as not covering it.
+  - The requirement can be several declarations, so the trigger's condition is checked against all of their conditions together. `.a { display: flex; @media (width < 40em) { flex-wrap: wrap } @media (width >= 40em) { flex-wrap: wrap } }` is unknown until range features are modelled, so it isn't reported.
+  - Coverage that can't be decided is unknown, and unknown is never reported (`RULE-04`). Unresolved content, such as an `@include` that may supply the requirement, also makes a missing requirement unknown.
 - [ ] Add a shared nesting test suite:
   - **Equivalence:** flat cases are rewritten into nested forms automatically, and must produce the same result as the flat version.
   - **Fixtures:** cases that can't be generated, such as guards and declaration pairing, are written by hand for each rule.
@@ -439,6 +478,20 @@ Every rule gets one pull request. Each case below starts as a failing test.
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
+| `require-pure-selectors` | `@-webkit-keyframes` or `@KEYFRAMES` | Reports `from` and `to` | Not reported |
+| `no-accidental-hover` | `@MEDIA (hover: hover) { a:hover {} }` | Reported | Not reported |
+| `require-system-font-fallback` | `@FONT-FACE { font-family: Foo }` | Reported | Not reported |
+| `require-system-font-fallback` | `@font-palette-values --x { font-family: Foo }` | Reported | Not reported, because it's a descriptor |
+| `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
+| `require-flex-wrap` | `@keyframes k { from { display: flex } }` | Reported | Not reported, because a keyframe isn't an element |
+| `require-prefers-reduced-motion` | `@media (prefers-reduced-motion: no-preference) and (…), print` | Treated as guarded | Reported, because the `print` query is unguarded |
+| `require-prefers-reduced-motion` | `(no-preference)` nested inside `(reduce)` | Reported | Not reported, because it never applies |
+| `require-forced-colors-focus` | `@media (forced-colors: none), print` | Treated as outside forced colors | Checked, because the `print` query allows forced colors |
+| `require-forced-colors-focus` | Outline removed in one nested rule | Carries into sibling rules, and resets inside a nested `@media` | Each rule judged from its own declarations and its ancestors' |
+| `require-dynamic-viewport-height` | `@supports (min-height: 100dvh) and (not (display: grid))` beside `height: 100vh` | Reported, because any `not` reads as negated | Not reported |
+| `no-unsafe-will-change` | `* { @media (…) { will-change: transform } }` | Missed | Reported |
+| `require-at-layer` | An unlayered `@keyframes` | Reports its `from` rule | Reports the `@keyframes` |
+| `require-at-layer` | `@layer a { @layer b { … } }` with `supportedLayerNames: ['a']` | Passes, because only the outermost name is compared | Reported, because the layer is `a.b` |
 
 Up to 8 rules use the same `word: selector` reporting pattern as `require-flex-wrap`. The audit should check each one. The checklist is expected to uncover more defects.
 
@@ -628,6 +681,9 @@ Tasks:
 | `fix` option removed | Remove it, and use `disableFix: true` to opt out |
 | `ignore` strings follow Stylelint's `/regex/` convention | Review existing patterns |
 | More accurate rules report new problems | Run `--fix`, then review what remains |
+| Conditions the plugin can't read, such as `@include mq {}`, `@media #{$q}` and `@media (--custom)`, are treated as unknown and no longer reported | No change needed |
+| `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`, or match a whole system with `'/^dy(\.\|$)/'` |
+| `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
 
