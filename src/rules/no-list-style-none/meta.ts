@@ -13,5 +13,5 @@ export const messages = ruleMessages(name, {
 export const meta: RuleMeta = {
   deprecated: false,
   fixable: true,
-  url: 'https://github.com/yuschick/stylelint-plugins',
+  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-list-style-none/README.md',
 };
