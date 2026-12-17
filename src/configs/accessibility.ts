@@ -4,7 +4,7 @@ const config: Config = {
   plugins: ['stylelint-plugin-defensive-css'],
   rules: {
     'defensive-css/no-accidental-hover': true,
-    'defensive-css/no-list-style-none': [true, { fix: true }],
+    'defensive-css/no-list-style-none': true,
     'defensive-css/no-unsafe-clamp-font-size': [
       true,
       {

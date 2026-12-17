@@ -364,7 +364,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 
 ### Adopt Stylelint's built-in behavior
 
-- [ ] Replace the custom `fix` option with Stylelint's `disableFix`. **Breaking.**
+- [x] Replace the custom `fix` option with Stylelint's `disableFix`. **Breaking.**
 - [x] Pass `messageArgs` to `report()` so custom `message` options work.
 - [x] Stop declaring `severity` in rule validation, and remove redundant `severity: 'error'` from presets where possible. Per-axis severities stay.
 - [ ] Give each rule its own `meta.url`, pointing at its `README.md`.

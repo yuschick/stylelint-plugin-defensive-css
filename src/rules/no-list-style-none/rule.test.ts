@@ -329,3 +329,19 @@ testRule({
     },
   ],
 });
+
+/* Stylelint's `disableFix` reports the problem without fixing it */
+testRule({
+  config: [true, { disableFix: true }],
+  fix: true,
+  ruleName: name,
+
+  reject: [
+    {
+      code: 'ul { list-style: none; }',
+      description: 'is left unchanged with disableFix',
+      message: messages.rejected('ul'),
+      unfixable: true,
+    },
+  ],
+});
