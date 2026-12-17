@@ -246,11 +246,10 @@ These come first, so the refactors start from current dependencies and complete 
 - [ ] Remove the remaining type assertions as rules move to the traversal module, then enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09.
 - [x] Choose the parsing stack. Evaluate `@csstools/css-tokenizer`, `@csstools/css-parser-algorithms` and `@csstools/media-query-list-parser`, all of which Stylelint 18 already depends on, and keep `postcss-selector-parser`. The result is in the **Parsing** decision above.
 - [ ] Add the chosen parsers as runtime dependencies with their first use, in the traversal module: `@csstools/css-tokenizer` and `@csstools/css-parser-algorithms` at `^4.0.3`, and `@csstools/media-query-list-parser` at `^5.0.3`. These match the copies Stylelint 17 and 18 install. `media-query-list-parser` 5.0.3 needs 4.0.3 of the other two.
-- [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. Design it so it could become its own package later without changes:
-  - It imports only PostCSS types and the parsers, never Stylelint or anything else in `src/`. `import-x/no-restricted-paths` enforces this.
+- [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. It is a central part of this library, not a future package of its own:
   - It has one `index.ts` as its public API, with TSDoc on every export.
   - Its type guards narrow, so `ancestors(decl).find(isAtRule('media'))` returns an `AtRule` without an assertion.
-  - It has type tests with `expectTypeOf`, and a 100% coverage threshold for the folder.
+  - It has type tests with `expectTypeOf`, which `npm run typecheck` checks, and a 100% coverage threshold for the folder that every `npm test` enforces.
   - It never throws. Syntax it doesn't recognize, and any parser failure, becomes unknown, so a parser change can't crash Stylelint.
   - It grows by adding table rows, not API: a media feature such as `prefers-contrast`, a vendor alias such as `@-webkit-keyframes`, or an at-rule's classification.
 - [ ] The module provides only what the existing rules need:
@@ -284,11 +283,12 @@ These come first, so the refactors start from current dependencies and complete 
 
 - [ ] Keep the boundary: the module answers where and when a node applies. What a value contains, such as the `px` in `@media` params for `no-fixed-sizes`, belongs to the value helpers.
 - [ ] Rules ask about declarations, not rules, so `.a:hover { @media (hover: hover) { color: red } }` is judged by the declaration's condition. Until the selector module resolves nested selectors, a rule with no declarations of its own falls back to its own condition.
-- [ ] Deliver it in steps: tooling first, then structure and ownership piloted on `require-system-font-fallback`, then conditions piloted on `no-accidental-hover`. Each remaining rule then moves in its own pull request.
-  - **Tooling:** the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, the `import-x/no-restricted-paths` zone, a Vitest coverage provider, and Vitest typecheck for `expectTypeOf`.
+- [ ] Deliver it in small steps, each tested before the next:
+  - **First:** `ancestors()` with its tooling, which replaces `hasMatchingAncestor` in its 9 files and removes `src/utils/traversal.ts`, with no change to what rules report. The tooling is the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, and the Vitest v8 coverage provider.
+  - **Then:** structure and ownership piloted on `require-system-font-fallback`, then conditions piloted on `no-accidental-hover`. Each remaining rule then moves in its own pull request.
   - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
-- [ ] Replace the current mix of traversal code: `hasMatchingAncestor` (9 files in 8 rules), the upward `while` loop in `require-at-layer`, the sibling loop in `require-dynamic-viewport-height`, direct `.parent` reads in 6 rules, regular expressions on `params` in 5 rules, and `walkRules` in 11 rules, which all visit keyframe selectors.
-- [ ] Once the last caller has moved, delete `hasMatchingAncestor`, and add lint restrictions against `.parent` and `walkRules` outside the traversal module.
+- [ ] Replace the current mix of traversal code: the upward `while` loop in `require-at-layer`, the sibling loop in `require-dynamic-viewport-height`, direct `.parent` reads in 6 rules, regular expressions on `params` in 5 rules, and `walkRules` in 11 rules, which all visit keyframe selectors.
+- [ ] Once the last caller has moved, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Add shared helpers for:
   - finding functions and dimensions in values
   - walking selectors, including `:not()` and selector lists
