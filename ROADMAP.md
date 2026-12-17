@@ -502,6 +502,12 @@ Individual rules are deliberately not defined yet. This milestone starts only on
 - Scroll-state container queries
 - Further defensive CSS patterns and common gotchas
 
+### Candidates
+
+Proposed rules, not yet committed to the final list.
+
+- **`no-hidden-caret`:** report a caret made invisible by `caret-color` or the `caret` shorthand, using `transparent` or a color with zero alpha. The default caret counts as a focus indicator for WCAG 2.4.7 Focus Visible, so hiding it can remove the only one a text field has. The rule reports nothing for a `var()` it can't resolve, and has no autofix, since some interfaces hide the native caret on purpose to draw their own. It is a candidate for the accessibility preset. Its other caret concerns need no new rule: `require-prefers-reduced-motion` already reports caret animation, and caret contrast can't be proven from a stylesheet. Source: Sara Soueidan, [The CSS caret-\* properties and custom caret accessibility](https://www.sarasoueidan.com/blog/caret-styling-accessibility/).
+
 ### Process
 
 - [ ] Refresh browser support data from `web-features`, since these features are moving quickly.
