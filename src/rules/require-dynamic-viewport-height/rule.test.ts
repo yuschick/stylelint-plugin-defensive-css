@@ -287,3 +287,19 @@ testRule({
     },
   ],
 });
+
+/* Stylelint's `disableFix` reports the problem without fixing it */
+testRule({
+  config: [true, { disableFix: true }],
+  fix: true,
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { height: 100vh; }',
+      description: 'is left unchanged with disableFix',
+      message: messages.rejected('height'),
+      unfixable: true,
+    },
+  ],
+});

@@ -3,8 +3,7 @@ import stylelint from 'stylelint';
 
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import type { FixProps, SeverityProps } from '@package-utils/types';
-import { fixOption } from '@package-utils/types';
+import type { SeverityProps } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { isStaticViewportFallback } from './fallback';
@@ -14,12 +13,11 @@ import { hasStaticViewportHeight, recommendedOptions } from './utils';
 
 const { report } = stylelint.utils;
 
-interface SecondaryOptions extends FixProps, SeverityProps {
+interface SecondaryOptions extends SeverityProps {
   properties?: Properties;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  ...fixOption,
   properties: [
     (value: unknown) => {
       if (typeof value !== 'object' || value === null || Array.isArray(value)) {

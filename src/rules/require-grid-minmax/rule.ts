@@ -11,14 +11,13 @@ import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { matchesIgnorePattern } from '@package-utils/ignore';
 import { hasMatchingAncestor } from '@package-utils/traversal';
-import type { FixProps, SeverityProps } from '@package-utils/types';
-import { fixOption } from '@package-utils/types';
+import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
 
-interface SecondaryOptions extends SeverityProps, FixProps {
+interface SecondaryOptions extends SeverityProps {
   ignore?: (string | RegExp)[];
 }
 
@@ -93,7 +92,6 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
       return typeof value === 'string' || value instanceof RegExp;
     },
   ],
-  ...fixOption,
 };
 
 export const requireGridMinmax: Rule = createRule<SecondaryOptions>({

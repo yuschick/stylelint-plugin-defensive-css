@@ -4,7 +4,7 @@ const config: Config = {
   plugins: ['stylelint-plugin-defensive-css'],
   rules: {
     'defensive-css/no-accidental-hover': true,
-    'defensive-css/no-list-style-none': [true, { fix: true }],
+    'defensive-css/no-list-style-none': true,
     'defensive-css/no-mixed-vendor-prefixes': true,
     'defensive-css/no-unsafe-clamp-font-size': [
       true,
@@ -22,7 +22,7 @@ const config: Config = {
     'defensive-css/require-flex-wrap': true,
     'defensive-css/require-focus-visible': true,
     'defensive-css/require-forced-colors-focus': true,
-    'defensive-css/require-grid-minmax': [true, { fix: true }],
+    'defensive-css/require-grid-minmax': true,
     'defensive-css/require-named-grid-lines': [
       true,
       {
