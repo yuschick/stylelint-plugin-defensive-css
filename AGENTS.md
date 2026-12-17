@@ -48,19 +48,20 @@ docs/conventions/       Code conventions, each with a permanent ID
 
 Each rule lives in `src/rules/<rule-name>/`, and its Stylelint name is `defensive-css/<rule-name>`.
 
-| File           | Purpose                                                             |
-| :------------- | :------------------------------------------------------------------ |
-| `index.ts`     | Creates the plugin with `stylelint.createPlugin`                    |
-| `meta.ts`      | `name`, `messages` and `meta` (`url`, `fixable`, `deprecated`)      |
-| `rule.ts`      | The rule function: validate options, walk the tree, report problems |
-| `rule.test.ts` | Accept, reject and autofix cases through the global `testRule`      |
-| `README.md`    | The rule's documentation page, which `meta.url` links to            |
-| `utils.ts`     | Optional logic used only by this rule                               |
+| File           | Purpose                                                            |
+| :------------- | :----------------------------------------------------------------- |
+| `index.ts`     | Creates the plugin with `stylelint.createPlugin`                   |
+| `meta.ts`      | `name`, `messages` and `meta` (`url`, `fixable`, `deprecated`)     |
+| `rule.ts`      | The rule, made with `createRule()`: walk the tree, report problems |
+| `rule.test.ts` | Accept, reject and autofix cases through the global `testRule`     |
+| `README.md`    | The rule's documentation page, which `meta.url` links to           |
+| `utils.ts`     | Optional logic used only by this rule                              |
 
 Create new rules with `npm run scaffold:rule -- <rule-name>` rather than by copying an existing rule. The scaffold uses the current target shape, while existing rules are only brought up to it during the Milestone 4 audit.
 
 A rule must:
 
+- Be made with `createRule()` from `@package-utils/create-rule`, which validates the options and attaches the metadata. A rule with its own secondary options lists what each accepts in `possibleOptions`.
 - Pass the message arguments to `report()` as `messageArgs`, and pass the message function itself as `message`, so users can override messages.
 - Set `meta.fixable: true` only when it passes a `fix` callback to `report()`. Never mutate the tree outside that callback.
 - Set `meta.url` to its own `README.md` on GitHub.

@@ -7,14 +7,15 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import { hasMatchingAncestor } from '@package-utils/traversal';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { findImpureElement } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 export interface SecondaryOptions extends SeverityProps {
   ignoreAttributeModifiers?: boolean;
@@ -27,34 +28,15 @@ export interface SecondaryOptions extends SeverityProps {
   strict?: boolean;
 }
 
-export const requirePureSelectors: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        possible: {
-          ...severityOption,
-          ignoreAttributeModifiers: [true, false],
-          ignoreAttributeSelectors: [true, false],
-          ignoreElements: [(value: unknown) => typeof value === 'string'],
-          strict: [true, false],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignoreAttributeModifiers: [true, false],
+  ignoreAttributeSelectors: [true, false],
+  ignoreElements: [(value: unknown) => typeof value === 'string'],
+  strict: [true, false],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     root.walkRules((ruleNode) => {
@@ -110,9 +92,9 @@ export const requirePureSelectors: Rule = (
         });
       }
     });
-  };
-};
-
-requirePureSelectors.ruleName = name;
-requirePureSelectors.messages = messages;
-requirePureSelectors.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

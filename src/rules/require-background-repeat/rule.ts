@@ -8,47 +8,28 @@ import type { Declaration } from 'postcss';
 import type { Rule, Severity } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { findShorthandRepeat, hasUrlValue } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   'background-repeat'?: boolean | [boolean, SeverityProps];
   'mask-repeat'?: boolean | [boolean, SeverityProps];
 }
 
-export const requireBackgroundRepeat: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          'background-repeat': [(value: unknown) => validateBasicOption(value)],
-          'mask-repeat': [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  'background-repeat': [(value: unknown) => validateBasicOption(value)],
+  'mask-repeat': [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     // Default both to true
     const shouldCheckBackgroundRepeat =
       secondaryOptions['background-repeat'] !== false;
@@ -168,9 +149,9 @@ export const requireBackgroundRepeat: Rule = (
         });
       }
     });
-  };
-};
-
-requireBackgroundRepeat.ruleName = name;
-requireBackgroundRepeat.messages = messages;
-requireBackgroundRepeat.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

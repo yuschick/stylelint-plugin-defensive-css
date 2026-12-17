@@ -240,7 +240,7 @@ These come first, so the refactors start from current dependencies and complete 
 
 ### Rule setup and tree traversal
 
-- [ ] Add `createRule()` to replace the option validation, metadata attachment and `createPlugin` setup repeated in all 21 rules. If it mirrors Stylelint's signature, it needs a described TS-03 suppression.
+- [x] Add `createRule()` to replace the option validation, metadata attachment and `createPlugin` setup repeated in all 21 rules. If it mirrors Stylelint's signature, it needs a described TS-03 suppression.
 - [ ] Remove the remaining type assertions as rules move to the traversal module, then enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09.
 - [ ] Choose the parsing stack. Evaluate `@csstools/css-tokenizer`, `@csstools/css-parser-algorithms` and `@csstools/media-query-list-parser`, all of which Stylelint 18 already depends on, and keep `postcss-selector-parser`. Add them as runtime dependencies at the ranges Stylelint 18 uses, so installs share one copy.
 - [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. Design it so it could become its own package later without changes:

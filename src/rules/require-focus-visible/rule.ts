@@ -7,8 +7,8 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import {
@@ -17,31 +17,10 @@ import {
   isFocusInsideNot,
 } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requireFocusVisible: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireFocusVisible: Rule = createRule<SeverityProps>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     root.walkRules((ruleNode) => {
@@ -72,9 +51,8 @@ export const requireFocusVisible: Rule = (
         word: selector,
       });
     });
-  };
-};
-
-requireFocusVisible.ruleName = name;
-requireFocusVisible.messages = messages;
-requireFocusVisible.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

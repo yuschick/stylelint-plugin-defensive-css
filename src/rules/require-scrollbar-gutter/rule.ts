@@ -8,47 +8,28 @@ import type { Declaration } from 'postcss';
 import type { Rule, Severity } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { getOverflowAxis, isScrollableOverflow } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   x?: boolean | [boolean, SeverityProps];
   y?: boolean | [boolean, SeverityProps];
 }
 
-export const requireScrollbarGutter: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          x: [(value: unknown) => validateBasicOption(value)],
-          y: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  x: [(value: unknown) => validateBasicOption(value)],
+  y: [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     // Default both to true
     const shouldCheckX = secondaryOptions.x !== false;
     const shouldCheckY = secondaryOptions.y !== false;
@@ -139,9 +120,9 @@ export const requireScrollbarGutter: Rule = (
         });
       }
     });
-  };
-};
-
-requireScrollbarGutter.ruleName = name;
-requireScrollbarGutter.messages = messages;
-requireScrollbarGutter.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

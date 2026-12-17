@@ -8,37 +8,16 @@ import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { hasWrapValue, isColumnDirection, isFlexDisplay } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requireFlexWrap: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const requireFlexWrap: Rule = createRule<SeverityProps>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     root.walkRules((ruleNode) => {
@@ -97,9 +76,8 @@ export const requireFlexWrap: Rule = (
         });
       }
     });
-  };
-};
-
-requireFlexWrap.ruleName = name;
-requireFlexWrap.messages = messages;
-requireFlexWrap.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

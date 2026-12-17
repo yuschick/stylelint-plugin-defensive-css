@@ -8,48 +8,27 @@ import type { PropertiesHyphen } from 'csstype';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { severityOption } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { compositeProperties, defaultValues, globals } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (keyof PropertiesHyphen)[];
   maxProperties?: number;
 }
 
-export const noUnsafeWillChange: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const hasValidOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          ignore: [(value: unknown) => typeof value === 'string'],
-          maxProperties: [
-            (value: unknown) => typeof value === 'number' && value > 0,
-          ],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [(value: unknown) => typeof value === 'string'],
+  maxProperties: [(value: unknown) => typeof value === 'number' && value > 0],
+};
 
-    if (!hasValidOptions) {
-      return;
-    }
-
+export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const {
       ignore = [],
       maxProperties = 2,
@@ -113,9 +92,9 @@ export const noUnsafeWillChange: Rule = (
         });
       }
     });
-  };
-};
-
-noUnsafeWillChange.ruleName = name;
-noUnsafeWillChange.messages = messages;
-noUnsafeWillChange.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});
