@@ -7,3 +7,8 @@ export type { ContextNode } from './ancestors';
 export { ancestors } from './ancestors';
 export type { Owner } from './owner';
 export { getOwner } from './owner';
+export type { Condition } from './condition';
+export { getCondition } from './condition';
+export type { Coverage } from './coverage';
+export { getCoverage } from './coverage';
+export type { Guard } from './media-features';

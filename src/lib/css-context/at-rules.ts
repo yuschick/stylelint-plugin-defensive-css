@@ -1,6 +1,18 @@
 import type { AtRule } from 'postcss';
 
 /**
+ * What an at-rule's prelude means for when the nodes inside it apply.
+ *
+ * - `parsed`: a condition the module evaluates, such as `@media (hover: hover)`
+ * - `independent`: a condition that can be true or false, but is independent
+ *   of every media feature, such as `@container (width > 1px)`
+ * - `none`: no condition, such as `@layer base`
+ * - `unknown`: anything not in the table, such as SCSS `@include`, which may
+ *   hide any condition
+ */
+export type AtRuleCondition = 'independent' | 'none' | 'parsed' | 'unknown';
+
+/**
  * What an at-rule means for the declarations inside it.
  *
  * - `passes-through`: they style whatever block encloses the at-rule
@@ -11,6 +23,11 @@ import type { AtRule } from 'postcss';
 export type AtRuleOwnership =
   'descriptors' | 'keyframes' | 'passes-through' | 'unknown';
 
+interface AtRuleClassification {
+  condition: AtRuleCondition;
+  ownership: AtRuleOwnership;
+}
+
 /** Vendor names that mean the same at-rule as a standard one */
 const atRuleAliases: ReadonlyMap<string, string> = new Map([
   ['-moz-keyframes', 'keyframes'],
@@ -18,19 +35,24 @@ const atRuleAliases: ReadonlyMap<string, string> = new Map([
   ['-webkit-keyframes', 'keyframes'],
 ]);
 
-/** Every at-rule whose ownership is known, by its standard name */
-const atRuleOwnerships: ReadonlyMap<string, AtRuleOwnership> = new Map([
-  ['container', 'passes-through'],
-  ['font-face', 'descriptors'],
-  ['font-palette-values', 'descriptors'],
-  ['keyframes', 'keyframes'],
-  ['layer', 'passes-through'],
-  ['media', 'passes-through'],
-  ['scope', 'passes-through'],
-  ['starting-style', 'passes-through'],
-  ['supports', 'passes-through'],
-  ['view-transition', 'descriptors'],
-]);
+/** Every at-rule the module knows, by its standard name */
+const atRuleClassifications: ReadonlyMap<string, AtRuleClassification> =
+  new Map([
+    ['container', { condition: 'independent', ownership: 'passes-through' }],
+    ['font-face', { condition: 'none', ownership: 'descriptors' }],
+    ['font-palette-values', { condition: 'none', ownership: 'descriptors' }],
+    ['keyframes', { condition: 'none', ownership: 'keyframes' }],
+    ['layer', { condition: 'none', ownership: 'passes-through' }],
+    ['media', { condition: 'parsed', ownership: 'passes-through' }],
+    ['scope', { condition: 'none', ownership: 'passes-through' }],
+    [
+      'starting-style',
+      { condition: 'independent', ownership: 'passes-through' },
+    ],
+    // Independent until a rule asks about `@supports`, which then parses it
+    ['supports', { condition: 'independent', ownership: 'passes-through' }],
+    ['view-transition', { condition: 'none', ownership: 'descriptors' }],
+  ]);
 
 /**
  * The at-rule's standard name: lowercased, and with a vendor name resolved
@@ -40,6 +62,16 @@ export function getAtRuleName(atRule: AtRule): string {
   const atRuleName = atRule.name.toLowerCase();
 
   return atRuleAliases.get(atRuleName) ?? atRuleName;
+}
+
+/**
+ * What the at-rule's prelude means for when the nodes inside it apply, or
+ * `unknown` for an at-rule the table doesn't list.
+ */
+export function getAtRuleCondition(atRule: AtRule): AtRuleCondition {
+  return (
+    atRuleClassifications.get(getAtRuleName(atRule))?.condition ?? 'unknown'
+  );
 }
 
 /**
@@ -54,5 +86,5 @@ export function getAtRuleOwnership(atRule: AtRule): AtRuleOwnership {
     return 'unknown';
   }
 
-  return atRuleOwnerships.get(atRuleName) ?? 'unknown';
+  return atRuleClassifications.get(atRuleName)?.ownership ?? 'unknown';
 }

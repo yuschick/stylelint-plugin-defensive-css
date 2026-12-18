@@ -1,7 +1,11 @@
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
-import { getAtRuleName, getAtRuleOwnership } from './at-rules';
+import {
+  getAtRuleCondition,
+  getAtRuleName,
+  getAtRuleOwnership,
+} from './at-rules';
 
 function toAtRule(css: string) {
   const [node] = postcss.parse(css).nodes;
@@ -53,5 +57,22 @@ describe('getAtRuleOwnership', () => {
     ['@apply font-bold;', 'unknown'],
   ])('classifies `%s` as %s', (css, ownership) => {
     expect(getAtRuleOwnership(toAtRule(css))).toBe(ownership);
+  });
+});
+
+describe('getAtRuleCondition', () => {
+  it.each([
+    ['@media print {}', 'parsed'],
+    ['@MEDIA print {}', 'parsed'],
+    ['@supports (display: grid) {}', 'independent'],
+    ['@container (width > 1px) {}', 'independent'],
+    ['@starting-style {}', 'independent'],
+    ['@layer base {}', 'none'],
+    ['@scope (.card) {}', 'none'],
+    ['@keyframes spin {}', 'none'],
+    ['@font-face {}', 'none'],
+    ['@include hover {}', 'unknown'],
+  ])('classifies `%s` as %s', (css, condition) => {
+    expect(getAtRuleCondition(toAtRule(css))).toBe(condition);
   });
 });
