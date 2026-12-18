@@ -34,5 +34,11 @@
     "pullRequest": 277,
     "change": "`no-accidental-hover` evaluates `@media` conditions instead of matching the text `hover`. A `:hover` rule inside `@media (hover: none)`, or inside a query list where any query doesn't require hover, such as `(hover: hover), print`, is now reported.",
     "action": "Guard the rule with `(hover: hover)` or `(any-hover: hover)` in every query of the list."
+  },
+  {
+    "id": "require-prefers-reduced-motion-conditions",
+    "pullRequest": 278,
+    "change": "`require-prefers-reduced-motion` evaluates `@media` conditions instead of matching the text `prefers-reduced-motion`. Motion inside a query list where any query lacks the guard, such as `(prefers-reduced-motion: no-preference), print`, is now reported. Equivalent guards such as `not all and (prefers-reduced-motion: reduce)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
+    "action": "Guard motion with `(prefers-reduced-motion: no-preference)` in every query of the list."
   }
 ]

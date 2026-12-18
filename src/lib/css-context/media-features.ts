@@ -9,6 +9,7 @@
 export const mediaFeatures = {
   'any-hover': ['none', 'hover'],
   hover: ['none', 'hover'],
+  'prefers-reduced-motion': ['no-preference', 'reduce'],
 } as const satisfies Record<string, readonly [string, ...string[]]>;
 
 /** A media feature the module evaluates, such as `hover` */

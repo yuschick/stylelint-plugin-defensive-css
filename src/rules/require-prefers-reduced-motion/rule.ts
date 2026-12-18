@@ -5,50 +5,75 @@
  */
 
 import type { PropertiesHyphen } from 'csstype';
+import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import type { Guard } from '@package-lib/css-context';
+import {
+  getAtRuleName,
+  getCondition,
+  getCoverage,
+  getOwner,
+} from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import {
   isInstantValue,
-  isInsidePrefersReducedMotion,
   motionProperties,
   hasMotionBackgroundAttachment,
   getInvalidTransitionProperties,
-  isInsidePrefersReducedMotionReduce,
 } from './utils';
 
 const { report } = stylelint.utils;
 
+const motionGuards = [
+  { feature: 'prefers-reduced-motion', value: 'no-preference' },
+] satisfies [Guard, ...Guard[]];
+
+function isViewTransitionDescriptor(decl: Declaration): boolean {
+  const owner = getOwner(decl);
+
+  return (
+    owner.kind === 'descriptors' &&
+    getAtRuleName(owner.atRule) === 'view-transition'
+  );
+}
+
 export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
     root.walkDecls((decl) => {
-      // Check if already inside prefers-reduced-motion media query
+      const { prop, value } = decl;
+      const isNavigation =
+        prop === 'navigation' && isViewTransitionDescriptor(decl);
+
       if (
-        isInsidePrefersReducedMotion(decl) &&
-        !isInsidePrefersReducedMotionReduce(decl)
+        !isNavigation &&
+        !motionProperties.includes(prop as keyof PropertiesHyphen)
       ) {
         return;
       }
 
-      const { prop, value } = decl;
-      const problem = { node: decl, result, ruleName: name };
+      // Only motion that can play without a no-preference guard is reported,
+      // so an unknown condition, such as an SCSS `@include`, never is
+      const coverage = getCoverage({
+        condition: getCondition(decl),
+        within: motionGuards,
+      });
 
-      /* Check against @view-transitions */
-      if (
-        decl.parent?.type === 'atrule' &&
-        decl.parent.name === 'view-transition'
-      ) {
-        if (prop === 'navigation' && value !== 'none') {
-          report({ ...problem, message: messages.viewTransition });
-          return;
-        }
+      if (coverage !== 'not-covered') {
+        return;
       }
 
-      if (!motionProperties.includes(prop as keyof PropertiesHyphen)) {
+      const problem = { node: decl, result, ruleName: name };
+
+      if (isNavigation) {
+        if (value !== 'none') {
+          report({ ...problem, message: messages.viewTransition });
+        }
+
         return;
       }
 
