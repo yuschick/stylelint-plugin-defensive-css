@@ -8,6 +8,7 @@
  */
 export const mediaFeatures = {
   'any-hover': ['none', 'hover'],
+  'forced-colors': ['none', 'active'],
   hover: ['none', 'hover'],
   'prefers-reduced-motion': ['no-preference', 'reduce'],
 } as const satisfies Record<string, readonly [string, ...string[]]>;

@@ -1,7 +1,4 @@
 import type { PropertiesHyphen } from 'csstype';
-import type { ChildNode } from 'postcss';
-
-import { ancestors } from '@package-lib/css-context';
 
 export const outlineProperties: Set<keyof PropertiesHyphen> = new Set([
   'outline',
@@ -20,14 +17,4 @@ export const borderPatterns =
 
 export function checkForRemovalValue(value: string): boolean {
   return negativeValues.has(value) || /^0(%|[a-z]+)?$/.test(value);
-}
-
-export function isOutsideForcedColorsMode(node: ChildNode): boolean {
-  return ancestors(node).some(
-    (ancestor) =>
-      ancestor.type === 'atrule' &&
-      ancestor.name === 'media' &&
-      (/forced-colors\s*:\s*none/.test(ancestor.params) ||
-        /not\s*\(\s*forced-colors\s*:\s*active\s*\)/.test(ancestor.params)),
-  );
 }

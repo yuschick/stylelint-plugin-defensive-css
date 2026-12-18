@@ -214,6 +214,15 @@ describe('getCoverage', () => {
         rulesOut: { feature: 'prefers-reduced-motion', value: 'reduce' },
       },
       {
+        forms: [
+          '(forced-colors: none)',
+          'not (forced-colors: active)',
+          'not (forced-colors)',
+        ],
+        matches: { feature: 'forced-colors', value: 'none' },
+        rulesOut: { feature: 'forced-colors', value: 'active' },
+      },
+      {
         forms: ['(hover: hover)', 'not (hover: none)', '(hover)'],
         matches: { feature: 'hover', value: 'hover' },
         rulesOut: { feature: 'hover', value: 'none' },
