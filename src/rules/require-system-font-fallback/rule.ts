@@ -4,59 +4,42 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { getOwner } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { checkForCustomProperty, globalKeywords } from '@package-utils/css';
+import { matchesIgnorePattern } from '@package-utils/ignore';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
 import { cssSystemFonts, webSafeFonts } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { matchesIgnorePattern } from '../../utils/ignore';
-import { checkForCustomProperty, globalKeywords } from '../../utils/css';
-import { hasMatchingAncestor } from '../../utils/traversal';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (string | RegExp)[];
   strict?: boolean;
 }
 
-export const requireSystemFontFallback: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          strict: [true, false],
-          ...severityOption,
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [
+    (value: unknown) => {
+      return typeof value === 'string' || value instanceof RegExp;
+    },
+  ],
+  strict: [true, false],
+};
 
-    if (!validOptions) return;
-
-    const { ignore = [], strict, severity } = secondaryOptions;
+export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { ignore = [], strict } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/, (decl) => {
-      const isFontFaceDeclaration = hasMatchingAncestor(
-        decl,
-        (ancestor) => ancestor.type === 'atrule' && ancestor.name === 'font-face',
-      );
-
-      if (isFontFaceDeclaration) {
+      // `font-family` in `@font-face` or `@font-palette-values` names a font, so it needs no fallback
+      if (getOwner(decl).kind === 'descriptors') {
         return;
       }
 
@@ -76,7 +59,7 @@ export const requireSystemFontFallback: Rule = (
         }
 
         for (const val of value.split(',')) {
-          if (matchesIgnorePattern(val, ignore)) {
+          if (matchesIgnorePattern({ patterns: ignore, value: val })) {
             return;
           }
 
@@ -93,28 +76,28 @@ export const requireSystemFontFallback: Rule = (
       // Strict mode requires a CSS system font fallback for maximum support
       if (strict && !hasSystemFallback) {
         report({
-          message: messages.strictReject(decl.value),
+          message: messages.strictReject,
+          messageArgs: [decl.value],
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
 
       // Loose mode requires either a web safe or CSS system font fallback
       if (!strict && !hasWebSafeFallback && !hasSystemFallback) {
         report({
-          message: messages.looseReject(decl.value),
+          message: messages.looseReject,
+          messageArgs: [decl.value],
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
     });
-  };
-};
-
-requireSystemFontFallback.ruleName = name;
-requireSystemFontFallback.messages = messages;
-requireSystemFontFallback.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

@@ -1,5 +1,9 @@
-![Stylelint Plugin - Defensive CSS Logo](./assets/logo--dark.webp#gh-dark-mode-only)
-![Stylelint Plugin - Defensive CSS Logo](./assets/logo--light.webp#gh-light-mode-only)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.avif" type="image/avif">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.webp" type="image/webp">
+  <source srcset="./assets/banner--light.avif" type="image/avif">
+  <img src="./assets/banner--light.webp" width="1920" height="1080" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
+</picture>
 
 ![Stylelint Plugin Defensive CSS License](https://img.shields.io/github/license/yuschick/stylelint-plugin-defensive-css?style=for-the-badge)
 ![Stylelint Plugin Defensive CSS Latest NPM Version](https://img.shields.io/npm/v/stylelint-plugin-defensive-css?style=for-the-badge)
@@ -9,7 +13,7 @@
 A Stylelint plugin to help you write more defensive, accessible, and maintainable CSS. Catch layout and accessibility bugs before they ship, enforce team-wide best practices, and guard against the subtle CSS pitfalls that break real-world experiences.
 
 > [!TIP]
-> [V1 documentation can be found here](./V1-DOCUMENTATION.md)
+> [V1 documentation can be found here](./docs/archive/v1.md)
 
 ## Table of Contents
 
@@ -73,33 +77,34 @@ The `recommended` preset enables core defensive CSS rules with sensible defaults
 {
   "plugins": ["stylelint-plugin-defensive-css"],
   "rules": {
-    "defensive-css/no-accidental-hover": [true, { "severity": "error" }],
-    "defensive-css/no-list-style-none": [true, { "fix": true, "severity": "error" }],
-    "defensive-css/no-mixed-vendor-prefixes": [true, { "severity": "error" }],
+    "defensive-css/no-accidental-hover": true,
+    "defensive-css/no-list-style-none": true,
+    "defensive-css/no-mixed-vendor-prefixes": true,
     "defensive-css/no-unsafe-clamp-font-size": [
       true,
-      { "reportUnresolvable": [true, { "severity": "warning" }], "severity": "error" }
+      { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
-    "defensive-css/no-unsafe-will-change": [true, { "severity": "error" }],
-    "defensive-css/no-user-select-none": [true, { "severity": "error" }],
-    "defensive-css/require-background-repeat": [true, { "severity": "error" }],
+    "defensive-css/no-unsafe-will-change": true,
+    "defensive-css/no-user-select-none": true,
+    "defensive-css/require-background-repeat": true,
     "defensive-css/require-dynamic-viewport-height": [true, { "severity": "warning" }],
-    "defensive-css/require-flex-wrap": [true, { "severity": "error" }],
-    "defensive-css/require-focus-visible": [true, { "severity": "error" }],
-    "defensive-css/require-forced-colors-focus": [true, { "severity": "error" }],
+    "defensive-css/require-flex-wrap": true,
+    "defensive-css/require-focus-visible": true,
+    "defensive-css/require-forced-colors-focus": true,
+    "defensive-css/require-grid-minmax": true,
     "defensive-css/require-named-grid-lines": [
       true,
       {
-        "columns": [true, { "severity": "error" }],
+        "columns": true,
         "rows": [true, { "severity": "warning" }]
       }
     ],
-    "defensive-css/require-prefers-reduced-motion": [true, { "severity": "error" }],
+    "defensive-css/require-prefers-reduced-motion": true,
     "defensive-css/require-pure-selectors": [
       true,
-      { "ignoreElements": ["*"], "severity": "error" }
+      { "ignoreElements": ["*"] }
     ],
-    "defensive-css/require-system-font-fallback": [true, { "severity": "error" }]
+    "defensive-css/require-system-font-fallback": true
   }
 }
 ```
@@ -122,16 +127,16 @@ The `accessibility` preset enables accessibility-focused rules to catch common i
 {
   "plugins": ["stylelint-plugin-defensive-css"],
   "rules": {
-    "defensive-css/no-accidental-hover": [true, { "severity": "error" }],
-    "defensive-css/no-list-style-none": [true, { "fix": true, "severity": "error" }],
+    "defensive-css/no-accidental-hover": true,
+    "defensive-css/no-list-style-none": true,
     "defensive-css/no-unsafe-clamp-font-size": [
       true,
-      { "reportUnresolvable": [true, { "severity": "warning" }], "severity": "error" }
+      { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
-    "defensive-css/no-user-select-none": [true, { "severity": "error" }],
-    "defensive-css/require-focus-visible": [true, { "severity": "error" }],
-    "defensive-css/require-forced-colors-focus": [true, { "severity": "error" }],
-    "defensive-css/require-prefers-reduced-motion": [true, { "severity": "error" }]
+    "defensive-css/no-user-select-none": true,
+    "defensive-css/require-focus-visible": true,
+    "defensive-css/require-forced-colors-focus": true,
+    "defensive-css/require-prefers-reduced-motion": true
   }
 }
 ```
@@ -405,7 +410,7 @@ interface SecondaryOptions {
 ### No List Style None
 
 > [!TIP]
-> This rule is fixable by passing the `{ fix: true }` option.
+> Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
 In Safari, using `list-style: none` on `<ul>`, `<ol>`, or `<li>` elements removes list semantics from the accessibility tree, making the list invisible to VoiceOver users. Using `list-style-type: ""` (empty string) achieves the same visual result while preserving accessibility.
 
@@ -416,7 +421,7 @@ In Safari, using `list-style: none` on `<ul>`, `<ol>`, or `<li>` elements remove
 ```json
 {
   "rules": {
-    "defensive-css/no-list-style-none": [true, { "fix": true }]
+    "defensive-css/no-list-style-none": true
   }
 }
 ```
@@ -1117,13 +1122,12 @@ Dynamic viewport units (`100dvh`, `100dvb`) automatically adjust to the current 
 #### Require Dynamic Viewport Height Options
 
 > [!TIP]
-> This rule is fixable by passing the `{ fix: true }` option.
+> Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
 **Configuration:** By default, this rule validates `height`, `block-size`, `max-height`, and `max-block-size` properties. Use the `properties` option to customize which properties are checked and their severity level.
 
 ```ts
 interface SecondaryOptions {
-  fix?: boolean;
   properties?: {
     'block-size'?: boolean | [boolean, SeverityProps];
     height?: boolean | [boolean, SeverityProps];
@@ -1141,7 +1145,6 @@ interface SecondaryOptions {
     "defensive-css/require-dynamic-viewport-height": [
       true,
       {
-        "fix": true,
         "properties": {
           "height": [true, { "severity": "error" }],
           "min-block-size": false
@@ -1519,7 +1522,7 @@ A grid column defined with a raw `1fr` will size to its content's intrinsic mini
 #### Require Grid Minmax Options
 
 > [!TIP]
-> This rule is fixable by passing the `{ fix: true }` option.
+> Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
 A `1fr` value already wrapped in `minmax()` or `fit-content()` is considered safe and is left untouched, even when it appears alongside a raw `1fr` in the same declaration.
 
@@ -1535,7 +1538,6 @@ interface SecondaryOptions {
 {
   "rules": {
     "defensive-css/require-grid-minmax": [true, {
-        "fix": true,
         "ignore": [".legacy-layout", /^\.grid-/],
         "severity": "warning"
     }]

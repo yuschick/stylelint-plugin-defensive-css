@@ -1,73 +1,107 @@
-import type { AtRule, ChildNode, Declaration, Rule } from 'postcss';
-import { hasMatchingAncestor } from '../../utils/traversal';
+import type { Container, Declaration } from 'postcss';
+
+import {
+  followingSiblings,
+  getCondition,
+  getCoverage,
+  isAtRule,
+} from '@package-lib/css-context';
+import { normalizeProperty } from '@package-utils/property';
 
 /* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
-export const hasDynamicViewportHeight = (value: string): boolean => {
+export function hasDynamicViewportHeight(value: string): boolean {
   return /\d[dsl]v[hb]\b/i.test(value);
-};
+}
 
-const isSupportsAtRule = (node: ChildNode | AtRule): node is AtRule => {
-  return node.type === 'atrule' && node.name.toLowerCase() === 'supports';
-};
+const isSupportsAtRule = isAtRule('supports');
 
-const isDynamicSupportsQuery = (node: ChildNode | AtRule): node is AtRule => {
-  return isSupportsAtRule(node) && hasDynamicViewportHeight(node.params);
-};
+function normalizeSelector(selector: string): string {
+  return selector.replace(/\s+/g, ' ').trim();
+}
 
-const isNegatedDynamicSupportsQuery = (node: AtRule): boolean => {
-  return isDynamicSupportsQuery(node) && /\bnot\b/i.test(node.params);
-};
+interface HasSupportGuardOptions {
+  decl: Declaration;
+  isSupported: boolean;
+}
 
-const normalizeSelector = (selector: string): string =>
-  selector.replace(/\s+/g, ' ').trim();
+// Whether the declaration applies only where dynamic viewport units are, or
+// aren't, supported. An unknown condition may be that guard (RULE-04).
+function hasSupportGuard({
+  decl,
+  isSupported,
+}: HasSupportGuardOptions): boolean {
+  return (
+    getCoverage({
+      condition: getCondition(decl),
+      within: [{ capability: 'dynamic-viewport-units', isSupported }],
+    }) !== 'not-covered'
+  );
+}
 
-/* Check whether a container directly declares the property with a dynamic viewport unit */
-const declaresDynamicProperty = (container: AtRule | Rule, prop: string): boolean => {
-  return (container.nodes ?? []).some((node) => {
-    return (
+interface IsDynamicRedeclarationOptions {
+  decl: Declaration;
+  prop: string;
+}
+
+function isDynamicRedeclaration({
+  decl,
+  prop,
+}: IsDynamicRedeclarationOptions): boolean {
+  return (
+    normalizeProperty(decl.prop) === prop &&
+    hasDynamicViewportHeight(decl.value)
+  );
+}
+
+interface HasGuardedRedeclarationOptions {
+  container: Container;
+  prop: string;
+}
+
+// The property is declared again directly in `container` with a dynamic unit,
+// where only a browser that supports the unit applies it
+function hasGuardedRedeclaration({
+  container,
+  prop,
+}: HasGuardedRedeclarationOptions): boolean {
+  return container.some(
+    (node) =>
       node.type === 'decl' &&
-      node.prop.toLowerCase() === prop &&
-      hasDynamicViewportHeight(node.value)
-    );
-  });
-};
+      isDynamicRedeclaration({ decl: node, prop }) &&
+      hasSupportGuard({ decl: node, isSupported: true }),
+  );
+}
 
 /**
  * Check whether a static viewport declaration is an intentional fallback for browsers
  * without dynamic viewport unit support. A declaration is a fallback when:
+ * - it only applies where dynamic viewport units are unsupported, such as inside
+ *   `@supports not (height: 100dvh)`
  * - a later declaration of the same property in the same block uses a dynamic unit
- * - a later nested @supports block for dynamic units redeclares the property
- * - it is inside an @supports not (...) query for dynamic units
- * - an @supports block for dynamic units redeclares the property for the same selector
+ * - a later nested `@supports` block redeclares the property with a dynamic unit
+ *   where the unit is supported
+ * - an `@supports` block redeclares the property for the same selector with a
+ *   dynamic unit where the unit is supported
  */
-export const isStaticViewportFallback = (decl: Declaration): boolean => {
-  const prop = decl.prop.toLowerCase();
-
-  let sibling = decl.next();
-
-  while (sibling) {
-    if (
-      sibling.type === 'decl' &&
-      sibling.prop.toLowerCase() === prop &&
-      hasDynamicViewportHeight(sibling.value)
-    ) {
-      return true;
-    }
-
-    if (isDynamicSupportsQuery(sibling) && !isNegatedDynamicSupportsQuery(sibling)) {
-      if (declaresDynamicProperty(sibling, prop)) {
-        return true;
-      }
-    }
-
-    sibling = sibling.next();
+export function isStaticViewportFallback(decl: Declaration): boolean {
+  if (hasSupportGuard({ decl, isSupported: false })) {
+    return true;
   }
 
-  if (
-    hasMatchingAncestor(decl, (ancestor) => {
-      return ancestor.type === 'atrule' && isNegatedDynamicSupportsQuery(ancestor);
-    })
-  ) {
+  const prop = normalizeProperty(decl.prop);
+
+  const isFollowedByDynamicValue = followingSiblings(decl).some((sibling) => {
+    if (sibling.type === 'decl') {
+      return isDynamicRedeclaration({ decl: sibling, prop });
+    }
+
+    return (
+      isSupportsAtRule(sibling) &&
+      hasGuardedRedeclaration({ container: sibling, prop })
+    );
+  });
+
+  if (isFollowedByDynamicValue) {
     return true;
   }
 
@@ -77,19 +111,15 @@ export const isStaticViewportFallback = (decl: Declaration): boolean => {
     return false;
   }
 
-  const selector = normalizeSelector((parent as Rule).selector);
+  const selector = normalizeSelector(parent.selector);
   let hasSupportsPair = false;
 
   decl.root().walkAtRules(/^supports$/i, (atRule) => {
-    if (!isDynamicSupportsQuery(atRule) || isNegatedDynamicSupportsQuery(atRule)) {
-      return;
-    }
-
-    atRule.walkRules((rule) => {
+    atRule.walkRules((ruleNode) => {
       if (
-        rule !== parent &&
-        normalizeSelector(rule.selector) === selector &&
-        declaresDynamicProperty(rule, prop)
+        ruleNode !== parent &&
+        normalizeSelector(ruleNode.selector) === selector &&
+        hasGuardedRedeclaration({ container: ruleNode, prop })
       ) {
         hasSupportsPair = true;
         return false;
@@ -102,4 +132,4 @@ export const isStaticViewportFallback = (decl: Declaration): boolean => {
   });
 
   return hasSupportsPair;
-};
+}

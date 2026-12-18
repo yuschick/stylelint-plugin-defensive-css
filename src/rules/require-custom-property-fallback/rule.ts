@@ -1,76 +1,72 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require a fallback value for custom properties.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import { getValueOffset } from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { matchesIgnorePattern } from '@package-utils/ignore';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { findCustomPropertiesWithoutFallback } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { matchesIgnorePattern } from '../../utils/ignore';
+import { getMissingFallbacks } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (string | RegExp)[];
 }
 
-export const requireCustomPropertyFallback: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          ...severityOption,
-        },
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
-    const ignorePatterns = secondaryOptions.ignore || [];
-
-    root.walkDecls((decl) => {
-      const propertiesWithoutFallback = findCustomPropertiesWithoutFallback(decl.value);
-
-      if (propertiesWithoutFallback.length === 0) return;
-
-      const violatingProperties = propertiesWithoutFallback.filter((property) => {
-        return !matchesIgnorePattern(property, ignorePatterns);
-      });
-
-      violatingProperties.forEach((property) => {
-        report({
-          message: messages.rejected(property),
-          node: decl,
-          result,
-          ruleName: name,
-          severity,
-          word: property,
-        });
-      });
-    });
-  };
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [
+    (value: unknown) => {
+      return typeof value === 'string' || value instanceof RegExp;
+    },
+  ],
 };
 
-requireCustomPropertyFallback.ruleName = name;
-requireCustomPropertyFallback.messages = messages;
-requireCustomPropertyFallback.meta = meta;
+/**
+ * Requires every `var()` to have a fallback, so a custom property that isn't
+ * defined can't leave the declaration without a value.
+ *
+ * Reports:
+ * - a `var()` without a fallback, at any depth, such as `--b` in
+ *   `var(--a, var(--b))`
+ *
+ * Allows:
+ * - a fallback of any kind, including an empty one, as in `var(--a,)`
+ * - `var()` in a string or a comment, and functions whose name only ends in
+ *   `var`
+ * - a name only a preprocessor can resolve, such as `var(--#{$prefix}-size)`
+ * - a `var()` that matches `ignore` when written as `var(--name)`
+ */
+export const requireCustomPropertyFallback: Rule = createRule<SecondaryOptions>(
+  {
+    lint: ({ result, root, secondaryOptions }) => {
+      const { ignore = [] } = secondaryOptions;
+
+      root.walkDecls((decl) => {
+        const valueOffset = getValueOffset(decl);
+
+        for (const { end, expression, start } of getMissingFallbacks(decl)) {
+          if (matchesIgnorePattern({ patterns: ignore, value: expression })) {
+            continue;
+          }
+
+          report({
+            endIndex: valueOffset + end,
+            index: valueOffset + start,
+            message: messages.rejected,
+            messageArgs: [expression],
+            node: decl,
+            result,
+            ruleName: name,
+          });
+        }
+      });
+    },
+    messages,
+    meta,
+    name,
+    possibleOptions,
+  },
+);

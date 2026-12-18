@@ -3,7 +3,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.btn:focus-visible { outline: 2px solid blue; }',
@@ -89,7 +89,10 @@ testRule({
     {
       code: '.btn:focus, .link:focus { outline: 2px solid blue; }',
       description: 'grouped selectors with :focus',
-      message: messages.rejected('.btn:focus, .link:focus'),
+      warnings: [
+        { message: messages.rejected('.btn:focus') },
+        { message: messages.rejected('.link:focus') },
+      ],
     },
     {
       code: '.btn::before:focus { content: ""; }',
@@ -108,5 +111,130 @@ testRule({
       message: messages.rejected('.child:focus'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.btn:focus:not(:focus-visible) { outline: none; }',
+      description: 'the fallback that removes a focus style',
+    },
+    {
+      code: '.btn:NOT(:FOCUS-VISIBLE):FOCUS { outline: none; }',
+      description: 'the fallback in the other order and in uppercase',
+    },
+    {
+      code: '.btn:focus:not(:hover, :focus-visible) { outline: none; }',
+      description: 'the fallback with another exclusion',
+    },
+    {
+      code: '.btn:is(:focus, :hover):not(:focus-visible) { outline: none; }',
+      description: 'the fallback split across :is()',
+    },
+    {
+      code: '.btn:NOT(:FOCUS) { color: gray; }',
+      description: 'uppercase :not()',
+    },
+    {
+      code: '.btn:not(:is(:hover, :focus)) { color: gray; }',
+      description: ':focus nested deeper inside :not()',
+    },
+    {
+      code: '.btn:focus:$(state) { color: red; }',
+      description: 'a selector that cannot be parsed',
+    },
+    {
+      code: '[data-state=":focus"] { color: red; }',
+      description: ':focus inside an attribute value',
+    },
+    {
+      code: '.btn /* :focus */ { color: red; }',
+      description: ':focus inside a comment',
+    },
+  ],
+  reject: [
+    {
+      code: 'a:focus, b:focus-visible { color: red; }',
+      column: 2,
+      description: ':focus-visible in another selector of the list',
+      endColumn: 8,
+      endLine: 1,
+      line: 1,
+      message: messages.rejected('a:focus'),
+    },
+    {
+      code: 'a:not(:focus) b:focus { color: red; }',
+      column: 16,
+      description: ':not(:focus) on a different element',
+      endColumn: 22,
+      endLine: 1,
+      line: 1,
+      message: messages.rejected('a:not(:focus) b:focus'),
+    },
+    {
+      code: '.form:focus-within .input:focus { color: red; }',
+      description: ':focus-within on a different element',
+      message: messages.rejected('.form:focus-within .input:focus'),
+    },
+    {
+      code: '.a:focus > .b:not(:focus-visible) { color: red; }',
+      description: ':focus-visible on a different element',
+      message: messages.rejected('.a:focus > .b:not(:focus-visible)'),
+    },
+    {
+      code: '.card:has(:focus):not(:focus-visible) { color: red; }',
+      description: ':has() tests a different element',
+      message: messages.rejected('.card:has(:focus):not(:focus-visible)'),
+    },
+    {
+      code: '.a:is(:focus .b):not(:focus-visible) { color: red; }',
+      description: ':focus on an ancestor inside :is()',
+      message: messages.rejected('.a:is(:focus .b):not(:focus-visible)'),
+    },
+    {
+      code: '.a:focus:not(.b:focus-visible) { color: red; }',
+      description: 'a :not() that excludes more than :focus-visible',
+      message: messages.rejected('.a:focus:not(.b:focus-visible)'),
+    },
+    {
+      code: '.btn:FOCUS { color: red; }',
+      description: 'uppercase :focus',
+      message: messages.rejected('.btn:FOCUS'),
+    },
+    {
+      code: '.btn:is(:hover, :focus) { color: red; }',
+      description: ':focus inside :is()',
+      message: messages.rejected('.btn:is(:hover, :focus)'),
+    },
+    {
+      code: '.btn:not(:not(:focus)) { color: red; }',
+      description: ':focus negated twice',
+      message: messages.rejected('.btn:not(:not(:focus))'),
+    },
+    {
+      code: '.btn:focus>.icon { color: red; }',
+      description: ':focus followed directly by a combinator',
+      message: messages.rejected('.btn:focus>.icon'),
+    },
+    {
+      code: '.a:focus .b:focus { color: red; }',
+      description: ':focus on two elements of one selector',
+      warnings: [
+        { column: 3, message: messages.rejected('.a:focus .b:focus') },
+        { column: 12, message: messages.rejected('.a:focus .b:focus') },
+      ],
+    },
+    {
+      code: '.a, /* :focus */\n.b:focus { color: red; }',
+      column: 3,
+      description: 'a comment before the problem',
+      endColumn: 9,
+      endLine: 2,
+      line: 2,
+      message: messages.rejected('.b:focus'),
+    },
+  ],
 });

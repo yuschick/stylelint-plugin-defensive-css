@@ -1,108 +1,118 @@
-import parser, { Node } from 'postcss-selector-parser';
-import { SecondaryOptions } from './rule';
+import type { Node, Selector } from 'postcss-selector-parser';
+
+import type { SecondaryOptions } from './rule';
 
 type Mode = 'loose' | 'strict';
 
-export function findImpureElement(
-  selector: string,
-  options: SecondaryOptions = {},
-): Node | null {
-  const { ignoreAttributeModifiers, ignoreAttributeSelectors, ignoreElements, strict } =
-    options;
-  const allowAttributeModifiers = ignoreAttributeModifiers ?? ignoreAttributeSelectors;
+interface FindImpureElementOptions {
+  options: SecondaryOptions;
+  selector: Selector;
+}
+
+/**
+ * The first part of `selector` that ties it to the HTML structure, or
+ * `undefined` when the selector is pure
+ */
+export function findImpureElement({
+  options,
+  selector,
+}: FindImpureElementOptions): Node | undefined {
+  const {
+    ignoreAttributeModifiers,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- GEN-01: reads the deprecated public option so existing configs keep working; remove with the option in v3 (ROADMAP Milestone 4)
+    ignoreAttributeSelectors,
+    ignoreElements,
+    strict,
+  } = options;
+  const shouldAllowAttributeModifiers =
+    ignoreAttributeModifiers ?? ignoreAttributeSelectors;
   const mode: Mode = strict ? 'strict' : 'loose';
 
-  let nodeToReport: Node | null = null;
+  const state: {
+    hasIgnoredTag: boolean | undefined;
+    impureNode: Node | undefined;
+    isLooselyPure: boolean;
+    isStrictlyPure: boolean;
+  } = {
+    hasIgnoredTag: false,
+    impureNode: undefined,
+    isLooselyPure: false,
+    isStrictlyPure: true,
+  };
 
-  const processor = parser((selectors) => {
-    selectors.each((container) => {
-      let impureNode: Node | null = null;
-      let isStrictlyPure = true;
-      let isLooselyPure = false;
-      let hasIgnoredTag: boolean | undefined = false;
+  selector.walk((node) => {
+    if (node.type === 'class' || node.type === 'id') {
+      state.isLooselyPure = true;
+      return;
+    }
 
-      container.walk((node) => {
-        if (node.type === 'class' || node.type === 'id') {
-          isLooselyPure = true;
-          return;
-        }
+    if (node.type === 'tag') {
+      state.hasIgnoredTag = ignoreElements?.includes(
+        node.value as keyof HTMLElementTagNameMap,
+      );
 
-        if (node.type === 'tag') {
-          hasIgnoredTag = ignoreElements?.includes(
-            node.value as keyof HTMLElementTagNameMap,
-          );
-
-          if (hasIgnoredTag) {
-            return;
-          }
-
-          isStrictlyPure = false;
-
-          const nextNode = node.next();
-          const hasAttributeModifier = nextNode?.type === 'attribute';
-
-          if (allowAttributeModifiers && hasAttributeModifier) {
-            return;
-          }
-
-          if (!impureNode) {
-            impureNode = node;
-          }
-
-          return;
-        }
-
-        if (node.type === 'attribute') {
-          const prevNode = node.prev();
-
-          const allowAttributeModifier = hasIgnoredTag
-            ? // If the root tag is ignored, ignore the attribute modifier
-              true
-            : allowAttributeModifiers
-              ? // If attribute modifiers are allowed, check if the previous node exists to prevent global attribute selectors
-                !!prevNode?.type
-              : // if attribute modifiers are not allowed, only allow class, id, and nesting selectors
-                prevNode?.type === 'class' ||
-                prevNode?.type === 'id' ||
-                prevNode?.type === 'nesting';
-
-          if (allowAttributeModifier) {
-            return;
-          }
-
-          impureNode = node;
-          isStrictlyPure = false;
-          return;
-        }
-
-        if (node.type === 'universal') {
-          const isIgnored = ignoreElements?.includes('*' as keyof HTMLElementTagNameMap);
-
-          if (isIgnored) {
-            return;
-          }
-
-          if (!impureNode) {
-            impureNode = node;
-          }
-
-          isStrictlyPure = false;
-          return;
-        }
-      });
-
-      if (mode === 'strict' && !isStrictlyPure) {
-        nodeToReport = impureNode;
-        return false;
+      if (state.hasIgnoredTag) {
+        return;
       }
 
-      if (mode === 'loose' && !isStrictlyPure && !isLooselyPure) {
-        nodeToReport = impureNode;
-        return false;
+      state.isStrictlyPure = false;
+
+      const nextNode = node.next();
+      const hasAttributeModifier = nextNode?.type === 'attribute';
+
+      if (shouldAllowAttributeModifiers && hasAttributeModifier) {
+        return;
       }
-    });
+
+      if (!state.impureNode) {
+        state.impureNode = node;
+      }
+
+      return;
+    }
+
+    if (node.type === 'attribute') {
+      const prevNode = node.prev();
+
+      const shouldAllowAttributeModifier = state.hasIgnoredTag
+        ? // If the root tag is ignored, ignore the attribute modifier
+          true
+        : shouldAllowAttributeModifiers
+          ? // If attribute modifiers are allowed, check if the previous node exists to prevent global attribute selectors
+            !!prevNode?.type
+          : // if attribute modifiers are not allowed, only allow class, id, and nesting selectors
+            prevNode?.type === 'class' ||
+            prevNode?.type === 'id' ||
+            prevNode?.type === 'nesting';
+
+      if (shouldAllowAttributeModifier) {
+        return;
+      }
+
+      state.impureNode = node;
+      state.isStrictlyPure = false;
+      return;
+    }
+
+    if (node.type === 'universal') {
+      const isIgnored = ignoreElements?.includes(
+        '*' as keyof HTMLElementTagNameMap,
+      );
+
+      if (isIgnored) {
+        return;
+      }
+
+      if (!state.impureNode) {
+        state.impureNode = node;
+      }
+
+      state.isStrictlyPure = false;
+    }
   });
 
-  processor.processSync(selector);
-  return nodeToReport;
+  const isPure =
+    state.isStrictlyPure || (mode === 'loose' && state.isLooselyPure);
+
+  return isPure ? undefined : state.impureNode;
 }

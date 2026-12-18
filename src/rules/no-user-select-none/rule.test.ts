@@ -3,7 +3,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { user-select: auto; }',
@@ -50,36 +50,35 @@ testRule({
     {
       code: '.class { user-select: none; }',
       description: 'user-select: none is not acceptable',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.class { -webkit-user-select: none; }',
       description: '-webkit-user-select: none is not acceptable',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.a { user-select: none; } .b { user-select: text; }',
       description: 'only .a is flagged — .b has acceptable value',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '@media (min-width: 768px) { .class { user-select: none; } }',
       description: 'user-select: none inside media query is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.parent { .child { user-select: none; } }',
       description: 'user-select: none in nested CSS is flagged.',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignore: [/^\.icon-/, '.drag-handle'] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.drag-handle { user-select: none; }',
@@ -103,20 +102,20 @@ testRule({
     },
     {
       code: '.wrapper { .icon-btn { user-select: none; } }',
-      description: 'nested selector matching regex is ignored via ancestor traversal',
+      description:
+        'nested selector matching regex is ignored via ancestor traversal',
     },
   ],
   reject: [
     {
       code: '.other { user-select: none; }',
       description: 'non-ignored selector is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
     {
       code: '.btn-icon { user-select: none; }',
       description: 'selector not matching regex is still flagged',
-      message: messages.rejected(),
+      message: messages.rejected,
     },
   ],
-  /* eslint-enable sort-keys */
 });

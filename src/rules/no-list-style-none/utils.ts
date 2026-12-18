@@ -33,23 +33,29 @@ function tokenizeValue(value: string): ValueToken[] {
   let quote: string | null = null;
   let start = -1;
 
-  for (let i = 0; i <= value.length; i++) {
-    const char = value[i];
-    const isBoundary = char === undefined || (/\s/.test(char) && depth === 0 && !quote);
+  for (let index = 0; index <= value.length; index++) {
+    const char = value[index];
+    const isBoundary =
+      char === undefined || (/\s/.test(char) && depth === 0 && !quote);
 
     if (isBoundary) {
       if (start !== -1) {
-        tokens.push({ start, text: value.slice(start, i) });
+        tokens.push({ start, text: value.slice(start, index) });
         start = -1;
       }
       continue;
     }
 
-    if (start === -1) start = i;
+    if (start === -1) {
+      start = index;
+    }
 
     if (quote) {
-      if (char === '\\') i++;
-      else if (char === quote) quote = null;
+      if (char === '\\') {
+        index++;
+      } else if (char === quote) {
+        quote = null;
+      }
     } else if (char === '"' || char === "'") {
       quote = char;
     } else if (char === '(') {
@@ -69,18 +75,34 @@ function tokenizeValue(value: string): ValueToken[] {
  * other value provides the type; otherwise it sets `list-style-image` (CSS Lists 3).
  * Returns the character offset of that `none`, or -1 when the type is not `none`.
  */
-export function findListStyleTypeNone(prop: string, value: string): number {
+interface FindListStyleTypeNoneOptions {
+  prop: string;
+  value: string;
+}
+
+export function findListStyleTypeNone({
+  prop,
+  value,
+}: FindListStyleTypeNoneOptions): number {
   const tokens = tokenizeValue(value);
 
   if (prop === listStyleProperties.listStyleType) {
-    return tokens.length === 1 && tokens[0].text.toLowerCase() === 'none'
-      ? tokens[0].start
+    const [onlyToken] = tokens;
+
+    return tokens.length === 1 && onlyToken?.text.toLowerCase() === 'none'
+      ? onlyToken.start
       : -1;
   }
 
-  const noneTokens = tokens.filter((token) => token.text.toLowerCase() === 'none');
+  const noneTokens = tokens.filter(
+    (token) => token.text.toLowerCase() === 'none',
+  );
 
-  if (noneTokens.length === 0) return -1;
+  const [firstNone] = noneTokens;
+
+  if (!firstNone) {
+    return -1;
+  }
 
   const hasTypeValue = tokens.some((token) => {
     const text = token.text.toLowerCase();
@@ -92,5 +114,5 @@ export function findListStyleTypeNone(prop: string, value: string): number {
     );
   });
 
-  return hasTypeValue ? -1 : noneTokens[0].start;
+  return hasTypeValue ? -1 : firstNone.start;
 }

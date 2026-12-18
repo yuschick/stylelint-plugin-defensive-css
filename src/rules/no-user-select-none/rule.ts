@@ -4,47 +4,34 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { matchesIgnorePattern } from '../../utils/ignore';
-import { hasMatchingAncestor } from '../../utils/traversal';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-const { report, validateOptions } = stylelint.utils;
+import { ancestors } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { matchesIgnorePattern } from '@package-utils/ignore';
+import type { SeverityProps } from '@package-utils/types';
+
+import { messages, meta, name } from './meta';
+
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (string | RegExp)[];
 }
 
-export const noUserSelectNone: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          ...severityOption,
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [
+    (value: unknown) => {
+      return typeof value === 'string' || value instanceof RegExp;
+    },
+  ],
+};
 
-    if (!validOptions) return;
-
-    const { ignore = [], severity } = secondaryOptions;
+export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { ignore = [] } = secondaryOptions;
 
     root.walkDecls(/^(-(webkit|moz)-)?user-select$/, (decl) => {
       if (decl.value.trim().toLowerCase() !== 'none') {
@@ -52,9 +39,13 @@ export const noUserSelectNone: Rule = (
       }
 
       if (
-        hasMatchingAncestor(decl, (ancestor) => {
+        ancestors(decl).some((ancestor) => {
           return (
-            ancestor.type === 'rule' && matchesIgnorePattern(ancestor.selector, ignore)
+            ancestor.type === 'rule' &&
+            matchesIgnorePattern({
+              patterns: ignore,
+              value: ancestor.selector,
+            })
           );
         })
       ) {
@@ -62,16 +53,15 @@ export const noUserSelectNone: Rule = (
       }
 
       report({
-        message: messages.rejected(),
+        message: messages.rejected,
         node: decl,
         result,
         ruleName: name,
-        severity,
       });
     });
-  };
-};
-
-noUserSelectNone.ruleName = name;
-noUserSelectNone.messages = messages;
-noUserSelectNone.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

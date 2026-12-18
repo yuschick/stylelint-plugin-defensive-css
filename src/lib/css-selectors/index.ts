@@ -1,0 +1,9 @@
+/**
+ * The css-selectors module: what a selector tests. Rules use it for every
+ * read of a selector's parts.
+ */
+
+export { getCompound } from './compound';
+export { getUsedPseudoClasses, shouldMatchParent } from './pseudo-classes';
+export { resolveSelector } from './resolve';
+export { getSelectors, toSelectorText } from './selectors';

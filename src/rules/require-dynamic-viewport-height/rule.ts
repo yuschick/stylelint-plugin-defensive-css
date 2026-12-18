@@ -1,57 +1,44 @@
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
-import { fixOption, FixProps, severityOption, SeverityProps } from '../../utils/types';
-import { hasStaticViewportHeight, Properties, recommendedOptions } from './utils';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
 import { isStaticViewportFallback } from './fallback';
-import { validateBasicOption } from '../../utils/validation';
+import { messages, meta, name } from './meta';
+import type { Properties } from './utils';
+import { hasStaticViewportHeight, recommendedOptions } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-interface SecondaryOptions extends FixProps, SeverityProps {
+interface SecondaryOptions extends SeverityProps {
   properties?: Properties;
 }
 
-export const requireDynamicViewportHeight: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...fixOption,
-          ...severityOption,
-          properties: [
-            (value: unknown) => {
-              if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-                return false;
-              }
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  properties: [
+    (value: unknown) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return false;
+      }
 
-              const props = value as Record<string, unknown>;
+      const props = value as Record<string, unknown>;
 
-              return Object.entries(props).every(([key, val]) => {
-                if (!(key in recommendedOptions)) {
-                  return false;
-                }
+      return Object.entries(props).every(([key, val]) => {
+        if (!(key in recommendedOptions)) {
+          return false;
+        }
 
-                return validateBasicOption(val);
-              });
-            },
-          ],
-        },
-      },
-    );
+        return validateBasicOption(val);
+      });
+    },
+  ],
+};
 
-    if (!validOptions) return;
-
+export const requireDynamicViewportHeight: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     const completePropertyOptions: Properties = {
@@ -62,9 +49,11 @@ export const requireDynamicViewportHeight: Rule = (
     root.walkDecls((decl) => {
       const { prop, value } = decl;
 
-      const customRuleOption = secondaryOptions.properties?.[prop as keyof Properties];
+      const customRuleOption =
+        secondaryOptions.properties?.[prop as keyof Properties];
       const defaultRuleOption = recommendedOptions[prop as keyof Properties];
-      const resolvedRuleOption = completePropertyOptions[prop as keyof Properties];
+      const resolvedRuleOption =
+        completePropertyOptions[prop as keyof Properties];
 
       const isRuleEnabled = Array.isArray(resolvedRuleOption)
         ? resolvedRuleOption[0]
@@ -73,7 +62,9 @@ export const requireDynamicViewportHeight: Rule = (
       const resolvedSeverity = Array.isArray(customRuleOption)
         ? customRuleOption[1].severity
         : (severity ??
-          (Array.isArray(defaultRuleOption) ? defaultRuleOption[1].severity : undefined));
+          (Array.isArray(defaultRuleOption)
+            ? defaultRuleOption[1].severity
+            : undefined));
 
       if (!isRuleEnabled || !resolvedSeverity) {
         return;
@@ -86,7 +77,8 @@ export const requireDynamicViewportHeight: Rule = (
               .replace(/\b100vh\b/gi, '100dvh')
               .replace(/\b100vb\b/gi, '100dvb');
           },
-          message: messages[resolvedSeverity](prop),
+          message: messages.rejected,
+          messageArgs: [prop],
           node: decl,
           result,
           ruleName: name,
@@ -94,9 +86,9 @@ export const requireDynamicViewportHeight: Rule = (
         });
       }
     });
-  };
-};
-
-requireDynamicViewportHeight.ruleName = name;
-requireDynamicViewportHeight.messages = messages;
-requireDynamicViewportHeight.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

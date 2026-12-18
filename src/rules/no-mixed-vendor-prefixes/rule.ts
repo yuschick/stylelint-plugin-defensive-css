@@ -4,54 +4,36 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
 import { findVendorPrefixes } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const noMixedVendorPrefixes: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
+export const noMixedVendorPrefixes: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
       const hasMultiplePrefixes = findVendorPrefixes(selector);
 
       if (hasMultiplePrefixes) {
         report({
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       }
     });
-  };
-};
-
-noMixedVendorPrefixes.ruleName = name;
-noMixedVendorPrefixes.messages = messages;
-noMixedVendorPrefixes.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

@@ -4,7 +4,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { color: var(--primary-color, blue); }',
@@ -59,14 +59,13 @@ testRule({
       ],
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test when 'ignore' is an array of strings */
 testRule({
   config: [true, { ignore: ['var\\(--color-.*\\)', 'var\\(--theme-.*\\)'] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { color: var(--color-primary); }',
@@ -94,14 +93,13 @@ testRule({
       message: messages.rejected('var(--margin-top)'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test when 'ignore' is an array of regular expressions */
 testRule({
   config: [true, { ignore: [/var\(--color-.*\)/, /var\(--size-.*\)/] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { color: var(--color-primary); }',
@@ -120,14 +118,13 @@ testRule({
       message: messages.rejected('var(--padding-top)'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test when 'ignore' is an array of strings and regular expressions */
 testRule({
   config: [true, { ignore: ['var\\(--exact-match\\)', /var\(--pattern-.*\)/] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { color: var(--exact-match); }',
@@ -150,5 +147,128 @@ testRule({
       message: messages.rejected('var(--other)'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+/* Only a real `var()` with a known name counts, at any depth */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { color: var(--a, var(--b, red)); }',
+      description: 'a nested var() with its own fallback',
+    },
+    {
+      code: '.a { color: var(--a,); }',
+      description: 'an empty fallback',
+    },
+    {
+      code: '.a { content: "var(--a)"; }',
+      description: 'var() inside a string',
+    },
+    {
+      code: '.a { color: red /* var(--a) */; }',
+      description: 'var() inside a comment in the value',
+    },
+    {
+      code: '.a { color: somevar(--a); }',
+      description: 'a function whose name ends in var',
+    },
+    {
+      code: '.a { color: VAR(--a, red); }',
+      description: 'uppercase var() with a fallback',
+    },
+  ],
+  reject: [
+    {
+      code: '.a { color: var(--a, var(--b)); }',
+      description: 'a nested var() without a fallback',
+      message: messages.rejected('var(--b)'),
+      column: 22,
+      endColumn: 30,
+      endLine: 1,
+      line: 1,
+    },
+    {
+      code: '.a { width: calc(1px + var(--a)); }',
+      description: 'var() inside another function',
+      message: messages.rejected('var(--a)'),
+      column: 24,
+      endColumn: 32,
+    },
+    {
+      code: '.a { color: VAR( /* a, b */ --a ); }',
+      description: 'uppercase, with whitespace and a comment',
+      message: messages.rejected('var(--a)'),
+      column: 13,
+      endColumn: 34,
+    },
+    {
+      code: '.a { margin: var(--a) var(--a); }',
+      description: 'the same custom property twice',
+      warnings: [
+        { column: 14, endColumn: 22, message: messages.rejected('var(--a)') },
+        { column: 23, endColumn: 31, message: messages.rejected('var(--a)') },
+      ],
+    },
+    {
+      code: '.a { --a: var(--größe); }',
+      description: 'in a custom property, with a non-ASCII name',
+      message: messages.rejected('var(--größe)'),
+    },
+    {
+      code: '.a { .b { @media (width > 1px) { color: var(--a); } } }',
+      description: 'in nested rules',
+      message: messages.rejected('var(--a)'),
+    },
+  ],
+});
+
+/* An ignored var() doesn't hide one in its fallback, or around it */
+testRule({
+  config: [true, { ignore: ['^var\\(--a\\)$'] }],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { color: var(--b, VAR( --a )); }',
+      description: 'an ignored var() in any form, as a fallback',
+    },
+  ],
+  reject: [
+    {
+      code: '.a { margin: var(--a) var(--ab); }',
+      description: 'beside an ignored var()',
+      message: messages.rejected('var(--ab)'),
+    },
+  ],
+});
+
+/* What only a preprocessor can resolve is unknown, so it isn't reported */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { color: var(--#{$prefix}-color); }',
+      description: 'a name with Sass interpolation',
+    },
+    {
+      code: '.a { color: var(#{$name}); }',
+      description: 'a Sass variable as the name',
+    },
+    {
+      code: '.a { color: var(--@{name}); }',
+      description: 'a name with Less interpolation',
+    },
+  ],
+  reject: [
+    {
+      code: '.a { width: calc(#{$gap} + var(--a)); }',
+      description: 'beside Sass interpolation',
+      message: messages.rejected('var(--a)'),
+    },
+  ],
 });

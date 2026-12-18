@@ -4,64 +4,60 @@
  * @license MIT
  */
 
-import stylelint, { Rule, Severity } from 'stylelint';
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
 import { messages, meta, name } from './meta';
 import { getOverflowAxis, isScrollableOverflow } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { validateBasicOption } from '../../utils/validation';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   x?: boolean | [boolean, SeverityProps];
   y?: boolean | [boolean, SeverityProps];
 }
 
-export const requireScrollbarGutter: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          x: [(value: unknown) => validateBasicOption(value)],
-          y: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  x: [(value: unknown) => validateBasicOption(value)],
+  y: [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!validOptions) return;
-
+export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     // Default both to true
-    const checkX = secondaryOptions.x !== false;
-    const checkY = secondaryOptions.y !== false;
+    const shouldCheckX = secondaryOptions.x !== false;
+    const shouldCheckY = secondaryOptions.y !== false;
 
     // If both are disabled, nothing to check
-    if (!checkX && !checkY) return;
+    if (!shouldCheckX && !shouldCheckY) {
+      return;
+    }
 
-    const { severity } = secondaryOptions;
-    const xSeverity: Severity | undefined = Array.isArray(secondaryOptions.x)
+    // Without a severity of its own, an option takes the rule's severity
+    const xSeverity = Array.isArray(secondaryOptions.x)
       ? secondaryOptions.x[1].severity
-      : severity;
-    const ySeverity: Severity | undefined = Array.isArray(secondaryOptions.y)
+      : undefined;
+    const ySeverity = Array.isArray(secondaryOptions.y)
       ? secondaryOptions.y[1].severity
-      : severity;
+      : undefined;
 
     root.walkRules((ruleNode) => {
-      let hasScrollableOverflowX = false;
-      let hasScrollableOverflowY = false;
-      let hasScrollbarGutter = false;
-      let overflowNode = null;
+      const state: {
+        hasScrollableOverflowX: boolean;
+        hasScrollableOverflowY: boolean;
+        hasScrollbarGutter: boolean;
+        overflowNode?: Declaration;
+      } = {
+        hasScrollableOverflowX: false,
+        hasScrollableOverflowY: false,
+        hasScrollbarGutter: false,
+      };
 
       // Collect all declarations in this rule
       ruleNode.walkDecls((decl) => {
@@ -71,29 +67,35 @@ export const requireScrollbarGutter: Rule = (
 
         // Check for scrollable overflow properties
         if (axis && isScrollableOverflow(value)) {
-          overflowNode = decl;
+          state.overflowNode = decl;
 
           if (axis === 'x') {
-            hasScrollableOverflowX = true;
+            state.hasScrollableOverflowX = true;
           } else if (axis === 'y') {
-            hasScrollableOverflowY = true;
-          } else if (axis === 'both') {
+            state.hasScrollableOverflowY = true;
+          } else {
             // overflow shorthand affects both axes
-            hasScrollableOverflowX = true;
-            hasScrollableOverflowY = true;
+            state.hasScrollableOverflowX = true;
+            state.hasScrollableOverflowY = true;
           }
         }
 
         // Check for scrollbar-gutter property
         if (prop === 'scrollbar-gutter') {
-          hasScrollbarGutter = true;
+          state.hasScrollbarGutter = true;
         }
       });
 
-      if (checkX && hasScrollableOverflowX && !hasScrollbarGutter && overflowNode) {
+      if (
+        shouldCheckX &&
+        state.hasScrollableOverflowX &&
+        !state.hasScrollbarGutter &&
+        state.overflowNode
+      ) {
         report({
-          message: messages.rejected(ruleNode.selector),
-          node: overflowNode,
+          message: messages.rejected,
+          messageArgs: [ruleNode.selector],
+          node: state.overflowNode,
           result,
           ruleName: name,
           severity: xSeverity,
@@ -103,22 +105,26 @@ export const requireScrollbarGutter: Rule = (
         return;
       }
 
-      if (checkY && hasScrollableOverflowY && !hasScrollbarGutter && overflowNode) {
+      if (
+        shouldCheckY &&
+        state.hasScrollableOverflowY &&
+        !state.hasScrollbarGutter &&
+        state.overflowNode
+      ) {
         report({
-          message: messages.rejected(ruleNode.selector),
-          node: overflowNode,
+          message: messages.rejected,
+          messageArgs: [ruleNode.selector],
+          node: state.overflowNode,
           result,
           ruleName: name,
           severity: ySeverity,
           word: ruleNode.selector,
         });
-
-        return;
       }
     });
-  };
-};
-
-requireScrollbarGutter.ruleName = name;
-requireScrollbarGutter.messages = messages;
-requireScrollbarGutter.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

@@ -4,80 +4,72 @@
  * @license MIT
  */
 
-import stylelint, { Rule, Severity } from 'stylelint';
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
 import { messages, meta, name } from './meta';
 import { findShorthandRepeat, hasUrlValue } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { validateBasicOption } from '../../utils/validation';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   'background-repeat'?: boolean | [boolean, SeverityProps];
   'mask-repeat'?: boolean | [boolean, SeverityProps];
 }
 
-export const requireBackgroundRepeat: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          'background-repeat': [(value: unknown) => validateBasicOption(value)],
-          'mask-repeat': [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  'background-repeat': [(value: unknown) => validateBasicOption(value)],
+  'mask-repeat': [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!validOptions) return;
-
+export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     // Default both to true
-    const checkBackgroundRepeat = secondaryOptions['background-repeat'] !== false;
-    const checkMaskRepeat = secondaryOptions['mask-repeat'] !== false;
+    const shouldCheckBackgroundRepeat =
+      secondaryOptions['background-repeat'] !== false;
+    const shouldCheckMaskRepeat = secondaryOptions['mask-repeat'] !== false;
 
-    if (!checkBackgroundRepeat && !checkMaskRepeat) {
+    if (!shouldCheckBackgroundRepeat && !shouldCheckMaskRepeat) {
       return;
     }
 
-    const { severity } = secondaryOptions;
-    const backgroundRepeatSeverity: Severity | undefined = checkBackgroundRepeat
-      ? Array.isArray(secondaryOptions['background-repeat'])
-        ? secondaryOptions['background-repeat'][1].severity
-        : severity
-      : 'error';
-    const maskRepeatSeverity: Severity | undefined = checkMaskRepeat
-      ? Array.isArray(secondaryOptions['mask-repeat'])
-        ? secondaryOptions['mask-repeat'][1].severity
-        : severity
-      : 'error';
+    // Without a severity of its own, an option takes the rule's severity
+    const backgroundRepeatSeverity = Array.isArray(
+      secondaryOptions['background-repeat'],
+    )
+      ? secondaryOptions['background-repeat'][1].severity
+      : undefined;
+    const maskRepeatSeverity = Array.isArray(secondaryOptions['mask-repeat'])
+      ? secondaryOptions['mask-repeat'][1].severity
+      : undefined;
 
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
-      const declMap = {
-        backgroundImageNode: null,
+      const declMap: {
+        backgroundImageNode?: Declaration;
+        hasBackgroundImage: boolean;
+        hasBackgroundRepeat: boolean;
+        hasMaskImage: boolean;
+        hasMaskRepeat: boolean;
+        maskImageNode?: Declaration;
+      } = {
         hasBackgroundImage: false,
         hasBackgroundRepeat: false,
         hasMaskImage: false,
         hasMaskRepeat: false,
-        maskImageNode: null,
       };
 
       // FIRST: Walk through ALL declarations to collect state
       ruleNode.walkDecls((decl) => {
         const { prop, value } = decl;
 
-        if (checkBackgroundRepeat) {
+        if (shouldCheckBackgroundRepeat) {
           // Check for background-image or background shorthand
           if (
             prop === 'background-image' ||
@@ -89,8 +81,7 @@ export const requireBackgroundRepeat: Rule = (
             if (prop === 'background' && findShorthandRepeat(value)) {
               declMap.hasBackgroundRepeat = true;
             } else {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              declMap.backgroundImageNode = decl as any;
+              declMap.backgroundImageNode = decl;
             }
           }
 
@@ -100,17 +91,19 @@ export const requireBackgroundRepeat: Rule = (
           }
         }
 
-        if (checkMaskRepeat) {
+        if (shouldCheckMaskRepeat) {
           // Check for mask-image or mask shorthand
-          if (prop === 'mask-image' || (prop === 'mask' && hasUrlValue(value))) {
+          if (
+            prop === 'mask-image' ||
+            (prop === 'mask' && hasUrlValue(value))
+          ) {
             declMap.hasMaskImage = true;
 
             // Check if shorthand includes repeat
             if (prop === 'mask' && findShorthandRepeat(value)) {
               declMap.hasMaskRepeat = true;
             } else {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              declMap.maskImageNode = decl as any;
+              declMap.maskImageNode = decl;
             }
           }
 
@@ -122,13 +115,14 @@ export const requireBackgroundRepeat: Rule = (
       });
 
       if (
-        checkBackgroundRepeat &&
+        shouldCheckBackgroundRepeat &&
         declMap.hasBackgroundImage &&
         !declMap.hasBackgroundRepeat &&
         declMap.backgroundImageNode
       ) {
         report({
-          message: messages.rejectedBackground(selector),
+          message: messages.rejectedBackground,
+          messageArgs: [selector],
           node: declMap.backgroundImageNode,
           result,
           ruleName: name,
@@ -138,13 +132,14 @@ export const requireBackgroundRepeat: Rule = (
       }
 
       if (
-        checkMaskRepeat &&
+        shouldCheckMaskRepeat &&
         declMap.hasMaskImage &&
         !declMap.hasMaskRepeat &&
         declMap.maskImageNode
       ) {
         report({
-          message: messages.rejectedMask(selector),
+          message: messages.rejectedMask,
+          messageArgs: [selector],
           node: declMap.maskImageNode,
           result,
           ruleName: name,
@@ -153,9 +148,9 @@ export const requireBackgroundRepeat: Rule = (
         });
       }
     });
-  };
-};
-
-requireBackgroundRepeat.ruleName = name;
-requireBackgroundRepeat.messages = messages;
-requireBackgroundRepeat.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

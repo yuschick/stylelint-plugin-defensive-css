@@ -4,44 +4,31 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
+import type { PropertiesHyphen } from 'csstype';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import type { Guard } from '@package-lib/css-context';
+import { getCondition, getCoverage } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { severityOption } from '../../utils/types';
 import {
-  isOutsideForcedColorsMode,
   outlineProperties,
   checkForRemovalValue,
   borderPatterns,
 } from './utils';
-import { PropertiesHyphen } from 'csstype';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requireForcedColorsFocus: Rule = (primaryOption, secondaryOptions = {}) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-        },
-      },
-    );
+const outsideForcedColorsGuards = [
+  { feature: 'forced-colors', value: 'none' },
+] satisfies [Guard, ...Guard[]];
 
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
+export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     let hasVisibleOutline = true;
-    let hasVisibleBoxShadowIndicator = false;
-    let hasVisibleBorderIndicator = false;
 
     root.walkRules((ruleNode) => {
       // Reset state for top-level rules to prevent leaking across independent selectors
@@ -49,19 +36,22 @@ export const requireForcedColorsFocus: Rule = (primaryOption, secondaryOptions =
         hasVisibleOutline = true;
       }
 
-      // Reset focus-specific indicators for each rule to prevent leaking to siblings/children
-      hasVisibleBoxShadowIndicator = false;
-      hasVisibleBorderIndicator = false;
+      // Focus-specific indicators are per rule to prevent leaking to siblings/children
+      const indicators: {
+        hasVisibleBorder: boolean;
+        hasVisibleBoxShadow: boolean;
+      } = { hasVisibleBorder: false, hasVisibleBoxShadow: false };
 
-      const isOutsideForcedColors = isOutsideForcedColorsMode(ruleNode);
+      // A rule that only applies outside Forced Colors Mode, such as in
+      // `not (forced-colors: active)`, can rely on its box-shadow, and an
+      // unknown condition, such as an SCSS `@include`, may be that guard
+      // TODO: judge each declaration's condition in the Milestone 4 audit
+      const coverage = getCoverage({
+        condition: getCondition(ruleNode),
+        within: outsideForcedColorsGuards,
+      });
 
-      /**
-       * If we are explicitly outside of forced colors mode, return early
-       * e.g.: media (forced-color: none) or media not (forced-color: active)
-       *
-       * There's no need reviewing the ruleNode's declarations
-       */
-      if (isOutsideForcedColors) {
+      if (coverage !== 'not-covered') {
         return;
       }
 
@@ -70,7 +60,9 @@ export const requireForcedColorsFocus: Rule = (primaryOption, secondaryOptions =
        * Matches :focus and :focus-visible but NOT when
        * followed by descendant/child/sibling combinators (e.g. .btn:focus > .icon)
        */
-      const isFocusSelector = /:focus(-visible)?(?=[,:]|$)/.test(ruleNode.selector);
+      const isFocusSelector = /:focus(-visible)?(?=[,:]|$)/.test(
+        ruleNode.selector,
+      );
 
       ruleNode.walkDecls((decl) => {
         if (outlineProperties.has(decl.prop as keyof PropertiesHyphen)) {
@@ -91,7 +83,7 @@ export const requireForcedColorsFocus: Rule = (primaryOption, secondaryOptions =
 
         if (isFocusSelector && !hasVisibleOutline) {
           if (decl.prop === 'box-shadow' && !checkForRemovalValue(decl.value)) {
-            hasVisibleBoxShadowIndicator = true;
+            indicators.hasVisibleBoxShadow = true;
           }
 
           if (
@@ -99,29 +91,28 @@ export const requireForcedColorsFocus: Rule = (primaryOption, secondaryOptions =
             !checkForRemovalValue(decl.value) &&
             !decl.value.includes('transparent')
           ) {
-            hasVisibleBorderIndicator = true;
+            indicators.hasVisibleBorder = true;
           }
         }
       });
 
       if (
         isFocusSelector &&
-        hasVisibleBoxShadowIndicator &&
+        indicators.hasVisibleBoxShadow &&
         !hasVisibleOutline &&
-        !hasVisibleBorderIndicator
+        !indicators.hasVisibleBorder
       ) {
         report({
-          message: messages.rejected(ruleNode.selector),
+          message: messages.rejected,
+          messageArgs: [ruleNode.selector],
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
         });
       }
     });
-  };
-};
-
-requireForcedColorsFocus.ruleName = name;
-requireForcedColorsFocus.messages = messages;
-requireForcedColorsFocus.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

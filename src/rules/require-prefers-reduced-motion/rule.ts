@@ -4,128 +4,127 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
+import type { PropertiesHyphen } from 'csstype';
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import type { Guard } from '@package-lib/css-context';
+import {
+  getAtRuleName,
+  getCondition,
+  getCoverage,
+  getOwner,
+} from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
 import {
   isInstantValue,
-  isInsidePrefersReducedMotion,
   motionProperties,
   hasMotionBackgroundAttachment,
   getInvalidTransitionProperties,
-  isInsidePrefersReducedMotionReduce,
 } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { PropertiesHyphen } from 'csstype';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requirePrefersReducedMotion: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
+const motionGuards = [
+  { feature: 'prefers-reduced-motion', value: 'no-preference' },
+] satisfies [Guard, ...Guard[]];
 
-    if (!validOptions) return;
+function isViewTransitionDescriptor(decl: Declaration): boolean {
+  const owner = getOwner(decl);
 
-    const { severity } = secondaryOptions;
+  return (
+    owner.kind === 'descriptors' &&
+    getAtRuleName(owner.atRule) === 'view-transition'
+  );
+}
 
+export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     root.walkDecls((decl) => {
-      // Check if already inside prefers-reduced-motion media query
+      const { prop, value } = decl;
+      const isNavigation =
+        prop === 'navigation' && isViewTransitionDescriptor(decl);
+
       if (
-        isInsidePrefersReducedMotion(decl) &&
-        !isInsidePrefersReducedMotionReduce(decl)
+        !isNavigation &&
+        !motionProperties.includes(prop as keyof PropertiesHyphen)
       ) {
         return;
       }
 
-      const { prop, value } = decl;
-      let message;
+      // Only motion that can play without a no-preference guard is reported,
+      // so an unknown condition, such as an SCSS `@include`, never is
+      const coverage = getCoverage({
+        condition: getCondition(decl),
+        within: motionGuards,
+      });
 
-      /* Check against @view-transitions */
-      if (decl.parent?.type === 'atrule' && decl.parent.name === 'view-transition') {
-        if (prop === 'navigation' && value !== 'none') {
-          report({
-            message: messages.viewTransition(),
-            node: decl,
-            result,
-            ruleName: name,
-            severity,
-          });
-          return;
-        }
+      if (coverage !== 'not-covered') {
+        return;
       }
 
-      if (!motionProperties.includes(prop as keyof PropertiesHyphen)) {
+      const problem = { node: decl, result, ruleName: name };
+
+      if (isNavigation) {
+        if (value !== 'none') {
+          report({ ...problem, message: messages.viewTransition });
+        }
+
         return;
       }
 
       switch (prop) {
         case 'animation': {
           if (value !== 'none' && !isInstantValue(value)) {
-            message = messages.animation();
+            report({ ...problem, message: messages.animation });
           }
           break;
         }
         case 'animation-duration': {
           if (!isInstantValue(value)) {
-            message = messages.animationDuration();
+            report({ ...problem, message: messages.animationDuration });
           }
           break;
         }
         case 'background':
         case 'background-attachment': {
           if (hasMotionBackgroundAttachment(value)) {
-            message = messages.backgroundAttachment();
+            report({ ...problem, message: messages.backgroundAttachment });
           }
           break;
         }
         case 'scroll-behavior': {
           if (value === 'smooth') {
-            message = messages.scrollBehavior();
+            report({ ...problem, message: messages.scrollBehavior });
           }
           break;
         }
         case 'transition': {
-          const invalidTransitionProperties = getInvalidTransitionProperties(value);
+          const invalidTransitionProperties =
+            getInvalidTransitionProperties(value);
 
           if (invalidTransitionProperties.length > 0) {
-            message = messages.transition(invalidTransitionProperties.join(', '));
+            report({
+              ...problem,
+              message: messages.transition,
+              messageArgs: [invalidTransitionProperties.join(', ')],
+            });
           }
           break;
         }
         case 'view-transition-name':
           if (value !== 'none') {
-            message = messages.viewTransition();
+            report({ ...problem, message: messages.viewTransition });
           }
           break;
       }
-
-      if (!message) return;
-
-      report({
-        message,
-        node: decl,
-        result,
-        ruleName: name,
-        severity,
-      });
     });
-  };
-};
-
-requirePrefersReducedMotion.ruleName = name;
-requirePrefersReducedMotion.messages = messages;
-requirePrefersReducedMotion.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

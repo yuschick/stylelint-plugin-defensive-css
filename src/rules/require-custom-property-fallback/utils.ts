@@ -1,11 +1,36 @@
-const VAR_EXPRESSION = /var\(.+?\)/g;
+import type { Declaration } from 'postcss';
 
-export function findCustomPropertiesWithoutFallback(value: string): string[] {
-  if (!value) return [];
+import { getFunctions } from '@package-lib/css-values';
 
-  const propertiesFound = [...value.trim().matchAll(VAR_EXPRESSION)];
+/**
+ * A complete custom property name, such as `--size`, but not one that a
+ * preprocessor finishes, such as `--#{$prefix}-size` or `--@{name}`
+ */
+const customPropertyNamePattern = /^--(?:[\w-]|\P{ASCII}|\\.)+$/u;
 
-  return propertiesFound
-    .map(([property]) => (property.includes(',') ? undefined : property))
-    .filter((value): value is string => Boolean(value));
+interface MissingFallback {
+  /** The end in `getValueSource()`, exclusive */
+  end: number;
+  /** The `var()` in its plain form, such as `var(--a)` for `VAR( --a )` */
+  expression: string;
+  /** The start in `getValueSource()` */
+  start: number;
+}
+
+/** Each `var()` in the value of `decl` that has no fallback */
+export function getMissingFallbacks(decl: Declaration): MissingFallback[] {
+  return getFunctions(decl).flatMap(({ args, end, name, start }) => {
+    const [customProperty = '', ...fallback] = args;
+
+    // An interpolated name is unknown, because it may bring its own fallback
+    if (
+      name !== 'var' ||
+      fallback.length > 0 ||
+      !customPropertyNamePattern.test(customProperty)
+    ) {
+      return [];
+    }
+
+    return [{ end, expression: `var(${customProperty})`, start }];
+  });
 }

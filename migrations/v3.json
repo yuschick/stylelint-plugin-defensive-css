@@ -1,0 +1,104 @@
+[
+  {
+    "id": "stylelint-16.7",
+    "pullRequest": 244,
+    "change": "Stylelint 14, 15 and 16.0 to 16.6 are no longer supported. The peer range is `^16.7.0 || ^17.0.0 || ^18.0.0`.",
+    "action": "Upgrade Stylelint to 16.7 or newer."
+  },
+  {
+    "id": "node-22.12",
+    "pullRequest": 245,
+    "change": "Node 22.12 or newer is required.",
+    "action": "Upgrade Node to 22.12 or newer."
+  },
+  {
+    "id": "esm-only",
+    "pullRequest": 245,
+    "change": "The package ships as ES modules only. Stylelint loads it by name as before. A CommonJS file can still `require()` it on Node 22.12 or newer, but gets the module namespace, so the plugins and each preset are under `.default`.",
+    "action": "None when the config refers to the plugin and presets by name. A CommonJS config that calls `require()` on them must read `.default`."
+  },
+  {
+    "id": "default-severity",
+    "pullRequest": 270,
+    "change": "Severity follows Stylelint's `defaultSeverity`. The presets no longer set `severity: 'error'`, and `no-unsafe-clamp-font-size` and `no-unsafe-will-change` no longer default to it.",
+    "action": "If your config sets `defaultSeverity: 'warning'` and you want these rules to stay errors, set `severity: 'error'` on them."
+  },
+  {
+    "id": "fix-option",
+    "pullRequest": 271,
+    "change": "The `fix` option is removed from `no-list-style-none`, `require-dynamic-viewport-height` and `require-grid-minmax`. It had no effect: problems were always fixed under `--fix`. `require-dynamic-viewport-height` and `require-grid-minmax` now report `fix` as an invalid option.",
+    "action": "Remove `fix: true`. Replace `fix: false` with Stylelint's `disableFix: true`."
+  },
+  {
+    "id": "no-accidental-hover-conditions",
+    "pullRequest": 277,
+    "change": "`no-accidental-hover` evaluates `@media` conditions instead of matching the text `hover`. A `:hover` rule inside `@media (hover: none)`, or inside a query list where any query doesn't require hover, such as `(hover: hover), print`, is now reported.",
+    "action": "Guard the rule with `(hover: hover)` or `(any-hover: hover)` in every query of the list."
+  },
+  {
+    "id": "require-prefers-reduced-motion-conditions",
+    "pullRequest": 278,
+    "change": "`require-prefers-reduced-motion` evaluates `@media` conditions instead of matching the text `prefers-reduced-motion`. Motion inside a query list where any query lacks the guard, such as `(prefers-reduced-motion: no-preference), print`, is now reported. Equivalent guards such as `not all and (prefers-reduced-motion: reduce)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
+    "action": "Guard motion with `(prefers-reduced-motion: no-preference)` in every query of the list."
+  },
+  {
+    "id": "require-forced-colors-focus-conditions",
+    "pullRequest": 280,
+    "change": "`require-forced-colors-focus` evaluates `@media` conditions instead of matching the text `forced-colors`. A focus style inside a query list where any query can match in Forced Colors Mode, such as `(forced-colors: none), print`, is now reported. Equivalent guards such as `not all and (forced-colors: active)` and `not (forced-colors)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
+    "action": "Guard the focus style with `(forced-colors: none)` in every query of the list, or give it an outline that stays visible in Forced Colors Mode."
+  },
+  {
+    "id": "require-at-layer-full-names",
+    "pullRequest": 282,
+    "change": "`require-at-layer` compares the full name of nested layers with `supportedLayerNames`, so `@layer ds { @layer utilities {} }` is `ds.utilities` and no longer matches `ds`. Before, only the outermost name was compared. `@LAYER` in any letter case is now recognized, and a layer name the plugin can't read, such as `#{$layer}`, is no longer reported.",
+    "action": "Add each full nested layer name to `supportedLayerNames`, such as `'ds.utilities'`."
+  },
+  {
+    "id": "require-flex-wrap-own-declarations",
+    "pullRequest": 282,
+    "change": "`require-flex-wrap` reads only a rule's own declarations, including those inside a nested `@media`, `@supports`, `@container` or `@layer`. A `flex-wrap` in a nested rule, such as `.a { display: flex; .b { flex-wrap: wrap } }` or `&:hover`, styles a different element, so `.a` is now reported. A nested flex container is reported once instead of once per ancestor rule, and a rule with content the plugin can't read, such as `@include` or `@apply`, is no longer reported.",
+    "action": "Declare `flex-wrap` on the flex container itself, or in a condition nested directly in it."
+  },
+  {
+    "id": "require-dynamic-viewport-height-supports",
+    "pullRequest": 282,
+    "change": "`require-dynamic-viewport-height` evaluates `@supports` conditions instead of reading any `not` in them as negated. A static unit inside a condition that still requires dynamic viewport units, such as `@supports (height: 100dvh) and (not (display: grid))`, is now reported. Every dynamic, small and large viewport unit counts as the same test, so `@supports not (width: 100dvw)` is a fallback guard, and a pair whose `@supports` also tests something else, such as `(min-height: 100dvh) and (not (display: grid))`, is no longer reported. A condition the plugin can't read, such as `@include`, may be the guard, so it is no longer reported.",
+    "action": "Put a static fallback only where dynamic viewport units are unsupported, such as inside `@supports not (height: 100dvh)`, or declare it before the dynamic value in the same block."
+  },
+  {
+    "id": "require-focus-visible-selectors",
+    "pullRequest": 283,
+    "change": "`require-focus-visible` reads each selector in a list on its own instead of matching the text `:focus`. A `:focus` is now reported beside a `:focus-visible` or `:focus-within` in another selector or on another element, such as `a:focus, b:focus-visible` and `.form:focus-within .input:focus`. It is also reported inside `:is()`, `:where()` and `:has()`, directly before a combinator, and in any letter case. Each `:focus` is reported separately, and the message names its own selector instead of the whole list. `:focus:not(:focus-visible)` is still allowed.",
+    "action": "Replace each reported `:focus` with `:focus-visible`."
+  },
+  {
+    "id": "require-pure-selectors-resolved-nesting",
+    "pullRequest": 284,
+    "change": "`require-pure-selectors` judges a nested selector by its flat equivalent. `.card { button {} }` is no longer reported, like `.card button`, and with `strict: true`, `.card { & button {} }` now is. An element inside `@scope (.card)`, `@include` or another at-rule that may change the parent, or under a selector only a preprocessor can resolve, such as `&__title`, is no longer reported. Each impure selector in a list is reported separately, and the message names that selector instead of the whole list.",
+    "action": "With `strict: true`, replace nested element selectors such as `& button` with a class. Otherwise none."
+  },
+  {
+    "id": "no-accidental-hover-nested-guards",
+    "pullRequest": 285,
+    "change": "`no-accidental-hover` judges every declaration a `:hover` applies to, including those in nested rules, so `.a:hover { @media (hover: hover) { color: red } .b { color: red } }` is now reported for `.b`, on `.a:hover`. A guard inside a nested rule, such as `.a:hover { .b { @media (hover: hover) { … } } }`, now counts. A `:not(:hover)` no longer hides a `:hover` on another element, `:HOVER` is recognized in any letter case, and each selector in a list is reported separately, with a message that names only that selector. A `:hover` rule with no declarations is no longer reported.",
+    "action": "Put every declaration that depends on `:hover` inside `@media (hover: hover)` or `(any-hover: hover)`."
+  },
+  {
+    "id": "require-grid-minmax-values",
+    "pullRequest": 286,
+    "change": "`require-grid-minmax` parses the value instead of matching the text `1fr`. The properties in any letter case, and other ways to write `1fr`, such as `1.0fr`, are now reported. A custom property whose name contains `grid-template-columns` or `grid-auto-columns`, a `1fr` in a string, and a `1fr` the plugin can't judge, such as in `1fr * 2` or an argument to a Sass function, are no longer reported or fixed.",
+    "action": "Run `--fix`, or replace each reported `1fr` with `minmax(0, 1fr)`."
+  },
+  {
+    "id": "require-custom-property-fallback-nested",
+    "pullRequest": 287,
+    "change": "`require-custom-property-fallback` parses the value instead of matching text. A `var()` without a fallback is now reported at any depth, such as `--b` in `var(--a, var(--b))`, and in any letter case. A `var()` in a string, a function whose name only ends in `var`, such as `somevar(--a)`, and a name only a preprocessor can resolve, such as `var(--#{$prefix}-size)`, are no longer reported. The message and `ignore` use the plain form `var(--a)`, without extra whitespace or comments.",
+    "action": "Give each reported `var()` a fallback, such as `var(--a, var(--b, 1rem))`, or add it to `ignore`. Write `ignore` patterns against the form `var(--name)`."
+  },
+  {
+    "id": "require-flex-wrap-letter-case",
+    "pullRequest": 289,
+    "change": "`require-flex-wrap` reads properties and values in any letter case. `DISPLAY: FLEX` without a `flex-wrap` is now reported, and a requirement written as `FLEX-WRAP: wrap`, `FLEX-FLOW: ROW WRAP` or `flex-direction: COLUMN` now counts.",
+    "action": "Declare `flex-wrap` on each reported flex container."
+  }
+]

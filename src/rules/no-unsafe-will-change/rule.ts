@@ -4,45 +4,32 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { PropertiesHyphen } from 'csstype';
-import { compositeProperties, CompositeProperty, defaultValues, globals } from './utils';
+import type { PropertiesHyphen } from 'csstype';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-const { report, validateOptions } = stylelint.utils;
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
+import { messages, meta, name } from './meta';
+import { compositeProperties, defaultValues, globals } from './utils';
+
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (keyof PropertiesHyphen)[];
   maxProperties?: number;
 }
 
-export const noUnsafeWillChange: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          ignore: [(value: unknown) => typeof value === 'string'],
-          maxProperties: [(value: unknown) => typeof value === 'number' && value > 0],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [(value: unknown) => typeof value === 'string'],
+  maxProperties: [(value: unknown) => typeof value === 'number' && value > 0],
+};
 
-    if (!validOptions) return;
-
-    const { ignore = [], maxProperties = 2, severity = 'error' } = secondaryOptions;
+export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { ignore = [], maxProperties = 2 } = secondaryOptions;
 
     root.walkDecls('will-change', (decl) => {
       const { parent, value } = decl;
@@ -55,11 +42,11 @@ export const noUnsafeWillChange: Rule = (
 
         if (hasUniversalSelector) {
           report({
-            message: messages.invalidSelector(parent.selector),
+            message: messages.invalidSelector,
+            messageArgs: [parent.selector],
             node: decl,
             result,
             ruleName: name,
-            severity,
           });
         }
       }
@@ -72,38 +59,38 @@ export const noUnsafeWillChange: Rule = (
       // If the amount of properties exceeds maxProperties, error
       if (properties.length > maxProperties) {
         report({
-          message: messages.exceedsLimit(properties.length, maxProperties),
+          message: messages.exceedsLimit,
+          messageArgs: [properties.length, maxProperties],
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
 
       const filteredProperties = Array.from(properties).filter(
-        (prop) => !ignore?.includes(prop as keyof PropertiesHyphen),
+        (prop) => !ignore.includes(prop as keyof PropertiesHyphen),
       );
 
       // If non-composite properties are in the value, and not in ignore, error
       const safeValues = [...compositeProperties, ...defaultValues, ...globals];
 
       const nonCompositeProperties = filteredProperties.filter(
-        (prop) => !safeValues.includes(prop as CompositeProperty),
+        (prop) => !safeValues.includes(prop),
       );
 
       if (nonCompositeProperties.length > 0) {
         report({
-          message: messages.invalidProperty(nonCompositeProperties.join(', ')),
+          message: messages.invalidProperty,
+          messageArgs: [nonCompositeProperties.join(', ')],
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
     });
-  };
-};
-
-noUnsafeWillChange.ruleName = name;
-noUnsafeWillChange.messages = messages;
-noUnsafeWillChange.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

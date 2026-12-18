@@ -4,7 +4,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'div { will-change: auto; }',
@@ -165,13 +165,12 @@ testRule({
       message: messages.invalidProperty('-moz-box-sizing'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { maxProperties: 3 }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'div { will-change: transform; }',
@@ -288,13 +287,12 @@ testRule({
       ],
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignore: ['height', 'width'] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'div { will-change: width; }',
@@ -322,5 +320,20 @@ testRule({
       message: messages.invalidProperty('margin'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+/* Stylelint applies the severity, so `defaultSeverity` is respected */
+testRule({
+  config: [true],
+  defaultSeverity: 'warning',
+  ruleName: name,
+
+  reject: [
+    {
+      code: 'div { will-change: transform, opacity, perspective; }',
+      description: 'takes the default severity from the config',
+      message: messages.exceedsLimit(3, 2),
+      severity: 'warning',
+    },
+  ],
 });

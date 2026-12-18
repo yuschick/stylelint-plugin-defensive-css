@@ -4,42 +4,29 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { findRootLevelLayer } from './utils';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-const { report, validateOptions } = stylelint.utils;
+import { findLayer } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
+import { messages, meta, name } from './meta';
+
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   supportedLayerNames?: string[];
 }
 
-export const requireAtLayer: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          supportedLayerNames: [(value: unknown) => typeof value === 'string'],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  supportedLayerNames: [(value: unknown) => typeof value === 'string'],
+};
 
-    if (!validOptions) return;
-
-    const { severity, supportedLayerNames = [] } = secondaryOptions;
+export const requireAtLayer: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { supportedLayerNames = [] } = secondaryOptions;
 
     root.walkRules((ruleNode) => {
       // Skip rules nested inside another rule (only check top-level style rules)
@@ -47,33 +34,42 @@ export const requireAtLayer: Rule = (
         return;
       }
 
-      const rootLayer = findRootLevelLayer(ruleNode);
+      const layer = findLayer(ruleNode);
 
-      if (!rootLayer) {
+      if (!layer) {
         report({
-          message: messages.notWrapped(supportedLayerNames),
+          message: messages.notWrapped,
+          messageArgs: [supportedLayerNames.join(', ')],
           node: ruleNode,
           result,
           ruleName: name,
-          severity,
         });
 
         return;
       }
 
-      if (supportedLayerNames?.length && !supportedLayerNames.includes(rootLayer.name)) {
-        report({
-          message: messages.unsupportedName(rootLayer.name, supportedLayerNames),
-          node: ruleNode,
-          result,
-          ruleName: name,
-          severity,
-        });
+      // A name the plugin can't read, such as SCSS `#{$layer}`, is never reported
+      if (supportedLayerNames.length === 0 || layer.kind === 'unknown') {
+        return;
       }
-    });
-  };
-};
 
-requireAtLayer.ruleName = name;
-requireAtLayer.messages = messages;
-requireAtLayer.meta = meta;
+      const layerName = layer.kind === 'named' ? layer.name : '';
+
+      if (supportedLayerNames.includes(layerName)) {
+        return;
+      }
+
+      report({
+        message: messages.unsupportedName,
+        messageArgs: [layerName, supportedLayerNames.join(', ')],
+        node: ruleNode,
+        result,
+        ruleName: name,
+      });
+    });
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

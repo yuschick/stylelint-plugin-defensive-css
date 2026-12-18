@@ -3,7 +3,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { display: flex; flex-wrap: wrap; }',
@@ -31,11 +31,13 @@ testRule({
     },
     {
       code: '.class { display: flex; flex-direction: column; }',
-      description: 'display flex with column direction (exempt from wrap requirement)',
+      description:
+        'display flex with column direction (exempt from wrap requirement)',
     },
     {
       code: '.class { display: flex; flex-flow: column; }',
-      description: 'display flex with flex-flow column (exempt from wrap requirement)',
+      description:
+        'display flex with flex-flow column (exempt from wrap requirement)',
     },
     {
       code: '.class { display: block; }',
@@ -146,5 +148,108 @@ testRule({
       message: messages.rejected('.class'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+/* A rule's own declarations decide, so a nested rule styles a different element */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap; } }',
+      description: 'flex-wrap inside a condition nested in the rule',
+    },
+    {
+      code: '.a { display: flex; @layer base { flex-wrap: wrap; } }',
+      description: 'flex-wrap inside a layer nested in the rule',
+    },
+    {
+      code: '.a { display: flex; @include wrap; }',
+      description: 'an @include the plugin cannot read may set flex-wrap',
+    },
+    {
+      code: '.a { display: flex; @apply flex-wrap; }',
+      description: 'a Tailwind @apply may set flex-wrap',
+    },
+    {
+      code: '.a { @include mobile { display: flex; } }',
+      description: 'display inside an @include the plugin cannot read',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { display: flex; .b { flex-wrap: wrap; } }',
+      description: 'flex-wrap on a nested descendant does not wrap .a',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; &:hover { flex-wrap: wrap; } }',
+      description: 'flex-wrap only on hover does not wrap .a',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; @media print { .b { flex-wrap: wrap; } } }',
+      description: 'flex-wrap on a descendant inside a nested condition',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.p { & .a { display: flex; } }',
+      description: 'a nested container is reported once, not once per ancestor',
+      warnings: [{ message: messages.rejected('& .a') }],
+    },
+    {
+      code: '.a { display: flex; @media (min-width: 40em) { display: inline-flex; } }',
+      description: 'display inside a condition nested in the rule',
+      message: messages.rejected('.a'),
+    },
+  ],
+});
+
+/* Browsers ignore the letter case of properties and keywords */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { display: flex; FLEX-WRAP: WRAP; }',
+      description: 'uppercase flex-wrap',
+    },
+    {
+      code: '.a { display: flex; Flex-Flow: ROW WRAP; }',
+      description: 'mixed-case flex-flow that sets wrapping',
+    },
+    {
+      code: '.a { display: flex; flex-flow: COLUMN; }',
+      description: 'uppercase column in flex-flow',
+    },
+    {
+      code: '.a { display: flex; FLEX-DIRECTION: COLUMN; }',
+      description: 'uppercase column direction',
+    },
+    {
+      code: '.a { --DISPLAY: flex; }',
+      description: 'a custom property is never display',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { DISPLAY: FLEX; }',
+      description: 'uppercase display',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: Inline-Flex; }',
+      description: 'mixed-case inline-flex',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; --FLEX-WRAP: wrap; }',
+      description: 'a custom property does not set flex-wrap',
+      message: messages.rejected('.a'),
+    },
+  ],
 });

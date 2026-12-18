@@ -4,45 +4,29 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { ancestors } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
 import { findListStyleTypeNone, isNavSelector } from './utils';
-import { fixOption, FixProps, severityOption, SeverityProps } from '../../utils/types';
-import { hasMatchingAncestor } from '../../utils/traversal';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const noListStyleNone: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps & FixProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: { ...severityOption, ...fixOption },
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
+export const noListStyleNone: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
 
       const isWrappedInNavSelector =
         isNavSelector(selector) ||
-        hasMatchingAncestor(
-          ruleNode,
-          (ancestor) => ancestor.type === 'rule' && isNavSelector(ancestor.selector),
+        ancestors(ruleNode).some(
+          (ancestor) =>
+            ancestor.type === 'rule' && isNavSelector(ancestor.selector),
         );
 
       ruleNode.walkDecls(/^list-style(?:-type)?$/, (decl) => {
@@ -54,8 +38,8 @@ export const noListStyleNone: Rule = (
           return;
         }
 
-        const prop = decl.prop.toLowerCase();
-        const noneIndex = findListStyleTypeNone(prop, decl.value);
+        const prop = normalizeProperty(decl.prop);
+        const noneIndex = findListStyleTypeNone({ prop, value: decl.value });
 
         // Skip if list-style-type doesn't resolve to 'none'
         if (noneIndex === -1) {
@@ -63,27 +47,26 @@ export const noListStyleNone: Rule = (
         }
 
         // Replace only the 'none' that sets list-style-type, keeping any list-style-image
-        const fix = () => {
+        function fix() {
           decl.value =
             decl.value.slice(0, noneIndex) +
             '""' +
             decl.value.slice(noneIndex + 'none'.length);
-        };
+        }
 
         report({
           fix,
-          message: messages.rejected(selector),
+          message: messages.rejected,
+          messageArgs: [selector],
           node: decl,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       });
     });
-  };
-};
-
-noListStyleNone.ruleName = name;
-noListStyleNone.messages = messages;
-noListStyleNone.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

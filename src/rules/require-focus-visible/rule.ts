@@ -1,74 +1,56 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require :focus-visible instead of :focus for better keyboard navigation.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import { styleRules } from '@package-lib/css-context';
+import { getSelectors, toSelectorText } from '@package-lib/css-selectors';
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import {
-  hasFocusPseudoClass,
-  hasAcceptableFocusPseudoClass,
-  isFocusInsideNot,
-} from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
+import { getFocusProblems } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requireFocusVisible: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
-    root.walkRules((ruleNode) => {
-      const { selector } = ruleNode;
-
-      // Skip if no :focus pseudo-class
-      if (!hasFocusPseudoClass(selector)) {
-        return;
+/**
+ * Requires `:focus-visible` instead of `:focus`, so focus styles show for
+ * keyboard users without also showing on every click.
+ *
+ * Reports:
+ * - each `:focus` a selector requires, in any letter case, including inside
+ *   `:is()`, `:where()` and `:has()`
+ * - a `:focus` beside a `:focus-visible` or `:focus-within` that tests a
+ *   different element or is in another selector of the list
+ *
+ * Allows:
+ * - `:focus-visible` and `:focus-within`
+ * - `:not(:focus)`, which styles the element when it isn't focused
+ * - `:focus:not(:focus-visible)`, the fallback that removes a focus style
+ *   where the browser wouldn't show one
+ */
+export const requireFocusVisible: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
+    for (const ruleNode of styleRules(root)) {
+      // Most selectors never mention focus, so skip them before parsing
+      if (!/:focus/i.test(ruleNode.selector)) {
+        continue;
       }
 
-      // Skip if already using :focus-visible or :focus-within
-      if (hasAcceptableFocusPseudoClass(selector)) {
-        return;
+      for (const selector of getSelectors(ruleNode)) {
+        for (const pseudo of getFocusProblems(selector)) {
+          report({
+            endIndex: pseudo.sourceIndex + pseudo.value.length,
+            index: pseudo.sourceIndex,
+            message: messages.rejected,
+            messageArgs: [toSelectorText(selector)],
+            node: ruleNode,
+            result,
+            ruleName: name,
+          });
+        }
       }
-
-      // Skip if :focus is inside :not() - usually intentional
-      if (isFocusInsideNot(selector)) {
-        return;
-      }
-
-      // Report the violation
-      report({
-        message: messages.rejected(selector),
-        node: ruleNode,
-        result,
-        ruleName: name,
-        severity,
-        word: selector,
-      });
-    });
-  };
-};
-
-requireFocusVisible.ruleName = name;
-requireFocusVisible.messages = messages;
-requireFocusVisible.meta = meta;
+    }
+  },
+  messages,
+  meta,
+  name,
+});

@@ -1,92 +1,97 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require explicit flex-wrap declaration for flex containers.
- * @license MIT
- */
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import { getOwnDeclarations } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
 import { hasWrapValue, isColumnDirection, isFlexDisplay } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const requireFlexWrap: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
+/**
+ * Requires flex containers to say how their items wrap, so a row of items
+ * that outgrows its container is a deliberate choice, not an accident.
+ *
+ * Reports:
+ * - `display: flex` or `inline-flex` without a `flex-wrap`, or a `flex-flow`
+ *   that sets wrapping, among the rule's own declarations
+ *
+ * Allows:
+ * - `flex-wrap: nowrap`, which is an explicit choice
+ * - a container whose direction is `column` or `column-reverse`
+ * - a rule with content the plugin can't read, such as `@include`, which may
+ *   set `flex-wrap`
+ */
+export const requireFlexWrap: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
       const { selector } = ruleNode;
-      let isDisplayFlex = false;
-      let hasFlexWrap = false;
-      let isFlexColumn = false;
-      let displayNode = null;
+      const state: {
+        displayNode?: Declaration;
+        hasFlexWrap: boolean;
+        isDisplayFlex: boolean;
+        isFlexColumn: boolean;
+      } = { hasFlexWrap: false, isDisplayFlex: false, isFlexColumn: false };
 
-      // Collect all declarations in this rule
-      ruleNode.walkDecls((decl) => {
-        const { prop, value } = decl;
+      const { decls, unresolved } = getOwnDeclarations(ruleNode);
+
+      for (const decl of decls) {
+        const prop = normalizeProperty(decl.prop);
+        const value = decl.value.toLowerCase();
 
         // Check for display: flex
         if (prop === 'display' && isFlexDisplay(value)) {
-          isDisplayFlex = true;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          displayNode = decl as any;
+          state.isDisplayFlex = true;
+          state.displayNode = decl;
         }
 
         // Check for flex-direction: column
         if (prop === 'flex-direction' && isColumnDirection(value)) {
-          isFlexColumn = true;
+          state.isFlexColumn = true;
         }
 
         // Check for flex-flow (can set both direction and wrap)
         if (prop === 'flex-flow') {
           if (isColumnDirection(value)) {
-            isFlexColumn = true;
+            state.isFlexColumn = true;
           }
           if (hasWrapValue(value)) {
-            hasFlexWrap = true;
+            state.hasFlexWrap = true;
           }
         }
 
         // Check for explicit flex-wrap
         if (prop === 'flex-wrap') {
-          hasFlexWrap = true;
+          state.hasFlexWrap = true;
         }
-      });
+      }
 
-      if (isDisplayFlex && !hasFlexWrap && !isFlexColumn && displayNode) {
+      // Content the plugin can't read, such as an `@include`, may set `flex-wrap`
+      const isWrapUnknown = unresolved.length > 0;
+
+      if (
+        state.isDisplayFlex &&
+        !state.hasFlexWrap &&
+        !state.isFlexColumn &&
+        !isWrapUnknown &&
+        state.displayNode
+      ) {
         report({
-          message: messages.rejected(selector),
-          node: displayNode,
+          message: messages.rejected,
+          messageArgs: [selector],
+          node: state.displayNode,
           result,
           ruleName: name,
-          severity,
           word: selector,
         });
       }
     });
-  };
-};
-
-requireFlexWrap.ruleName = name;
-requireFlexWrap.messages = messages;
-requireFlexWrap.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

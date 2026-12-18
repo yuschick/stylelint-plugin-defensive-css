@@ -4,71 +4,61 @@
  * @license MIT
  */
 
-import stylelint, { Rule, Severity } from 'stylelint';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
+
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
 import { messages, meta, name } from './meta';
 import {
   isValueInvalidForLineNames,
   parseGridShorthand,
   shouldSkipRowsValidation,
 } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { validateBasicOption } from '../../utils/validation';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   columns?: boolean | [boolean, SeverityProps];
   rows?: boolean | [boolean, SeverityProps];
 }
 
-export const requireNamedGridLines: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          columns: [(value: unknown) => validateBasicOption(value)],
-          rows: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  columns: [(value: unknown) => validateBasicOption(value)],
+  rows: [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!validOptions) return;
-
+export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     // Default both to true
-    const validateColumns = secondaryOptions.columns !== false;
-    const validateRows = secondaryOptions.rows !== false;
+    const shouldValidateColumns = secondaryOptions.columns !== false;
+    const shouldValidateRows = secondaryOptions.rows !== false;
 
     // If both are disabled, nothing to check
-    if (!validateColumns && !validateRows) return;
+    if (!shouldValidateColumns && !shouldValidateRows) {
+      return;
+    }
 
-    const { severity } = secondaryOptions;
-    const columnsSeverity: Severity | undefined = Array.isArray(secondaryOptions.columns)
+    // Without a severity of its own, an option takes the rule's severity
+    const columnsSeverity = Array.isArray(secondaryOptions.columns)
       ? secondaryOptions.columns[1].severity
-      : severity;
-    const rowsSeverity: Severity | undefined = Array.isArray(secondaryOptions.rows)
+      : undefined;
+    const rowsSeverity = Array.isArray(secondaryOptions.rows)
       ? secondaryOptions.rows[1].severity
-      : severity;
+      : undefined;
 
     root.walkDecls((decl) => {
       const { prop, value } = decl;
 
       // Check grid-template-columns
-      if (prop === 'grid-template-columns' && validateColumns) {
+      if (prop === 'grid-template-columns' && shouldValidateColumns) {
         if (isValueInvalidForLineNames(value)) {
           report({
-            message: messages.rejected(decl.prop + ': ' + decl.value),
+            message: messages.rejected,
+            messageArgs: [`${decl.prop}: ${decl.value}`],
             node: decl,
             result,
             ruleName: name,
@@ -80,10 +70,11 @@ export const requireNamedGridLines: Rule = (
       }
 
       // Check grid-template-rows
-      if (prop === 'grid-template-rows' && validateRows) {
+      if (prop === 'grid-template-rows' && shouldValidateRows) {
         if (isValueInvalidForLineNames(value)) {
           report({
-            message: messages.rejected(decl.prop + ': ' + decl.value),
+            message: messages.rejected,
+            messageArgs: [`${decl.prop}: ${decl.value}`],
             node: decl,
             result,
             ruleName: name,
@@ -98,30 +89,33 @@ export const requireNamedGridLines: Rule = (
       if (prop === 'grid') {
         const parsed = parseGridShorthand(value);
 
-        if (!parsed) return;
+        if (!parsed) {
+          return;
+        }
 
         const { rows: rowsValue, columns: colsValue } = parsed;
-        let invalidRows = false;
-        let invalidCols = false;
+        let hasInvalidRows = false;
+        let hasInvalidColumns = false;
 
         // Validate rows
-        if (validateRows) {
-          const skipRowsValidation = shouldSkipRowsValidation(rowsValue);
+        if (shouldValidateRows) {
+          const shouldSkipRows = shouldSkipRowsValidation(rowsValue);
 
-          if (!skipRowsValidation && isValueInvalidForLineNames(rowsValue)) {
-            invalidRows = true;
+          if (!shouldSkipRows && isValueInvalidForLineNames(rowsValue)) {
+            hasInvalidRows = true;
           }
         }
 
         // Validate columns
-        if (validateColumns && isValueInvalidForLineNames(colsValue)) {
-          invalidCols = true;
+        if (shouldValidateColumns && isValueInvalidForLineNames(colsValue)) {
+          hasInvalidColumns = true;
         }
 
         // Report if either is invalid
-        if (invalidRows || invalidCols) {
+        if (hasInvalidRows || hasInvalidColumns) {
           report({
-            message: messages.rejected(decl.prop + ': ' + decl.value),
+            message: messages.rejected,
+            messageArgs: [`${decl.prop}: ${decl.value}`],
             node: decl,
             result,
             ruleName: name,
@@ -130,9 +124,9 @@ export const requireNamedGridLines: Rule = (
         }
       }
     });
-  };
-};
-
-requireNamedGridLines.ruleName = name;
-requireNamedGridLines.messages = messages;
-requireNamedGridLines.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

@@ -3,7 +3,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { color: red; }',
@@ -14,7 +14,7 @@ testRule({
       description: 'chained class selectors',
     },
     {
-      code: `.button { color: red; &[aria-disabled="true"] { color: blue; } }`,
+      code: '.button { color: red; &[aria-disabled="true"] { color: blue; } }',
       description: 'attribute selector nested within class selector',
     },
     {
@@ -63,7 +63,8 @@ testRule({
     },
     {
       code: '.link[target="_blank"] { color: blue; }',
-      description: 'class with attribute (should pass because it is attached to a class)',
+      description:
+        'class with attribute (should pass because it is attached to a class)',
     },
     {
       code: '.input-field[aria-invalid="true"] { border-color: red; }',
@@ -113,6 +114,22 @@ testRule({
       code: '@keyframes { 100% { color: red; } }',
       description: 'keyframes rule with percentage',
     },
+    {
+      code: '@-webkit-keyframes spin { from { opacity: 0; } to { opacity: 1; } }',
+      description: 'keyframes in a vendor-prefixed @keyframes',
+    },
+    {
+      code: '@-moz-keyframes spin { from { opacity: 0; } }',
+      description: 'keyframes in @-moz-keyframes',
+    },
+    {
+      code: '@KEYFRAMES spin { from { opacity: 0; } to { opacity: 1; } }',
+      description: 'keyframes in an uppercase @KEYFRAMES',
+    },
+    {
+      code: '@layer motion { @keyframes spin { from { opacity: 0; } } }',
+      description: 'keyframes in @keyframes inside a layer',
+    },
   ],
 
   reject: [
@@ -135,11 +152,6 @@ testRule({
       code: '[aria-disabled="true"] { color: red; }',
       description: 'an attribute selector',
       message: messages.rejected('[aria-disabled="true"]'),
-    },
-    {
-      code: '.card { button:active { color: red; } }',
-      description: 'nested element selector with pseudo-class',
-      message: messages.rejected('button:active'),
     },
     {
       code: 'button:active { color: red; }',
@@ -174,12 +186,7 @@ testRule({
     {
       code: '.btn, button { color: red; }',
       description: 'selector list with one impure selector',
-      message: messages.rejected('.btn, button'),
-    },
-    {
-      code: '.card { span { color: red; } }',
-      description: 'nested tag selector',
-      message: messages.rejected('span'),
+      message: messages.rejected('button'),
     },
     {
       code: 'button { &.active { color: red; } }',
@@ -191,26 +198,20 @@ testRule({
       description: 'impure element parent with nesting pseudo-class',
       message: messages.rejected('div'),
     },
-    {
-      code: '.card { [hidden] { display: none; } }',
-      description: 'attribute selector nested without nesting reference',
-      message: messages.rejected('[hidden]'),
-    },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreAttributeModifiers: true }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'button[disabled] { color: red; }',
       description: 'button with attribute selector ',
     },
     {
-      code: `button { color: red; &[aria-disabled="true"] { color: blue; } }`,
+      code: 'button { color: red; &[aria-disabled="true"] { color: blue; } }',
       description: 'attribute selector nested within an element selector',
     },
   ],
@@ -221,13 +222,12 @@ testRule({
       message: messages.rejected('[hidden]'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreAttributeSelectors: true }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'button[disabled] { color: red; }',
@@ -237,17 +237,17 @@ testRule({
   reject: [
     {
       code: '[hidden] { display: none }',
-      description: 'global attribute selector remains invalid with legacy option',
+      description:
+        'global attribute selector remains invalid with legacy option',
       message: messages.rejected('[hidden]'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreElements: ['button'] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'button { color: red; }',
@@ -262,13 +262,12 @@ testRule({
       description: 'button element with attribute selector',
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreElements: ['*'] }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '* { box-sizing: border-box; }',
@@ -282,14 +281,17 @@ testRule({
       message: messages.rejected('section'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { strict: true }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
+    {
+      code: '@-webkit-keyframes spin { from { opacity: 0; } to { opacity: 1; } }',
+      description: 'keyframes in a vendor-prefixed @keyframes in strict mode',
+    },
     {
       code: '.btn { color: red; }',
       description: 'a .btn class selector',
@@ -329,7 +331,8 @@ testRule({
     },
     {
       code: 'a.link { color: red; }',
-      description: 'compound selector with class and element tag in strict mode',
+      description:
+        'compound selector with class and element tag in strict mode',
       message: messages.rejected('a.link'),
     },
     {
@@ -340,7 +343,7 @@ testRule({
     {
       code: '.btn, button { color: red; }',
       description: 'selector list with impure branch in strict mode',
-      message: messages.rejected('.btn, button'),
+      message: messages.rejected('button'),
     },
     {
       code: ':where(button) { color: red; }',
@@ -348,13 +351,12 @@ testRule({
       message: messages.rejected(':where(button)'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreElements: ['button'], strict: true }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'button { color: red; }',
@@ -369,38 +371,143 @@ testRule({
       description: 'ignored element tag with attribute selector in strict mode',
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreAttributeModifiers: true, strict: true }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'button[disabled] { color: red; }',
       description: 'a button tag with [disabled] attribute selector',
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 testRule({
   config: [true, { ignoreAttributeSelectors: true, strict: true }],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: 'button[disabled] { color: red; }',
-      description: 'legacy option allows element attribute selector in strict mode',
+      description:
+        'legacy option allows element attribute selector in strict mode',
     },
   ],
   reject: [
     {
       code: '[hidden] { display: none }',
-      description: 'legacy option still rejects global attribute selector in strict mode',
+      description:
+        'legacy option still rejects global attribute selector in strict mode',
       message: messages.rejected('[hidden]'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.card { button:active { color: red; } }',
+      description: 'a nested element, like .card button:active',
+    },
+    {
+      code: '.card { [hidden] { display: none; } }',
+      description: 'a nested attribute, like .card [hidden]',
+    },
+    {
+      code: '.card { > span { color: red; } }',
+      description: 'a nested element after a combinator',
+    },
+    {
+      code: '.card { @media print { ul { li { color: red; } } } }',
+      description: 'elements nested at several depths, through @media',
+    },
+    {
+      code: '.page { div { .card & { color: red; } } }',
+      description: 'a nested selector that puts & last',
+    },
+    {
+      code: '@scope (.card) { div { color: red; } }',
+      description: 'an element limited by its scoping root',
+    },
+    {
+      code: '@include dark { div { color: red; } }',
+      description: 'an at-rule that may add a parent',
+    },
+    {
+      code: '.card { @nest div & { color: red; } }',
+      description: 'legacy @nest',
+    },
+    {
+      code: '.card { &__title { span { color: red; } } }',
+      description: 'a parent only a preprocessor can resolve',
+    },
+    {
+      code: '%placeholder { color: red; }',
+      description: 'an SCSS placeholder',
+    },
+  ],
+  reject: [
+    {
+      code: 'div { span { color: red; } }',
+      description: 'an element nested in an element, each on its own',
+      warnings: [
+        { message: messages.rejected('div') },
+        { message: messages.rejected('span') },
+      ],
+    },
+    {
+      code: '.a, div { span { color: red; } }',
+      description: 'a parent list where one parent is impure',
+      warnings: [
+        { message: messages.rejected('div') },
+        { message: messages.rejected('span') },
+      ],
+    },
+    {
+      code: '@media print { @layer base { div { color: red; } } }',
+      description: 'at-rules that add no parent',
+      message: messages.rejected('div'),
+    },
+    {
+      code: 'ul, .a, * + p { color: red; }',
+      description: 'every impure selector in a list',
+      warnings: [
+        { column: 1, endColumn: 3, message: messages.rejected('ul') },
+        { column: 9, endColumn: 10, message: messages.rejected('* + p') },
+      ],
+    },
+    {
+      code: 'p p { p { color: red; } }',
+      description: 'the element itself, not an earlier match of its name',
+      warnings: [
+        { column: 1, message: messages.rejected('p p') },
+        { column: 7, message: messages.rejected('p') },
+      ],
+    },
+  ],
+});
+
+testRule({
+  config: [true, { strict: true }],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.card { &:hover { .title { color: red; } } }',
+      description: 'nested classes in strict mode',
+    },
+  ],
+  reject: [
+    {
+      code: '.card { & button { color: red; } }',
+      description: 'a nested element in strict mode, like .card button',
+      message: messages.rejected('& button'),
+    },
+  ],
 });

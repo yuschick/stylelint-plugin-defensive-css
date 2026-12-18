@@ -3,7 +3,7 @@ import { messages, name } from './meta';
 testRule({
   config: [true],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '@view-transition { navigation: none; }',
@@ -39,7 +39,8 @@ testRule({
           .box { animation: rotate 10s ease; }
         }
       `,
-      description: 'animation inside not (prefers-reduced-motion: reduce) media query',
+      description:
+        'animation inside not (prefers-reduced-motion: reduce) media query',
     },
     {
       code: `
@@ -47,10 +48,11 @@ testRule({
           .box { animation: rotate 10s ease; }
         }
       `,
-      description: 'animation inside not (prefers-reduced-motion: reduce) media query',
+      description:
+        'animation inside not (prefers-reduced-motion: reduce) media query',
     },
     {
-      code: `button { transition: color 1s ease; }`,
+      code: 'button { transition: color 1s ease; }',
       description: 'transition color is allowed',
     },
     {
@@ -141,7 +143,8 @@ testRule({
           }
         }
       `,
-      description: 'nested selector inside not (prefers-reduced-motion: reduce)',
+      description:
+        'nested selector inside not (prefers-reduced-motion: reduce)',
     },
     {
       code: `
@@ -183,7 +186,8 @@ testRule({
           .box { scroll-behavior: smooth; }
         }
       `,
-      description: 'scroll behavior smooth outside prefers-reduced-motion: reduce',
+      description:
+        'scroll behavior smooth outside prefers-reduced-motion: reduce',
     },
     {
       code: `
@@ -191,7 +195,8 @@ testRule({
           .box { background-attachment: fixed; }
         }
       `,
-      description: 'background attachment fixed outside prefers-reduced-motion: reduce',
+      description:
+        'background attachment fixed outside prefers-reduced-motion: reduce',
     },
     {
       code: `
@@ -238,28 +243,28 @@ testRule({
     {
       code: 'div { scroll-behavior: smooth; }',
       description: 'scroll behavior smooth without prefers-reduced-motion',
-      message: messages.scrollBehavior(),
+      message: messages.scrollBehavior,
     },
     {
       code: 'div { background-attachment: fixed; }',
       description: 'background attachment fixed without prefers-reduced-motion',
-      message: messages.backgroundAttachment(),
+      message: messages.backgroundAttachment,
     },
     {
       code: 'div { background: url(fixed.jpg) fixed, linear-gradient(#000, #fff); }',
       description:
         'multiple background shorthand values with fixed attachment without prefers-reduced-motion',
-      message: messages.backgroundAttachment(),
+      message: messages.backgroundAttachment,
     },
     {
       code: '@view-transition { navigation: auto; }',
       description: 'view-transition without prefers-reduced-motion',
-      message: messages.viewTransition(),
+      message: messages.viewTransition,
     },
     {
       code: 'body { view-transition-name: slide; }',
       description: 'view-transition-name without prefers-reduced-motion',
-      message: messages.viewTransition(),
+      message: messages.viewTransition,
     },
     {
       code: '.box { transition: transform 0.3s; }',
@@ -269,12 +274,12 @@ testRule({
     {
       code: '.box { animation: slide 1s ease; }',
       description: 'animation without prefers-reduced-motion',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: '.box { animation-duration: 0.5s; }',
       description: 'animation-duration without prefers-reduced-motion',
-      message: messages.animationDuration(),
+      message: messages.animationDuration,
     },
     {
       code: `
@@ -288,7 +293,7 @@ testRule({
     {
       code: '.box { animation: slide 1s, fade 0.5s; }',
       description: 'multiple animations without prefers-reduced-motion',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: `
@@ -319,7 +324,7 @@ testRule({
       `,
       description:
         'animation with duration inside prefers-reduced-motion: reduce (anti-pattern)',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: `
@@ -329,7 +334,7 @@ testRule({
       `,
       description:
         'animation-duration inside prefers-reduced-motion: reduce (anti-pattern)',
-      message: messages.animationDuration(),
+      message: messages.animationDuration,
     },
     {
       code: `
@@ -339,7 +344,7 @@ testRule({
     `,
       description:
         'animation inside not (prefers-reduced-motion: no-preference) - equivalent to reduce (anti-pattern)',
-      message: messages.animation(),
+      message: messages.animation,
     },
     {
       code: `
@@ -352,5 +357,78 @@ testRule({
       message: messages.transition('transform'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+/* Conditions are evaluated, not matched as text */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '@media not all and (prefers-reduced-motion: reduce) { .a { animation: slide 1s; } }',
+      description:
+        'not all and (prefers-reduced-motion: reduce) is no-preference',
+    },
+    {
+      code: '@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE) { .a { animation: slide 1s; } }',
+      description: 'feature names and values in any letter case',
+    },
+    {
+      code: '@media (prefers-reduced-motion: no-preference) and (min-width: 40em) { .a { animation: slide 1s; } }',
+      description: 'a guard combined with another condition',
+    },
+    {
+      code: '@media (min-width: 40em) { @media (prefers-reduced-motion: no-preference) { .a { animation: slide 1s; } } }',
+      description: 'a guard nested inside another @media',
+    },
+    {
+      code: '@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) { .a { animation: slide 1s; } } }',
+      description: 'a guard outside an @supports',
+    },
+    {
+      code: '.a { @media (prefers-reduced-motion: no-preference) { animation: slide 1s; } }',
+      description: 'a guard nested inside the rule',
+    },
+    {
+      code: '@media (prefers-reduced-motion: no-preference) and (prefers-reduced-motion: reduce) { .a { animation: slide 1s; } }',
+      description: 'a condition that can never apply',
+    },
+    {
+      code: '@include motion-safe { .a { animation: slide 1s; } }',
+      description: 'an unknown at-rule may supply the guard',
+    },
+    {
+      code: '@media (--motion-ok) { .a { animation: slide 1s; } }',
+      description: 'a custom media query may supply the guard',
+    },
+  ],
+
+  reject: [
+    {
+      code: '@media (prefers-reduced-motion) { .a { animation: slide 1s; } }',
+      description: 'the boolean form means reduce',
+      message: messages.animation,
+    },
+    {
+      code: '@media (prefers-reduced-motion: no-preference), print { .a { animation: slide 1s; } }',
+      description: 'a query list where one query has no guard',
+      message: messages.animation,
+    },
+    {
+      code: '@media (prefers-reduced-motion: no-preference) or (min-width: 40em) { .a { animation: slide 1s; } }',
+      description: 'a guard that another condition can stand in for',
+      message: messages.animation,
+    },
+    {
+      code: '@supports (animation-timeline: view()) { .a { animation: slide 1s; } }',
+      description: 'an @supports alone is not a guard',
+      message: messages.animation,
+    },
+    {
+      code: '@VIEW-TRANSITION { navigation: auto; }',
+      description: '@view-transition in any letter case',
+      message: messages.viewTransition,
+    },
+  ],
 });

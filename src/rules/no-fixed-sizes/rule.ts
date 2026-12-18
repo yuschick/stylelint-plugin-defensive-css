@@ -4,89 +4,74 @@
  * @license MIT
  */
 import type * as CSS from 'csstype';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
+import type { AtRules, Properties } from './categories';
 import {
-  AtRules,
   defaultAtRules,
   nonDimensionalAtRules,
-  Properties,
   recommendedOptions,
   strictOptions,
 } from './categories';
+import { messages, meta, name } from './meta';
 import { isValidAtRule, isValidValue } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { validateBasicOption } from '../../utils/validation';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ['at-rules']?: AtRules;
   properties?: Properties;
 }
 
-export const noFixedSizes: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          'at-rules': [
-            (value: unknown) => {
-              if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-                return false;
-              }
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  'at-rules': [
+    (value: unknown) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return false;
+      }
 
-              const props = value as Record<string, unknown>;
-              const completeAtRules = [
-                ...Object.keys(defaultAtRules),
-                ...nonDimensionalAtRules,
-              ];
+      const props = value as Record<string, unknown>;
+      const completeAtRules = [
+        ...Object.keys(defaultAtRules),
+        ...nonDimensionalAtRules,
+      ];
 
-              return Object.entries(props).every(([key, val]) => {
-                if (!completeAtRules.includes(key)) {
-                  return false;
-                }
+      return Object.entries(props).every(([key, val]) => {
+        if (!completeAtRules.includes(key)) {
+          return false;
+        }
 
-                return validateBasicOption(val);
-              });
-            },
-          ],
-          properties: [
-            (value: unknown) => {
-              if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-                return false;
-              }
+        return validateBasicOption(val);
+      });
+    },
+  ],
+  properties: [
+    (value: unknown) => {
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        return false;
+      }
 
-              const props = value as Record<string, unknown>;
+      const props = value as Record<string, unknown>;
 
-              return Object.entries(props).every(([key, val]) => {
-                if (!(key in strictOptions)) {
-                  return false;
-                }
+      return Object.entries(props).every(([key, val]) => {
+        if (!(key in strictOptions)) {
+          return false;
+        }
 
-                return validateBasicOption(val);
-              });
-            },
-          ],
-        },
-      },
-    );
+        return validateBasicOption(val);
+      });
+    },
+  ],
+};
 
-    if (!validOptions) return;
-
+export const noFixedSizes: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
     const { severity } = secondaryOptions;
 
     const completeAtRulesOptions: AtRules = {
@@ -114,7 +99,9 @@ export const noFixedSizes: Rule = (
       const resolvedSeverity = Array.isArray(customRuleOption)
         ? customRuleOption[1].severity
         : (severity ??
-          (Array.isArray(defaultRuleOption) ? defaultRuleOption[1].severity : undefined));
+          (Array.isArray(defaultRuleOption)
+            ? defaultRuleOption[1].severity
+            : undefined));
 
       const isNonDimensionalAtRule = nonDimensionalAtRules.includes(atRuleName);
 
@@ -131,7 +118,9 @@ export const noFixedSizes: Rule = (
 
       if (!isValid) {
         report({
-          message: messages[resolvedSeverity](atRuleName),
+          message:
+            resolvedSeverity === 'warning' ? messages.warning : messages.error,
+          messageArgs: [atRuleName],
           node: atRule,
           result,
           ruleName: name,
@@ -145,9 +134,11 @@ export const noFixedSizes: Rule = (
     root.walkDecls((decl) => {
       const { prop } = decl;
 
-      const customRuleOption = secondaryOptions.properties?.[prop as keyof Properties];
+      const customRuleOption =
+        secondaryOptions.properties?.[prop as keyof Properties];
       const defaultRuleOption = recommendedOptions[prop as keyof Properties];
-      const resolvedRuleOption = completePropertyOptions[prop as keyof Properties];
+      const resolvedRuleOption =
+        completePropertyOptions[prop as keyof Properties];
 
       const isRuleEnabled = Array.isArray(resolvedRuleOption)
         ? resolvedRuleOption[0]
@@ -156,9 +147,15 @@ export const noFixedSizes: Rule = (
       const resolvedSeverity = Array.isArray(customRuleOption)
         ? customRuleOption[1].severity
         : (severity ??
-          (Array.isArray(defaultRuleOption) ? defaultRuleOption[1].severity : undefined));
+          (Array.isArray(defaultRuleOption)
+            ? defaultRuleOption[1].severity
+            : undefined));
 
-      if (!(prop in completePropertyOptions) || !isRuleEnabled || !resolvedSeverity) {
+      if (
+        !(prop in completePropertyOptions) ||
+        !isRuleEnabled ||
+        !resolvedSeverity
+      ) {
         return;
       }
 
@@ -166,7 +163,9 @@ export const noFixedSizes: Rule = (
 
       if (!isValid) {
         report({
-          message: messages[resolvedSeverity](prop),
+          message:
+            resolvedSeverity === 'warning' ? messages.warning : messages.error,
+          messageArgs: [prop],
           node: decl,
           result,
           ruleName: name,
@@ -175,9 +174,9 @@ export const noFixedSizes: Rule = (
         });
       }
     });
-  };
-};
-
-noFixedSizes.ruleName = name;
-noFixedSizes.messages = messages;
-noFixedSizes.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

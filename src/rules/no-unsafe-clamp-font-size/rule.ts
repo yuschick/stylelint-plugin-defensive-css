@@ -4,54 +4,43 @@
  * @license MIT
  */
 
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { parseClampArguments } from './utils';
-import { validateBasicOption } from '../../utils/validation';
-import { checkForCustomProperty } from '../../utils/css';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-const { report, validateOptions } = stylelint.utils;
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { checkForCustomProperty } from '@package-utils/css';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
+import { messages, meta, name } from './meta';
+import { parseClampArguments } from './utils';
+
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   maxRatio?: number;
   reportUnresolvable?: boolean | [boolean, SeverityProps];
 }
 
-export const noUnsafeClampFontSize: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          maxRatio: [(value: unknown) => typeof value === 'number' && value > 0],
-          reportUnresolvable: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  maxRatio: [(value: unknown) => typeof value === 'number' && value > 0],
+  reportUnresolvable: [(value: unknown) => validateBasicOption(value)],
+};
 
-    if (!validOptions) return;
+export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { maxRatio = 2.5 } = secondaryOptions;
 
-    const { severity = 'error', maxRatio = 2.5 } = secondaryOptions;
-
-    const reportUnresolvableOption = secondaryOptions.reportUnresolvable ?? true;
+    const reportUnresolvableOption =
+      secondaryOptions.reportUnresolvable ?? true;
     const shouldReportUnresolvable = Array.isArray(reportUnresolvableOption)
       ? reportUnresolvableOption[0]
       : reportUnresolvableOption;
+    // Without a severity of its own, the option takes the rule's severity
     const unresolvableSeverity = Array.isArray(reportUnresolvableOption)
-      ? reportUnresolvableOption[1]?.severity || severity
-      : severity;
+      ? reportUnresolvableOption[1].severity
+      : undefined;
 
     const dimensionPattern = /^\s*(\d*\.?\d+)\s*([a-z%]+)\s*$/i;
     const viewportUnitPattern = /(^|[^a-z-])[dsl]?v(?:w|h|min|max|i|b)\b/i;
@@ -72,9 +61,9 @@ export const noUnsafeClampFontSize: Rule = (
        * If the preferred value isn't sized with a viewport unit, return early.
        */
       const [min, preferred, max] = clampArgs;
-      const preferredHasViewportUnit = viewportUnitPattern.test(preferred);
+      const hasPreferredViewportUnit = viewportUnitPattern.test(preferred);
 
-      if (!preferredHasViewportUnit) {
+      if (!hasPreferredViewportUnit) {
         return;
       }
 
@@ -95,7 +84,8 @@ export const noUnsafeClampFontSize: Rule = (
       if (!minMatch || !maxMatch) {
         if (shouldReportUnresolvable) {
           report({
-            message: messages.unresolvable(decl.value),
+            message: messages.unresolvable,
+            messageArgs: [decl.value],
             node: decl,
             result,
             ruleName: name,
@@ -106,10 +96,12 @@ export const noUnsafeClampFontSize: Rule = (
         return;
       }
 
-      const minValue = parseFloat(minMatch[1]);
-      const minUnit = minMatch[2].trim().toLowerCase();
-      const maxValue = parseFloat(maxMatch[1]);
-      const maxUnit = maxMatch[2].trim().toLowerCase();
+      const [, minNumber = '', rawMinUnit = ''] = minMatch;
+      const [, maxNumber = '', rawMaxUnit = ''] = maxMatch;
+      const minValue = parseFloat(minNumber);
+      const minUnit = rawMinUnit.trim().toLowerCase();
+      const maxValue = parseFloat(maxNumber);
+      const maxUnit = rawMaxUnit.trim().toLowerCase();
 
       /**
        * 5. Check if the min and max values have the same units.
@@ -118,7 +110,8 @@ export const noUnsafeClampFontSize: Rule = (
       if (minUnit !== maxUnit) {
         if (shouldReportUnresolvable) {
           report({
-            message: messages.unresolvable(decl.value),
+            message: messages.unresolvable,
+            messageArgs: [decl.value],
             node: decl,
             result,
             ruleName: name,
@@ -137,21 +130,21 @@ export const noUnsafeClampFontSize: Rule = (
 
       if (ratio > maxRatio) {
         report({
-          message: messages.exceedsRatio(
+          message: messages.exceedsRatio,
+          messageArgs: [
             `${minValue}${minUnit}`,
             `${maxValue}${maxUnit}`,
             maxRatio,
-          ),
+          ],
           node: decl,
           result,
           ruleName: name,
-          severity,
         });
       }
     });
-  };
-};
-
-noUnsafeClampFontSize.ruleName = name;
-noUnsafeClampFontSize.messages = messages;
-noUnsafeClampFontSize.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

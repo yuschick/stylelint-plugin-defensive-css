@@ -1,10 +1,10 @@
-import { SeverityProps } from '../../utils/types';
+import type { SeverityProps } from '@package-utils/types';
 
-export const hasStaticViewportHeight = (value: string): boolean => {
+export function hasStaticViewportHeight(value: string): boolean {
   // Match 100vh or 100vb (word boundary to avoid matching 1100vh)
   const staticViewportRegex = /\b100v[hb]\b/i;
   return staticViewportRegex.test(value);
-};
+}
 
 export interface Properties {
   'block-size'?: boolean | [boolean, SeverityProps];
