@@ -371,3 +371,109 @@ testRule({
     },
   ],
 });
+
+/* Only a real `1fr` track counts, and the fix leaves everything else alone */
+testRule({
+  config: [true],
+  fix: true,
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { grid-template-columns: var(--col-1fr); }',
+      description: '1fr at the end of a custom property name',
+    },
+    {
+      code: '.a { grid-template-columns: var(--columns); }',
+      description: 'a custom property with no known value',
+    },
+    {
+      code: '.a { grid-template-columns: minmax(0, var(--max, 1fr)); }',
+      description: 'a fallback inside minmax()',
+    },
+    {
+      code: '.a { --grid-template-columns: 1fr; }',
+      description: 'a custom property that only contains the name',
+    },
+    {
+      code: '.a { grid-template-columns: "1fr"; }',
+      description: '1fr inside a string',
+    },
+    {
+      code: '.a { grid-template-columns: [a-1fr] 2fr [b-1fr]; }',
+      description: '1fr inside line names',
+    },
+    {
+      code: '.a { grid-template-columns: /* 1fr */ 2fr; }',
+      description: '1fr inside a comment',
+    },
+    {
+      code: '.a { grid-template-columns: MINMAX(0, 1FR); }',
+      description: 'uppercase minmax()',
+    },
+    {
+      code: '.a { grid-template-columns: get-columns(1fr); }',
+      description: 'an argument to a Sass function',
+    },
+    {
+      code: '.a { grid-template-columns: 1fr * 2; }',
+      description: 'Sass arithmetic',
+    },
+    {
+      code: '.a { grid-template-columns: calc(1fr * 2); }',
+      description: '1fr inside calc()',
+    },
+  ],
+  reject: [
+    {
+      code: '.a { grid-template-columns: 11fr 1fr; }',
+      description: 'beside a longer number that ends in 1fr',
+      fixed: '.a { grid-template-columns: 11fr minmax(0, 1fr); }',
+      message: messages.rejected,
+      column: 34,
+      endColumn: 37,
+      endLine: 1,
+      line: 1,
+    },
+    {
+      code: '.a { grid-template-columns: 1.1fr 1fr; }',
+      description: 'beside a decimal that ends in 1fr',
+      fixed: '.a { grid-template-columns: 1.1fr minmax(0, 1fr); }',
+      message: messages.rejected,
+    },
+    {
+      code: '.a { GRID-TEMPLATE-COLUMNS: 1FR; }',
+      description: 'uppercase property and unit',
+      fixed: '.a { GRID-TEMPLATE-COLUMNS: minmax(0, 1fr); }',
+      message: messages.rejected,
+    },
+    {
+      code: '.a { grid-template-columns: 1.0fr +1fr; }',
+      description: 'other ways to write 1fr',
+      fixed: '.a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }',
+      message: messages.rejected,
+      column: 29,
+      endColumn: 39,
+    },
+    {
+      code: '.a { grid-template-columns: repeat(2, var(--size, 1fr)); }',
+      description: 'a fallback that becomes a track',
+      fixed:
+        '.a { grid-template-columns: repeat(2, var(--size, minmax(0, 1fr))); }',
+      message: messages.rejected,
+    },
+    {
+      code: '.a { grid-template-columns: 1fr /* 1fr */ 1fr; }',
+      description: 'a comment between tracks, which the fix keeps',
+      fixed:
+        '.a { grid-template-columns: minmax(0, 1fr) /* 1fr */ minmax(0, 1fr); }',
+      message: messages.rejected,
+    },
+    {
+      code: '.a { grid-template-columns: [a] 1fr [b-1fr] 2fr; }',
+      description: 'between line names',
+      fixed: '.a { grid-template-columns: [a] minmax(0, 1fr) [b-1fr] 2fr; }',
+      message: messages.rejected,
+    },
+  ],
+});

@@ -291,7 +291,7 @@ These come first, so the refactors start from current dependencies and complete 
   - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
 - Rules on the module so far: `no-accidental-hover`, `require-at-layer`, `require-dynamic-viewport-height`, `require-flex-wrap`, `require-forced-colors-focus`, `require-prefers-reduced-motion`, `require-pure-selectors` and `require-system-font-fallback`. Each pilot moved only the code its item replaced, so some keep other traversal code until their audit. Three more call `ancestors()` but keep other traversal code.
 - [ ] Add shared helpers for:
-  - finding functions and dimensions in values
+  - finding functions and dimensions in values: dimensions are done (#286), and functions come with the next rule that reads them, such as `require-custom-property-fallback`
   - walking selectors, including `:not()` and selector lists (done in the selector module, #283)
   - normalizing property and function case
   - skipping non-standard syntax such as SCSS and Less
@@ -329,10 +329,10 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
 
 ### Values and custom properties
 
-- [ ] Parse values with the tokenizer, with `var()` as a node of its own.
-- [ ] Check a `var()` fallback as a candidate value, as in `var(--x, 1fr)`.
-- [ ] Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown.
-- [ ] Leave a value that is still unknown unreported.
+- [x] Parse values with the tokenizer, in `src/lib/css-values/`. `getDimensions(decl)` gives each number with a unit, where it is, and the functions and blocks that enclose it, so a rule can tell `var()` from `minmax()`. Piloted on `require-grid-minmax` (#286).
+- [x] Check a `var()` fallback as a candidate value, as in `var(--x, 1fr)` (#286).
+- [ ] Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown. No rule needs this yet, because an unknown value is never reported, so it waits for one that does (`GEN-03`).
+- [ ] Leave a value that is still unknown unreported. `require-grid-minmax` does, including a `1fr` in arithmetic or an unfamiliar function (#286). The other rules follow in their audits.
 
 Definitions in the same file and imported token files come in Milestone 8.
 

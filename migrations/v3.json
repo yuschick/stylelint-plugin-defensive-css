@@ -82,5 +82,11 @@
     "pullRequest": 285,
     "change": "`no-accidental-hover` judges every declaration a `:hover` applies to, including those in nested rules, so `.a:hover { @media (hover: hover) { color: red } .b { color: red } }` is now reported for `.b`, on `.a:hover`. A guard inside a nested rule, such as `.a:hover { .b { @media (hover: hover) { … } } }`, now counts. A `:not(:hover)` no longer hides a `:hover` on another element, `:HOVER` is recognized in any letter case, and each selector in a list is reported separately, with a message that names only that selector. A `:hover` rule with no declarations is no longer reported.",
     "action": "Put every declaration that depends on `:hover` inside `@media (hover: hover)` or `(any-hover: hover)`."
+  },
+  {
+    "id": "require-grid-minmax-values",
+    "pullRequest": 286,
+    "change": "`require-grid-minmax` parses the value instead of matching the text `1fr`. The properties in any letter case, and other ways to write `1fr`, such as `1.0fr`, are now reported. A custom property whose name contains `grid-template-columns` or `grid-auto-columns`, a `1fr` in a string, and a `1fr` the plugin can't judge, such as in `1fr * 2` or an argument to a Sass function, are no longer reported or fixed.",
+    "action": "Run `--fix`, or replace each reported `1fr` with `minmax(0, 1fr)`."
   }
 ]
