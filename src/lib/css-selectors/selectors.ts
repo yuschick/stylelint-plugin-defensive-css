@@ -15,7 +15,7 @@ const cachedSelectors = new WeakMap<Rule, CachedSelectors>();
 
 /**
  * Each selector in `ruleNode`'s list, as written, so `.a, .b > .c` gives `.a`
- * and `.b > .c`. Nested selectors are not resolved against their parents.
+ * and `.b > .c`. Ask `resolveSelector()` for what a nested one means.
  *
  * A list that can't be parsed gives nothing, so it is never reported. The
  * parsed selectors are shared between rules and must not be changed.

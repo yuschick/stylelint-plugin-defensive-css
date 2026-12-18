@@ -385,12 +385,12 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - 20 of 44 coverage cases are correct for the four pairing rules.
   - The current code gives the same result as 2.10.1 in every case.
   - The defects found are in the Milestone 4 table. Most come from walking every nested declaration as if it were the rule's own.
-- [ ] Decide whether `@scope (.p) { div {} }` is pure for `require-pure-selectors`, as `.p div` is, since the scope root limits where `div` matches.
+- [x] Decide whether `@scope (.p) { div {} }` is pure for `require-pure-selectors`, as `.p div` is, since the scope root limits where `div` matches. It's not reported: `@scope (<selector>)` leaves a selector unresolved, and unresolved is never reported (#284).
 - [ ] Decide deliberately how rules treat forms they can't resolve. Today `@nest`, SCSS `@at-root` and Less guards are skipped without a report by 6 rules, which is safe but not yet tested.
-- [ ] Build a selector module in `src/lib/css-selectors/`, to the same standard as css-context: one `index.ts`, TSDoc on every export, full coverage, and it never throws. Each step lands with one pilot rule:
+- [x] Build a selector module in `src/lib/css-selectors/`, to the same standard as css-context: one `index.ts`, TSDoc on every export, full coverage, and it never throws. Each step lands with one pilot rule:
   - [x] Read selectors as written: `getSelectors(ruleNode)` gives each selector in the list, parsed once per rule, `getUsedPseudoClasses()` applies polarity, and `getCompound()` gives the parts that test the same element. Piloted on `require-focus-visible` (#283).
-  - [ ] Resolve nested selectors against their parents, piloted on `require-pure-selectors`, which reports `.p { div {} }` but not `.p div`. Stylelint 17 and 18 use `@csstools/selector-resolve-nested`, and it resolves every native form tried.
-  - [ ] Clearly mark selectors it cannot resolve, in the same step, so each rule handles them deliberately. The resolver doesn't detect them: it turns SCSS `.a { &__x {} }` into `__x.a` without an error, so preprocessor forms must be caught before it runs.
+  - [x] Resolve nested selectors against their parents: `resolveSelector()` gives one flat selector for each selector in the parents' lists, using `@csstools/selector-resolve-nested`, as Stylelint 17 and 18 do. Piloted on `require-pure-selectors`, which reported `.p { div {} }` but not `.p div` (#284).
+  - [x] Clearly mark selectors it cannot resolve: `resolveSelector()` gives `undefined`, so each rule handles them deliberately. The resolver doesn't detect them, and turns SCSS `.a { &__x {} }` into `__x.a` without an error, so the module catches preprocessor forms first (#284).
 - [ ] Add a guard check, piloted on `no-accidental-hover` once selectors resolve, that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`.
 - [ ] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies.
   - A nested `.b` never satisfies `.a`, because it targets a different element.

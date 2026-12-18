@@ -154,11 +154,6 @@ testRule({
       message: messages.rejected('[aria-disabled="true"]'),
     },
     {
-      code: '.card { button:active { color: red; } }',
-      description: 'nested element selector with pseudo-class',
-      message: messages.rejected('button:active'),
-    },
-    {
       code: 'button:active { color: red; }',
       description: 'a button with a pseudo-class',
       message: messages.rejected('button:active'),
@@ -191,12 +186,7 @@ testRule({
     {
       code: '.btn, button { color: red; }',
       description: 'selector list with one impure selector',
-      message: messages.rejected('.btn, button'),
-    },
-    {
-      code: '.card { span { color: red; } }',
-      description: 'nested tag selector',
-      message: messages.rejected('span'),
+      message: messages.rejected('button'),
     },
     {
       code: 'button { &.active { color: red; } }',
@@ -207,11 +197,6 @@ testRule({
       code: 'div { &:hover { color: red; } }',
       description: 'impure element parent with nesting pseudo-class',
       message: messages.rejected('div'),
-    },
-    {
-      code: '.card { [hidden] { display: none; } }',
-      description: 'attribute selector nested without nesting reference',
-      message: messages.rejected('[hidden]'),
     },
   ],
 });
@@ -358,7 +343,7 @@ testRule({
     {
       code: '.btn, button { color: red; }',
       description: 'selector list with impure branch in strict mode',
-      message: messages.rejected('.btn, button'),
+      message: messages.rejected('button'),
     },
     {
       code: ':where(button) { color: red; }',
@@ -417,6 +402,112 @@ testRule({
       description:
         'legacy option still rejects global attribute selector in strict mode',
       message: messages.rejected('[hidden]'),
+    },
+  ],
+});
+
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.card { button:active { color: red; } }',
+      description: 'a nested element, like .card button:active',
+    },
+    {
+      code: '.card { [hidden] { display: none; } }',
+      description: 'a nested attribute, like .card [hidden]',
+    },
+    {
+      code: '.card { > span { color: red; } }',
+      description: 'a nested element after a combinator',
+    },
+    {
+      code: '.card { @media print { ul { li { color: red; } } } }',
+      description: 'elements nested at several depths, through @media',
+    },
+    {
+      code: '.page { div { .card & { color: red; } } }',
+      description: 'a nested selector that puts & last',
+    },
+    {
+      code: '@scope (.card) { div { color: red; } }',
+      description: 'an element limited by its scoping root',
+    },
+    {
+      code: '@include dark { div { color: red; } }',
+      description: 'an at-rule that may add a parent',
+    },
+    {
+      code: '.card { @nest div & { color: red; } }',
+      description: 'legacy @nest',
+    },
+    {
+      code: '.card { &__title { span { color: red; } } }',
+      description: 'a parent only a preprocessor can resolve',
+    },
+    {
+      code: '%placeholder { color: red; }',
+      description: 'an SCSS placeholder',
+    },
+  ],
+  reject: [
+    {
+      code: 'div { span { color: red; } }',
+      description: 'an element nested in an element, each on its own',
+      warnings: [
+        { message: messages.rejected('div') },
+        { message: messages.rejected('span') },
+      ],
+    },
+    {
+      code: '.a, div { span { color: red; } }',
+      description: 'a parent list where one parent is impure',
+      warnings: [
+        { message: messages.rejected('div') },
+        { message: messages.rejected('span') },
+      ],
+    },
+    {
+      code: '@media print { @layer base { div { color: red; } } }',
+      description: 'at-rules that add no parent',
+      message: messages.rejected('div'),
+    },
+    {
+      code: 'ul, .a, * + p { color: red; }',
+      description: 'every impure selector in a list',
+      warnings: [
+        { column: 1, endColumn: 3, message: messages.rejected('ul') },
+        { column: 9, endColumn: 10, message: messages.rejected('* + p') },
+      ],
+    },
+    {
+      code: 'p p { p { color: red; } }',
+      description: 'the element itself, not an earlier match of its name',
+      warnings: [
+        { column: 1, message: messages.rejected('p p') },
+        { column: 7, message: messages.rejected('p') },
+      ],
+    },
+  ],
+});
+
+testRule({
+  config: [true, { strict: true }],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.card { &:hover { .title { color: red; } } }',
+      description: 'nested classes in strict mode',
+    },
+  ],
+  reject: [
+    {
+      code: '.card { & button { color: red; } }',
+      description: 'a nested element in strict mode, like .card button',
+      message: messages.rejected('& button'),
     },
   ],
 });

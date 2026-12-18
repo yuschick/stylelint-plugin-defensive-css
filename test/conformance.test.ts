@@ -85,7 +85,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-named-grid-lines',
     'require-overscroll-behavior',
     'require-prefers-reduced-motion',
-    'require-pure-selectors',
     'require-scrollbar-gutter',
     'require-system-font-fallback',
   ],
