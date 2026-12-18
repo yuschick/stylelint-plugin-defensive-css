@@ -7,7 +7,7 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { ancestors } from '@package-lib/css-context';
+import { getOwner } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { checkForCustomProperty, globalKeywords } from '@package-utils/css';
@@ -38,12 +38,8 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
     const { ignore = [], strict } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/, (decl) => {
-      const isFontFaceDeclaration = ancestors(decl).some(
-        (ancestor) =>
-          ancestor.type === 'atrule' && ancestor.name === 'font-face',
-      );
-
-      if (isFontFaceDeclaration) {
+      // `font-family` in `@font-face` or `@font-palette-values` names a font, so it needs no fallback
+      if (getOwner(decl).kind === 'descriptors') {
         return;
       }
 

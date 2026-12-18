@@ -19,6 +19,18 @@ testRule({
       description: 'font-face declaration should be ignored by the rule',
     },
     {
+      code: "@FONT-FACE { font-family: 'My Family'; }",
+      description: 'font-face is matched in any letter case',
+    },
+    {
+      code: "@supports (font-tech: color-COLRv1) { @font-face { font-family: 'My Family'; } }",
+      description: 'font-face inside a condition is ignored',
+    },
+    {
+      code: '@font-palette-values --brand { font-family: Bixa; }',
+      description: 'font-palette-values names the font its palette applies to',
+    },
+    {
       code: '.heading { font: 1.2em "Fira Sans" , sans-serif; }',
       description: 'font shorthand with extra spaces around comma',
     },
@@ -188,6 +200,21 @@ testRule({
       code: '.heading { font: 1.2em "Fira Sans"; }',
       description: 'font shorthand without system font fallback',
       message: messages.looseReject('1.2em "Fira Sans"'),
+    },
+    {
+      code: '.heading { @media print { font-family: "Fira Sans"; } }',
+      description: 'nested font-family inside a condition',
+      message: messages.looseReject('"Fira Sans"'),
+    },
+    {
+      code: '@keyframes swap { to { font-family: "Fira Sans"; } }',
+      description: 'font-family in a keyframe styles the animated element',
+      message: messages.looseReject('"Fira Sans"'),
+    },
+    {
+      code: '.heading { @unknown { font-family: "Fira Sans"; } }',
+      description: 'font-family inside an unknown at-rule is still checked',
+      message: messages.looseReject('"Fira Sans"'),
     },
     {
       code: '.heading { font-family: "Fira Sans"; }',

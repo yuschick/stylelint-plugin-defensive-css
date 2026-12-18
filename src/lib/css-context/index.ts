@@ -5,3 +5,5 @@
 
 export type { ContextNode } from './ancestors';
 export { ancestors } from './ancestors';
+export type { Owner } from './owner';
+export { getOwner } from './owner';
