@@ -254,7 +254,7 @@ These come first, so the refactors start from current dependencies and complete 
 - [ ] The module provides only what the existing rules need. Milestone 3 finishes this API, and each item lands with one pilot rule that it fixes. Every other rule moves to the module during its Milestone 4 audit, so no rule is opened twice.
   - **Structure:**
     - [x] `ancestors(node)`, the only upward loop, which stops at the node's `Root` (#275)
-    - [ ] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop
+    - [ ] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes
     - [ ] `styleRules(root)` and `isStyleRule(node)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`. Piloted on `require-pure-selectors`, which reports `from` and `to` in `@-webkit-keyframes` and `@KEYFRAMES`.
   - **Ownership:**
     - [x] `getOwner(decl)`, the block a declaration styles: a style rule, a keyframe, a descriptor block (`@font-face`, `@font-palette-values`, `@view-transition`) or unknown (#276)
@@ -424,7 +424,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [ ] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, `params` read directly in `require-at-layer` and `require-dynamic-viewport-height`, and `walkRules` in 12 rules, which all visit keyframe selectors. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers.
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, `params` read directly in `require-at-layer` and `require-dynamic-viewport-height`, and `walkRules` in 12 rules, which all visit keyframe selectors. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 9 files.
 
@@ -566,6 +566,8 @@ Individual rules are deliberately not defined yet. This milestone starts only on
 Proposed rules, not yet committed to the final list.
 
 - **`no-hidden-caret`:** report a caret made invisible by `caret-color` or the `caret` shorthand, using `transparent` or a color with zero alpha. The default caret counts as a focus indicator for WCAG 2.4.7 Focus Visible, so hiding it can remove the only one a text field has. The rule reports nothing for a `var()` it can't resolve, and has no autofix, since some interfaces hide the native caret on purpose to draw their own. It is a candidate for the accessibility preset. Its other caret concerns need no new rule: `require-prefers-reduced-motion` already reports caret animation, and caret contrast can't be proven from a stylesheet. Source: Sara Soueidan, [The CSS caret-\* properties and custom caret accessibility](https://www.sarasoueidan.com/blog/caret-styling-accessibility/).
+
+- **`no-impossible-media-query`:** report a media query that can never match, such as `(min-width: 60rem) and (max-width: 50rem)`, which is usually a typo or two breakpoints swapped. Start with width and height ranges in one unit family, in both the `min-`/`max-` and range forms, such as `(width >= 60rem) and (width < 50rem)`, and across nested `@media` rules. `rem` and `em` compare directly, since both use the initial font size in a media query. Mixing them with `px` is unknown, because the root font size can change. A query that matches a single value, such as `(min-width: 50rem) and (max-width: 50rem)`, is valid. Other features and `@container` size queries come later. It builds on the condition model by modelling ranges, which are independent today (#279). Stylelint's `media-query-no-invalid` checks the grammar, not whether a query can match.
 
 ### Process
 
