@@ -43,7 +43,7 @@
   },
   {
     "id": "require-forced-colors-focus-conditions",
-    "pullRequest": 0,
+    "pullRequest": 280,
     "change": "`require-forced-colors-focus` evaluates `@media` conditions instead of matching the text `forced-colors`. A focus style inside a query list where any query can match in Forced Colors Mode, such as `(forced-colors: none), print`, is now reported. Equivalent guards such as `not all and (forced-colors: active)` and `not (forced-colors)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
     "action": "Guard the focus style with `(forced-colors: none)` in every query of the list, or give it an outline that stays visible in Forced Colors Mode."
   }
