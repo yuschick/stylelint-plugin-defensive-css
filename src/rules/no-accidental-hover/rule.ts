@@ -9,7 +9,11 @@ import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import type { Condition, Guard } from '@package-lib/css-context';
-import { ancestors, getCondition, getCoverage } from '@package-lib/css-context';
+import {
+  getCondition,
+  getCoverage,
+  getOwnDeclarations,
+} from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
@@ -24,22 +28,21 @@ const hoverGuards = [
 ] satisfies [Guard, ...Guard[]];
 
 // The declarations decide when a rule applies, so `.a:hover { @media … }` is
-// judged by the conditions its declarations have
-function getDeclConditions(ruleNode: RuleNode): Condition[] {
-  const conditions: Condition[] = [];
+// judged by the conditions its declarations have. Content the plugin can't
+// read, such as an `@include`, may hold a guard, so it gives no condition.
+function findDeclConditions(ruleNode: RuleNode): Condition[] | undefined {
+  const { decls, unresolved } = getOwnDeclarations(ruleNode);
 
-  ruleNode.walkDecls((decl) => {
-    const closestRule = ancestors(decl).find(
-      (ancestor) => ancestor.type === 'rule',
-    );
+  if (decls.length > 0) {
+    return decls.map(getCondition);
+  }
 
-    if (closestRule === ruleNode) {
-      conditions.push(getCondition(decl));
-    }
-  });
+  if (unresolved.length > 0) {
+    return undefined;
+  }
 
   // TODO: judge nested rules by their resolved selectors once the Milestone 3 selector module lands
-  return conditions.length > 0 ? conditions : [getCondition(ruleNode)];
+  return [getCondition(ruleNode)];
 }
 
 export const noAccidentalHover: Rule = createRule<SeverityProps>({
@@ -57,8 +60,14 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
         return;
       }
 
+      const declConditions = findDeclConditions(ruleNode);
+
+      if (!declConditions) {
+        return;
+      }
+
       // An unknown condition, such as an SCSS `@include`, is never reported
-      const isUnguarded = getDeclConditions(ruleNode).some(
+      const isUnguarded = declConditions.some(
         (condition) =>
           getCoverage({ condition, within: hoverGuards }) === 'not-covered',
       );

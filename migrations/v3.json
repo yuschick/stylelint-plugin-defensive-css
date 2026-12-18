@@ -52,5 +52,11 @@
     "pullRequest": 282,
     "change": "`require-at-layer` compares the full name of nested layers with `supportedLayerNames`, so `@layer ds { @layer utilities {} }` is `ds.utilities` and no longer matches `ds`. Before, only the outermost name was compared. `@LAYER` in any letter case is now recognized, and a layer name the plugin can't read, such as `#{$layer}`, is no longer reported.",
     "action": "Add each full nested layer name to `supportedLayerNames`, such as `'ds.utilities'`."
+  },
+  {
+    "id": "require-flex-wrap-own-declarations",
+    "pullRequest": 282,
+    "change": "`require-flex-wrap` reads only a rule's own declarations, including those inside a nested `@media`, `@supports`, `@container` or `@layer`. A `flex-wrap` in a nested rule, such as `.a { display: flex; .b { flex-wrap: wrap } }` or `&:hover`, styles a different element, so `.a` is now reported. A nested flex container is reported once instead of once per ancestor rule, and a rule with content the plugin can't read, such as `@include` or `@apply`, is no longer reported.",
+    "action": "Declare `flex-wrap` on the flex container itself, or in a condition nested directly in it."
   }
 ]

@@ -149,3 +149,60 @@ testRule({
     },
   ],
 });
+
+/* A rule's own declarations decide, so a nested rule styles a different element */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap; } }',
+      description: 'flex-wrap inside a condition nested in the rule',
+    },
+    {
+      code: '.a { display: flex; @layer base { flex-wrap: wrap; } }',
+      description: 'flex-wrap inside a layer nested in the rule',
+    },
+    {
+      code: '.a { display: flex; @include wrap; }',
+      description: 'an @include the plugin cannot read may set flex-wrap',
+    },
+    {
+      code: '.a { display: flex; @apply flex-wrap; }',
+      description: 'a Tailwind @apply may set flex-wrap',
+    },
+    {
+      code: '.a { @include mobile { display: flex; } }',
+      description: 'display inside an @include the plugin cannot read',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { display: flex; .b { flex-wrap: wrap; } }',
+      description: 'flex-wrap on a nested descendant does not wrap .a',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; &:hover { flex-wrap: wrap; } }',
+      description: 'flex-wrap only on hover does not wrap .a',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; @media print { .b { flex-wrap: wrap; } } }',
+      description: 'flex-wrap on a descendant inside a nested condition',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.p { & .a { display: flex; } }',
+      description: 'a nested container is reported once, not once per ancestor',
+      warnings: [{ message: messages.rejected('& .a') }],
+    },
+    {
+      code: '.a { display: flex; @media (min-width: 40em) { display: inline-flex; } }',
+      description: 'display inside a condition nested in the rule',
+      message: messages.rejected('.a'),
+    },
+  ],
+});

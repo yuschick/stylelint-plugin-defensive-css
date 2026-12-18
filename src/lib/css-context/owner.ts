@@ -1,4 +1,4 @@
-import type { AtRule, Declaration, Rule } from 'postcss';
+import type { AtRule, ChildNode, Container, Declaration, Rule } from 'postcss';
 
 import { ancestors } from './ancestors';
 import { getAtRuleOwnership } from './at-rules';
@@ -53,4 +53,98 @@ export function getOwner(decl: Declaration): Owner {
   }
 
   return { kind: 'unknown' };
+}
+
+/**
+ * What styles a rule's element, from `getOwnDeclarations()`.
+ */
+export interface OwnDeclarations {
+  /** The declarations that style the element, in source order */
+  decls: Declaration[];
+  /**
+   * Content that may add declarations but can't be read, such as SCSS
+   * `@include`, Tailwind `@apply`, a Less mixin call or an interpolated
+   * property. A rule that needs a declaration treats it as unknown.
+   */
+  unresolved: ChildNode[];
+}
+
+/**
+ * The declarations that style `ruleNode`'s element, including those inside
+ * at-rules that pass through, such as `@media`, `@supports`, `@container`,
+ * `@layer` and a bare `@scope`. A nested rule styles a different element, so
+ * its declarations are left out: `.a { .b { flex-wrap: wrap } }` doesn't give
+ * `.a` a `flex-wrap`.
+ *
+ * Ask `getCondition()` about each declaration for when it applies.
+ *
+ * @example
+ * const { decls, unresolved } = getOwnDeclarations(ruleNode);
+ */
+export function getOwnDeclarations(ruleNode: Rule): OwnDeclarations {
+  const ownDeclarations: OwnDeclarations = { decls: [], unresolved: [] };
+
+  collectOwnDeclarations({ container: ruleNode, ownDeclarations });
+
+  return ownDeclarations;
+}
+
+interface CollectOwnDeclarationsOptions {
+  container: Container;
+  ownDeclarations: OwnDeclarations;
+}
+
+function collectOwnDeclarations({
+  container,
+  ownDeclarations,
+}: CollectOwnDeclarationsOptions): void {
+  container.each((child) => {
+    if (child.type === 'decl') {
+      collectDecl({ decl: child, ownDeclarations });
+
+      return;
+    }
+
+    if (child.type !== 'atrule' || isLessVariable(child)) {
+      return;
+    }
+
+    const ownership = getAtRuleOwnership(child);
+
+    if (ownership === 'passes-through') {
+      collectOwnDeclarations({ container: child, ownDeclarations });
+
+      return;
+    }
+
+    if (ownership === 'unknown') {
+      ownDeclarations.unresolved.push(child);
+    }
+  });
+}
+
+interface CollectDeclOptions {
+  decl: Declaration;
+  ownDeclarations: OwnDeclarations;
+}
+
+function collectDecl({ decl, ownDeclarations }: CollectDeclOptions): void {
+  // An SCSS variable, such as `$gap: 1rem`, styles nothing
+  if (decl.prop.startsWith('$')) {
+    return;
+  }
+
+  // An interpolated property, such as SCSS `#{$side}` or Less `@{side}`, may be any property
+  if (decl.prop.includes('#{') || decl.prop.includes('@{')) {
+    ownDeclarations.unresolved.push(decl);
+
+    return;
+  }
+
+  ownDeclarations.decls.push(decl);
+}
+
+// `postcss-less` parses a variable, such as `@gap: 1rem`, as an at-rule
+function isLessVariable(atRule: AtRule): boolean {
+  return 'variable' in atRule && atRule.variable === true;
 }
