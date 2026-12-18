@@ -28,5 +28,11 @@
     "pullRequest": 271,
     "change": "The `fix` option is removed from `no-list-style-none`, `require-dynamic-viewport-height` and `require-grid-minmax`. It had no effect: problems were always fixed under `--fix`. `require-dynamic-viewport-height` and `require-grid-minmax` now report `fix` as an invalid option.",
     "action": "Remove `fix: true`. Replace `fix: false` with Stylelint's `disableFix: true`."
+  },
+  {
+    "id": "no-accidental-hover-conditions",
+    "pullRequest": 277,
+    "change": "`no-accidental-hover` evaluates `@media` conditions instead of matching the text `hover`. A `:hover` rule inside `@media (hover: none)`, or inside a query list where any query doesn't require hover, such as `(hover: hover), print`, is now reported.",
+    "action": "Guard the rule with `(hover: hover)` or `(any-hover: hover)` in every query of the list."
   }
 ]
