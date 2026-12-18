@@ -176,9 +176,87 @@ describe('getCoverage', () => {
     ).toBe('not-covered');
   });
 
+  describe('equivalent forms', () => {
+    interface GetFeatureCoverageOptions {
+      guard: Guard;
+      params: string;
+    }
+
+    function getFeatureCoverage({
+      guard,
+      params,
+    }: GetFeatureCoverageOptions): Coverage {
+      return getCoverage({
+        condition: getCondition(getOnlyDecl({ css: wrap(params) })),
+        within: [guard],
+      });
+    }
+
+    // Each row lists every way to write one condition, then the guard it
+    // matches and the guard it rules out, so each form is checked both ways
+    it.each([
+      {
+        forms: [
+          '(prefers-reduced-motion: reduce)',
+          'not (prefers-reduced-motion: no-preference)',
+          '(prefers-reduced-motion)',
+        ],
+        matches: { feature: 'prefers-reduced-motion', value: 'reduce' },
+        rulesOut: { feature: 'prefers-reduced-motion', value: 'no-preference' },
+      },
+      {
+        forms: [
+          '(prefers-reduced-motion: no-preference)',
+          'not (prefers-reduced-motion: reduce)',
+          'not all and (prefers-reduced-motion: reduce)',
+        ],
+        matches: { feature: 'prefers-reduced-motion', value: 'no-preference' },
+        rulesOut: { feature: 'prefers-reduced-motion', value: 'reduce' },
+      },
+      {
+        forms: ['(hover: hover)', 'not (hover: none)', '(hover)'],
+        matches: { feature: 'hover', value: 'hover' },
+        rulesOut: { feature: 'hover', value: 'none' },
+      },
+    ] satisfies { forms: string[]; matches: Guard; rulesOut: Guard }[])(
+      'treats every form of $matches.feature: $matches.value alike',
+      ({ forms, matches, rulesOut }) => {
+        for (const params of forms) {
+          expect(getFeatureCoverage({ guard: matches, params })).toBe(
+            'covered',
+          );
+          expect(getFeatureCoverage({ guard: rulesOut, params })).toBe(
+            'not-covered',
+          );
+        }
+      },
+    );
+
+    it('covers a condition that can never apply', () => {
+      expect(
+        getCoverage({
+          condition: getCondition(
+            getOnlyDecl({
+              css: '@media (prefers-reduced-motion: reduce) { @media (prefers-reduced-motion: no-preference) { .a { color: red } } }',
+            }),
+          ),
+          within: [{ feature: 'hover', value: 'hover' }],
+        }),
+      ).toBe('covered');
+    });
+  });
+
   it('types guards from the media feature table', () => {
     expectTypeOf<{ feature: 'hover'; value: 'hover' }>().toExtend<Guard>();
     expectTypeOf<{ feature: 'hover'; value: 'reduce' }>().not.toExtend<Guard>();
     expectTypeOf<{ feature: 'hovr'; value: 'hover' }>().not.toExtend<Guard>();
+    expectTypeOf<{
+      feature: 'prefers-reduced-motion';
+      value: 'reduce';
+    }>().toExtend<Guard>();
+    expectTypeOf<{
+      feature: 'prefers-reduced-motion';
+      value: 'hover';
+    }>().not.toExtend<Guard>();
   });
 });
