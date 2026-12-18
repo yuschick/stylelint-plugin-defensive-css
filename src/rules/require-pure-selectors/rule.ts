@@ -7,7 +7,7 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { ancestors } from '@package-lib/css-context';
+import { ancestors, styleRules } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
@@ -37,7 +37,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
 
 export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    root.walkRules((ruleNode) => {
+    for (const ruleNode of styleRules(root)) {
       const { selector } = ruleNode;
 
       const impureNode = findImpureElement({
@@ -45,48 +45,46 @@ export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
         selector: selector,
       });
 
-      if (impureNode) {
-        const hasNestingSelector = /&/.test(selector);
+      if (!impureNode) {
+        continue;
+      }
 
-        const shouldSkip = ancestors(ruleNode).some((ancestor) => {
-          if (ancestor.type === 'atrule' && ancestor.name === 'keyframes') {
-            return true;
-          }
+      const hasNestingSelector = /&/.test(selector);
 
-          return (
-            hasNestingSelector &&
+      const hasPureParent =
+        hasNestingSelector &&
+        ancestors(ruleNode).some(
+          (ancestor) =>
             ancestor.type === 'rule' &&
             !findImpureElement({
               options: secondaryOptions,
               selector: ancestor.selector,
-            })
-          );
-        });
+            }),
+        );
 
-        if (shouldSkip) {
-          return;
-        }
-
-        const hasNestedAttributeModifier =
-          secondaryOptions.ignoreAttributeModifiers &&
-          ruleNode.some(
-            (child) => child.type === 'rule' && /^&\[/.test(child.selector),
-          );
-
-        if (hasNestedAttributeModifier) {
-          return;
-        }
-
-        report({
-          message: messages.rejected,
-          messageArgs: [selector],
-          node: ruleNode,
-          result,
-          ruleName: name,
-          word: impureNode.value,
-        });
+      if (hasPureParent) {
+        continue;
       }
-    });
+
+      const hasNestedAttributeModifier =
+        secondaryOptions.ignoreAttributeModifiers &&
+        ruleNode.some(
+          (child) => child.type === 'rule' && /^&\[/.test(child.selector),
+        );
+
+      if (hasNestedAttributeModifier) {
+        continue;
+      }
+
+      report({
+        message: messages.rejected,
+        messageArgs: [selector],
+        node: ruleNode,
+        result,
+        ruleName: name,
+        word: impureNode.value,
+      });
+    }
   },
   messages,
   meta,

@@ -2,6 +2,7 @@ import type { AtRule, Declaration, Rule } from 'postcss';
 
 import { ancestors } from './ancestors';
 import { getAtRuleOwnership } from './at-rules';
+import { isStyleRule } from './style-rules';
 
 /**
  * The block a declaration styles.
@@ -34,9 +35,9 @@ export function getOwner(decl: Declaration): Owner {
     }
 
     if (ancestor.type === 'rule') {
-      return isKeyframe(ancestor)
-        ? { kind: 'keyframe', ruleNode: ancestor }
-        : { kind: 'style-rule', ruleNode: ancestor };
+      return isStyleRule(ancestor)
+        ? { kind: 'style-rule', ruleNode: ancestor }
+        : { kind: 'keyframe', ruleNode: ancestor };
     }
 
     const ownership = getAtRuleOwnership(ancestor);
@@ -52,15 +53,4 @@ export function getOwner(decl: Declaration): Owner {
   }
 
   return { kind: 'unknown' };
-}
-
-// A keyframe selector is only valid directly inside `@keyframes`, but one
-// nested deeper is still never a style rule
-// https://drafts.csswg.org/css-animations/#keyframes
-function isKeyframe(ruleNode: Rule): boolean {
-  return ancestors(ruleNode).some(
-    (ancestor) =>
-      ancestor.type === 'atrule' &&
-      getAtRuleOwnership(ancestor) === 'keyframes',
-  );
 }

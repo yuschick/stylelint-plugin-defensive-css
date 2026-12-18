@@ -255,7 +255,7 @@ These come first, so the refactors start from current dependencies and complete 
   - **Structure:**
     - [x] `ancestors(node)`, the only upward loop, which stops at the node's `Root` (#275)
     - [x] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes (#282)
-    - [ ] `styleRules(root)` and `isStyleRule(node)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`. Piloted on `require-pure-selectors`, which reports `from` and `to` in `@-webkit-keyframes` and `@KEYFRAMES`.
+    - [x] `styleRules(root)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`. Piloted on `require-pure-selectors`, which reported `from` and `to` in `@-webkit-keyframes` and `@KEYFRAMES` (#282). `isStyleRule(ruleNode)` takes a `Rule` and doesn't narrow, because a keyframe is a `Rule` too. `getOwner()` uses it, and it's exported when a rule needs it.
   - **Ownership:**
     - [x] `getOwner(decl)`, the block a declaration styles: a style rule, a keyframe, a descriptor block (`@font-face`, `@font-palette-values`, `@view-transition`) or unknown (#276)
     - [ ] `getOwnDeclarations(ruleNode)`, which returns the declarations that style the rule's element, including through `@media`, `@supports`, `@container`, `@layer` and a bare `@scope`. It also returns `unresolved` content that may contribute but can't be read, such as `@include`, `@apply`, `@extend`, Less mixin calls, interpolated properties, unknown at-rule blocks and `@scope (<selector>)`. Piloted on `require-flex-wrap`, which counts a nested rule's `flex-wrap` as its own. It also replaces the local version in `no-accidental-hover`.
