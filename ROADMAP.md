@@ -301,22 +301,21 @@ These come first, so the refactors start from current dependencies and complete 
 Conditions are evaluated with one model instead of pattern matching, so an inverse form gets the same result as its positive equivalent.
 
 - [ ] Give each discrete media feature its set of possible values, such as `hover: none | hover` and `prefers-reduced-motion: no-preference | reduce`.
-- [ ] Evaluate a query as the values it allows: `not` takes the complement, `and` intersects, and commas and `or` combine. A boolean form such as `(hover)` allows every value except `none`. Nested at-rules combine with `and`.
-- [ ] A context is guarded by a condition when every combination of values it allows also satisfies the condition. The sets are small, so every combination is checked.
-- [ ] Sort each part of a condition into one of three classes:
-  - **Modelled:** discrete features and media types, whose values are checked exactly. These start with `hover`, `any-hover`, `prefers-reduced-motion`, `forced-colors` and `all`, `screen` and `print`.
-  - **Independent:** any other parsed media feature, such as `width` or `(hover: maybe)`, an `@container` query, an `@supports` test, and `@starting-style`. Each belongs to a group: media, container, supports or starting-style. A part is trusted when it is the only one of its group in the question. With two or more, they may depend on each other, so none of them is trusted.
-  - **Unknown:** params that can't be parsed such as `#{$q}`, `@phone` and `${mq}`, custom media such as `(--narrow)`, and unknown at-rules such as `@include`. These are never trusted.
-- [ ] Parts with the same normalized text are the same part. Normalize tokens, not raw text, so values, strings and custom properties keep their case.
-- [ ] Define the three answers exactly:
+- [x] Evaluate a query as the values it allows: `not` takes the complement, `and` intersects, and commas and `or` combine. A boolean form such as `(hover)` allows every value except `none`. Nested at-rules combine with `and`.
+- [x] A context is guarded by a condition when every combination of values it allows also satisfies the condition. The sets are small, so every combination is checked.
+- [x] Sort each part of a condition into one of three classes:
+  - **Modelled:** discrete media features, whose values are checked exactly. These start with `hover`, `any-hover`, `prefers-reduced-motion` and `forced-colors`.
+  - **Independent:** anything else the module can read, such as a media type, `width` or `(hover: maybe)`, an `@container` query, an `@supports` test, and `@starting-style`. Each may be true, and independent parts are assumed to be possible together, so `screen and (min-width: 40em) and (max-width: 60em)` can apply. Only a modelled guard covers a node, so `.btn:hover` inside that query is reported. An impossible combination, such as `(min-width: 60em) and (max-width: 40em)`, is still treated as possible: it never applies, so reporting it costs nothing, while distrusting every pair of independent parts would hide real problems.
+  - **Unknown:** params that can't be parsed such as `#{$q}`, `@phone` and `${mq}`, custom media such as `(--narrow)`, and unknown at-rules such as `@include`. Any of these may hide a guard.
+- [x] Define the three answers exactly:
   - **Covered:** no combination of values makes the condition true and the one asked about false.
-  - **Not covered:** some combination of modelled and trusted parts makes the condition true and the one asked about false, whatever the untrusted parts are.
-  - **Unknown:** anything else, including a question with more than 4,096 combinations. Unknown is never reported.
-- [ ] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
-- [ ] Match feature names and values regardless of case.
+  - **Not covered:** some combination of modelled values makes the condition true and the one asked about false, and the condition has no unknown part.
+  - **Unknown:** a combination leaves the condition possibly true and the one asked about false, but the condition has an unknown part, which may be the guard. Unknown is never reported.
+- [x] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
+- [x] Match feature names and values regardless of case.
 - [ ] Apply the same model to `@supports not (…)` and `@container`.
 - [ ] Give selectors polarity: `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback.
-- [ ] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
+- [x] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
 - [ ] Test the model against every row of this table, in both directions:
 
 | Written | Equivalent to |
