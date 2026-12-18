@@ -3,14 +3,18 @@ import type { AnyNode, AtRule } from 'postcss';
 /**
  * What an at-rule's prelude means for when the nodes inside it apply.
  *
- * - `parsed`: a condition the module evaluates, such as `@media (hover: hover)`
+ * - `media`: a media query list the module evaluates, such as
+ *   `@media (hover: hover)`
+ * - `supports`: a supports condition the module evaluates, such as
+ *   `@supports (height: 100dvh)`
  * - `independent`: a condition that can be true or false, but is independent
- *   of every media feature, such as `@container (width > 1px)`
+ *   of everything the module evaluates, such as `@container (width > 1px)`
  * - `none`: no condition, such as `@layer base`
  * - `unknown`: anything not in the table, such as SCSS `@include`, which may
  *   hide any condition
  */
-export type AtRuleCondition = 'independent' | 'none' | 'parsed' | 'unknown';
+export type AtRuleCondition =
+  'independent' | 'media' | 'none' | 'supports' | 'unknown';
 
 /**
  * What an at-rule means for the declarations inside it.
@@ -42,11 +46,10 @@ const atRuleClassifications = {
   'font-palette-values': { condition: 'none', ownership: 'descriptors' },
   keyframes: { condition: 'none', ownership: 'keyframes' },
   layer: { condition: 'none', ownership: 'passes-through' },
-  media: { condition: 'parsed', ownership: 'passes-through' },
+  media: { condition: 'media', ownership: 'passes-through' },
   scope: { condition: 'none', ownership: 'passes-through' },
   'starting-style': { condition: 'independent', ownership: 'passes-through' },
-  // Independent until a rule asks about `@supports`, which then parses it
-  supports: { condition: 'independent', ownership: 'passes-through' },
+  supports: { condition: 'supports', ownership: 'passes-through' },
   'view-transition': { condition: 'none', ownership: 'descriptors' },
 } as const satisfies Record<string, AtRuleClassification>;
 

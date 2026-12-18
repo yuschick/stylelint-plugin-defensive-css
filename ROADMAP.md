@@ -267,14 +267,14 @@ These come first, so the refactors start from current dependencies and complete 
     - [x] `getCondition(node)`, the combined condition of every enclosing at-rule, with each at-rule's prelude parsed once and again only when its `params` change (#277)
     - [x] `getCoverage({ condition, within })`, which answers whether a condition always falls within any of the guards in `within`, with `covered`, `not-covered` or `unknown` (#277)
     - [x] typed guard objects for the condition being asked about, such as `{ feature: 'hover', value: 'hover' }`, checked against the media feature table so a misspelled feature or an impossible value fails to compile (#277)
-    - [ ] a `@supports` guard, so every test whose value uses a dynamic viewport unit counts as the same capability. Piloted on `require-dynamic-viewport-height`, which reads any `not` in the params as negated.
+    - [x] a `@supports` guard, so every test whose value uses a dynamic viewport unit counts as the same capability. Piloted on `require-dynamic-viewport-height`, which read any `not` in the params as negated (#282). Capabilities join a table the same way media features do, and a test the module can read but doesn't list, such as `(display: grid)` or `selector()`, is independent.
 - [x] Decide how a rule asks about a union or an inverse. A union is the `within` list on `getCoverage()`. An inverse needs no option, because each media feature's values are finite, so `not (forced-colors: active)` is `(forced-colors: none)`. `outside`, `anyOf()` and `not()` wait for a rule that needs them. Guards are typed objects rather than builders, so they need no `NAME-01` or `TS-03` exception.
 - [x] Classify at-rules on two axes, condition and ownership (#276, #277). Everything not in this table is unknown, which keeps SCSS, Less and Tailwind names such as `@function`, `@mixin`, `@apply` and `@else` safe until the module knows the syntax.
 
   | At-rule | Condition | Ownership |
   | --- | --- | --- |
   | `@media` | Parsed | Passes through |
-  | `@supports` | Independent atom until the `@supports` guard parses it | Passes through |
+  | `@supports` | Parsed | Passes through |
   | `@container`, `@starting-style` | Independent atom | Passes through |
   | `@layer`, bare `@scope` | None | Passes through |
   | `@scope (<selector>)` | None | Unknown |
@@ -314,7 +314,7 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
   - **Unknown:** a combination leaves the condition possibly true and the one asked about false, but the condition has an unknown part, which may be the guard. Unknown is never reported.
 - [x] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
 - [x] Match feature names and values regardless of case.
-- [ ] Apply the same model to `@supports not (…)` and `@container`.
+- [ ] Apply the same model to `@supports not (…)` and `@container`. `@supports` is done (#282), and `@container` stays independent until a rule needs it.
 - [ ] Give selectors polarity: `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback.
 - [x] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
 - [ ] Test the model against every row of this table, in both directions. The first three rows are tested (#278), and `forced-colors` has its own (#280). `pointer` joins the table with a rule that needs it, and the `:focus` row comes with the selector module.

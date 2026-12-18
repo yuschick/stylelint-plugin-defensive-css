@@ -66,9 +66,10 @@ describe('getAtRuleOwnership', () => {
 
 describe('getAtRuleCondition', () => {
   it.each([
-    ['@media print {}', 'parsed'],
-    ['@MEDIA print {}', 'parsed'],
-    ['@supports (display: grid) {}', 'independent'],
+    ['@media print {}', 'media'],
+    ['@MEDIA print {}', 'media'],
+    ['@supports (display: grid) {}', 'supports'],
+    ['@SUPPORTS (display: grid) {}', 'supports'],
     ['@container (width > 1px) {}', 'independent'],
     ['@starting-style {}', 'independent'],
     ['@layer base {}', 'none'],

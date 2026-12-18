@@ -24,18 +24,24 @@ import { ancestors } from './ancestors';
 import { getAtRuleCondition } from './at-rules';
 import type { MediaFeatureName } from './media-features';
 import { isMediaFeatureName, mediaFeatures } from './media-features';
+import type { SupportsCapability } from './supports';
+import { parseSupportsCondition } from './supports';
 
 /**
- * When a node applies, as a boolean expression over media features.
+ * When a node applies, as a boolean expression over media features and the
+ * capabilities `@supports` tests.
  *
  * - `feature`: a media feature has one value, such as `(hover: hover)`
- * - `independent`: true or false regardless of every media feature, such as
- *   `(width > 1px)` or `print`
+ * - `capability`: the browser supports a capability, such as dynamic viewport
+ *   units for `@supports (height: 100dvh)`
+ * - `independent`: true or false regardless of everything the module
+ *   evaluates, such as `(width > 1px)`, `print` or `selector(:has(a))`
  * - `unknown`: anything the module can't read, such as SCSS `#{$query}`
  *
  * An `and` with no operands is always true.
  */
 export type Condition =
+  | { capability: SupportsCapability; kind: 'capability' }
   | { feature: MediaFeatureName; kind: 'feature'; value: string }
   | { kind: 'and'; operands: Condition[] }
   | { kind: 'independent' }
@@ -70,8 +76,8 @@ export function getCondition(node: Node): Condition {
 
     const atRuleCondition = getAtRuleCondition(ancestor);
 
-    if (atRuleCondition === 'parsed') {
-      operands.push(getMediaCondition(ancestor));
+    if (atRuleCondition === 'media' || atRuleCondition === 'supports') {
+      operands.push(getPreludeCondition(ancestor));
     } else if (atRuleCondition !== 'none') {
       operands.push({ kind: atRuleCondition });
     }
@@ -80,14 +86,17 @@ export function getCondition(node: Node): Condition {
   return { kind: 'and', operands };
 }
 
-function getMediaCondition(atRule: AtRule): Condition {
+function getPreludeCondition(atRule: AtRule): Condition {
   const cached = cachedConditions.get(atRule);
 
   if (cached?.params === atRule.params) {
     return cached.condition;
   }
 
-  const condition = parseMediaQueryList(atRule.params);
+  const condition =
+    getAtRuleCondition(atRule) === 'media'
+      ? parseMediaQueryList(atRule.params)
+      : parseSupportsCondition(atRule.params);
 
   cachedConditions.set(atRule, { condition, params: atRule.params });
 

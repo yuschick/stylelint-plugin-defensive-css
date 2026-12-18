@@ -58,5 +58,11 @@
     "pullRequest": 282,
     "change": "`require-flex-wrap` reads only a rule's own declarations, including those inside a nested `@media`, `@supports`, `@container` or `@layer`. A `flex-wrap` in a nested rule, such as `.a { display: flex; .b { flex-wrap: wrap } }` or `&:hover`, styles a different element, so `.a` is now reported. A nested flex container is reported once instead of once per ancestor rule, and a rule with content the plugin can't read, such as `@include` or `@apply`, is no longer reported.",
     "action": "Declare `flex-wrap` on the flex container itself, or in a condition nested directly in it."
+  },
+  {
+    "id": "require-dynamic-viewport-height-supports",
+    "pullRequest": 282,
+    "change": "`require-dynamic-viewport-height` evaluates `@supports` conditions instead of reading any `not` in them as negated. A static unit inside a condition that still requires dynamic viewport units, such as `@supports (height: 100dvh) and (not (display: grid))`, is now reported. Every dynamic, small and large viewport unit counts as the same test, so `@supports not (width: 100dvw)` is a fallback guard, and a pair whose `@supports` also tests something else, such as `(min-height: 100dvh) and (not (display: grid))`, is no longer reported. A condition the plugin can't read, such as `@include`, may be the guard, so it is no longer reported.",
+    "action": "Put a static fallback only where dynamic viewport units are unsupported, such as inside `@supports not (height: 100dvh)`, or declare it before the dynamic value in the same block."
   }
 ]

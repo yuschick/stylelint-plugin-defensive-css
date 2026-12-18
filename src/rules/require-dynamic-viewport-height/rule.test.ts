@@ -303,3 +303,63 @@ testRule({
     },
   ],
 });
+
+/* `@supports` conditions are evaluated, not matched as text */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.hero { height: 100vh; } @supports (min-height: 100dvh) and (not (display: grid)) { .hero { height: 100dvh; } }',
+      description:
+        'a `not` that negates another test still leaves the pair guarded by dynamic viewport units',
+    },
+    {
+      code: '@supports (display: grid) and (not (height: 100dvh)) { .hero { height: 100vh; } }',
+      description: '100vh where dynamic viewport units are unsupported',
+    },
+    {
+      code: '@supports not ((height: 100dvh) or (height: 100svh)) { .hero { height: 100vh; } }',
+      description: '100vh where no dynamic viewport unit is supported',
+    },
+    {
+      code: '@SUPPORTS NOT (HEIGHT: 100DVH) { .hero { height: 100vh; } }',
+      description: 'a negated @supports in uppercase',
+    },
+    {
+      code: '@supports not (width: 100dvw) { .hero { height: 100vh; } }',
+      description:
+        'any dynamic viewport unit tests the same support, such as dvw',
+    },
+    {
+      code: '.hero { height: 100vh; } @supports (height: 1svh) { .hero { height: 100dvh; } }',
+      description: 'a pair guarded by a small viewport unit test',
+    },
+    {
+      code: '@include legacy-browsers { .hero { height: 100vh; } }',
+      description: 'a condition the plugin cannot read may be the guard',
+    },
+  ],
+
+  reject: [
+    {
+      code: '@supports (height: 100dvh) and (not (display: grid)) { .hero { height: 100vh; } }',
+      description:
+        '100vh where dynamic viewport units are supported, though the condition contains `not`',
+      message: messages.rejected('height'),
+    },
+    {
+      code: '.hero { height: 100vh; } @supports not (height: 100dvh) { .hero { height: 100dvh; } }',
+      description:
+        'a redeclaration where dynamic viewport units are unsupported is not a fallback pair',
+      message: messages.rejected('height'),
+    },
+    {
+      code: '.hero { height: 100vh; @supports (height: 100dvh) or (display: grid) { height: 100dvh; } }',
+      description:
+        'a nested redeclaration that also applies without dynamic viewport units',
+      message: messages.rejected('height'),
+    },
+  ],
+});

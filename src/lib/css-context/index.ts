@@ -15,6 +15,5 @@ export { followingSiblings } from './siblings';
 export { styleRules } from './style-rules';
 export type { Condition } from './condition';
 export { getCondition } from './condition';
-export type { Coverage } from './coverage';
+export type { Coverage, Guard } from './coverage';
 export { getCoverage } from './coverage';
-export type { Guard } from './media-features';
