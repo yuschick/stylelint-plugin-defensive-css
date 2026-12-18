@@ -6,7 +6,7 @@
 export type { ContextNode } from './ancestors';
 export { ancestors } from './ancestors';
 export type { AtRuleName } from './at-rules';
-export { getAtRuleName, isAtRule } from './at-rules';
+export { getAtRuleName, getAtRuleOwnership, isAtRule } from './at-rules';
 export type { Layer } from './layers';
 export { findLayer } from './layers';
 export type { OwnDeclarations, Owner } from './owner';
