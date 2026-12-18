@@ -97,7 +97,7 @@
   },
   {
     "id": "require-flex-wrap-letter-case",
-    "pullRequest": 288,
+    "pullRequest": 289,
     "change": "`require-flex-wrap` reads properties and values in any letter case. `DISPLAY: FLEX` without a `flex-wrap` is now reported, and a requirement written as `FLEX-WRAP: wrap`, `FLEX-FLOW: ROW WRAP` or `flex-direction: COLUMN` now counts.",
     "action": "Declare `flex-wrap` on each reported flex container."
   }
