@@ -251,7 +251,7 @@ These come first, so the refactors start from current dependencies and complete 
   - It has type tests with `expectTypeOf`, which `npm run typecheck` checks, and a 100% coverage threshold for the folder that every `npm test` enforces.
   - It never throws. Syntax it doesn't recognize, and any parser failure, becomes unknown, so a parser change can't crash Stylelint.
   - It grows by adding table rows, not API: a media feature such as `prefers-contrast`, a vendor alias such as `@-webkit-keyframes`, or an at-rule's classification.
-- [ ] The module provides only what the existing rules need. Milestone 3 finishes this API, and each item lands with one pilot rule that it fixes. Every other rule moves to the module during its Milestone 4 audit, so no rule is opened twice.
+- [x] The module provides only what the existing rules need. Milestone 3 finishes this API (#282), and each item lands with one pilot rule that it fixes. Every other rule moves to the module during its Milestone 4 audit, so no rule is opened twice.
   - **Structure:**
     - [x] `ancestors(node)`, the only upward loop, which stops at the node's `Root` (#275)
     - [x] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes (#282)
@@ -287,9 +287,9 @@ These come first, so the refactors start from current dependencies and complete 
 - [x] Deliver it in small steps, each tested before the next:
   - **First:** `ancestors()` with its tooling, which replaces `hasMatchingAncestor` in its 9 files and removes `src/utils/traversal.ts`, with no change to what rules report. The tooling is the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, and the Vitest v8 coverage provider (#275).
   - **Then:** structure and ownership piloted on `require-system-font-fallback` (#276), then conditions piloted on `no-accidental-hover` (#277). Each media feature then joined the table with the rule that needed it: `prefers-reduced-motion` (#278) and `forced-colors` (#280).
-  - **Next:** each remaining API item above, with its pilot rule.
+  - **Then:** each remaining API item above, with its pilot rule, as one commit each in #282: `followingSiblings()` and `isAtRule()` on `require-dynamic-viewport-height`, `styleRules()` on `require-pure-selectors`, `findLayer()` on `require-at-layer`, `getOwnDeclarations()` on `require-flex-wrap` and `no-accidental-hover`, and the `@supports` guard on `require-dynamic-viewport-height`.
   - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
-- Rules on the module so far: `no-accidental-hover`, `require-forced-colors-focus`, `require-prefers-reduced-motion` and `require-system-font-fallback`. Five more call `ancestors()` but keep other traversal code.
+- Rules on the module so far: `no-accidental-hover`, `require-at-layer`, `require-dynamic-viewport-height`, `require-flex-wrap`, `require-forced-colors-focus`, `require-prefers-reduced-motion`, `require-pure-selectors` and `require-system-font-fallback`. Each pilot moved only the code its item replaced, so some keep other traversal code until their audit. Three more call `ancestors()` but keep other traversal code.
 - [ ] Add shared helpers for:
   - finding functions and dimensions in values
   - walking selectors, including `:not()` and selector lists
@@ -424,7 +424,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [ ] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, `params` read directly in `require-at-layer` and `require-dynamic-viewport-height`, and `walkRules` in 12 rules, which all visit keyframe selectors. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 11 rules, which all visit keyframe selectors and move to `styleRules()`. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 9 files.
 
