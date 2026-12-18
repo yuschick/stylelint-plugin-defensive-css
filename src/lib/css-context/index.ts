@@ -9,6 +9,7 @@ export type { AtRuleName } from './at-rules';
 export { getAtRuleName, getAtRuleOwnership, isAtRule } from './at-rules';
 export type { Layer } from './layers';
 export { findLayer } from './layers';
+export { getNestedRules } from './nested-rules';
 export type { OwnDeclarations, Owner } from './owner';
 export { getOwnDeclarations, getOwner } from './owner';
 export { followingSiblings } from './siblings';

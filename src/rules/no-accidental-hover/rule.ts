@@ -1,90 +1,63 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to disallow accidental use of :hover outside of appropriate media queries.
- * @license MIT
- */
-
-import type { Rule as RuleNode } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import type { Condition, Guard } from '@package-lib/css-context';
-import {
-  getCondition,
-  getCoverage,
-  getOwnDeclarations,
-} from '@package-lib/css-context';
+import { styleRules } from '@package-lib/css-context';
+import { getSelectors, toSelectorText } from '@package-lib/css-selectors';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
+import { findHover, hasUnguardedHover } from './utils';
 
 const { report } = stylelint.utils;
 
-// Any input that can hover counts, not only the primary one
-const hoverGuards = [
-  { feature: 'hover', value: 'hover' },
-  { feature: 'any-hover', value: 'hover' },
-] satisfies [Guard, ...Guard[]];
-
-// The declarations decide when a rule applies, so `.a:hover { @media … }` is
-// judged by the conditions its declarations have. Content the plugin can't
-// read, such as an `@include`, may hold a guard, so it gives no condition.
-function findDeclConditions(ruleNode: RuleNode): Condition[] | undefined {
-  const { decls, unresolved } = getOwnDeclarations(ruleNode);
-
-  if (decls.length > 0) {
-    return decls.map(getCondition);
-  }
-
-  if (unresolved.length > 0) {
-    return undefined;
-  }
-
-  // TODO: judge nested rules by their resolved selectors once the Milestone 3 selector module lands
-  return [getCondition(ruleNode)];
-}
-
+/**
+ * Requires `:hover` styles to be guarded by a hover media query, so they don't
+ * stick after a tap on a touch screen.
+ *
+ * Reports:
+ * - each selector that requires `:hover`, in any letter case, when any
+ *   declaration it applies to can match on a device that doesn't hover,
+ *   including declarations in nested rules
+ *
+ * Allows:
+ * - a guard of `(hover: hover)`, `(any-hover: hover)` or an equivalent such as
+ *   `not (hover: none)`, around the rule, inside it or inside a nested rule
+ * - `:not(:hover)`, which styles the element when it isn't hovered
+ * - a rule with no declarations, which styles nothing
+ * - declarations in a condition the plugin can't read, such as `@include`,
+ *   which may be the guard
+ */
 export const noAccidentalHover: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
-    root.walkRules((ruleNode) => {
-      const { selector } = ruleNode;
-
-      // Skip if no :hover in selector
-      if (!selector.includes(':hover')) {
-        return;
+    for (const ruleNode of styleRules(root)) {
+      // Most selectors never mention hover, so skip them before parsing
+      if (!/:hover/i.test(ruleNode.selector)) {
+        continue;
       }
 
-      // Skip if :hover is inside :not()
-      if (/:not\(([^)]*:hover[^)]*)\)/g.test(selector)) {
-        return;
+      if (!hasUnguardedHover(ruleNode)) {
+        continue;
       }
 
-      const declConditions = findDeclConditions(ruleNode);
+      for (const selector of getSelectors(ruleNode)) {
+        const pseudo = findHover(selector);
 
-      if (!declConditions) {
-        return;
+        if (!pseudo) {
+          continue;
+        }
+
+        report({
+          endIndex: pseudo.sourceIndex + pseudo.value.length,
+          index: pseudo.sourceIndex,
+          message: messages.rejected,
+          messageArgs: [toSelectorText(selector)],
+          node: ruleNode,
+          result,
+          ruleName: name,
+        });
       }
-
-      // An unknown condition, such as an SCSS `@include`, is never reported
-      const isUnguarded = declConditions.some(
-        (condition) =>
-          getCoverage({ condition, within: hoverGuards }) === 'not-covered',
-      );
-
-      if (!isUnguarded) {
-        return;
-      }
-
-      report({
-        message: messages.rejected,
-        messageArgs: [selector],
-        node: ruleNode,
-        result,
-        ruleName: name,
-        word: selector,
-      });
-    });
+    }
   },
   messages,
   meta,

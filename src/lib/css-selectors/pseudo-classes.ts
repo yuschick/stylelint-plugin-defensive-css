@@ -1,4 +1,4 @@
-import type { Pseudo, Selector } from 'postcss-selector-parser';
+import type { Node, Pseudo, Selector } from 'postcss-selector-parser';
 
 /**
  * A functional pseudo-class whose arguments can't be read as a test of the
@@ -42,10 +42,28 @@ export function getUsedPseudoClasses({
   return pseudoClasses;
 }
 
-function isUsed(pseudo: Pseudo): boolean {
+/**
+ * Whether an element must match the parent rule for `selector` to apply, so
+ * what the parent requires, such as `:hover`, carries into it. That's true for
+ * `.icon`, `& .icon` and `.theme &`, and false for `:not(&)`.
+ *
+ * Unlike `resolveSelector()`, it needs no parent to be readable.
+ */
+export function shouldMatchParent(selector: Selector): boolean {
+  const nestingNodes: Node[] = [];
+
+  selector.walkNesting((nestingNode) => {
+    nestingNodes.push(nestingNode);
+  });
+
+  // Without an `&`, one is implied at the start
+  return nestingNodes.length === 0 || nestingNodes.some(isUsed);
+}
+
+function isUsed(node: Node): boolean {
   let isNegated = false;
 
-  for (let ancestor = pseudo.parent; ancestor; ancestor = ancestor.parent) {
+  for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
     if (ancestor.type !== 'pseudo') {
       continue;
     }

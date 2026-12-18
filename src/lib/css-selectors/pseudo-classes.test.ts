@@ -1,7 +1,7 @@
 import parser from 'postcss-selector-parser';
 import { describe, expect, it } from 'vitest';
 
-import { getUsedPseudoClasses } from './pseudo-classes';
+import { getUsedPseudoClasses, shouldMatchParent } from './pseudo-classes';
 
 function getUsedIndexes(css: string): number[] {
   return parser()
@@ -61,5 +61,26 @@ describe('getUsedPseudoClasses', () => {
 
   it('finds every use', () => {
     expect(getUsedIndexes('.a:focus .b:not(:focus):focus')).toEqual([2, 23]);
+  });
+});
+
+describe('shouldMatchParent', () => {
+  it.each([
+    ['.b', true],
+    ['> .b', true],
+    ['.b:not(.c)', true],
+    ['& .b', true],
+    ['.b &', true],
+    ['&__b', true],
+    [':is(&, .b)', true],
+    [':not(:not(&))', true],
+    ['&:not(&)', true],
+    [':not(&)', false],
+    ['.b:not(:is(&))', false],
+    [':#{$name}(&)', false],
+  ])('for `%s` is %s', (css, isExpected) => {
+    expect(parser().astSync(css).nodes.map(shouldMatchParent)).toEqual([
+      isExpected,
+    ]);
   });
 });

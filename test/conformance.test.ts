@@ -68,7 +68,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   messageArgs: [],
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
-    'no-accidental-hover',
     'no-fixed-sizes',
     'no-list-style-none',
     'no-mixed-vendor-prefixes',
