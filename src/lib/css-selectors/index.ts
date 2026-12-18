@@ -4,6 +4,6 @@
  */
 
 export { getCompound } from './compound';
-export { getUsedPseudoClasses } from './pseudo-classes';
+export { getUsedPseudoClasses, shouldMatchParent } from './pseudo-classes';
 export { resolveSelector } from './resolve';
 export { getSelectors, toSelectorText } from './selectors';

@@ -177,3 +177,156 @@ testRule({
     },
   ],
 });
+
+/* The guard can sit on either side of a nested selector */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '@media (hover: hover) { .a { &:hover { color: red; } } }',
+      description: 'a guard around a nested :hover',
+    },
+    {
+      code: '.a { @media (hover: hover) { &:hover { color: red; } } }',
+      description: 'a guard between the parent and :hover',
+    },
+    {
+      code: '.a { &:hover { @media (hover: hover) { color: red; } } }',
+      description: 'a guard inside a nested :hover',
+    },
+    {
+      code: '.a:hover { @media (hover: hover) { .b { color: red; } } }',
+      description: 'a guard around a rule nested in :hover',
+    },
+    {
+      code: '.a:hover { .b { @media (hover: hover) { color: red; } } }',
+      description: 'a guard inside a rule nested in :hover',
+    },
+    {
+      code: '.a:hover { :not(&) { color: red; } }',
+      description: 'a nested rule for when the parent is not hovered',
+    },
+    {
+      code: '.a:hover { @include b { .c { color: red; } } }',
+      description: 'a nested rule in an at-rule that may hold the guard',
+    },
+    {
+      code: '.a:hover { @scope (.b) { .c { color: red; } } }',
+      description: 'a nested rule whose parent is a scoping root',
+    },
+    {
+      code: '.a:hover {}',
+      description: 'a rule that styles nothing',
+    },
+    {
+      code: '.a:NOT(:HOVER) { color: red; }',
+      description: 'uppercase :not()',
+    },
+    {
+      code: '[title=":hover"] { color: red; }',
+      description: ':hover inside an attribute value',
+    },
+  ],
+  reject: [
+    {
+      code: '.a { &:hover { color: red; } }',
+      description: 'a nested :hover',
+      warnings: [
+        { column: 7, endColumn: 13, message: messages.rejected('&:hover') },
+      ],
+    },
+    {
+      code: '.a:hover { .b { color: red; } }',
+      description: 'a rule nested in :hover, reported where :hover is written',
+      warnings: [
+        { column: 3, endColumn: 9, message: messages.rejected('.a:hover') },
+      ],
+    },
+    {
+      code: '.a:hover { @media (hover: hover) { color: red; } .b { color: red; } }',
+      description: 'a nested rule outside the guard its parent uses',
+      warnings: [
+        { column: 3, endColumn: 9, message: messages.rejected('.a:hover') },
+      ],
+    },
+    {
+      code: '.a:hover { .b { .c { .d & { color: red; } } } }',
+      description: 'a declaration several levels below :hover',
+      warnings: [
+        { column: 3, endColumn: 9, message: messages.rejected('.a:hover') },
+      ],
+    },
+    {
+      code: '.a:hover { .b:hover { color: red; } }',
+      description: 'nested :hover rules, reported once on the nearest',
+      warnings: [
+        { column: 14, endColumn: 20, message: messages.rejected('.b:hover') },
+      ],
+    },
+    {
+      code: '.a:hover { .b, .c:hover { color: red; } }',
+      description: 'a nested list where one selector relies on the parent',
+      warnings: [
+        { column: 3, endColumn: 9, message: messages.rejected('.a:hover') },
+        { column: 18, endColumn: 24, message: messages.rejected('.c:hover') },
+      ],
+    },
+    {
+      code: '.card { &__link:hover { .icon { color: red; } } }',
+      description: 'a parent only a preprocessor can resolve',
+      warnings: [
+        {
+          column: 16,
+          endColumn: 22,
+          message: messages.rejected('&__link:hover'),
+        },
+      ],
+    },
+    {
+      code: '.a, .b:hover { color: red; }',
+      description: 'a list where one selector uses :hover',
+      warnings: [
+        { column: 7, endColumn: 13, message: messages.rejected('.b:hover') },
+      ],
+    },
+    {
+      code: '.a:hover, .b:hover { color: red; }',
+      description: 'every :hover selector in a list',
+      warnings: [
+        { column: 3, endColumn: 9, message: messages.rejected('.a:hover') },
+        { column: 13, endColumn: 19, message: messages.rejected('.b:hover') },
+      ],
+    },
+    {
+      code: '.a:not(:hover) .b:hover { color: red; }',
+      description: ':not(:hover) on a different element',
+      warnings: [
+        {
+          column: 18,
+          endColumn: 24,
+          message: messages.rejected('.a:not(:hover) .b:hover'),
+        },
+      ],
+    },
+    {
+      code: '.a:HOVER { color: red; }',
+      description: 'uppercase :hover',
+      warnings: [
+        { column: 3, endColumn: 9, message: messages.rejected('.a:HOVER') },
+      ],
+    },
+    {
+      code: '.a:hover .b:hover { color: red; }',
+      description: ':hover on two elements, guarded by one fix',
+      warnings: [
+        {
+          column: 3,
+          endColumn: 9,
+          message: messages.rejected('.a:hover .b:hover'),
+        },
+      ],
+    },
+  ],
+});

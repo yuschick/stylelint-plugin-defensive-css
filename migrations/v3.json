@@ -76,5 +76,11 @@
     "pullRequest": 284,
     "change": "`require-pure-selectors` judges a nested selector by its flat equivalent. `.card { button {} }` is no longer reported, like `.card button`, and with `strict: true`, `.card { & button {} }` now is. An element inside `@scope (.card)`, `@include` or another at-rule that may change the parent, or under a selector only a preprocessor can resolve, such as `&__title`, is no longer reported. Each impure selector in a list is reported separately, and the message names that selector instead of the whole list.",
     "action": "With `strict: true`, replace nested element selectors such as `& button` with a class. Otherwise none."
+  },
+  {
+    "id": "no-accidental-hover-nested-guards",
+    "pullRequest": 285,
+    "change": "`no-accidental-hover` judges every declaration a `:hover` applies to, including those in nested rules, so `.a:hover { @media (hover: hover) { color: red } .b { color: red } }` is now reported for `.b`, on `.a:hover`. A guard inside a nested rule, such as `.a:hover { .b { @media (hover: hover) { … } } }`, now counts. A `:not(:hover)` no longer hides a `:hover` on another element, `:HOVER` is recognized in any letter case, and each selector in a list is reported separately, with a message that names only that selector. A `:hover` rule with no declarations is no longer reported.",
+    "action": "Put every declaration that depends on `:hover` inside `@media (hover: hover)` or `(any-hover: hover)`."
   }
 ]
