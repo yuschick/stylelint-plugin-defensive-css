@@ -26,7 +26,7 @@ export default defineConfig({
       // Lists only files below full coverage, so a passing run stays quiet
       reporter: [['text', { skipFull: true }]],
       thresholds: {
-        'src/lib/css-context/**': {
+        'src/lib/**': {
           branches: 100,
           functions: 100,
           lines: 100,
