@@ -46,6 +46,9 @@
     "baseline": "node scripts/baseline/index.ts"
   },
   "dependencies": {
+    "@csstools/css-parser-algorithms": "^4.0.3",
+    "@csstools/css-tokenizer": "^4.0.3",
+    "@csstools/media-query-list-parser": "^5.0.3",
     "postcss-selector-parser": "^7.2.1"
   },
   "devDependencies": {

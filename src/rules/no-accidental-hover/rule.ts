@@ -4,16 +4,43 @@
  * @license MIT
  */
 
+import type { Rule as RuleNode } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { ancestors } from '@package-lib/css-context';
+import type { Condition, Guard } from '@package-lib/css-context';
+import { ancestors, getCondition, getCoverage } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
+
+// Any input that can hover counts, not only the primary one
+const hoverGuards = [
+  { feature: 'hover', value: 'hover' },
+  { feature: 'any-hover', value: 'hover' },
+] satisfies [Guard, ...Guard[]];
+
+// The declarations decide when a rule applies, so `.a:hover { @media … }` is
+// judged by the conditions its declarations have
+function getDeclConditions(ruleNode: RuleNode): Condition[] {
+  const conditions: Condition[] = [];
+
+  ruleNode.walkDecls((decl) => {
+    const closestRule = ancestors(decl).find(
+      (ancestor) => ancestor.type === 'rule',
+    );
+
+    if (closestRule === ruleNode) {
+      conditions.push(getCondition(decl));
+    }
+  });
+
+  // TODO: judge nested rules by their resolved selectors once the Milestone 3 selector module lands
+  return conditions.length > 0 ? conditions : [getCondition(ruleNode)];
+}
 
 export const noAccidentalHover: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
@@ -30,25 +57,24 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
         return;
       }
 
-      // Check if wrapped in @media (hover: hover) or @media (hover)
-      const isWrappedInHoverMedia = ancestors(ruleNode).some(
-        (ancestor) =>
-          ancestor.type === 'atrule' &&
-          ancestor.name === 'media' &&
-          /hover(:\s*hover)?/.test(ancestor.params),
+      // An unknown condition, such as an SCSS `@include`, is never reported
+      const isUnguarded = getDeclConditions(ruleNode).some(
+        (condition) =>
+          getCoverage({ condition, within: hoverGuards }) === 'not-covered',
       );
 
-      // Report if :hover is not wrapped in appropriate media query
-      if (!isWrappedInHoverMedia) {
-        report({
-          message: messages.rejected,
-          messageArgs: [selector],
-          node: ruleNode,
-          result,
-          ruleName: name,
-          word: selector,
-        });
+      if (!isUnguarded) {
+        return;
       }
+
+      report({
+        message: messages.rejected,
+        messageArgs: [selector],
+        node: ruleNode,
+        result,
+        ruleName: name,
+        word: selector,
+      });
     });
   },
   messages,

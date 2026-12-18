@@ -245,7 +245,7 @@ These come first, so the refactors start from current dependencies and complete 
 - [x] Add `createRule()` to replace the option validation, metadata attachment and `createPlugin` setup repeated in all 21 rules. If it mirrors Stylelint's signature, it needs a described TS-03 suppression.
 - [ ] Remove the remaining type assertions as rules move to the traversal module, then enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09.
 - [x] Choose the parsing stack. Evaluate `@csstools/css-tokenizer`, `@csstools/css-parser-algorithms` and `@csstools/media-query-list-parser`, all of which Stylelint 18 already depends on, and keep `postcss-selector-parser`. The result is in the **Parsing** decision above.
-- [ ] Add the chosen parsers as runtime dependencies with their first use, in the traversal module: `@csstools/css-tokenizer` and `@csstools/css-parser-algorithms` at `^4.0.3`, and `@csstools/media-query-list-parser` at `^5.0.3`. These match the copies Stylelint 17 and 18 install. `media-query-list-parser` 5.0.3 needs 4.0.3 of the other two.
+- [x] Add the chosen parsers as runtime dependencies with their first use, in the traversal module: `@csstools/css-tokenizer` and `@csstools/css-parser-algorithms` at `^4.0.3`, and `@csstools/media-query-list-parser` at `^5.0.3`. These match the copies Stylelint 17 and 18 install. `media-query-list-parser` 5.0.3 needs 4.0.3 of the other two.
 - [ ] Build one tree traversal module in `src/lib/css-context/`, so loops and tree logic live in one place. It is a central part of this library, not a future package of its own:
   - It has one `index.ts` as its public API, with TSDoc on every export.
   - Its type guards narrow, so `ancestors(decl).find(isAtRule('media'))` returns an `AtRule` without an assertion.
@@ -265,10 +265,10 @@ These come first, so the refactors start from current dependencies and complete 
     - `isAtRule(...names)`, typed so a misspelled name fails to compile
     - `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer.
   - **Conditions:**
-    - `getCondition(node)`, the combined condition of every enclosing at-rule, cached per node and invalidated when `params` change
-    - `getCoverage()`, which answers whether a condition always falls within another, with `covered`, `not-covered` or `unknown`
-    - typed builders for the condition being asked about, such as `mediaFeature('hover', 'hover')`, and `supportsDeclaration(matches)`, so every `@supports` test whose value uses a dynamic viewport unit counts as the same capability
-- [ ] Decide how a rule asks about a union or an inverse. The options are `anyOf()` and `not()` builders, or `within: [a, b]` and `outside: c` options on `getCoverage()`. Today's callers never nest them, so options are enough unless a pairing rule needs "wrap, unless a later `nowrap` cancels it". The builders also need a decision on `NAME-01`, since they have no verb prefix.
+    - `getCondition(node)`, the combined condition of every enclosing at-rule, with each at-rule's prelude parsed once and again only when its `params` change
+    - `getCoverage({ condition, within })`, which answers whether a condition always falls within any of the guards in `within`, with `covered`, `not-covered` or `unknown`
+    - typed guard objects for the condition being asked about, such as `{ feature: 'hover', value: 'hover' }`, checked against the media feature table so a misspelled feature or an impossible value fails to compile. A `@supports` guard, so every test whose value uses a dynamic viewport unit counts as the same capability, comes with its first caller
+- [x] Decide how a rule asks about a union or an inverse. A union is the `within` list on `getCoverage()`. An inverse needs no option, because each media feature's values are finite, so `not (forced-colors: active)` is `(forced-colors: none)`. `outside`, `anyOf()` and `not()` wait for a rule that needs them. Guards are typed objects rather than builders, so they need no `NAME-01` or `TS-03` exception.
 - [ ] Classify at-rules on two axes, condition and ownership. Everything not in this table is unknown, which keeps SCSS, Less and Tailwind names such as `@function`, `@mixin`, `@apply` and `@else` safe until the module knows the syntax.
 
   | At-rule | Condition | Ownership |
