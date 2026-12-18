@@ -33,6 +33,7 @@ src/
 ├── index.ts            Plugin entry: every rule's plugin, in one array
 ├── configs/            Presets: accessibility, recommended, strict
 ├── lib/css-context/    Tree traversal and the conditions that apply to a node
+├── lib/css-selectors/  What a selector tests, such as the pseudo-classes it uses
 ├── rules/<rule-name>/  One folder per rule
 └── utils/              Helpers shared by two or more rules
 test/

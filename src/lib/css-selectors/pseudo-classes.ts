@@ -1,0 +1,63 @@
+import type { Pseudo, Selector } from 'postcss-selector-parser';
+
+/**
+ * A functional pseudo-class whose arguments can't be read as a test of the
+ * element: an interpolated name, such as `:#{$name}()`, which could be
+ * `:not()`, and Less `:extend()`, which names a selector defined elsewhere.
+ * It doesn't match `:is()` or a custom `:global()`.
+ */
+const unreadablePseudoPattern = /[#@$]\{|^:extend$/i;
+
+interface GetUsedPseudoClassesOptions {
+  /** The pseudo-class to look for, in lowercase */
+  name: `:${string}`;
+  selector: Selector;
+}
+
+/**
+ * The places where `selector` requires the pseudo-class `name`, in any letter
+ * case.
+ *
+ * `:not()` flips what its arguments mean, and every other function, such as
+ * `:is()`, `:where()` and `:has()`, keeps it. So `:not(:focus)` doesn't use
+ * `:focus`, while `:is(:focus)` and `:not(:not(:focus))` do.
+ *
+ * A pseudo-class is left out when the plugin can't tell whether it's negated.
+ *
+ * @example
+ * getUsedPseudoClasses({ name: ':hover', selector }).length > 0;
+ */
+export function getUsedPseudoClasses({
+  name,
+  selector,
+}: GetUsedPseudoClassesOptions): Pseudo[] {
+  const pseudoClasses: Pseudo[] = [];
+
+  selector.walkPseudos((pseudo) => {
+    if (pseudo.value.toLowerCase() === name && isUsed(pseudo)) {
+      pseudoClasses.push(pseudo);
+    }
+  });
+
+  return pseudoClasses;
+}
+
+function isUsed(pseudo: Pseudo): boolean {
+  let isNegated = false;
+
+  for (let ancestor = pseudo.parent; ancestor; ancestor = ancestor.parent) {
+    if (ancestor.type !== 'pseudo') {
+      continue;
+    }
+
+    if (unreadablePseudoPattern.test(ancestor.value)) {
+      return false;
+    }
+
+    if (ancestor.value.toLowerCase() === ':not') {
+      isNegated = !isNegated;
+    }
+  }
+
+  return !isNegated;
+}

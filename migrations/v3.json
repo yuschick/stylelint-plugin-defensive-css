@@ -64,5 +64,11 @@
     "pullRequest": 282,
     "change": "`require-dynamic-viewport-height` evaluates `@supports` conditions instead of reading any `not` in them as negated. A static unit inside a condition that still requires dynamic viewport units, such as `@supports (height: 100dvh) and (not (display: grid))`, is now reported. Every dynamic, small and large viewport unit counts as the same test, so `@supports not (width: 100dvw)` is a fallback guard, and a pair whose `@supports` also tests something else, such as `(min-height: 100dvh) and (not (display: grid))`, is no longer reported. A condition the plugin can't read, such as `@include`, may be the guard, so it is no longer reported.",
     "action": "Put a static fallback only where dynamic viewport units are unsupported, such as inside `@supports not (height: 100dvh)`, or declare it before the dynamic value in the same block."
+  },
+  {
+    "id": "require-focus-visible-selectors",
+    "pullRequest": 283,
+    "change": "`require-focus-visible` reads each selector in a list on its own instead of matching the text `:focus`. A `:focus` is now reported beside a `:focus-visible` or `:focus-within` in another selector or on another element, such as `a:focus, b:focus-visible` and `.form:focus-within .input:focus`. It is also reported inside `:is()`, `:where()` and `:has()`, directly before a combinator, and in any letter case. Each `:focus` is reported separately, and the message names its own selector instead of the whole list. `:focus:not(:focus-visible)` is still allowed.",
+    "action": "Replace each reported `:focus` with `:focus-visible`."
   }
 ]

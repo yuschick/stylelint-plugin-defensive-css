@@ -80,7 +80,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-custom-property-fallback',
     'require-dynamic-viewport-height',
     'require-flex-wrap',
-    'require-focus-visible',
     'require-forced-colors-focus',
     'require-grid-minmax',
     'require-named-grid-lines',

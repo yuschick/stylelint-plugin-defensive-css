@@ -292,7 +292,7 @@ These come first, so the refactors start from current dependencies and complete 
 - Rules on the module so far: `no-accidental-hover`, `require-at-layer`, `require-dynamic-viewport-height`, `require-flex-wrap`, `require-forced-colors-focus`, `require-prefers-reduced-motion`, `require-pure-selectors` and `require-system-font-fallback`. Each pilot moved only the code its item replaced, so some keep other traversal code until their audit. Three more call `ancestors()` but keep other traversal code.
 - [ ] Add shared helpers for:
   - finding functions and dimensions in values
-  - walking selectors, including `:not()` and selector lists
+  - walking selectors, including `:not()` and selector lists (done in the selector module, #283)
   - normalizing property and function case
   - skipping non-standard syntax such as SCSS and Less
   - matching `ignore` patterns using Stylelint's string and `/regex/` conventions
@@ -315,9 +315,9 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
 - [x] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
 - [x] Match feature names and values regardless of case.
 - [ ] Apply the same model to `@supports not (…)` and `@container`. `@supports` is done (#282), and `@container` stays independent until a rule needs it.
-- [ ] Give selectors polarity: `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback.
+- [x] Give selectors polarity (#283): `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback. `getUsedPseudoClasses()` in the selector module answers this.
 - [x] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
-- [ ] Test the model against every row of this table, in both directions. The first three rows are tested (#278), and `forced-colors` has its own (#280). `pointer` joins the table with a rule that needs it, and the `:focus` row comes with the selector module.
+- [ ] Test the model against every row of this table, in both directions. The first three rows are tested (#278), and `forced-colors` has its own (#280). The `:focus` row is tested in the selector module (#283). `pointer` joins the table with a rule that needs it.
 
 | Written | Equivalent to |
 | --- | --- |
@@ -387,9 +387,11 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - The defects found are in the Milestone 4 table. Most come from walking every nested declaration as if it were the rule's own.
 - [ ] Decide whether `@scope (.p) { div {} }` is pure for `require-pure-selectors`, as `.p div` is, since the scope root limits where `div` matches.
 - [ ] Decide deliberately how rules treat forms they can't resolve. Today `@nest`, SCSS `@at-root` and Less guards are skipped without a report by 6 rules, which is safe but not yet tested.
-- [ ] Add a selector module that gives each rule its selectors resolved against their parents, evaluating `@csstools/selector-resolve-nested` first. Stylelint 18 already depends on it.
-- [ ] Have that module clearly mark selectors it cannot resolve, so each rule handles them deliberately.
-- [ ] Add a guard check that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`.
+- [ ] Build a selector module in `src/lib/css-selectors/`, to the same standard as css-context: one `index.ts`, TSDoc on every export, full coverage, and it never throws. Each step lands with one pilot rule:
+  - [x] Read selectors as written: `getSelectors(ruleNode)` gives each selector in the list, parsed once per rule, `getUsedPseudoClasses()` applies polarity, and `getCompound()` gives the parts that test the same element. Piloted on `require-focus-visible` (#283).
+  - [ ] Resolve nested selectors against their parents, piloted on `require-pure-selectors`, which reports `.p { div {} }` but not `.p div`. Stylelint 17 and 18 use `@csstools/selector-resolve-nested`, and it resolves every native form tried.
+  - [ ] Clearly mark selectors it cannot resolve, in the same step, so each rule handles them deliberately. The resolver doesn't detect them: it turns SCSS `.a { &__x {} }` into `__x.a` without an error, so preprocessor forms must be caught before it runs.
+- [ ] Add a guard check, piloted on `no-accidental-hover` once selectors resolve, that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`.
 - [ ] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies.
   - A nested `.b` never satisfies `.a`, because it targets a different element.
   - `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` is reported, because `flex-wrap` is undefined below 40em.
