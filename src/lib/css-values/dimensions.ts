@@ -1,19 +1,9 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
-import {
-  isFunctionNode,
-  isSimpleBlockNode,
-  isTokenNode,
-  isWhiteSpaceOrCommentNode,
-  parseListOfComponentValues,
-} from '@csstools/css-parser-algorithms';
-import {
-  isTokenDelim,
-  isTokenDimension,
-  tokenize,
-} from '@csstools/css-tokenizer';
+import { isTokenNode } from '@csstools/css-parser-algorithms';
+import { isTokenDelim, isTokenDimension } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getValueSource } from './source';
+import { getComponentValues } from './component-values';
 
 /** A number with a unit, such as `1fr` or `100px` */
 export interface Dimension {
@@ -57,79 +47,30 @@ const arithmeticOperators: ReadonlySet<string> = new Set([
  * getDimensions(decl).some(({ unit }) => unit === 'px');
  */
 export function getDimensions(decl: Declaration): Dimension[] {
-  return collectDimensions({
-    componentValues: parseValue(getValueSource(decl)),
-    containers: [],
-  });
-}
+  return getComponentValues(decl).flatMap(
+    ({ componentValue, containers, next, previous }) => {
+      if (
+        !isTokenNode(componentValue) ||
+        !isTokenDimension(componentValue.value)
+      ) {
+        return [];
+      }
 
-// Never throws, so a parser change can't crash Stylelint
-function parseValue(source: string): ComponentValue[] {
-  let parseErrorCount = 0;
+      const [, , start, lastIndex, { unit, value }] = componentValue.value;
 
-  function onParseError(): void {
-    parseErrorCount += 1;
-  }
-
-  try {
-    const componentValues = parseListOfComponentValues(
-      tokenize({ css: source }, { onParseError }),
-      { onParseError },
-    );
-
-    return parseErrorCount > 0 ? [] : componentValues;
-  } catch {
-    return [];
-  }
-}
-
-interface CollectDimensionsOptions {
-  componentValues: ComponentValue[];
-  containers: readonly string[];
-}
-
-function collectDimensions({
-  componentValues,
-  containers,
-}: CollectDimensionsOptions): Dimension[] {
-  const parts = componentValues.filter(
-    (componentValue) => !isWhiteSpaceOrCommentNode(componentValue),
+      return [
+        {
+          containers,
+          end: lastIndex + 1,
+          isOperand:
+            isArithmeticOperator(previous) || isArithmeticOperator(next),
+          start,
+          unit: unit.toLowerCase(),
+          value,
+        },
+      ];
+    },
   );
-
-  return parts.flatMap((part, index) => {
-    if (isFunctionNode(part)) {
-      return collectDimensions({
-        componentValues: part.value,
-        containers: [...containers, part.getName().toLowerCase()],
-      });
-    }
-
-    if (isSimpleBlockNode(part)) {
-      return collectDimensions({
-        componentValues: part.value,
-        containers: [...containers, part.startToken[1]],
-      });
-    }
-
-    if (!isTokenNode(part) || !isTokenDimension(part.value)) {
-      return [];
-    }
-
-    const [, , start, lastIndex, { unit, value }] = part.value;
-
-    return [
-      {
-        containers,
-        end: lastIndex + 1,
-        isOperand:
-          isArithmeticOperator(parts[index - 1]) ||
-          isArithmeticOperator(parts[index + 1]),
-        start,
-        unit: unit.toLowerCase(),
-        value,
-      },
-    ];
-  });
 }
 
 function isArithmeticOperator(part: ComponentValue | undefined): boolean {

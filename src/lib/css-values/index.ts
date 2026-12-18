@@ -5,4 +5,6 @@
 
 export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
+export type { ValueFunction } from './functions';
+export { getFunctions } from './functions';
 export { getValueOffset, getValueSource } from './source';
