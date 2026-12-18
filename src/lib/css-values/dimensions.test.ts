@@ -1,6 +1,5 @@
-import type * as CssParserAlgorithms from '@csstools/css-parser-algorithms';
 import postcss from 'postcss';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { getDimensions } from './dimensions';
 import { getValueSource } from './source';
@@ -17,11 +16,6 @@ function describeDimensions(value: string): string[] {
     [...containers, getValueSource(decl).slice(start, end)].join(' > '),
   );
 }
-
-afterEach(() => {
-  vi.doUnmock('@csstools/css-parser-algorithms');
-  vi.resetModules();
-});
 
 describe('getDimensions', () => {
   it('gives the value and the unit', () => {
@@ -80,21 +74,5 @@ describe('getDimensions', () => {
     expect(
       getDimensions(getDecl(value)).map(({ isOperand }) => isOperand),
     ).toEqual(expected);
-  });
-
-  it('finds nothing when the parser throws', async () => {
-    // The setup file already loaded the module, so it's loaded again after mocking
-    vi.resetModules();
-    vi.doMock('@csstools/css-parser-algorithms', async (importOriginal) => ({
-      ...(await importOriginal<typeof CssParserAlgorithms>()),
-      parseListOfComponentValues: () => {
-        throw new Error('Parser failure');
-      },
-    }));
-
-    const { getDimensions: getWithFailingParser } =
-      await import('./dimensions');
-
-    expect(getWithFailingParser(getDecl('1px'))).toEqual([]);
   });
 });

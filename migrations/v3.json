@@ -88,5 +88,11 @@
     "pullRequest": 286,
     "change": "`require-grid-minmax` parses the value instead of matching the text `1fr`. The properties in any letter case, and other ways to write `1fr`, such as `1.0fr`, are now reported. A custom property whose name contains `grid-template-columns` or `grid-auto-columns`, a `1fr` in a string, and a `1fr` the plugin can't judge, such as in `1fr * 2` or an argument to a Sass function, are no longer reported or fixed.",
     "action": "Run `--fix`, or replace each reported `1fr` with `minmax(0, 1fr)`."
+  },
+  {
+    "id": "require-custom-property-fallback-nested",
+    "pullRequest": 287,
+    "change": "`require-custom-property-fallback` parses the value instead of matching text. A `var()` without a fallback is now reported at any depth, such as `--b` in `var(--a, var(--b))`, and in any letter case. A `var()` in a string, a function whose name only ends in `var`, such as `somevar(--a)`, and a name only a preprocessor can resolve, such as `var(--#{$prefix}-size)`, are no longer reported. The message and `ignore` use the plain form `var(--a)`, without extra whitespace or comments.",
+    "action": "Give each reported `var()` a fallback, such as `var(--a, var(--b, 1rem))`, or add it to `ignore`. Write `ignore` patterns against the form `var(--name)`."
   }
 ]

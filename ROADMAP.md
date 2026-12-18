@@ -291,7 +291,7 @@ These come first, so the refactors start from current dependencies and complete 
   - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
 - Rules on the module so far: `no-accidental-hover`, `require-at-layer`, `require-dynamic-viewport-height`, `require-flex-wrap`, `require-forced-colors-focus`, `require-prefers-reduced-motion`, `require-pure-selectors` and `require-system-font-fallback`. Each pilot moved only the code its item replaced, so some keep other traversal code until their audit. Three more call `ancestors()` but keep other traversal code.
 - [ ] Add shared helpers for:
-  - finding functions and dimensions in values: dimensions are done (#286), and functions come with the next rule that reads them, such as `require-custom-property-fallback`
+  - finding functions and dimensions in values (done in the css-values module: `getDimensions()` in #286, and `getFunctions()` in #287, piloted on `require-custom-property-fallback`)
   - walking selectors, including `:not()` and selector lists (done in the selector module, #283)
   - normalizing property and function case
   - skipping non-standard syntax such as SCSS and Less

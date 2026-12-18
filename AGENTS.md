@@ -34,7 +34,7 @@ src/
 ├── configs/            Presets: accessibility, recommended, strict
 ├── lib/css-context/    Tree traversal and the conditions that apply to a node
 ├── lib/css-selectors/  What a selector tests, such as the pseudo-classes it uses
-├── lib/css-values/     What a value contains, such as its dimensions
+├── lib/css-values/     What a value contains, such as its functions
 ├── rules/<rule-name>/  One folder per rule
 └── utils/              Helpers shared by two or more rules
 test/
