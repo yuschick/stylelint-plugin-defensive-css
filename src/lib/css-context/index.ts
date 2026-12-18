@@ -8,6 +8,7 @@ export { ancestors } from './ancestors';
 export { getAtRuleName } from './at-rules';
 export type { Owner } from './owner';
 export { getOwner } from './owner';
+export { followingSiblings } from './siblings';
 export type { Condition } from './condition';
 export { getCondition } from './condition';
 export type { Coverage } from './coverage';

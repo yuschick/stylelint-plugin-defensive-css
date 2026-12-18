@@ -254,7 +254,7 @@ These come first, so the refactors start from current dependencies and complete 
 - [ ] The module provides only what the existing rules need. Milestone 3 finishes this API, and each item lands with one pilot rule that it fixes. Every other rule moves to the module during its Milestone 4 audit, so no rule is opened twice.
   - **Structure:**
     - [x] `ancestors(node)`, the only upward loop, which stops at the node's `Root` (#275)
-    - [ ] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes
+    - [x] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes (#282)
     - [ ] `styleRules(root)` and `isStyleRule(node)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`. Piloted on `require-pure-selectors`, which reports `from` and `to` in `@-webkit-keyframes` and `@KEYFRAMES`.
   - **Ownership:**
     - [x] `getOwner(decl)`, the block a declaration styles: a style rule, a keyframe, a descriptor block (`@font-face`, `@font-palette-values`, `@view-transition`) or unknown (#276)

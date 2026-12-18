@@ -1,6 +1,6 @@
 import type { AtRule, ChildNode, Declaration, Rule } from 'postcss';
 
-import { ancestors } from '@package-lib/css-context';
+import { ancestors, followingSiblings } from '@package-lib/css-context';
 
 /* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
 export function hasDynamicViewportHeight(value: string): boolean {
@@ -53,27 +53,23 @@ function declaresDynamicProperty({
 export function isStaticViewportFallback(decl: Declaration): boolean {
   const prop = decl.prop.toLowerCase();
 
-  let sibling = decl.next();
-
-  while (sibling) {
-    if (
-      sibling.type === 'decl' &&
-      sibling.prop.toLowerCase() === prop &&
-      hasDynamicViewportHeight(sibling.value)
-    ) {
-      return true;
+  const isFollowedByDynamicValue = followingSiblings(decl).some((sibling) => {
+    if (sibling.type === 'decl') {
+      return (
+        sibling.prop.toLowerCase() === prop &&
+        hasDynamicViewportHeight(sibling.value)
+      );
     }
 
-    if (
+    return (
       isDynamicSupportsQuery(sibling) &&
-      !isNegatedDynamicSupportsQuery(sibling)
-    ) {
-      if (declaresDynamicProperty({ container: sibling, prop })) {
-        return true;
-      }
-    }
+      !isNegatedDynamicSupportsQuery(sibling) &&
+      declaresDynamicProperty({ container: sibling, prop })
+    );
+  });
 
-    sibling = sibling.next();
+  if (isFollowedByDynamicValue) {
+    return true;
   }
 
   if (
