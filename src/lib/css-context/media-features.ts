@@ -17,13 +17,15 @@ export const mediaFeatures = {
 export type MediaFeatureName = keyof typeof mediaFeatures;
 
 /**
- * A condition a rule requires, such as `{ feature: 'hover', value: 'hover' }`
- * for `(hover: hover)`. A misspelled feature, or a value the feature can't
- * take, fails to compile.
+ * A media feature value a rule requires, such as
+ * `{ feature: 'hover', value: 'hover' }` for `(hover: hover)`. A misspelled
+ * feature, or a value the feature can't take, fails to compile.
  */
-export type Guard = {
+export type MediaFeatureGuard = {
   [Feature in MediaFeatureName]: {
+    capability?: never;
     feature: Feature;
+    isSupported?: never;
     value: (typeof mediaFeatures)[Feature][number];
   };
 }[MediaFeatureName];

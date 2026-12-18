@@ -1,6 +1,7 @@
 import type { Condition } from './condition';
-import type { Guard, MediaFeatureName } from './media-features';
+import type { MediaFeatureGuard, MediaFeatureName } from './media-features';
 import { mediaFeatures } from './media-features';
+import type { SupportsCapability, SupportsGuard } from './supports';
 
 /**
  * Whether a condition always falls within a rule's guards.
@@ -11,11 +12,26 @@ import { mediaFeatures } from './media-features';
  */
 export type Coverage = 'covered' | 'not-covered' | 'unknown';
 
-/** A value for each media feature the condition or its guards mention */
-type Assignment = ReadonlyMap<MediaFeatureName, string>;
+/**
+ * A condition a rule requires: a media feature value, such as
+ * `{ feature: 'hover', value: 'hover' }`, or a capability `@supports` tests,
+ * such as `{ capability: 'dynamic-viewport-units', isSupported: true }`.
+ */
+export type Guard = MediaFeatureGuard | SupportsGuard;
+
+/**
+ * One combination of a value for each media feature mentioned, and whether
+ * each capability mentioned is supported
+ */
+interface Assignment {
+  features: ReadonlyMap<MediaFeatureName, string>;
+  supported: ReadonlySet<SupportsCapability>;
+}
 
 // Kleene's three-valued logic: an independent or unknown part is `maybe`
 type Truth = 'maybe' | 'no' | 'yes';
+
+type Leaf = Exclude<Condition, { kind: 'and' | 'not' | 'or' }>;
 
 interface GetCoverageOptions {
   /** The condition being judged, from `getCondition()` */
@@ -42,61 +58,88 @@ export function getCoverage({
   condition,
   within,
 }: GetCoverageOptions): Coverage {
-  const featureNames = new Set([
-    ...getFeatureNames(condition),
-    ...within.map(({ feature }) => feature),
-  ]);
+  const leaves = getLeaves(condition);
+  const featureNames = new Set<MediaFeatureName>();
+  const capabilities = new Set<SupportsCapability>();
 
-  for (const assignment of assignments(featureNames)) {
-    const isGuarded = within.some(
-      (guard) => assignment.get(guard.feature) === guard.value,
+  for (const leaf of leaves) {
+    if (leaf.kind === 'feature') {
+      featureNames.add(leaf.feature);
+    } else if (leaf.kind === 'capability') {
+      capabilities.add(leaf.capability);
+    }
+  }
+
+  for (const guard of within) {
+    if (guard.capability === undefined) {
+      featureNames.add(guard.feature);
+    } else {
+      capabilities.add(guard.capability);
+    }
+  }
+
+  for (const assignment of assignments({ capabilities, featureNames })) {
+    const isGuarded = within.some((guard) =>
+      guard.capability === undefined
+        ? assignment.features.get(guard.feature) === guard.value
+        : assignment.supported.has(guard.capability) === guard.isSupported,
     );
 
     if (isGuarded || getTruth({ assignment, condition }) === 'no') {
       continue;
     }
 
-    return hasUnknown(condition) ? 'unknown' : 'not-covered';
+    return leaves.some((leaf) => leaf.kind === 'unknown')
+      ? 'unknown'
+      : 'not-covered';
   }
 
   return 'covered';
 }
 
-// Every combination of values for the features mentioned, which stays small
-// because only the features in the media feature table are evaluated
-function* assignments(
-  featureNames: ReadonlySet<MediaFeatureName>,
-): Generator<Assignment, void, undefined> {
-  let partials: Map<MediaFeatureName, string>[] = [
-    new Map<MediaFeatureName, string>(),
-  ];
+interface AssignmentsOptions {
+  capabilities: ReadonlySet<SupportsCapability>;
+  featureNames: ReadonlySet<MediaFeatureName>;
+}
+
+// Every combination of values for what's mentioned, which stays small because
+// only the features and capabilities in the module's tables are evaluated
+function* assignments({
+  capabilities,
+  featureNames,
+}: AssignmentsOptions): Generator<Assignment, void, undefined> {
+  let partials: Assignment[] = [{ features: new Map(), supported: new Set() }];
 
   for (const featureName of featureNames) {
     partials = partials.flatMap((partial) =>
-      mediaFeatures[featureName].map((value) =>
-        new Map(partial).set(featureName, value),
-      ),
+      mediaFeatures[featureName].map((value) => ({
+        ...partial,
+        features: new Map(partial.features).set(featureName, value),
+      })),
     );
+  }
+
+  for (const capability of capabilities) {
+    partials = partials.flatMap((partial) => [
+      partial,
+      { ...partial, supported: new Set(partial.supported).add(capability) },
+    ]);
   }
 
   yield* partials;
 }
 
-function getFeatureNames(condition: Condition): MediaFeatureName[] {
+function getLeaves(condition: Condition): Leaf[] {
   switch (condition.kind) {
     case 'and':
     case 'or': {
-      return condition.operands.flatMap(getFeatureNames);
-    }
-    case 'feature': {
-      return [condition.feature];
+      return condition.operands.flatMap(getLeaves);
     }
     case 'not': {
-      return getFeatureNames(condition.operand);
+      return getLeaves(condition.operand);
     }
-    case 'independent':
-    case 'unknown': {
-      return [];
+    default: {
+      return [condition];
     }
   }
 }
@@ -119,8 +162,11 @@ function getTruth({ assignment, condition }: GetTruthOptions): Truth {
 
       return truths.includes('maybe') ? 'maybe' : 'yes';
     }
+    case 'capability': {
+      return assignment.supported.has(condition.capability) ? 'yes' : 'no';
+    }
     case 'feature': {
-      return assignment.get(condition.feature) === condition.value
+      return assignment.features.get(condition.feature) === condition.value
         ? 'yes'
         : 'no';
     }
@@ -147,25 +193,6 @@ function getTruth({ assignment, condition }: GetTruthOptions): Truth {
       }
 
       return truths.includes('maybe') ? 'maybe' : 'no';
-    }
-  }
-}
-
-function hasUnknown(condition: Condition): boolean {
-  switch (condition.kind) {
-    case 'and':
-    case 'or': {
-      return condition.operands.some(hasUnknown);
-    }
-    case 'not': {
-      return hasUnknown(condition.operand);
-    }
-    case 'feature':
-    case 'independent': {
-      return false;
-    }
-    case 'unknown': {
-      return true;
     }
   }
 }

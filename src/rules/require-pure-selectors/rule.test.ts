@@ -114,6 +114,22 @@ testRule({
       code: '@keyframes { 100% { color: red; } }',
       description: 'keyframes rule with percentage',
     },
+    {
+      code: '@-webkit-keyframes spin { from { opacity: 0; } to { opacity: 1; } }',
+      description: 'keyframes in a vendor-prefixed @keyframes',
+    },
+    {
+      code: '@-moz-keyframes spin { from { opacity: 0; } }',
+      description: 'keyframes in @-moz-keyframes',
+    },
+    {
+      code: '@KEYFRAMES spin { from { opacity: 0; } to { opacity: 1; } }',
+      description: 'keyframes in an uppercase @KEYFRAMES',
+    },
+    {
+      code: '@layer motion { @keyframes spin { from { opacity: 0; } } }',
+      description: 'keyframes in @keyframes inside a layer',
+    },
   ],
 
   reject: [
@@ -287,6 +303,10 @@ testRule({
   ruleName: name,
 
   accept: [
+    {
+      code: '@-webkit-keyframes spin { from { opacity: 0; } to { opacity: 1; } }',
+      description: 'keyframes in a vendor-prefixed @keyframes in strict mode',
+    },
     {
       code: '.btn { color: red; }',
       description: 'a .btn class selector',

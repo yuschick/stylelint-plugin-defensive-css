@@ -4,9 +4,8 @@ import scss from 'postcss-scss';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { getCondition } from './condition';
-import type { Coverage } from './coverage';
+import type { Coverage, Guard } from './coverage';
 import { getCoverage } from './coverage';
-import type { Guard } from './media-features';
 
 const HOVER_GUARDS = [
   { feature: 'hover', value: 'hover' },
@@ -265,6 +264,138 @@ describe('getCoverage', () => {
     }>().toExtend<Guard>();
     expectTypeOf<{
       feature: 'prefers-reduced-motion';
+      value: 'hover';
+    }>().not.toExtend<Guard>();
+  });
+});
+
+describe('getCoverage with a `@supports` guard', () => {
+  const SUPPORTED = [
+    { capability: 'dynamic-viewport-units', isSupported: true },
+  ] satisfies [Guard, ...Guard[]];
+  const UNSUPPORTED = [
+    { capability: 'dynamic-viewport-units', isSupported: false },
+  ] satisfies [Guard, ...Guard[]];
+
+  interface GetSupportsCoverageOptions {
+    css: string;
+    within: readonly [Guard, ...Guard[]];
+  }
+
+  function getSupportsCoverage({
+    css,
+    within,
+  }: GetSupportsCoverageOptions): Coverage {
+    return getCoverage({
+      condition: getCondition(getOnlyDecl({ css })),
+      within,
+    });
+  }
+
+  function wrapSupports(params: string): string {
+    return `@supports ${params} { .a { height: 100vh } }`;
+  }
+
+  it.each([
+    '(height: 100dvh)',
+    '(min-height: 100dvh)',
+    '(block-size: 1svb)',
+    '(width: 100LVW)',
+    '(height: calc(100dvh - 1rem))',
+    '(--x: 1dvmin)',
+    '(min-height: 100dvh) and (not (display: grid))',
+    '(height: 100dvh) and (display: grid)',
+    '(height: 100dvh) or (height: 100svh)',
+    'not (not (height: 100dvh))',
+    '((height: 100dvh))',
+  ])('counts `@supports %s` as dynamic viewport units', (params) => {
+    expect(
+      getSupportsCoverage({ css: wrapSupports(params), within: SUPPORTED }),
+    ).toBe('covered');
+    expect(
+      getSupportsCoverage({ css: wrapSupports(params), within: UNSUPPORTED }),
+    ).toBe('not-covered');
+  });
+
+  it.each([
+    'not (height: 100dvh)',
+    'NOT (height: 100DVH)',
+    'not ((height: 100dvh) or (height: 100svh))',
+    '(display: grid) and (not (height: 100dvh))',
+  ])('counts `@supports %s` as no dynamic viewport units', (params) => {
+    expect(
+      getSupportsCoverage({ css: wrapSupports(params), within: UNSUPPORTED }),
+    ).toBe('covered');
+    expect(
+      getSupportsCoverage({ css: wrapSupports(params), within: SUPPORTED }),
+    ).toBe('not-covered');
+  });
+
+  it.each([
+    '(display: grid)',
+    'not (display: grid)',
+    '(height: 100vh)',
+    'selector(:has(a))',
+    '(height: 100dvh) or (display: grid)',
+  ])('does not count `@supports %s` either way', (params) => {
+    expect(
+      getSupportsCoverage({ css: wrapSupports(params), within: SUPPORTED }),
+    ).toBe('not-covered');
+    expect(
+      getSupportsCoverage({ css: wrapSupports(params), within: UNSUPPORTED }),
+    ).toBe('not-covered');
+  });
+
+  it('is unknown for a test it cannot read', () => {
+    expect(
+      getSupportsCoverage({
+        css: wrapSupports('(height: 100vh) and $query'),
+        within: SUPPORTED,
+      }),
+    ).toBe('unknown');
+  });
+
+  it('combines nested `@supports` and `@media` with `and`', () => {
+    const css =
+      '@media (hover: hover) { @supports (height: 100dvh) { .a { height: 100vh } } }';
+
+    expect(getSupportsCoverage({ css, within: SUPPORTED })).toBe('covered');
+    expect(
+      getSupportsCoverage({
+        css,
+        within: [{ feature: 'hover', value: 'hover' }],
+      }),
+    ).toBe('covered');
+    expect(
+      getSupportsCoverage({
+        css,
+        within: [{ feature: 'hover', value: 'none' }],
+      }),
+    ).toBe('not-covered');
+  });
+
+  it('covers a condition that can never apply', () => {
+    expect(
+      getSupportsCoverage({
+        css: '@supports (height: 100dvh) { @supports not (height: 1svh) { .a { height: 100vh } } }',
+        within: SUPPORTED,
+      }),
+    ).toBe('covered');
+  });
+
+  it('types guards from the capability table', () => {
+    expectTypeOf<{
+      capability: 'dynamic-viewport-units';
+      isSupported: false;
+    }>().toExtend<Guard>();
+    expectTypeOf<{
+      capability: 'dynamic-viewport-unit';
+      isSupported: true;
+    }>().not.toExtend<Guard>();
+    expectTypeOf<{
+      capability: 'dynamic-viewport-units';
+      feature: 'hover';
+      isSupported: true;
       value: 'hover';
     }>().not.toExtend<Guard>();
   });

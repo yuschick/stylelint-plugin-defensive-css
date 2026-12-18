@@ -251,30 +251,30 @@ These come first, so the refactors start from current dependencies and complete 
   - It has type tests with `expectTypeOf`, which `npm run typecheck` checks, and a 100% coverage threshold for the folder that every `npm test` enforces.
   - It never throws. Syntax it doesn't recognize, and any parser failure, becomes unknown, so a parser change can't crash Stylelint.
   - It grows by adding table rows, not API: a media feature such as `prefers-contrast`, a vendor alias such as `@-webkit-keyframes`, or an at-rule's classification.
-- [ ] The module provides only what the existing rules need. Milestone 3 finishes this API, and each item lands with one pilot rule that it fixes. Every other rule moves to the module during its Milestone 4 audit, so no rule is opened twice.
+- [x] The module provides only what the existing rules need. Milestone 3 finishes this API (#282), and each item lands with one pilot rule that it fixes. Every other rule moves to the module during its Milestone 4 audit, so no rule is opened twice.
   - **Structure:**
     - [x] `ancestors(node)`, the only upward loop, which stops at the node's `Root` (#275)
-    - [ ] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes
-    - [ ] `styleRules(root)` and `isStyleRule(node)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`. Piloted on `require-pure-selectors`, which reports `from` and `to` in `@-webkit-keyframes` and `@KEYFRAMES`.
+    - [x] `followingSiblings(node)`, piloted on `require-dynamic-viewport-height`, the only rule with a sibling loop over CSS nodes (#282)
+    - [x] `styleRules(root)`, for rules that select elements, which excludes keyframe selectors such as `from` and `50%`. Piloted on `require-pure-selectors`, which reported `from` and `to` in `@-webkit-keyframes` and `@KEYFRAMES` (#282). `isStyleRule(ruleNode)` takes a `Rule` and doesn't narrow, because a keyframe is a `Rule` too. `getOwner()` uses it, and it's exported when a rule needs it.
   - **Ownership:**
     - [x] `getOwner(decl)`, the block a declaration styles: a style rule, a keyframe, a descriptor block (`@font-face`, `@font-palette-values`, `@view-transition`) or unknown (#276)
-    - [ ] `getOwnDeclarations(ruleNode)`, which returns the declarations that style the rule's element, including through `@media`, `@supports`, `@container`, `@layer` and a bare `@scope`. It also returns `unresolved` content that may contribute but can't be read, such as `@include`, `@apply`, `@extend`, Less mixin calls, interpolated properties, unknown at-rule blocks and `@scope (<selector>)`. Piloted on `require-flex-wrap`, which counts a nested rule's `flex-wrap` as its own. It also replaces the local version in `no-accidental-hover`.
+    - [x] `getOwnDeclarations(ruleNode)`, which returns the declarations that style the rule's element, including through `@media`, `@supports`, `@container`, `@layer` and a bare `@scope`. It also returns `unresolved` content that may contribute but can't be read, such as `@include`, `@apply`, `@extend`, Less mixin calls, interpolated properties, unknown at-rule blocks and `@scope (<selector>)`. Piloted on `require-flex-wrap`, which counts a nested rule's `flex-wrap` as its own. It also replaces the local version in `no-accidental-hover` (#282).
   - **At-rules:**
     - [x] `getAtRuleName(atRule)`, lowercased, with vendor names resolved only through an explicit alias table (#276, exported in #278)
-    - [ ] `isAtRule(...names)`, typed so a misspelled name fails to compile, and narrowing, so `ancestors(decl).find(isAtRule('supports'))` returns an `AtRule` without an assertion. Piloted on `require-dynamic-viewport-height`, which replaces its own `isSupportsAtRule()`.
-    - [ ] `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer. Piloted on `require-at-layer`, which replaces its upward `while` loop.
+    - [x] `isAtRule(...names)`, typed so a misspelled name fails to compile, and narrowing, so `ancestors(decl).find(isAtRule('supports'))` returns an `AtRule` without an assertion. Piloted on `require-dynamic-viewport-height`, which replaces its own `isSupportsAtRule()` (#282).
+    - [x] `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer. It's unknown when a name can't be read, such as `#{$layer}`. Piloted on `require-at-layer`, which replaces its upward `while` loop (#282).
   - **Conditions:**
     - [x] `getCondition(node)`, the combined condition of every enclosing at-rule, with each at-rule's prelude parsed once and again only when its `params` change (#277)
     - [x] `getCoverage({ condition, within })`, which answers whether a condition always falls within any of the guards in `within`, with `covered`, `not-covered` or `unknown` (#277)
     - [x] typed guard objects for the condition being asked about, such as `{ feature: 'hover', value: 'hover' }`, checked against the media feature table so a misspelled feature or an impossible value fails to compile (#277)
-    - [ ] a `@supports` guard, so every test whose value uses a dynamic viewport unit counts as the same capability. Piloted on `require-dynamic-viewport-height`, which reads any `not` in the params as negated.
+    - [x] a `@supports` guard, so every test whose value uses a dynamic viewport unit counts as the same capability. Piloted on `require-dynamic-viewport-height`, which read any `not` in the params as negated (#282). Capabilities join a table the same way media features do, and a test the module can read but doesn't list, such as `(display: grid)` or `selector()`, is independent.
 - [x] Decide how a rule asks about a union or an inverse. A union is the `within` list on `getCoverage()`. An inverse needs no option, because each media feature's values are finite, so `not (forced-colors: active)` is `(forced-colors: none)`. `outside`, `anyOf()` and `not()` wait for a rule that needs them. Guards are typed objects rather than builders, so they need no `NAME-01` or `TS-03` exception.
 - [x] Classify at-rules on two axes, condition and ownership (#276, #277). Everything not in this table is unknown, which keeps SCSS, Less and Tailwind names such as `@function`, `@mixin`, `@apply` and `@else` safe until the module knows the syntax.
 
   | At-rule | Condition | Ownership |
   | --- | --- | --- |
   | `@media` | Parsed | Passes through |
-  | `@supports` | Independent atom until the `@supports` guard parses it | Passes through |
+  | `@supports` | Parsed | Passes through |
   | `@container`, `@starting-style` | Independent atom | Passes through |
   | `@layer`, bare `@scope` | None | Passes through |
   | `@scope (<selector>)` | None | Unknown |
@@ -287,9 +287,9 @@ These come first, so the refactors start from current dependencies and complete 
 - [x] Deliver it in small steps, each tested before the next:
   - **First:** `ancestors()` with its tooling, which replaces `hasMatchingAncestor` in its 9 files and removes `src/utils/traversal.ts`, with no change to what rules report. The tooling is the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, and the Vitest v8 coverage provider (#275).
   - **Then:** structure and ownership piloted on `require-system-font-fallback` (#276), then conditions piloted on `no-accidental-hover` (#277). Each media feature then joined the table with the rule that needed it: `prefers-reduced-motion` (#278) and `forced-colors` (#280).
-  - **Next:** each remaining API item above, with its pilot rule.
+  - **Then:** each remaining API item above, with its pilot rule, as one commit each in #282: `followingSiblings()` and `isAtRule()` on `require-dynamic-viewport-height`, `styleRules()` on `require-pure-selectors`, `findLayer()` on `require-at-layer`, `getOwnDeclarations()` on `require-flex-wrap` and `no-accidental-hover`, and the `@supports` guard on `require-dynamic-viewport-height`.
   - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
-- Rules on the module so far: `no-accidental-hover`, `require-forced-colors-focus`, `require-prefers-reduced-motion` and `require-system-font-fallback`. Five more call `ancestors()` but keep other traversal code.
+- Rules on the module so far: `no-accidental-hover`, `require-at-layer`, `require-dynamic-viewport-height`, `require-flex-wrap`, `require-forced-colors-focus`, `require-prefers-reduced-motion`, `require-pure-selectors` and `require-system-font-fallback`. Each pilot moved only the code its item replaced, so some keep other traversal code until their audit. Three more call `ancestors()` but keep other traversal code.
 - [ ] Add shared helpers for:
   - finding functions and dimensions in values
   - walking selectors, including `:not()` and selector lists
@@ -314,7 +314,7 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
   - **Unknown:** a combination leaves the condition possibly true and the one asked about false, but the condition has an unknown part, which may be the guard. Unknown is never reported.
 - [x] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
 - [x] Match feature names and values regardless of case.
-- [ ] Apply the same model to `@supports not (…)` and `@container`.
+- [ ] Apply the same model to `@supports not (…)` and `@container`. `@supports` is done (#282), and `@container` stays independent until a rule needs it.
 - [ ] Give selectors polarity: `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback.
 - [x] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
 - [ ] Test the model against every row of this table, in both directions. The first three rows are tested (#278), and `forced-colors` has its own (#280). `pointer` joins the table with a rule that needs it, and the `:focus` row comes with the selector module.
@@ -424,7 +424,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [ ] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, `params` read directly in `require-at-layer` and `require-dynamic-viewport-height`, and `walkRules` in 12 rules, which all visit keyframe selectors. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 11 rules, which all visit keyframe selectors and move to `styleRules()`. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 9 files.
 

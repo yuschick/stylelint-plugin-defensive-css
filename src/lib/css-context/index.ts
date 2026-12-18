@@ -5,11 +5,15 @@
 
 export type { ContextNode } from './ancestors';
 export { ancestors } from './ancestors';
-export { getAtRuleName } from './at-rules';
-export type { Owner } from './owner';
-export { getOwner } from './owner';
+export type { AtRuleName } from './at-rules';
+export { getAtRuleName, isAtRule } from './at-rules';
+export type { Layer } from './layers';
+export { findLayer } from './layers';
+export type { OwnDeclarations, Owner } from './owner';
+export { getOwnDeclarations, getOwner } from './owner';
+export { followingSiblings } from './siblings';
+export { styleRules } from './style-rules';
 export type { Condition } from './condition';
 export { getCondition } from './condition';
-export type { Coverage } from './coverage';
+export type { Coverage, Guard } from './coverage';
 export { getCoverage } from './coverage';
-export type { Guard } from './media-features';

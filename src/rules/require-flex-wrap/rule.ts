@@ -8,6 +8,7 @@ import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { getOwnDeclarations } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
@@ -27,8 +28,9 @@ export const requireFlexWrap: Rule = createRule<SeverityProps>({
         isFlexColumn: boolean;
       } = { hasFlexWrap: false, isDisplayFlex: false, isFlexColumn: false };
 
-      // Collect all declarations in this rule
-      ruleNode.walkDecls((decl) => {
+      const { decls, unresolved } = getOwnDeclarations(ruleNode);
+
+      for (const decl of decls) {
         const { prop, value } = decl;
 
         // Check for display: flex
@@ -56,12 +58,16 @@ export const requireFlexWrap: Rule = createRule<SeverityProps>({
         if (prop === 'flex-wrap') {
           state.hasFlexWrap = true;
         }
-      });
+      }
+
+      // Content the plugin can't read, such as an `@include`, may set `flex-wrap`
+      const isWrapUnknown = unresolved.length > 0;
 
       if (
         state.isDisplayFlex &&
         !state.hasFlexWrap &&
         !state.isFlexColumn &&
+        !isWrapUnknown &&
         state.displayNode
       ) {
         report({

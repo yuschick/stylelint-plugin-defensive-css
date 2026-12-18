@@ -143,3 +143,37 @@ testRule({
     },
   ],
 });
+
+/* Content the plugin can't read may hold the hover guard */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a:hover { @include hover-styles; }',
+      description: 'only an @include, which may hold a guard',
+    },
+    {
+      code: '.a:hover { @include hover { color: red; } }',
+      description: 'declarations inside an @include block',
+    },
+    {
+      code: '.a:hover { @apply underline; }',
+      description: 'only a Tailwind @apply',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a:hover { color: red; @include hover-styles; }',
+      description: 'an unguarded declaration beside an @include',
+      message: messages.rejected('.a:hover'),
+    },
+    {
+      code: '.a:hover { @media print { color: red; } }',
+      description: 'a declaration in a nested condition without a hover guard',
+      message: messages.rejected('.a:hover'),
+    },
+  ],
+});
