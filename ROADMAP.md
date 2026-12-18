@@ -262,7 +262,7 @@ These come first, so the refactors start from current dependencies and complete 
   - **At-rules:**
     - [x] `getAtRuleName(atRule)`, lowercased, with vendor names resolved only through an explicit alias table (#276, exported in #278)
     - [x] `isAtRule(...names)`, typed so a misspelled name fails to compile, and narrowing, so `ancestors(decl).find(isAtRule('supports'))` returns an `AtRule` without an assertion. Piloted on `require-dynamic-viewport-height`, which replaces its own `isSupportsAtRule()` (#282).
-    - [ ] `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer. Piloted on `require-at-layer`, which replaces its upward `while` loop.
+    - [x] `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer. It's unknown when a name can't be read, such as `#{$layer}`. Piloted on `require-at-layer`, which replaces its upward `while` loop (#282).
   - **Conditions:**
     - [x] `getCondition(node)`, the combined condition of every enclosing at-rule, with each at-rule's prelude parsed once and again only when its `params` change (#277)
     - [x] `getCoverage({ condition, within })`, which answers whether a condition always falls within any of the guards in `within`, with `covered`, `not-covered` or `unknown` (#277)

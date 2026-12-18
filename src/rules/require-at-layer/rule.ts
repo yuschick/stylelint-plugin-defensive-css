@@ -7,12 +7,12 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { findLayer } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import { findRootLevelLayer } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -34,9 +34,9 @@ export const requireAtLayer: Rule = createRule<SecondaryOptions>({
         return;
       }
 
-      const rootLayer = findRootLevelLayer(ruleNode);
+      const layer = findLayer(ruleNode);
 
-      if (!rootLayer) {
+      if (!layer) {
         report({
           message: messages.notWrapped,
           messageArgs: [supportedLayerNames.join(', ')],
@@ -48,18 +48,24 @@ export const requireAtLayer: Rule = createRule<SecondaryOptions>({
         return;
       }
 
-      if (
-        supportedLayerNames.length &&
-        !supportedLayerNames.includes(rootLayer.name)
-      ) {
-        report({
-          message: messages.unsupportedName,
-          messageArgs: [rootLayer.name, supportedLayerNames.join(', ')],
-          node: ruleNode,
-          result,
-          ruleName: name,
-        });
+      // A name the plugin can't read, such as SCSS `#{$layer}`, is never reported
+      if (supportedLayerNames.length === 0 || layer.kind === 'unknown') {
+        return;
       }
+
+      const layerName = layer.kind === 'named' ? layer.name : '';
+
+      if (supportedLayerNames.includes(layerName)) {
+        return;
+      }
+
+      report({
+        message: messages.unsupportedName,
+        messageArgs: [layerName, supportedLayerNames.join(', ')],
+        node: ruleNode,
+        result,
+        ruleName: name,
+      });
     });
   },
   messages,

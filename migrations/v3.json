@@ -46,5 +46,11 @@
     "pullRequest": 280,
     "change": "`require-forced-colors-focus` evaluates `@media` conditions instead of matching the text `forced-colors`. A focus style inside a query list where any query can match in Forced Colors Mode, such as `(forced-colors: none), print`, is now reported. Equivalent guards such as `not all and (forced-colors: active)` and `not (forced-colors)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
     "action": "Guard the focus style with `(forced-colors: none)` in every query of the list, or give it an outline that stays visible in Forced Colors Mode."
+  },
+  {
+    "id": "require-at-layer-full-names",
+    "pullRequest": 282,
+    "change": "`require-at-layer` compares the full name of nested layers with `supportedLayerNames`, so `@layer ds { @layer utilities {} }` is `ds.utilities` and no longer matches `ds`. Before, only the outermost name was compared. `@LAYER` in any letter case is now recognized, and a layer name the plugin can't read, such as `#{$layer}`, is no longer reported.",
+    "action": "Add each full nested layer name to `supportedLayerNames`, such as `'ds.utilities'`."
   }
 ]
