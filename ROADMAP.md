@@ -1,8 +1,50 @@
 # v3 Roadmap
 
-**Status:** Draft, November 2026. Target: 3.0.0 by the end of March 2027. Dates are estimates.
+**Status:** In progress, December 2026. Target: 3.0.0 by the end of March 2027. Dates are estimates. Start with [Where things stand](#where-things-stand).
 
 v3 makes the plugin accurate first and larger second. Every existing rule is audited and moved to real CSS parsing, the project adopts Stylelint's own conventions, and releases become tokenless and verifiable. New rules come after that work is done.
+
+## Where things stand
+
+Last updated December 18, 2026, after #289. Update this section when a pull request finishes one of the items below.
+
+- **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
+- **In progress:** Milestone 3. The parsing foundations are finished: `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Most of what remains is test tooling.
+- **Not started:** Milestones 4 to 9. No rule has had its full audit, though 13 of the 21 already use the shared modules for part of their work.
+
+Measured with `npm run baseline -- --only nesting`:
+
+| Measure | 2.10.1 | Now |
+| --- | --- | --- |
+| Nested forms that match their flat equivalent | 802 of 872 | 808 of 872 |
+| Coverage cases correct, for the four pairing rules | 20 of 44 | 22 of 44 |
+
+36 of the 64 forms that still differ are duplicate reports from `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported.
+
+### What remains in Milestone 3
+
+About 12 to 14 pull requests. The first group blocks Milestone 4, because every audit uses it. The second doesn't, and can land alongside the audits.
+
+| # | Before the audits | Pull requests |
+| --- | --- | --- |
+| 1 | Match `ignore` patterns by Stylelint's string and `/regex/` conventions. **Breaking:** a plain string is a regular expression today, and the `"/^\\.icon-/"` form the README shows for `no-user-select-none` never matches. | 1 |
+| 2 | Skip non-standard syntax, such as SCSS and Less, with one shared helper | 1 |
+| 3 | Apply the coverage principle to rules that pair declarations, piloted on `require-flex-wrap`. **Breaking**, and the hardest design work left: `getCoverage()` takes fixed guards today, and must also compare one declaration's condition with others'. | 1 |
+| 4 | Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run | 1 |
+| 5 | Test adapter: the `parsers` option and letter-case variants | 1 |
+| 6 | `testStandardOptions()`, required by the conformance test | 1 |
+| 7 | The shared nesting test suite, with tests for the forms rules can't resolve, required by the conformance test | 1–2 |
+| 8 | Review every rule for overlap with Stylelint's built-in rules, and where `checkAgainstRule()` can do the work. It comes before the audits so no effort goes into a rule that should change or go. | 1 |
+
+| # | Alongside the audits | Pull requests |
+| --- | --- | --- |
+| 9 | The benchmark, recorded for 2.10.1 | 1 |
+| 10 | Cache parsed values, only if the benchmark shows it helps. Selectors and conditions are already cached. | 0–1 |
+| 11 | `npm run test:compat`, which tests the packed package | 1 |
+| 12 | The custom Vitest reporter | 1 |
+| 13 | The test run history | 1 |
+
+**Next:** item 1, which is small and self-contained. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
 
 ## Decisions
 
@@ -225,6 +267,8 @@ The changelog is generated, and the migration guide is written by hand. Commits 
 
 ## Milestone 3: Shared architecture
 
+[What remains](#what-remains-in-milestone-3) lists the open work in order. A bullet without a checkbox is a principle, or work that happens in each rule's Milestone 4 audit.
+
 **Outcome:** rules contain only their CSS logic, each kind of parsing has one tested implementation, and the test suite makes deep coverage the easy path.
 
 ### Groundwork
@@ -282,8 +326,8 @@ These come first, so the refactors start from current dependencies and complete 
   | `@font-face`, `@font-palette-values`, `@view-transition` | None | Descriptors |
   | Anything else | Unknown | Unknown, and its contents are unresolved |
 
-- [ ] Keep the boundary: the module answers where and when a node applies. What a value contains, such as the `px` in `@media` params for `no-fixed-sizes`, belongs to the value helpers.
-- [ ] Rules ask about declarations, not rules, so `.a:hover { @media (hover: hover) { color: red } }` is judged by the declaration's condition. `no-accidental-hover` does this for every declaration its `:hover` applies to, nested rules included (#285). `require-forced-colors-focus` still judges each rule's own condition, which its audit changes.
+- Keep the boundary: the module answers where and when a node applies. What a value contains, such as the `px` in `@media` params for `no-fixed-sizes`, belongs to the value helpers.
+- Rules ask about declarations, not rules, so `.a:hover { @media (hover: hover) { color: red } }` is judged by the declaration's condition. `no-accidental-hover` does this for every declaration its `:hover` applies to, nested rules included (#285). `require-forced-colors-focus` still judges each rule's own condition, which its audit changes.
 - [x] Deliver it in small steps, each tested before the next:
   - **First:** `ancestors()` with its tooling, which replaces `hasMatchingAncestor` in its 9 files and removes `src/utils/traversal.ts`, with no change to what rules report. The tooling is the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, and the Vitest v8 coverage provider (#275).
   - **Then:** structure and ownership piloted on `require-system-font-fallback` (#276), then conditions piloted on `no-accidental-hover` (#277). Each media feature then joined the table with the rule that needed it: `prefers-reduced-motion` (#278) and `forced-colors` (#280).
@@ -314,10 +358,10 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
   - **Unknown:** a combination leaves the condition possibly true and the one asked about false, but the condition has an unknown part, which may be the guard. Unknown is never reported.
 - [x] A condition that can never apply, such as `(prefers-reduced-motion: no-preference)` nested inside `(prefers-reduced-motion: reduce)`, is covered by everything.
 - [x] Match feature names and values regardless of case.
-- [ ] Apply the same model to `@supports not (…)` and `@container`. `@supports` is done (#282), and `@container` stays independent until a rule needs it.
+- Apply the same model to `@supports not (…)` and `@container`. `@supports` is done (#282), and `@container` stays independent until a rule needs it.
 - [x] Give selectors polarity (#283): `:not()` flips it, while `:is()`, `:where()` and `:has()` keep it. A pseudo-class counts as used only when its polarity is positive, so `:not(:not(:focus))` is `:focus`, and `:focus:not(:focus-visible)` is the focus-visible fallback. `getUsedPseudoClasses()` in the selector module answers this.
 - [x] Count any input that can hover: `(any-hover: hover)` is a guard as well as `(hover: hover)`.
-- [ ] Test the model against every row of this table, in both directions. The first three rows are tested (#278), and `forced-colors` has its own (#280). The `:focus` row is tested in the selector module (#283). `pointer` joins the table with a rule that needs it.
+- [x] Test the model against every row of this table, in both directions. The first three rows are tested (#278), and `forced-colors` has its own (#280). The `:focus` row is tested in the selector module (#283). `pointer` joins the table with a rule that needs it.
 
 | Written | Equivalent to |
 | --- | --- |
@@ -331,8 +375,8 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
 
 - [x] Parse values with the tokenizer, in `src/lib/css-values/`. `getDimensions(decl)` gives each number with a unit, where it is, and the functions and blocks that enclose it, so a rule can tell `var()` from `minmax()`. Piloted on `require-grid-minmax` (#286).
 - [x] Check a `var()` fallback as a candidate value, as in `var(--x, 1fr)` (#286).
-- [ ] Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown. No rule needs this yet, because an unknown value is never reported, so it waits for one that does (`GEN-03`).
-- [ ] Leave a value that is still unknown unreported. `require-grid-minmax` does, including a `1fr` in arithmetic or an unfamiliar function (#286). The other rules follow in their audits.
+- Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown. No rule needs this yet, because an unknown value is never reported, so it waits for one that does (`GEN-03`).
+- Leave a value that is still unknown unreported. `require-grid-minmax` does, including a `1fr` in arithmetic or an unfamiliar function (#286). The other rules follow in their audits.
 
 Definitions in the same file and imported token files come in Milestone 8.
 
@@ -340,10 +384,10 @@ Definitions in the same file and imported token files come in Milestone 8.
 
 The plugin must never be the reason someone's lint is slow.
 
-- [ ] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry.
-- [ ] Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early.
-- [ ] Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
-- [ ] Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
+- [ ] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry. Selectors and conditions are cached. Values wait for the benchmark to show that it helps.
+- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early.
+- Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
+- Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
 - [ ] Add a benchmark that lints a large vendored stylesheet with Stylelint's `TIMING=1`, reporting each rule's time next to Stylelint's built-in rules. Record it for 2.10.1 in `baselines/2.10.1/`, like the nesting baseline.
 
 ### Test utilities
@@ -403,7 +447,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - **Fixtures:** cases that can't be generated, such as guards and declaration pairing, are written by hand for each rule.
   - **Parsers:** cases run with the default parser, `postcss-scss` and `postcss-less`.
   - **Autofix:** fixes on nested code produce valid output that is stable when run twice.
-- [ ] Record any intentional difference from the flat result in the rule's test file and docs.
+- Record any intentional difference from the flat result in the rule's test file and docs.
 
 ### Adopt Stylelint's built-in behavior
 
@@ -411,8 +455,8 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 - [x] Pass `messageArgs` to `report()` so custom `message` options work.
 - [x] Stop declaring `severity` in rule validation, and remove redundant `severity: 'error'` from presets where possible. Per-axis severities stay.
 - [x] Give each rule its own `meta.url`, pointing at its `README.md`.
-- [ ] Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.
-- [ ] Use `result.stylelint.postcss` when creating nodes. It is new in Stylelint 18, so 16 and 17 need a fallback.
+- Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.
+- Use `result.stylelint.postcss` when creating nodes. It is new in Stylelint 18, so 16 and 17 need a fallback. No rule creates a node today, so this waits for one that does (`GEN-03`).
 - [ ] Use `utils.checkAgainstRule()` wherever a built-in rule already does the work.
 - [ ] Review each rule for overlap with built-in rules.
 
@@ -443,6 +487,9 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Handles `var()`, `calc()` and nested functions
 - [ ] Handles logical properties where a physical one is checked
 - [ ] Reports the correct source range
+- [ ] Walks with a property filter where it can, and checks cheaply before parsing
+- [ ] Never reports a value, condition or selector it can't resolve (`RULE-04`)
+- [ ] Records any intentional difference from the flat result in its test file and docs
 - [ ] Autofix output is valid CSS and stable when run twice
 - [ ] Tested with SCSS and Less syntaxes where relevant
 - [ ] Tested with `disableFix`, custom `message`, `severity` and `ignore`
@@ -686,10 +733,10 @@ Tasks:
 | Stylelint 14, 15 and 16.0–16.6 are no longer supported | Upgrade to Stylelint 16.7 or newer, on Node 22.12 or newer |
 | CommonJS build removed | No change needed when loading through Stylelint. Direct `require()` callers must use ESM. |
 | `fix` option removed | Remove it, and use `disableFix: true` to opt out |
-| `ignore` strings follow Stylelint's `/regex/` convention | Review existing patterns |
+| Planned, not yet done: `ignore` strings follow Stylelint's `/regex/` convention | Review existing patterns |
 | More accurate rules report new problems | Run `--fix`, then review what remains |
 | Conditions the plugin can't read, such as `@include mq {}`, `@media #{$q}` and `@media (--custom)`, are treated as unknown and no longer reported | No change needed |
-| `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`, or match a whole system with `'/^dy(\.\|$)/'` |
+| `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`. A `/regex/` isn't supported yet. |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
