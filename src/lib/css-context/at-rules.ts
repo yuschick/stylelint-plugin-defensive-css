@@ -1,4 +1,4 @@
-import type { AtRule } from 'postcss';
+import type { AnyNode, AtRule } from 'postcss';
 
 /**
  * What an at-rule's prelude means for when the nodes inside it apply.
@@ -36,23 +36,34 @@ const atRuleAliases: ReadonlyMap<string, string> = new Map([
 ]);
 
 /** Every at-rule the module knows, by its standard name */
-const atRuleClassifications: ReadonlyMap<string, AtRuleClassification> =
-  new Map([
-    ['container', { condition: 'independent', ownership: 'passes-through' }],
-    ['font-face', { condition: 'none', ownership: 'descriptors' }],
-    ['font-palette-values', { condition: 'none', ownership: 'descriptors' }],
-    ['keyframes', { condition: 'none', ownership: 'keyframes' }],
-    ['layer', { condition: 'none', ownership: 'passes-through' }],
-    ['media', { condition: 'parsed', ownership: 'passes-through' }],
-    ['scope', { condition: 'none', ownership: 'passes-through' }],
-    [
-      'starting-style',
-      { condition: 'independent', ownership: 'passes-through' },
-    ],
-    // Independent until a rule asks about `@supports`, which then parses it
-    ['supports', { condition: 'independent', ownership: 'passes-through' }],
-    ['view-transition', { condition: 'none', ownership: 'descriptors' }],
-  ]);
+const atRuleClassifications = {
+  container: { condition: 'independent', ownership: 'passes-through' },
+  'font-face': { condition: 'none', ownership: 'descriptors' },
+  'font-palette-values': { condition: 'none', ownership: 'descriptors' },
+  keyframes: { condition: 'none', ownership: 'keyframes' },
+  layer: { condition: 'none', ownership: 'passes-through' },
+  media: { condition: 'parsed', ownership: 'passes-through' },
+  scope: { condition: 'none', ownership: 'passes-through' },
+  'starting-style': { condition: 'independent', ownership: 'passes-through' },
+  // Independent until a rule asks about `@supports`, which then parses it
+  supports: { condition: 'independent', ownership: 'passes-through' },
+  'view-transition': { condition: 'none', ownership: 'descriptors' },
+} as const satisfies Record<string, AtRuleClassification>;
+
+/** The standard name of an at-rule the module knows, such as `media` */
+export type AtRuleName = keyof typeof atRuleClassifications;
+
+function isAtRuleName(atRuleName: string): atRuleName is AtRuleName {
+  return Object.hasOwn(atRuleClassifications, atRuleName);
+}
+
+function findClassification(
+  atRuleName: string,
+): AtRuleClassification | undefined {
+  return isAtRuleName(atRuleName)
+    ? atRuleClassifications[atRuleName]
+    : undefined;
+}
 
 /**
  * The at-rule's standard name: lowercased, and with a vendor name resolved
@@ -69,9 +80,7 @@ export function getAtRuleName(atRule: AtRule): string {
  * `unknown` for an at-rule the table doesn't list.
  */
 export function getAtRuleCondition(atRule: AtRule): AtRuleCondition {
-  return (
-    atRuleClassifications.get(getAtRuleName(atRule))?.condition ?? 'unknown'
-  );
+  return findClassification(getAtRuleName(atRule))?.condition ?? 'unknown';
 }
 
 /**
@@ -86,5 +95,22 @@ export function getAtRuleOwnership(atRule: AtRule): AtRuleOwnership {
     return 'unknown';
   }
 
-  return atRuleClassifications.get(atRuleName)?.ownership ?? 'unknown';
+  return findClassification(atRuleName)?.ownership ?? 'unknown';
+}
+
+/**
+ * A type guard for an at-rule with any of `names`, matched by its standard
+ * name, so `isAtRule('keyframes')` also matches `@-webkit-keyframes` and
+ * `@KEYFRAMES`. A name the at-rule table doesn't list fails to compile.
+ *
+ * @example
+ * const closestSupports = ancestors(decl).find(isAtRule('supports'));
+ */
+export function isAtRule(
+  ...names: [AtRuleName, ...AtRuleName[]]
+): (node: AnyNode) => node is AtRule {
+  const atRuleNames = new Set<string>(names);
+
+  return (node): node is AtRule =>
+    node.type === 'atrule' && atRuleNames.has(getAtRuleName(node));
 }

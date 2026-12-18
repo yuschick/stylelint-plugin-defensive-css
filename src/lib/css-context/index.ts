@@ -5,7 +5,8 @@
 
 export type { ContextNode } from './ancestors';
 export { ancestors } from './ancestors';
-export { getAtRuleName } from './at-rules';
+export type { AtRuleName } from './at-rules';
+export { getAtRuleName, isAtRule } from './at-rules';
 export type { Owner } from './owner';
 export { getOwner } from './owner';
 export { followingSiblings } from './siblings';

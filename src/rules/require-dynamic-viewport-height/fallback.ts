@@ -1,15 +1,17 @@
 import type { AtRule, ChildNode, Declaration, Rule } from 'postcss';
 
-import { ancestors, followingSiblings } from '@package-lib/css-context';
+import {
+  ancestors,
+  followingSiblings,
+  isAtRule,
+} from '@package-lib/css-context';
 
 /* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
 export function hasDynamicViewportHeight(value: string): boolean {
   return /\d[dsl]v[hb]\b/i.test(value);
 }
 
-function isSupportsAtRule(node: ChildNode | AtRule): node is AtRule {
-  return node.type === 'atrule' && node.name.toLowerCase() === 'supports';
-}
+const isSupportsAtRule = isAtRule('supports');
 
 function isDynamicSupportsQuery(node: ChildNode | AtRule): node is AtRule {
   return isSupportsAtRule(node) && hasDynamicViewportHeight(node.params);
