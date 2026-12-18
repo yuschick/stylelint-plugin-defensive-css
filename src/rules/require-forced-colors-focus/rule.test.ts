@@ -385,3 +385,58 @@ testRule({
     },
   ],
 });
+
+/* Conditions are evaluated, not matched as text */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '@media not all and (forced-colors: active) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'not all and (forced-colors: active) is forced-colors: none',
+    },
+    {
+      code: '@media (FORCED-COLORS: NONE) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'feature names and values in any letter case',
+    },
+    {
+      code: '@media not (forced-colors) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'not (forced-colors) is forced-colors: none',
+    },
+    {
+      code: '@media (forced-colors: none) and (min-width: 40em) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'a guard combined with another condition',
+    },
+    {
+      code: '@media (forced-colors: none) { @media (min-width: 40em) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } } }',
+      description: 'a guard outside another @media',
+    },
+    {
+      code: '@include no-forced-colors { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'an unknown at-rule may supply the guard',
+    },
+    {
+      code: '@media (--no-forced-colors) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'a custom media query may supply the guard',
+    },
+  ],
+
+  reject: [
+    {
+      code: '@media (forced-colors) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'the boolean form means active',
+      message: messages.rejected('.btn:focus-visible'),
+    },
+    {
+      code: '@media (forced-colors: none), print { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'a query list where one query has no guard',
+      message: messages.rejected('.btn:focus-visible'),
+    },
+    {
+      code: '@media screen and (min-width: 40em) and (max-width: 60em) { .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; } }',
+      description: 'several independent conditions are not a guard',
+      message: messages.rejected('.btn:focus-visible'),
+    },
+  ],
+});

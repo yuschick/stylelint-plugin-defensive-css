@@ -8,18 +8,23 @@ import type { PropertiesHyphen } from 'csstype';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import type { Guard } from '@package-lib/css-context';
+import { getCondition, getCoverage } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import {
-  isOutsideForcedColorsMode,
   outlineProperties,
   checkForRemovalValue,
   borderPatterns,
 } from './utils';
 
 const { report } = stylelint.utils;
+
+const outsideForcedColorsGuards = [
+  { feature: 'forced-colors', value: 'none' },
+] satisfies [Guard, ...Guard[]];
 
 export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
@@ -37,15 +42,16 @@ export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
         hasVisibleBoxShadow: boolean;
       } = { hasVisibleBorder: false, hasVisibleBoxShadow: false };
 
-      const isOutsideForcedColors = isOutsideForcedColorsMode(ruleNode);
+      // A rule that only applies outside Forced Colors Mode, such as in
+      // `not (forced-colors: active)`, can rely on its box-shadow, and an
+      // unknown condition, such as an SCSS `@include`, may be that guard
+      // TODO: judge each declaration's condition in the Milestone 4 audit
+      const coverage = getCoverage({
+        condition: getCondition(ruleNode),
+        within: outsideForcedColorsGuards,
+      });
 
-      /**
-       * If we are explicitly outside of forced colors mode, return early
-       * e.g.: media (forced-color: none) or media not (forced-color: active)
-       *
-       * There's no need reviewing the ruleNode's declarations
-       */
-      if (isOutsideForcedColors) {
+      if (coverage !== 'not-covered') {
         return;
       }
 
