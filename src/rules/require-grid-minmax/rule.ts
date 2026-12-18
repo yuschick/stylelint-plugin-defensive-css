@@ -1,89 +1,20 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to help prevent grid content blowouts by enforcing the use of minmax() for '1fr' values.
- * @license MIT
- */
-
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { ancestors } from '@package-lib/css-context';
+import { getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { matchesIgnorePattern } from '@package-utils/ignore';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
+import { getFixedValue, getRawFrTracks } from './utils';
 
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   ignore?: (string | RegExp)[];
-}
-
-/* Matches a standalone '1fr' token, but not '11fr' or '2.1fr' */
-const rawFrPattern = /(?<![\w.-])1fr\b/gi;
-
-/* Matches the opening of a function whose contents protect '1fr' values */
-const protectedFunctionStart = /(?<![\w-])(?:minmax|fit-content)\(/gi;
-
-/**
- * Split a value into alternating unprotected and protected segments, where a protected
- * segment is a complete minmax() or fit-content() call. Parentheses are balanced to any
- * depth, so nested functions such as minmax(min(100%, var(--x)), 1fr) stay intact.
- */
-function splitProtectedSegments(
-  value: string,
-): { protected: boolean; text: string }[] {
-  const segments: { protected: boolean; text: string }[] = [];
-  let cursor = 0;
-
-  protectedFunctionStart.lastIndex = 0;
-
-  let match: RegExpExecArray | null;
-
-  while ((match = protectedFunctionStart.exec(value))) {
-    const start = match.index;
-    let depth = 0;
-    let end = start + match[0].length - 1;
-
-    for (; end < value.length; end++) {
-      if (value[end] === '(') {
-        depth++;
-      }
-      if (value[end] === ')' && --depth === 0) {
-        break;
-      }
-    }
-
-    segments.push({ protected: false, text: value.slice(cursor, start) });
-    segments.push({ protected: true, text: value.slice(start, end + 1) });
-
-    cursor = end + 1;
-    protectedFunctionStart.lastIndex = cursor;
-  }
-
-  segments.push({ protected: false, text: value.slice(cursor) });
-
-  return segments;
-}
-
-function hasUnprotectedFr(value: string): boolean {
-  return splitProtectedSegments(value).some(
-    (segment) =>
-      !segment.protected &&
-      new RegExp(rawFrPattern.source, 'i').test(segment.text),
-  );
-}
-
-function replaceUnprotectedFr(value: string): string {
-  return splitProtectedSegments(value)
-    .map((segment) =>
-      segment.protected
-        ? segment.text
-        : segment.text.replace(rawFrPattern, 'minmax(0, 1fr)'),
-    )
-    .join('');
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -94,43 +25,54 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
   ],
 };
 
+/**
+ * Requires `minmax(0, 1fr)` instead of `1fr` for grid columns, so a long word
+ * or a wide image can't force a column to grow past its share.
+ *
+ * Reports:
+ * - a `1fr` column in `grid-template-columns` or `grid-auto-columns`, on its
+ *   own, in `repeat()` or as a fallback such as `var(--size, 1fr)`
+ *
+ * Allows:
+ * - a `1fr` in `minmax()` or `fit-content()`
+ * - other sizes in `fr`, such as `2fr`
+ * - rows, and the `grid` and `grid-template` shorthands
+ * - a `1fr` the plugin can't judge, such as in Sass arithmetic or an argument
+ *   to a Sass function
+ * - rules whose selector, or a parent's, matches `ignore`
+ */
 export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
     const { ignore = [] } = secondaryOptions;
 
-    root.walkDecls(/grid-template-columns|grid-auto-columns/, (decl) => {
-      /* Skip the declaration if any ancestor selector should be ignored */
-      if (
-        ancestors(decl).some((ancestor) => {
-          return (
-            ancestor.type === 'rule' &&
-            matchesIgnorePattern({
-              patterns: ignore,
-              value: ancestor.selector,
-            })
-          );
-        })
-      ) {
+    root.walkDecls(/^grid-(?:auto|template)-columns$/i, (decl) => {
+      const tracks = getRawFrTracks(decl);
+      const [firstTrack] = tracks;
+      const lastTrack = tracks.at(-1);
+
+      if (!firstTrack || !lastTrack) {
         return;
       }
 
-      /* Skip is the value is 'subgrid' */
-      if (decl.value === 'subgrid') {
+      const isIgnored = ancestors(decl).some(
+        (ancestor) =>
+          ancestor.type === 'rule' &&
+          matchesIgnorePattern({ patterns: ignore, value: ancestor.selector }),
+      );
+
+      if (isIgnored) {
         return;
       }
 
-      /* If no raw '1fr' values exist outside of minmax() or fit-content(), return early */
-      if (!hasUnprotectedFr(decl.value)) {
-        return;
-      }
+      const valueOffset = getValueOffset(decl);
 
-      /* A raw '1fr' value has been found, report and fix only the unprotected values */
-      function fix() {
-        decl.value = replaceUnprotectedFr(decl.value);
-      }
-
+      // Reported once per declaration, because one fix replaces every `1fr`
       report({
-        fix,
+        endIndex: valueOffset + lastTrack.end,
+        fix: () => {
+          decl.value = getFixedValue(decl);
+        },
+        index: valueOffset + firstTrack.start,
         message: messages.rejected,
         node: decl,
         result,
