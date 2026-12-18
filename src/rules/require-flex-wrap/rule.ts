@@ -1,15 +1,10 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require explicit flex-wrap declaration for flex containers.
- * @license MIT
- */
-
 import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { getOwnDeclarations } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -17,6 +12,20 @@ import { hasWrapValue, isColumnDirection, isFlexDisplay } from './utils';
 
 const { report } = stylelint.utils;
 
+/**
+ * Requires flex containers to say how their items wrap, so a row of items
+ * that outgrows its container is a deliberate choice, not an accident.
+ *
+ * Reports:
+ * - `display: flex` or `inline-flex` without a `flex-wrap`, or a `flex-flow`
+ *   that sets wrapping, among the rule's own declarations
+ *
+ * Allows:
+ * - `flex-wrap: nowrap`, which is an explicit choice
+ * - a container whose direction is `column` or `column-reverse`
+ * - a rule with content the plugin can't read, such as `@include`, which may
+ *   set `flex-wrap`
+ */
 export const requireFlexWrap: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
     root.walkRules((ruleNode) => {
@@ -31,7 +40,8 @@ export const requireFlexWrap: Rule = createRule<SeverityProps>({
       const { decls, unresolved } = getOwnDeclarations(ruleNode);
 
       for (const decl of decls) {
-        const { prop, value } = decl;
+        const prop = normalizeProperty(decl.prop);
+        const value = decl.value.toLowerCase();
 
         // Check for display: flex
         if (prop === 'display' && isFlexDisplay(value)) {

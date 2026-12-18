@@ -6,6 +6,7 @@ import {
   getCoverage,
   isAtRule,
 } from '@package-lib/css-context';
+import { normalizeProperty } from '@package-utils/property';
 
 /* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
 export function hasDynamicViewportHeight(value: string): boolean {
@@ -47,7 +48,8 @@ function isDynamicRedeclaration({
   prop,
 }: IsDynamicRedeclarationOptions): boolean {
   return (
-    decl.prop.toLowerCase() === prop && hasDynamicViewportHeight(decl.value)
+    normalizeProperty(decl.prop) === prop &&
+    hasDynamicViewportHeight(decl.value)
   );
 }
 
@@ -86,7 +88,7 @@ export function isStaticViewportFallback(decl: Declaration): boolean {
     return true;
   }
 
-  const prop = decl.prop.toLowerCase();
+  const prop = normalizeProperty(decl.prop);
 
   const isFollowedByDynamicValue = followingSiblings(decl).some((sibling) => {
     if (sibling.type === 'decl') {

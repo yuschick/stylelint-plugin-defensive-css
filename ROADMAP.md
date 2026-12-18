@@ -293,7 +293,7 @@ These come first, so the refactors start from current dependencies and complete 
 - [ ] Add shared helpers for:
   - finding functions and dimensions in values (done in the css-values module: `getDimensions()` in #286, and `getFunctions()` in #287, piloted on `require-custom-property-fallback`)
   - walking selectors, including `:not()` and selector lists (done in the selector module, #283)
-  - normalizing property and function case
+  - normalizing property and function case (done: `normalizeProperty()` in `src/utils/property.ts`, which keeps the case of custom properties, piloted on `require-flex-wrap` in #288, while `getFunctions()` and `getDimensions()` already give lowercase names. Each other rule moves to it in its audit.)
   - skipping non-standard syntax such as SCSS and Less
   - matching `ignore` patterns using Stylelint's string and `/regex/` conventions
 
