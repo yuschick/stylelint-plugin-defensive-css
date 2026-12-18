@@ -94,5 +94,11 @@
     "pullRequest": 287,
     "change": "`require-custom-property-fallback` parses the value instead of matching text. A `var()` without a fallback is now reported at any depth, such as `--b` in `var(--a, var(--b))`, and in any letter case. A `var()` in a string, a function whose name only ends in `var`, such as `somevar(--a)`, and a name only a preprocessor can resolve, such as `var(--#{$prefix}-size)`, are no longer reported. The message and `ignore` use the plain form `var(--a)`, without extra whitespace or comments.",
     "action": "Give each reported `var()` a fallback, such as `var(--a, var(--b, 1rem))`, or add it to `ignore`. Write `ignore` patterns against the form `var(--name)`."
+  },
+  {
+    "id": "require-flex-wrap-letter-case",
+    "pullRequest": 289,
+    "change": "`require-flex-wrap` reads properties and values in any letter case. `DISPLAY: FLEX` without a `flex-wrap` is now reported, and a requirement written as `FLEX-WRAP: wrap`, `FLEX-FLOW: ROW WRAP` or `flex-direction: COLUMN` now counts.",
+    "action": "Declare `flex-wrap` on each reported flex container."
   }
 ]

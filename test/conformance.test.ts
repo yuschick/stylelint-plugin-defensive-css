@@ -77,7 +77,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-at-layer',
     'require-background-repeat',
     'require-dynamic-viewport-height',
-    'require-flex-wrap',
     'require-forced-colors-focus',
     'require-named-grid-lines',
     'require-overscroll-behavior',

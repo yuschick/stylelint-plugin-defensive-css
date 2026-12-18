@@ -206,3 +206,50 @@ testRule({
     },
   ],
 });
+
+/* Browsers ignore the letter case of properties and keywords */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { display: flex; FLEX-WRAP: WRAP; }',
+      description: 'uppercase flex-wrap',
+    },
+    {
+      code: '.a { display: flex; Flex-Flow: ROW WRAP; }',
+      description: 'mixed-case flex-flow that sets wrapping',
+    },
+    {
+      code: '.a { display: flex; flex-flow: COLUMN; }',
+      description: 'uppercase column in flex-flow',
+    },
+    {
+      code: '.a { display: flex; FLEX-DIRECTION: COLUMN; }',
+      description: 'uppercase column direction',
+    },
+    {
+      code: '.a { --DISPLAY: flex; }',
+      description: 'a custom property is never display',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { DISPLAY: FLEX; }',
+      description: 'uppercase display',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: Inline-Flex; }',
+      description: 'mixed-case inline-flex',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; --FLEX-WRAP: wrap; }',
+      description: 'a custom property does not set flex-wrap',
+      message: messages.rejected('.a'),
+    },
+  ],
+});

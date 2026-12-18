@@ -9,6 +9,7 @@ import stylelint from 'stylelint';
 
 import { ancestors } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -37,7 +38,7 @@ export const noListStyleNone: Rule = createRule<SeverityProps>({
           return;
         }
 
-        const prop = decl.prop.toLowerCase();
+        const prop = normalizeProperty(decl.prop);
         const noneIndex = findListStyleTypeNone({ prop, value: decl.value });
 
         // Skip if list-style-type doesn't resolve to 'none'
