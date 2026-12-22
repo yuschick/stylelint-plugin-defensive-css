@@ -33,11 +33,11 @@ Fill in `rule.test.ts` before the implementation, and cover:
 
 - The basic accept and reject cases, each with a `description` explaining why.
 - Nested CSS that must give the same result as its flat equivalent, such as `.a { &:hover {} }` and `.a { @media (width > 40em) { … } }`.
-- Uppercase and mixed-case properties and values.
+- Mixed-case properties and values. The scaffold's `caseVariants: true` already reruns every case uppercased.
 - Values inside `var()`, `calc()` and other functions.
 - Look-alikes that must not report: matches inside strings, comments, URLs, custom property names and longer identifiers.
 - Selector lists, handled one selector at a time, when the rule reads selectors.
-- The exact range, using `line`, `column`, `endLine` and `endColumn`, when it matters.
+- The exact range, with `«` and `»` around the reported text in `code`, when it matters.
 - With `fix: true`, a `fixed` result for every reject case.
 
 Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.

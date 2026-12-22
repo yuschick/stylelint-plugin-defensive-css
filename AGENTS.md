@@ -99,8 +99,12 @@ testRule({
 });
 ```
 
-- Every reject case needs a `message`. Add `line`, `column`, `endLine` and `endColumn` when the range matters, or use `warnings` for several problems.
-- With `fix: true`, every reject case needs `fixed`, or `unfixable: true` when the problem is reported but deliberately not fixed, such as with `disableFix`. The adapter also checks that accept cases are unchanged by the fix and that fixed output lints to the same result.
+- Every reject case needs a `message`, or `warnings` for several problems.
+- When the range matters, put `«` and `»` around the reported text, as in `a { color: «var(--a)»; }`. The adapter strips them and checks `line`, `column`, `endLine` and `endColumn`. With `warnings`, give one pair per warning, in the same order.
+- With `fix: true`, every reject case needs `fixed`, or `unfixable: true` when the problem is reported but deliberately not fixed, such as with `disableFix`. The adapter also checks that accept cases are unchanged by the fix, that a second fix changes nothing, and that fixed output lints to the same result.
+- With two or more reject cases, the adapter also lints them joined into one file and expects every problem in that one run (`RULE-03`).
+- `parsers: ['scss', 'less']` reruns every case under `postcss-scss` and `postcss-less`, each as its own group.
+- `caseVariants: true` reruns every case with property names and keywords uppercased, and expects the same problems at the same ranges. Selectors, strings, URLs and custom properties keep their case. Mixed case still needs cases of its own.
 - Cover nested CSS. Native nesting is the reference: a nested selector must give the same result as its flat equivalent, and syntax only a preprocessor can resolve must never crash a rule or produce a misleading report.
 
 ## Conventions

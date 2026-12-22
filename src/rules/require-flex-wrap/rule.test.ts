@@ -1,7 +1,9 @@
 import { messages, name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -180,7 +182,9 @@ testRule({
 
 /* A rule's own declarations decide, so a nested rule styles a different element */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [

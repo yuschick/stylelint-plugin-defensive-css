@@ -187,34 +187,26 @@ testRule({
   ],
   reject: [
     {
-      code: '.a { color: var(--a, var(--b)); }',
+      code: '.a { color: var(--a, «var(--b)»); }',
       description: 'a nested var() without a fallback',
       message: messages.rejected('var(--b)'),
-      column: 22,
-      endColumn: 30,
-      endLine: 1,
-      line: 1,
     },
     {
-      code: '.a { width: calc(1px + var(--a)); }',
+      code: '.a { width: calc(1px + «var(--a)»); }',
       description: 'var() inside another function',
       message: messages.rejected('var(--a)'),
-      column: 24,
-      endColumn: 32,
     },
     {
-      code: '.a { color: VAR( /* a, b */ --a ); }',
+      code: '.a { color: «VAR( /* a, b */ --a )»; }',
       description: 'uppercase, with whitespace and a comment',
       message: messages.rejected('var(--a)'),
-      column: 13,
-      endColumn: 34,
     },
     {
-      code: '.a { margin: var(--a) var(--a); }',
+      code: '.a { margin: «var(--a)» «var(--a)»; }',
       description: 'the same custom property twice',
       warnings: [
-        { column: 14, endColumn: 22, message: messages.rejected('var(--a)') },
-        { column: 23, endColumn: 31, message: messages.rejected('var(--a)') },
+        { message: messages.rejected('var(--a)') },
+        { message: messages.rejected('var(--a)') },
       ],
     },
     {

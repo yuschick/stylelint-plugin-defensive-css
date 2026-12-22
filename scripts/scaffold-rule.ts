@@ -126,7 +126,9 @@ function getTestTemplate({ isFixable }: TemplateOptions): string {
   return `import { name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],${fix}
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -139,7 +141,7 @@ testRule({
   reject: [
     // TODO: add failing cases, importing \`messages\` from './meta':
     // {
-    //   code: 'a { color: red; }',
+    //   code: 'a { «color: red»; }',
     //   description: 'why this fails',
     //   message: messages.rejected('color'),
     // },
