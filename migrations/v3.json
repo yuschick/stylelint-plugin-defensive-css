@@ -106,5 +106,11 @@
     "pullRequest": 291,
     "change": "`ignore` patterns in `no-user-select-none`, `require-custom-property-fallback`, `require-grid-minmax` and `require-system-font-fallback` follow the conventions of Stylelint's built-in rules. A plain string must now match the whole value exactly instead of being read as a regular expression, so `\".icon\"` no longer matches `.icon-close`. A string written as `\"/^\\\\.icon-/\"` or `\"/^\\\\.icon-/i\"` is a regular expression, where before it never matched. A `RegExp` with the `g` or `y` flag gives the same result every time. `require-system-font-fallback` compares the family name without its quotes.",
     "action": "Rewrite each `ignore` string meant as a regular expression between slashes, such as `\"var\\\\(--ds-.*\\\\)\"` as `\"/var\\\\(--ds-/\"`. Leave strings meant as exact names as they are, and remove the quotes from family names in `require-system-font-fallback`."
+  },
+  {
+    "id": "non-standard-syntax",
+    "pullRequest": 292,
+    "change": "Rules skip syntax only a preprocessor reads, following Stylelint's own utilities. `no-accidental-hover`, `require-flex-wrap`, `require-focus-visible` and `require-pure-selectors` no longer report a rule that only a preprocessor outputs, or that it may not output: an SCSS `%placeholder`, a Less mixin such as `.mixin()`, a Less guard such as `.a when (@dark)`, or a selector with interpolation such as `#{&} .a`. A rule nested inside one, such as `.a` in `.mixin() { .a {} }`, is still checked. `require-flex-wrap` also no longer reports a keyframe such as `from`. `require-system-font-fallback` no longer reports a value only a preprocessor can read, such as `$font-stack` or `@font-stack`.",
+    "action": "None."
   }
 ]

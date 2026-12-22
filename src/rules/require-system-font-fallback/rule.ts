@@ -7,7 +7,10 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { getOwner } from '@package-lib/css-context';
+import {
+  getOwner,
+  isStandardSyntaxDeclaration,
+} from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { checkForCustomProperty, globalKeywords } from '@package-utils/css';
@@ -42,6 +45,11 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
     const { ignore = [], strict } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/, (decl) => {
+      // A value only a preprocessor can read, such as `$font-stack`, may hold the fallback
+      if (!isStandardSyntaxDeclaration(decl)) {
+        return;
+      }
+
       // `font-family` in `@font-face` or `@font-palette-values` names a font, so it needs no fallback
       if (getOwner(decl).kind === 'descriptors') {
         return;

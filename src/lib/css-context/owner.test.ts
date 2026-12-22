@@ -86,6 +86,12 @@ describe('getOwner', () => {
     ).toBe('keyframe 50%');
   });
 
+  it('is the style rule nested inside a Less mixin', () => {
+    expect(getOwnerLabel('.mixin() { .a { color: red } }')).toBe(
+      'style-rule .a',
+    );
+  });
+
   it('is a keyframe when a rule is nested deeper inside `@keyframes`', () => {
     expect(
       getOwnerLabel(
@@ -119,6 +125,8 @@ describe('getOwner', () => {
     ['directly inside `@keyframes`', '@keyframes spin { color: red }'],
     ['inside `@scope` with a selector', '@scope (.card) { color: red }'],
     ['inside an at-rule it does not know', '.a { @unknown { color: red } }'],
+    ['inside a Less mixin', '.mixin() { color: red }'],
+    ['inside an SCSS placeholder', '%placeholder { color: red }'],
   ])('is unknown %s', (_description, css) => {
     expect(getOwnerLabel(css)).toBe('unknown');
   });

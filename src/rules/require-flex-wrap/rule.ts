@@ -2,7 +2,7 @@ import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { getOwnDeclarations } from '@package-lib/css-context';
+import { getOwnDeclarations, styleRules } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
@@ -25,10 +25,13 @@ const { report } = stylelint.utils;
  * - a container whose direction is `column` or `column-reverse`
  * - a rule with content the plugin can't read, such as `@include`, which may
  *   set `flex-wrap`
+ * - a rule only a preprocessor reads, such as an SCSS `%placeholder` or a Less
+ *   mixin such as `.mixin()`, whose declarations style whatever includes it
+ * - a keyframe, such as `from`, which isn't an element
  */
 export const requireFlexWrap: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
-    root.walkRules((ruleNode) => {
+    for (const ruleNode of styleRules(root)) {
       const { selector } = ruleNode;
       const state: {
         displayNode?: Declaration;
@@ -89,7 +92,7 @@ export const requireFlexWrap: Rule = createRule<SeverityProps>({
           word: selector,
         });
       }
-    });
+    }
   },
   messages,
   meta,

@@ -193,9 +193,23 @@ testRule({
       description:
         'font shorthand with size and a var() not composed entirely of var()',
     },
+    {
+      code: '.heading { font-family: $font-stack; }',
+      description: 'an SCSS variable, which may hold the fallback',
+    },
+    {
+      code: '.heading { font-family: @font-stack; }',
+      description: 'a Less variable, which may hold the fallback',
+    },
   ],
 
   reject: [
+    {
+      code: '.heading() { font-family: "Fira Sans"; }',
+      description:
+        'a declaration in a Less mixin, which is output wherever the mixin is included',
+      message: messages.looseReject('"Fira Sans"'),
+    },
     {
       code: '.heading { font: 1.2em "Fira Sans"; }',
       description: 'font shorthand without system font fallback',

@@ -2,7 +2,7 @@ import type { AtRule, ChildNode, Container, Declaration, Rule } from 'postcss';
 
 import { ancestors } from './ancestors';
 import { getAtRuleOwnership } from './at-rules';
-import { isStyleRule } from './style-rules';
+import { isKeyframe, isStyleRule } from './style-rules';
 
 /**
  * The block a declaration styles.
@@ -10,7 +10,8 @@ import { isStyleRule } from './style-rules';
  * - `style-rule`: a rule that selects elements, such as `.card`
  * - `keyframe`: a keyframe selector, such as `from` or `50%`
  * - `descriptors`: an at-rule the declaration describes, such as `@font-face`
- * - `unknown`: anything else, such as the root, an `@include` or `@scope (.card)`
+ * - `unknown`: anything else, such as the root, an `@include`, `@scope (.card)`
+ *   or a Less mixin such as `.mixin()`
  */
 export type Owner =
   | { atRule: AtRule; kind: 'descriptors' }
@@ -35,9 +36,14 @@ export function getOwner(decl: Declaration): Owner {
     }
 
     if (ancestor.type === 'rule') {
+      if (isKeyframe(ancestor)) {
+        return { kind: 'keyframe', ruleNode: ancestor };
+      }
+
+      // A Less mixin or SCSS `%placeholder` styles whatever includes it
       return isStyleRule(ancestor)
         ? { kind: 'style-rule', ruleNode: ancestor }
-        : { kind: 'keyframe', ruleNode: ancestor };
+        : { kind: 'unknown' };
     }
 
     const ownership = getAtRuleOwnership(ancestor);

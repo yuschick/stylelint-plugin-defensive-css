@@ -13,6 +13,7 @@ export { getNestedRules } from './nested-rules';
 export type { OwnDeclarations, Owner } from './owner';
 export { getOwnDeclarations, getOwner } from './owner';
 export { followingSiblings } from './siblings';
+export { isStandardSyntaxDeclaration } from './standard-syntax';
 export { styleRules } from './style-rules';
 export type { Condition } from './condition';
 export { getCondition } from './condition';
