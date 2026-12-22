@@ -114,6 +114,7 @@ describe('isStandardSyntaxDeclaration', () => {
     ['scss', '.a { font-family: Foo, $fallback }'],
     ['scss', '.a { grid-template-columns: repeat($count, 1fr) }'],
     ['scss', '.a { width: 100px + $gap }'],
+    ['scss', 'color: red'],
     ['less', '.a { width: percentage(0.5) }'],
   ])('reads %s `%s` as standard', (syntax, css) => {
     expect(isStandardSyntaxDeclaration(getOnlyDecl({ css, syntax }))).toBe(
