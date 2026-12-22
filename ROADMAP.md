@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 18, 2026, after #289. Update this section when a pull request finishes one of the items below.
+Last updated December 22, 2026, after #293. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **In progress:** Milestone 3. The parsing foundations are finished: `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Most of what remains is test tooling.
@@ -30,8 +30,8 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 1 | ~~Match `ignore` patterns by Stylelint's string and `/regex/` conventions.~~ Done in #291. | 1 |
 | 2 | ~~Skip non-standard syntax, such as SCSS and Less, with one shared helper.~~ Done in #292. | 1 |
 | 3 | Apply the coverage principle to rules that pair declarations, piloted on `require-flex-wrap`. **Breaking**, and the hardest design work left: `getCoverage()` takes fixed guards today, and must also compare one declaration's condition with others'. | 1 |
-| 4 | Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run | 1 |
-| 5 | Test adapter: the `parsers` option and letter-case variants | 1 |
+| 4 | ~~Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run~~ Done in #293. | 1 |
+| 5 | ~~Test adapter: the `parsers` option and letter-case variants~~ Done in #293, together with item 4. | 1 |
 | 6 | `testStandardOptions()`, required by the conformance test | 1 |
 | 7 | The shared nesting test suite, with tests for the forms rules can't resolve, required by the conformance test | 1–2 |
 | 8 | Review every rule for overlap with Stylelint's built-in rules, and where `checkAgainstRule()` can do the work. It comes before the audits so no effort goes into a rule that should change or go. | 1 |
@@ -392,12 +392,12 @@ The plugin must never be the reason someone's lint is slow.
 
 ### Test utilities
 
-- [ ] Range markers: write `a { «display: flex»; }`, and the adapter strips the markers and checks `line`, `column`, `endLine` and `endColumn`.
-- [ ] A `parsers: ['scss', 'less']` option that reruns a rule's cases under each custom syntax, reported as its own clearly labeled group.
-- [ ] Run every fix twice, and fail unless the second run changes nothing.
+- [x] Range markers: write `a { «display: flex»; }`, and the adapter strips the markers and checks `line`, `column`, `endLine` and `endColumn`. Piloted on `require-custom-property-fallback` (#293).
+- [x] A `parsers: ['scss', 'less']` option that reruns a rule's cases under each custom syntax, reported as its own clearly labeled group. Piloted on `require-flex-wrap` (#293). Every rule passed under both parsers when it landed.
+- [x] Run every fix twice, and fail unless the second run changes nothing (#293).
 - [ ] `testStandardOptions(ruleName, sampleReject)`, which generates the `disableFix`, custom `message` with `%s`, `severity`, and string and `/regex/` `ignore` cases from one reject case. The conformance test requires every rule to call it.
-- [ ] Opt-in case variants that uppercase property names and keywords, but never selectors, because class names are case-sensitive.
-- [ ] A test proving a file with several problems reports all of them in one run.
+- [x] Opt-in case variants that uppercase property names and keywords, but never selectors, because class names are case-sensitive. `caseVariants: true`, piloted on `require-flex-wrap` (#293). When it landed, 13 rules failed it, so each opts in during its audit.
+- [x] A test proving a file with several problems reports all of them in one run. The adapter joins every reject case of a `testRule()` call into one file, for every rule (#293).
 
 ### Test output and run history
 
@@ -478,7 +478,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [ ] Uses the shared parsers instead of regular expressions on raw values
 - [ ] Uses the traversal module for all tree navigation
-- [ ] Handles uppercase and mixed-case CSS
+- [ ] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`. When the option landed (#293), it failed for `no-fixed-sizes`, `no-list-style-none`, `no-unsafe-clamp-font-size`, `no-unsafe-will-change`, `no-user-select-none`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-named-grid-lines`, `require-overscroll-behavior`, `require-prefers-reduced-motion`, `require-scrollbar-gutter` and `require-system-font-fallback`
 - [ ] Gives inverse conditions and selectors the same result as their positive equivalents
 - [ ] Reports every problem in a file in one run
 - [ ] Passes the shared nesting test suite for every form in the Milestone 3 matrix
@@ -486,7 +486,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Handles selector lists item by item
 - [ ] Handles `var()`, `calc()` and nested functions
 - [ ] Handles logical properties where a physical one is checked
-- [ ] Reports the correct source range
+- [ ] Reports the correct source range, asserted with range markers
 - [ ] Walks with a property filter where it can, and checks cheaply before parsing
 - [ ] Never reports a value, condition or selector it can't resolve (`RULE-04`)
 - [ ] Records any intentional difference from the flat result in its test file and docs
