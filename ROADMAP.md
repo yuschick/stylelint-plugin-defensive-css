@@ -23,11 +23,11 @@ Measured with `npm run baseline -- --only nesting`:
 
 ### What remains in Milestone 3
 
-About 12 to 14 pull requests. The first group blocks Milestone 4, because every audit uses it. The second doesn't, and can land alongside the audits.
+About 11 to 13 pull requests. The first group blocks Milestone 4, because every audit uses it. The second doesn't, and can land alongside the audits.
 
 | # | Before the audits | Pull requests |
 | --- | --- | --- |
-| 1 | Match `ignore` patterns by Stylelint's string and `/regex/` conventions. **Breaking:** a plain string is a regular expression today, and the `"/^\\.icon-/"` form the README shows for `no-user-select-none` never matches. | 1 |
+| 1 | ~~Match `ignore` patterns by Stylelint's string and `/regex/` conventions.~~ Done in #291. | 1 |
 | 2 | Skip non-standard syntax, such as SCSS and Less, with one shared helper | 1 |
 | 3 | Apply the coverage principle to rules that pair declarations, piloted on `require-flex-wrap`. **Breaking**, and the hardest design work left: `getCoverage()` takes fixed guards today, and must also compare one declaration's condition with others'. | 1 |
 | 4 | Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run | 1 |
@@ -44,7 +44,7 @@ About 12 to 14 pull requests. The first group blocks Milestone 4, because every 
 | 12 | The custom Vitest reporter | 1 |
 | 13 | The test run history | 1 |
 
-**Next:** item 1, which is small and self-contained. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
+**Next:** item 2, skipping non-standard syntax with one shared helper. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
 
 ## Decisions
 
@@ -339,7 +339,7 @@ These come first, so the refactors start from current dependencies and complete 
   - walking selectors, including `:not()` and selector lists (done in the selector module, #283)
   - normalizing property and function case (done: `normalizeProperty()` in `src/utils/property.ts`, which keeps the case of custom properties, piloted on `require-flex-wrap` in #289, while `getFunctions()` and `getDimensions()` already give lowercase names. Each other rule moves to it in its audit.)
   - skipping non-standard syntax such as SCSS and Less
-  - matching `ignore` patterns using Stylelint's string and `/regex/` conventions
+  - matching `ignore` patterns using Stylelint's string and `/regex/` conventions (done: `matchesIgnorePattern()` in `src/utils/ignore.ts`, #291)
 
 ### Conditions and inverses
 
@@ -733,7 +733,7 @@ Tasks:
 | Stylelint 14, 15 and 16.0–16.6 are no longer supported | Upgrade to Stylelint 16.7 or newer, on Node 22.12 or newer |
 | CommonJS build removed | No change needed when loading through Stylelint. Direct `require()` callers must use ESM. |
 | `fix` option removed | Remove it, and use `disableFix: true` to opt out |
-| Planned, not yet done: `ignore` strings follow Stylelint's `/regex/` convention | Review existing patterns |
+| `ignore` patterns follow Stylelint's conventions: a plain string matches exactly, and `"/regex/"` or `"/regex/i"` is a regular expression | Write each string meant as a regular expression between slashes |
 | More accurate rules report new problems | Run `--fix`, then review what remains |
 | Conditions the plugin can't read, such as `@include mq {}`, `@media #{$q}` and `@media (--custom)`, are treated as unknown and no longer reported | No change needed |
 | `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`. A `/regex/` isn't supported yet. |

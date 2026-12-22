@@ -4,7 +4,8 @@ import stylelint from 'stylelint';
 import { getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import { matchesIgnorePattern } from '@package-utils/ignore';
+import { isIgnorePattern, matchesIgnorePattern } from '@package-utils/ignore';
+import type { IgnorePattern } from '@package-utils/ignore';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
@@ -13,15 +14,11 @@ import { getMissingFallbacks } from './utils';
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  ignore?: (string | RegExp)[];
+  ignore?: IgnorePattern[];
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  ignore: [
-    (value: unknown) => {
-      return typeof value === 'string' || value instanceof RegExp;
-    },
-  ],
+  ignore: [isIgnorePattern],
 };
 
 /**

@@ -76,7 +76,7 @@ testRule({
 });
 
 testRule({
-  config: [true, { ignore: [/^\.icon-/, '.drag-handle'] }],
+  config: [true, { ignore: ['/^\\.icon-/', '.drag-handle'] }],
   ruleName: name,
 
   accept: [
@@ -110,6 +110,11 @@ testRule({
     {
       code: '.other { user-select: none; }',
       description: 'non-ignored selector is still flagged',
+      message: messages.rejected,
+    },
+    {
+      code: '.drag-handle-wide { user-select: none; }',
+      description: 'a plain string matches the whole selector, not a part',
       message: messages.rejected,
     },
     {

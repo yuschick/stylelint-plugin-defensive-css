@@ -961,7 +961,7 @@ Disabling text selection with `user-select: none` prevents users from copying co
 
 #### No User Select None Options
 
-**`ignore`:** An array of string or regex patterns for selectors that should be excluded from this rule. The rule checks all ancestor selectors, so nested children of ignored selectors are also excluded.
+**`ignore`:** An array of patterns for selectors that should be excluded from this rule. The rule checks all ancestor selectors, so nested children of ignored selectors are also excluded. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```json
 {
@@ -1058,7 +1058,7 @@ CSS custom properties (variables) can fail silently if undefined, potentially br
 
 #### Require Custom Property Fallback Options
 
-**Configuration:** By default, this rule validates all custom properties. Use the `ignore` option to exclude specific patterns, such as global design tokens or component-scoped variables.
+**Configuration:** By default, this rule validates all custom properties. Use the `ignore` option to exclude specific patterns, such as global design tokens or component-scoped variables. Each pattern is compared with the `var()` as `var(--name)`. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```ts
 interface SecondaryOptions {
@@ -1070,7 +1070,7 @@ interface SecondaryOptions {
 {
   "rules": {
     "defensive-css/require-custom-property-fallback": [true, {
-        "ignore": ["var\\(--exact-match\\)", /var\(--ds-color-.*\)/],
+        "ignore": ["var(--exact-match)", "/^var\\(--ds-color-/"],
         "severity": "warning"
     }],
   }
@@ -1526,7 +1526,7 @@ A grid column defined with a raw `1fr` will size to its content's intrinsic mini
 
 A `1fr` value already wrapped in `minmax()` or `fit-content()` is considered safe and is left untouched, even when it appears alongside a raw `1fr` in the same declaration.
 
-**Configuration:** By default, this rule checks all selectors. Use the `ignore` option to exclude specific selectors by exact string or regular expression. Nested declarations are skipped when any ancestor selector matches an ignore pattern.
+**Configuration:** By default, this rule checks all selectors. Use the `ignore` option to exclude specific selectors. Nested declarations are skipped when any ancestor selector matches an ignore pattern. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```ts
 interface SecondaryOptions {
@@ -1538,7 +1538,7 @@ interface SecondaryOptions {
 {
   "rules": {
     "defensive-css/require-grid-minmax": [true, {
-        "ignore": [".legacy-layout", /^\.grid-/],
+        "ignore": [".legacy-layout", "/^\\.grid-/"],
         "severity": "warning"
     }]
   }
@@ -2236,7 +2236,7 @@ interface SecondaryOptions {
 }
 ```
 
-**Ignore patterns:** Exclude specific fonts or CSS variable patterns from being flagged.
+**Ignore patterns:** Exclude specific font families from being flagged. Each pattern is compared with the family name without its quotes, so `"Exact Font"` matches both `"Exact Font"` and `'Exact Font'`. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```json
 {
@@ -2244,7 +2244,7 @@ interface SecondaryOptions {
     "defensive-css/require-system-font-fallback": [
       true,
       {
-        "ignore": ["var\\(--ds-font-family.*\\)", "Exact Font"]
+        "ignore": ["Exact Font", "/^Brand /"]
       }
     ]
   }

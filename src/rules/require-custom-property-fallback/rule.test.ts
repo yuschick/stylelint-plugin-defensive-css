@@ -61,9 +61,9 @@ testRule({
   ],
 });
 
-/* Test when 'ignore' is an array of strings */
+/* Test when 'ignore' is an array of strings written as regular expressions */
 testRule({
-  config: [true, { ignore: ['var\\(--color-.*\\)', 'var\\(--theme-.*\\)'] }],
+  config: [true, { ignore: ['/^var\\(--color-/', '/^var\\(--THEME-/i'] }],
   ruleName: name,
 
   accept: [
@@ -122,7 +122,7 @@ testRule({
 
 /* Test when 'ignore' is an array of strings and regular expressions */
 testRule({
-  config: [true, { ignore: ['var\\(--exact-match\\)', /var\(--pattern-.*\)/] }],
+  config: [true, { ignore: ['var(--exact-match)', /var\(--pattern-.*\)/] }],
   ruleName: name,
 
   accept: [
@@ -145,6 +145,11 @@ testRule({
       code: '.class { margin: var(--other); }',
       description: 'non-ignored property without fallback',
       message: messages.rejected('var(--other)'),
+    },
+    {
+      code: '.class { margin: var(--exact-match-2); }',
+      description: 'a plain string matches the whole var(), not a part',
+      message: messages.rejected('var(--exact-match-2)'),
     },
   ],
 });
@@ -227,7 +232,7 @@ testRule({
 
 /* An ignored var() doesn't hide one in its fallback, or around it */
 testRule({
-  config: [true, { ignore: ['^var\\(--a\\)$'] }],
+  config: [true, { ignore: ['var(--a)'] }],
   ruleName: name,
 
   accept: [
