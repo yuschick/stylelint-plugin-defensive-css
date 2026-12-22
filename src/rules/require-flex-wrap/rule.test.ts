@@ -109,8 +109,36 @@ testRule({
       `,
       description: 'multiple rules with different configurations',
     },
+    {
+      code: '%row { display: flex; }',
+      description:
+        'an SCSS placeholder, whose declarations style whatever extends it',
+    },
+    {
+      code: '.row() { display: flex; }',
+      description:
+        'a Less mixin, whose declarations style whatever includes it',
+    },
+    {
+      code: '.row(@gap: 1rem) { display: flex; }',
+      description: 'a Less parametric mixin',
+    },
+    {
+      code: '.row() when (@mode = dark) { display: flex; }',
+      description: 'a guarded Less mixin',
+    },
+    {
+      code: '@keyframes grow { from { display: flex; } }',
+      description: 'a keyframe, which is not an element',
+    },
   ],
   reject: [
+    {
+      code: '.row() { .item { display: flex; } }',
+      description:
+        'a style rule inside a Less mixin, which is output wherever the mixin is included',
+      message: messages.rejected('.item'),
+    },
     {
       code: '.class { display: flex; }',
       description: 'display flex without flex-wrap',

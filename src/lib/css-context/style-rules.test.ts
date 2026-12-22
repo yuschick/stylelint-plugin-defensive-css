@@ -1,5 +1,7 @@
 import type { Rule } from 'postcss';
 import postcss from 'postcss';
+import less from 'postcss-less';
+import scss from 'postcss-scss';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { isStyleRule, styleRules } from './style-rules';
@@ -34,6 +36,23 @@ describe('styleRules', () => {
       getSelectors('@keyframes spin { @media print { from { .x {} } } }'),
     ).toEqual([]);
   });
+
+  it.each([
+    ['scss', '%placeholder', scss.parse],
+    ['less', '.mixin()', less.parse],
+    ['less', '.mixin(@size: 1rem)', less.parse],
+    ['less', '.m() when (@mode = dark)', less.parse],
+    ['less', '.@{name}', less.parse],
+  ])(
+    'leaves out the %s rule `%s`, but keeps a rule nested in it',
+    (_syntax, selector, parse) => {
+      const selectors = styleRules(parse(`${selector} { .b {} } .c {}`))
+        .map((ruleNode) => ruleNode.selector)
+        .toArray();
+
+      expect(selectors).toEqual(['.b', '.c']);
+    },
+  );
 
   it('keeps rules inside an at-rule it does not know', () => {
     expect(getSelectors('@include mobile { .a {} }')).toEqual(['.a']);
