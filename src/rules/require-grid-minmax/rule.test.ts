@@ -308,7 +308,7 @@ testRule({
 
 /* Test the ignore configuration */
 testRule({
-  config: [true, { ignore: [/^\.grid-/, '.legacy-layout'] }],
+  config: [true, { ignore: ['/^\\.grid-/', '.legacy-layout'] }],
   ruleName: name,
 
   accept: [
@@ -339,6 +339,11 @@ testRule({
     {
       code: '.other { grid-template-columns: 1fr 250px; }',
       description: 'non-ignored selector is still flagged',
+      message: messages.rejected,
+    },
+    {
+      code: '.legacy-layout-v2 { grid-template-columns: 1fr 250px; }',
+      description: 'a plain string matches the whole selector, not a part',
       message: messages.rejected,
     },
     {

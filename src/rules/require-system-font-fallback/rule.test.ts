@@ -382,7 +382,10 @@ testRule({
 });
 
 testRule({
-  config: [true, { ignore: ['var\\(--ds-font-family.*\\)', 'Exact Font'] }],
+  config: [
+    true,
+    { ignore: ['/^var\\(--ds-font-family/', 'Exact Font', '/^brand /i'] },
+  ],
   ruleName: name,
 
   accept: [
@@ -399,6 +402,14 @@ testRule({
       description: 'font-family with exact string match in ignore list',
     },
     {
+      code: ".heading { font-family: 'Exact Font'; }",
+      description: 'a single-quoted family name matches without its quotes',
+    },
+    {
+      code: '.heading { font-family: "Brand Sans"; }',
+      description: 'a family name matching a string written as a regex',
+    },
+    {
       code: '.heading { font: 1.2em var(--ds-font-family-custom); }',
       description: 'font shorthand with ignored CSS variable',
     },
@@ -410,6 +421,11 @@ testRule({
       description:
         'font-family without system font fallback and not in ignore list',
       message: messages.looseReject('"Custom Font"'),
+    },
+    {
+      code: '.heading { font-family: "Exact Font Pro"; }',
+      description: 'a plain string matches the whole family name, not a part',
+      message: messages.looseReject('"Exact Font Pro"'),
     },
     {
       code: '.heading { font: 1.2em "Fira Sans"; }',
