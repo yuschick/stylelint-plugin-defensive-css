@@ -432,3 +432,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.box { transition: 0.3s; }',
+    message: messages.transition('all'),
+  },
+  ruleName: name,
+});

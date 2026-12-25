@@ -482,3 +482,12 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  ignore: '.grid',
+  reject: {
+    code: '.grid { grid-template-columns: 1fr 250px; }',
+    message: messages.rejected,
+  },
+  ruleName: name,
+});

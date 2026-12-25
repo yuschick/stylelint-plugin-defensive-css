@@ -337,3 +337,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.a { display: flex; }',
+    message: messages.rejected('.a'),
+  },
+  ruleName: name,
+});

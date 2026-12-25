@@ -345,3 +345,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: 'ul { list-style: none; }',
+    message: messages.rejected('ul'),
+  },
+  ruleName: name,
+});

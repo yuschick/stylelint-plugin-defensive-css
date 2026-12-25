@@ -337,3 +337,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: 'div { will-change: transform, opacity, perspective; }',
+    message: messages.exceedsLimit(3, 2),
+  },
+  ruleName: name,
+});

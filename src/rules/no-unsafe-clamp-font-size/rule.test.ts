@@ -416,3 +416,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.title { font-size: clamp(10px, 5vw, 50px); }',
+    message: messages.exceedsRatio('10px', '50px', 2.5),
+  },
+  ruleName: name,
+});

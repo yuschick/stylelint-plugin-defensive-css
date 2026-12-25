@@ -238,3 +238,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.btn:focus { outline: 2px solid blue; }',
+    message: messages.rejected('.btn:focus'),
+  },
+  ruleName: name,
+});

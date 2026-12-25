@@ -269,3 +269,12 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  ignore: 'var(--primary-color)',
+  reject: {
+    code: '.class { color: var(--primary-color); }',
+    message: messages.rejected('var(--primary-color)'),
+  },
+  ruleName: name,
+});

@@ -440,3 +440,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px blue; }',
+    message: messages.rejected('.btn:focus-visible'),
+  },
+  ruleName: name,
+});

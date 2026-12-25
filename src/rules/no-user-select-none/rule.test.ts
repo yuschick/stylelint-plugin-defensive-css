@@ -124,3 +124,12 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  ignore: '.class',
+  reject: {
+    code: '.class { user-select: none; }',
+    message: messages.rejected,
+  },
+  ruleName: name,
+});

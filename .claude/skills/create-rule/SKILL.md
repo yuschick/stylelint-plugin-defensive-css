@@ -39,6 +39,7 @@ Fill in `rule.test.ts` before the implementation, and cover:
 - Selector lists, handled one selector at a time, when the rule reads selectors.
 - The exact range, with `«` and `»` around the reported text in `code`, when it matters.
 - With `fix: true`, a `fixed` result for every reject case.
+- The `testStandardOptions()` call the scaffold adds, with one reject case that has exactly one problem. If the rule has an `ignore` option, give `ignore` too: the text the rule compares, such as the selector or the value.
 
 Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.
 

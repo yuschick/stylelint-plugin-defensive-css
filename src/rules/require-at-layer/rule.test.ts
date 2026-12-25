@@ -153,3 +153,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: 'div { color: red; }',
+    message: messages.notWrapped(''),
+  },
+  ruleName: name,
+});
