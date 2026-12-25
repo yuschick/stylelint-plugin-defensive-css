@@ -246,3 +246,16 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'outline: 2px solid blue', selector: '.btn:focus-visible' },
+  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
+  differences: {
+    reject: {
+      'Parent list `.p, .q { & .b {} }`':
+        'The flat list reports each selector, and the nested form reports its rule once',
+    },
+  },
+  reject: { body: 'outline: 2px solid blue', selector: '.btn:focus' },
+  ruleName: name,
+});

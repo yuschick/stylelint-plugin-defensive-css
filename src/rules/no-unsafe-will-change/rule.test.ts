@@ -345,3 +345,12 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'will-change: auto', selector: 'div' },
+  reject: {
+    body: 'will-change: transform, opacity, perspective',
+    selector: 'div',
+  },
+  ruleName: name,
+});

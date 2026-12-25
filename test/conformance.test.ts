@@ -6,12 +6,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Config, Plugin, Rule } from 'stylelint';
+import type { Config, Rule } from 'stylelint';
 import stylelint from 'stylelint';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import plugins from '../src';
+import { toRegisteredRule } from './registered-rule';
 
 const ROOT = join(import.meta.dirname, '..');
 const RULES_DIR = join(ROOT, 'src/rules');
@@ -26,6 +27,7 @@ type CheckName =
   | 'docs'
   | 'fixable'
   | 'messageArgs'
+  | 'nesting'
   | 'scope'
   | 'standardOptions'
   | 'url';
@@ -35,6 +37,7 @@ const CHECK_NAMES: CheckName[] = [
   'docs',
   'fixable',
   'messageArgs',
+  'nesting',
   'scope',
   'standardOptions',
   'url',
@@ -73,6 +76,7 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   ],
   fixable: [],
   messageArgs: [],
+  nesting: [],
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
     'no-fixed-sizes',
@@ -122,19 +126,7 @@ function toRuleName(folder: string): string {
   return `${NAMESPACE}/${folder}`;
 }
 
-function getRegisteredRule(plugin: Plugin): { rule: Rule; ruleName: string } {
-  if ('ruleName' in plugin) {
-    return plugin;
-  }
-
-  if (plugin.default === undefined) {
-    throw new TypeError('A registered plugin has no rule');
-  }
-
-  return plugin.default;
-}
-
-const registeredRules = plugins.map(getRegisteredRule);
+const registeredRules = plugins.map(toRegisteredRule);
 
 function getPropertyName(property: ts.ObjectLiteralElementLike) {
   return property.name !== undefined && ts.isIdentifier(property.name)
@@ -279,6 +271,13 @@ const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {
       ? ['the rule is not registered']
       : reportCalls.flatMap((call) => getMessageProblems({ call, rule })),
 
+  nesting: ({ folder }) =>
+    /^testNesting\(\{/m.test(
+      readFileSync(join(RULES_DIR, folder, 'rule.test.ts'), 'utf8'),
+    )
+      ? []
+      : ['rule.test.ts must call testNesting()'],
+
   scope: ({ folder }) => getScopeProblems(folder),
 
   standardOptions: ({ folder }) => getStandardOptionsProblems(folder),
@@ -401,8 +400,6 @@ describe.each(ruleFolders)('%s', (folder) => {
 
     expect(problems, problems.join('\n')).toEqual([]);
   });
-
-  it.todo('is registered with the nesting test suite from Milestone 3');
 });
 
 async function getPreset(file: string): Promise<Config> {

@@ -157,6 +157,14 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+// TODO: the same examples as a selector and its declarations. A rule that
+// pairs declarations gives \`pair: [trigger, requirement]\` instead.
+testNesting({
+  accept: { body: 'color: red', selector: 'a' },
+  reject: { body: 'color: red', selector: 'a' },
+  ruleName: name,
+});
 `;
 }
 

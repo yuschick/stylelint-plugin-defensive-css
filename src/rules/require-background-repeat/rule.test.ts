@@ -155,3 +155,51 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
+  differences: {
+    coverage: {
+      'Requirement in a nested `.b`':
+        "It counts a nested rule's declarations as its own",
+      'Requirement in `&:hover`':
+        "It counts a nested rule's declarations as its own",
+      'Requirement in a nested `@media`':
+        'It ignores the condition the requirement is under',
+      'Trigger in `& {}`, requirement in the parent':
+        'It judges `& {}` as a separate element',
+      'Trigger in `&.b`, requirement in the parent':
+        'It judges `&.b` without the requirement its parent gives it',
+      'Trigger in the parent, requirement in `&.b`':
+        "It counts a nested rule's declarations as its own",
+    },
+    reject: {
+      'Explicit `& .b`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Compound `&.b`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Implicit `.a { .b {} }`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Parent after `.b &`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Parent list `.p, .q { & .b {} }`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      '`&` inside `:is()`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Two levels deep':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Rule, `@supports`, then `&`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'SCSS `&__element`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'SCSS `#{&}`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'SCSS variable before nesting':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+      'Less `&-suffix`':
+        'It walks nested rules as its own, so an ancestor reports the container again',
+    },
+  },
+  pair: ['background-image: url("image.jpg")', 'background-repeat: no-repeat'],
+  ruleName: name,
+});

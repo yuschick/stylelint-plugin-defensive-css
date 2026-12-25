@@ -86,3 +86,12 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'color: #222', selector: 'input::-webkit-input-placeholder' },
+  reject: {
+    body: 'color: #222',
+    selector: 'input::-webkit-input-placeholder, input::-moz-placeholder',
+  },
+  ruleName: name,
+});

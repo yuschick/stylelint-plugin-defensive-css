@@ -458,3 +458,12 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: {
+    body: 'font-family: "Fira Sans", sans-serif',
+    selector: '.heading',
+  },
+  reject: { body: 'font-family: "Fira Sans"', selector: '.heading' },
+  ruleName: name,
+});
