@@ -240,3 +240,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.class { grid-template-columns: 1fr 2fr; }',
+    message: messages.rejected('grid-template-columns: 1fr 2fr'),
+  },
+  ruleName: name,
+});

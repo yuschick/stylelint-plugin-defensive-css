@@ -32,7 +32,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 3 | ~~Apply the coverage principle to rules that pair declarations, piloted on `require-flex-wrap`.~~ Done in #296: `getCoverage()` compares a declaration's condition with others' as well as with guards. | 1 |
 | 4 | ~~Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run~~ Done in #293. | 1 |
 | 5 | ~~Test adapter: the `parsers` option and letter-case variants~~ Done in #293, together with item 4. | 1 |
-| 6 | `testStandardOptions()`, required by the conformance test | 1 |
+| 6 | ~~`testStandardOptions()`, required by the conformance test~~ Done in #297. | 1 |
 | 7 | The shared nesting test suite, with tests for the forms rules can't resolve, required by the conformance test | 1–2 |
 | 8 | Review every rule for overlap with Stylelint's built-in rules, and where `checkAgainstRule()` can do the work. It comes before the audits so no effort goes into a rule that should change or go. | 1 |
 
@@ -44,7 +44,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 12 | The custom Vitest reporter | 1 |
 | 13 | The test run history | 1 |
 
-**Next:** item 6, `testStandardOptions()`. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
+**Next:** item 7, the shared nesting test suite. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
 
 ## Decisions
 
@@ -395,7 +395,7 @@ The plugin must never be the reason someone's lint is slow.
 - [x] Range markers: write `a { «display: flex»; }`, and the adapter strips the markers and checks `line`, `column`, `endLine` and `endColumn`. Piloted on `require-custom-property-fallback` (#293).
 - [x] A `parsers: ['scss', 'less']` option that reruns a rule's cases under each custom syntax, reported as its own clearly labeled group. Piloted on `require-flex-wrap` (#293). Every rule passed under both parsers when it landed.
 - [x] Run every fix twice, and fail unless the second run changes nothing (#293).
-- [ ] `testStandardOptions(ruleName, sampleReject)`, which generates the `disableFix`, custom `message` with `%s`, `severity`, and string and `/regex/` `ignore` cases from one reject case. The conformance test requires every rule to call it.
+- [x] `testStandardOptions({ ignore, reject, ruleName })`, which generates the `disableFix`, custom `message` with `%s`, `severity`, and string and `/regex/` `ignore` cases from one reject case. The conformance test requires every rule to call it, and to give `ignore` when the rule has the option (#297). A custom message given as a function also checks that the `messageArgs` rebuild the rule's own message. Three rules are exempt until their audit: `no-fixed-sizes` changes its message with its severity, `require-dynamic-viewport-height` defaults some properties to `warning`, and `no-unsafe-will-change` lists property names in `ignore`, without the `/regex/` convention.
 - [x] Opt-in case variants that uppercase property names and keywords, but never selectors, because class names are case-sensitive. `caseVariants: true`, piloted on `require-flex-wrap` (#293). When it landed, 13 rules failed it, so each opts in during its audit.
 - [x] A test proving a file with several problems reports all of them in one run. The adapter joins every reject case of a `testRule()` call into one file, for every rule (#293).
 

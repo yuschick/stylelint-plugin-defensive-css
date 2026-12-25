@@ -449,3 +449,12 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  ignore: 'Fira Sans',
+  reject: {
+    code: '.heading { font-family: "Fira Sans"; }',
+    message: messages.looseReject('"Fira Sans"'),
+  },
+  ruleName: name,
+});

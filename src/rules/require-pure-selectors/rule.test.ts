@@ -511,3 +511,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: 'div { color: red; }',
+    message: messages.rejected('div'),
+  },
+  ruleName: name,
+});

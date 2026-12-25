@@ -123,7 +123,7 @@ export const ${names.camelName}: Rule = createRule<SeverityProps>({
 function getTestTemplate({ isFixable }: TemplateOptions): string {
   const fix = isFixable ? '\n  fix: true,' : '';
 
-  return `import { name } from './meta';
+  return `import { messages, name } from './meta';
 
 testRule({
   caseVariants: true,
@@ -139,13 +139,23 @@ testRule({
   ],
 
   reject: [
-    // TODO: add failing cases, importing \`messages\` from './meta':
+    // TODO: add failing cases:
     // {
     //   code: 'a { «color: red»; }',
     //   description: 'why this fails',
     //   message: messages.rejected('color'),
     // },
   ],
+});
+
+// TODO: one reject case with exactly one problem. A rule with an \`ignore\`
+// option also gives \`ignore\`: the text it compares, such as the selector.
+testStandardOptions({
+  reject: {
+    code: 'a { color: red; }',
+    message: messages.rejected('color'),
+  },
+  ruleName: name,
 });
 `;
 }

@@ -76,3 +76,13 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: 'input::-webkit-input-placeholder, input::-moz-placeholder { color: #222; }',
+    message: messages.rejected(
+      'input::-webkit-input-placeholder, input::-moz-placeholder',
+    ),
+  },
+  ruleName: name,
+});

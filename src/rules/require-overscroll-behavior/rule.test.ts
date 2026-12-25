@@ -276,3 +276,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.class { overflow: auto; }',
+    message: messages.rejected('.class'),
+  },
+  ruleName: name,
+});

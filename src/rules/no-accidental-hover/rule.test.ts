@@ -330,3 +330,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.btn:hover { color: black; }',
+    message: messages.rejected('.btn:hover'),
+  },
+  ruleName: name,
+});

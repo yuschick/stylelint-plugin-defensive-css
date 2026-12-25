@@ -147,3 +147,11 @@ testRule({
     },
   ],
 });
+
+testStandardOptions({
+  reject: {
+    code: '.class { background-image: url("image.jpg"); }',
+    message: messages.rejectedBackground('.class'),
+  },
+  ruleName: name,
+});

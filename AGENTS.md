@@ -105,6 +105,19 @@ testRule({
 - With two or more reject cases, the adapter also lints them joined into one file and expects every problem in that one run (`RULE-03`).
 - `parsers: ['scss', 'less']` reruns every case under `postcss-scss` and `postcss-less`, each as its own group.
 - `caseVariants: true` reruns every case with property names and keywords uppercased, and expects the same problems at the same ranges. Selectors, strings, URLs and custom properties keep their case. Mixed case still needs cases of its own.
+- Every rule also calls the global `testStandardOptions()` with one reject case that has exactly one problem. It generates the cases for `severity`, a custom `message`, both as a string with `%s` and as a function, and `disableFix` when the rule is fixable. A rule with an `ignore` option also gives `ignore`, the text it compares, such as the selector, and gets cases for an exact string, a `/regex/` string, a `RegExp` and a partial match. The conformance test requires the call.
+
+```ts
+testStandardOptions({
+  ignore: '.grid',
+  reject: {
+    code: '.grid { grid-template-columns: 1fr 250px; }',
+    message: messages.rejected,
+  },
+  ruleName: name,
+});
+```
+
 - Cover nested CSS. Native nesting is the reference: a nested selector must give the same result as its flat equivalent, and syntax only a preprocessor can resolve must never crash a rule or produce a misleading report.
 
 ## Conventions

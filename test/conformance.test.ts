@@ -22,7 +22,13 @@ const DOCS_BASE_URL = `https://github.com/yuschick/${PACKAGE_NAME}/blob/main/src
 const REQUIRED_FILES = ['index.ts', 'meta.ts', 'rule.test.ts', 'rule.ts'];
 
 type CheckName =
-  'createRule' | 'docs' | 'fixable' | 'messageArgs' | 'scope' | 'url';
+  | 'createRule'
+  | 'docs'
+  | 'fixable'
+  | 'messageArgs'
+  | 'scope'
+  | 'standardOptions'
+  | 'url';
 
 const CHECK_NAMES: CheckName[] = [
   'createRule',
@@ -30,6 +36,7 @@ const CHECK_NAMES: CheckName[] = [
   'fixable',
   'messageArgs',
   'scope',
+  'standardOptions',
   'url',
 ];
 
@@ -83,6 +90,15 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-prefers-reduced-motion',
     'require-scrollbar-gutter',
     'require-system-font-fallback',
+  ],
+  // Milestone 4 decides each case in the rule's audit
+  standardOptions: [
+    // Its message changes with its severity, which Stylelint's rules never do
+    'no-fixed-sizes',
+    // Its `ignore` lists property names, without Stylelint's `/regex/` convention
+    'no-unsafe-will-change',
+    // Its default severity is `warning` for some properties
+    'require-dynamic-viewport-height',
   ],
   url: [],
 };
@@ -265,6 +281,8 @@ const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {
 
   scope: ({ folder }) => getScopeProblems(folder),
 
+  standardOptions: ({ folder }) => getStandardOptionsProblems(folder),
+
   url: ({ folder, rule }) => {
     const expectedUrl = `${DOCS_BASE_URL}/${folder}/README.md`;
 
@@ -301,6 +319,33 @@ function getScopeProblems(folder: string): string[] {
       ? []
       : ['the scope comment has no "Allows:" list']),
   ];
+}
+
+/** An `ignore` secondary option in a rule's options type, such as `ignore?: IgnorePattern[]` */
+const ignoreOptionPattern = /^\s+ignore\?:/m;
+
+/** The options of a `testStandardOptions()` call, up to its closing `});` */
+const standardOptionsCallPattern = /\btestStandardOptions\(\{([\s\S]*?)^\}\);/m;
+
+// The generated cases, with `ignore` cases for a rule that has the option
+function getStandardOptionsProblems(folder: string): string[] {
+  const testSource = readFileSync(
+    join(RULES_DIR, folder, 'rule.test.ts'),
+    'utf8',
+  );
+  const call = standardOptionsCallPattern.exec(testSource)?.[1];
+
+  if (call === undefined) {
+    return ['rule.test.ts must call testStandardOptions()'];
+  }
+
+  const ruleSource = readFileSync(join(RULES_DIR, folder, 'rule.ts'), 'utf8');
+
+  return ignoreOptionPattern.test(ruleSource) && !/^\s+ignore:/m.test(call)
+    ? [
+        'testStandardOptions() must give `ignore`, because the rule has the option',
+      ]
+    : [];
 }
 
 function hasDefaultConfig(module: unknown): module is { default: Config } {
