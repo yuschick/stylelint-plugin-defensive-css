@@ -243,3 +243,76 @@ Each nested form is linted next to its flat equivalent, and a rule passes a form
 | `require-scrollbar-gutter`    | Trigger in `& {}`, requirement in the parent | pass     | report | `&` is the same element     |
 | `require-scrollbar-gutter`    | Trigger in `&.b`, requirement in the parent  | pass     | report | `.a.b` is also `.a`         |
 | `require-scrollbar-gutter`    | Trigger in the parent, requirement in `&.b`  | report   | pass   | A plain `.a` lacks it       |
+
+## Real-world CSS
+
+Problems reported with every rule turned on, on published stylesheets kept in `scripts/baseline/fixtures/`. The SCSS column adds up all 92 of Bootstrap's source files.
+
+| Rule                                             | Bootstrap 5.3.9 | Bootstrap 5.3.9 SCSS | Open Props 1.7.23 | Pico 2.1.1 | modern-normalize 3.0.1 |
+| ------------------------------------------------ | --------------: | -------------------: | ----------------: | ---------: | ---------------------: |
+| `defensive-css/no-accidental-hover`              |              45 |                   26 |                 0 |         14 |                      0 |
+| `defensive-css/no-fixed-sizes`                   |              94 |                    6 |                 0 |         20 |                      0 |
+| `defensive-css/no-list-style-none`               |               6 |                    3 |                 0 |          3 |                      0 |
+| `defensive-css/no-mixed-vendor-prefixes`         |               0 |                    0 |                 0 |          0 |                      0 |
+| `defensive-css/no-unsafe-clamp-font-size`        |               0 |                    0 |                 0 |          0 |                      0 |
+| `defensive-css/no-unsafe-will-change`            |               0 |                    0 |                 0 |          0 |                      0 |
+| `defensive-css/no-user-select-none`              |               9 |                    2 |                 0 |          6 |                      0 |
+| `defensive-css/require-at-layer`                 |            2559 |                  415 |                51 |        384 |                     19 |
+| `defensive-css/require-background-repeat`        |               8 |                   16 |                 0 |          8 |                      0 |
+| `defensive-css/require-custom-property-fallback` |            1289 |                  718 |               201 |        581 |                      0 |
+| `defensive-css/require-dynamic-viewport-height`  |               3 |                    1 |                 0 |          2 |                      0 |
+| `defensive-css/require-flex-wrap`                |              44 |                   17 |                 0 |          3 |                      0 |
+| `defensive-css/require-focus-visible`            |              40 |                   27 |                 0 |         25 |                      0 |
+| `defensive-css/require-forced-colors-focus`      |              10 |                    7 |                 0 |          0 |                      0 |
+| `defensive-css/require-grid-minmax`              |               0 |                    1 |                 0 |          1 |                      0 |
+| `defensive-css/require-named-grid-lines`         |               0 |                    2 |                 0 |          2 |                      0 |
+| `defensive-css/require-overscroll-behavior`      |              23 |                    9 |                 0 |          5 |                      0 |
+| `defensive-css/require-prefers-reduced-motion`   |              18 |                    2 |                 0 |          6 |                      0 |
+| `defensive-css/require-pure-selectors`           |              74 |                   94 |                 3 |        290 |                     16 |
+| `defensive-css/require-scrollbar-gutter`         |              23 |                    9 |                 0 |          5 |                      0 |
+| `defensive-css/require-system-font-fallback`     |               0 |                    6 |                 0 |          0 |                      0 |
+| **Total**                                        |            4245 |                 1361 |               255 |       1355 |                     35 |
+
+No file crashed a rule or failed to parse.
+
+## Performance
+
+The median time of each rule over 5 runs, linting all 96 real-world files, measured with Stylelint's `TIMING`. Times depend on the machine, so compare versions recorded on the same machine in one session.
+
+| Rule                                             | Median (ms) |
+| ------------------------------------------------ | ----------: |
+| `defensive-css/require-pure-selectors`           |      39.317 |
+| `defensive-css/require-custom-property-fallback` |      17.632 |
+| `defensive-css/no-fixed-sizes`                   |      10.688 |
+| `defensive-css/require-at-layer`                 |       5.153 |
+| `defensive-css/require-dynamic-viewport-height`  |       4.246 |
+| `defensive-css/require-forced-colors-focus`      |       3.761 |
+| `defensive-css/no-list-style-none`               |       3.716 |
+| `defensive-css/no-accidental-hover`              |       3.323 |
+| `defensive-css/require-prefers-reduced-motion`   |       3.283 |
+| `defensive-css/require-scrollbar-gutter`         |       3.079 |
+| `defensive-css/require-overscroll-behavior`      |       2.959 |
+| `defensive-css/require-flex-wrap`                |       2.910 |
+| `defensive-css/require-background-repeat`        |       2.827 |
+| `defensive-css/no-mixed-vendor-prefixes`         |       2.297 |
+| `defensive-css/require-focus-visible`            |       1.695 |
+| `defensive-css/require-system-font-fallback`     |       1.660 |
+| `defensive-css/no-unsafe-clamp-font-size`        |       1.610 |
+| `defensive-css/require-grid-minmax`              |       1.601 |
+| `defensive-css/require-named-grid-lines`         |       1.587 |
+| `defensive-css/no-user-select-none`              |       1.503 |
+| `defensive-css/no-unsafe-will-change`            |       1.256 |
+| **Total**                                        | **116.103** |
+
+Built-in rules, for reference:
+
+| Rule                                            | Median (ms) |
+| ----------------------------------------------- | ----------: |
+| `no-descending-specificity`                     |     148.786 |
+| `declaration-property-value-no-unknown`         |      60.261 |
+| `selector-pseudo-class-no-unknown`              |      18.779 |
+| `selector-max-type`                             |      16.339 |
+| `declaration-block-no-duplicate-properties`     |       5.143 |
+| `media-feature-name-no-unknown`                 |       4.226 |
+| `font-family-no-missing-generic-family-keyword` |       2.485 |
+| **Total**                                       | **256.019** |

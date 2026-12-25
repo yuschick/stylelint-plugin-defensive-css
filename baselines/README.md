@@ -10,6 +10,8 @@ Each version's folder holds a readable `summary.md`, and one JSON file per part 
 | `bundle.json`    | Tarball, install footprint, shipped JavaScript, dependencies, module conditions, types, and supported ranges  |
 | `tests.json`     | The version's own test suite, on the lowest and latest release of every Stylelint major it claims to support |
 | `nesting.json`   | Every rule against the nesting matrix, case by case, with the CSS of each case                                |
+| `real-world.json` | Problems each rule reports on published stylesheets, with every rule turned on |
+| `performance.json` | Each rule's median time over several runs on the same stylesheets, next to some built-in rules |
 
 ## Recording a baseline
 
@@ -20,10 +22,12 @@ npm run baseline -- --version 2.10.1
 # This checkout, written to baselines/local/, which is gitignored
 npm run baseline
 
-# Only some parts, leaving summary.md as it was
+# Only some parts, replacing just their sections of summary.md
 npm run baseline -- --version 2.10.1 --only nesting,bundle
 ```
 
 The tests part runs the suite from the version's Git tag, or from the last commit for a local baseline, so uncommitted changes are left out. Every other part that lints uses the Stylelint version this checkout uses, so the plugin is the only difference between two baselines.
 
-When a part's cases change, such as a new form in `scripts/baseline/nesting.ts`, record the older versions again, so comparisons stay like for like.
+When a part's cases change, such as a new form in `scripts/baseline/nesting-forms.ts` or a new stylesheet in `scripts/baseline/fixtures/`, record the older versions again, so comparisons stay like for like.
+
+The real-world and performance parts lint the stylesheets in [`scripts/baseline/fixtures/`](../scripts/baseline/fixtures/README.md), copied unchanged from npm with their licenses. Performance runs each pass in its own process under Stylelint's `TIMING`, and times depend on the machine, so compare two versions only when they were recorded on the same machine in one session.

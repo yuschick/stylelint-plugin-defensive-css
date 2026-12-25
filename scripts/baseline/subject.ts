@@ -31,6 +31,10 @@ export interface Subject {
   /** The folder of the plugin's package, holding its `package.json` */
   packageDir: string;
   plugins: Config['plugins'];
+  /** The module that exports the plugins, for a child process to import */
+  pluginsPath: string;
+  /** Stylelint's entry module, for a child process to import */
+  stylelintPath: string;
   stylelintVersion: string;
   version: string;
 }
@@ -55,6 +59,32 @@ export function getStringField({
   const fieldValue = isRecord(value) ? value[field] : undefined;
 
   return typeof fieldValue === 'string' ? fieldValue : undefined;
+}
+
+// `createPlugin()` returns the rule, while an ESM default import may wrap it
+export function getRuleEntry(
+  plugin: unknown,
+): Record<string, unknown> | undefined {
+  if (!isRecord(plugin)) {
+    return undefined;
+  }
+
+  return 'ruleName' in plugin
+    ? plugin
+    : isRecord(plugin.default)
+      ? plugin.default
+      : undefined;
+}
+
+/** The name of every rule the subject's plugins register, sorted */
+export function getRuleNames(plugins: Config['plugins']): string[] {
+  return (Array.isArray(plugins) ? plugins : [])
+    .flatMap((plugin) => {
+      const ruleName = getRuleEntry(plugin)?.ruleName;
+
+      return typeof ruleName === 'string' ? [ruleName] : [];
+    })
+    .sort();
 }
 
 export function makeTempDir(purpose: string): string {
@@ -103,7 +133,7 @@ function isLinter(value: unknown): value is Linter {
   );
 }
 
-async function importLinter(path: string): Promise<Linter> {
+export async function importLinter(path: string): Promise<Linter> {
   const linter = await importDefault(path);
 
   if (!isLinter(linter)) {
@@ -147,12 +177,17 @@ export async function loadSubject(
   if (version === undefined) {
     runNpm({ args: ['run', 'build'], cwd: ROOT });
 
+    const pluginsPath = join(ROOT, 'dist/index.mjs');
+    const stylelintPath = repositoryRequire.resolve('stylelint');
+
     return {
       cleanUp: () => undefined,
       gitRef: 'HEAD',
-      linter: await importLinter(repositoryRequire.resolve('stylelint')),
+      linter: await importLinter(stylelintPath),
       packageDir: ROOT,
-      plugins: await importPlugins(join(ROOT, 'dist/index.mjs')),
+      plugins: await importPlugins(pluginsPath),
+      pluginsPath,
+      stylelintPath,
       stylelintVersion,
       version: 'local',
     };
@@ -175,15 +210,19 @@ export async function loadSubject(
     });
 
     const installRequire = createRequire(join(installDir, 'package.json'));
+    const pluginsPath = installRequire.resolve(PACKAGE_NAME);
+    const stylelintPath = installRequire.resolve('stylelint');
 
     return {
       cleanUp: () => {
         removeDir(installDir);
       },
       gitRef: `v${version}`,
-      linter: await importLinter(installRequire.resolve('stylelint')),
+      linter: await importLinter(stylelintPath),
       packageDir: join(installDir, 'node_modules', PACKAGE_NAME),
-      plugins: await importPlugins(installRequire.resolve(PACKAGE_NAME)),
+      plugins: await importPlugins(pluginsPath),
+      pluginsPath,
+      stylelintPath,
       stylelintVersion,
       version,
     };
