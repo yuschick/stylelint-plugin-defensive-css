@@ -21,7 +21,8 @@ import {
 import type { AtRule, Node } from 'postcss';
 
 import { ancestors } from './ancestors';
-import { getAtRuleCondition } from './at-rules';
+import { getAtRuleCondition, getAtRuleName } from './at-rules';
+import { toIndependentCondition } from './independent';
 import type { MediaFeatureName } from './media-features';
 import { isMediaFeatureName, mediaFeatures } from './media-features';
 import type { SupportsCapability } from './supports';
@@ -35,7 +36,9 @@ import { parseSupportsCondition } from './supports';
  * - `capability`: the browser supports a capability, such as dynamic viewport
  *   units for `@supports (height: 100dvh)`
  * - `independent`: true or false regardless of everything the module
- *   evaluates, such as `(width > 1px)`, `print` or `selector(:has(a))`
+ *   evaluates, such as `(width > 1px)`, `print` or `selector(:has(a))`. Parts
+ *   with the same `key` are the same condition, and parts with different keys
+ *   may be related in ways the module can't see.
  * - `unknown`: anything the module can't read, such as SCSS `#{$query}`
  *
  * An `and` with no operands is always true.
@@ -44,12 +47,11 @@ export type Condition =
   | { capability: SupportsCapability; kind: 'capability' }
   | { feature: MediaFeatureName; kind: 'feature'; value: string }
   | { kind: 'and'; operands: Condition[] }
-  | { kind: 'independent' }
+  | { key: string; kind: 'independent' }
   | { kind: 'not'; operand: Condition }
   | { kind: 'or'; operands: Condition[] }
   | { kind: 'unknown' };
 
-const independent: Condition = { kind: 'independent' };
 const unknown: Condition = { kind: 'unknown' };
 
 interface CachedCondition {
@@ -78,8 +80,14 @@ export function getCondition(node: Node): Condition {
 
     if (atRuleCondition === 'media' || atRuleCondition === 'supports') {
       operands.push(getPreludeCondition(ancestor));
-    } else if (atRuleCondition !== 'none') {
-      operands.push({ kind: atRuleCondition });
+    } else if (atRuleCondition === 'independent') {
+      operands.push(
+        toIndependentCondition(
+          `@${getAtRuleName(ancestor)} ${ancestor.params}`,
+        ),
+      );
+    } else if (atRuleCondition === 'unknown') {
+      operands.push(unknown);
     }
   }
 
@@ -141,7 +149,7 @@ function toQueryCondition(mediaQuery: MediaQuery): Condition {
 
   // An empty prelude is an empty query list, which is always true
   if (mediaType !== '' && mediaType !== 'all') {
-    operands.push(independent);
+    operands.push(toIndependentCondition(`@media ${mediaType}`));
   }
 
   if (mediaQuery.media) {
@@ -207,7 +215,7 @@ function toFeatureCondition(mediaFeature: MediaFeature): Condition {
   }
 
   if (!isMediaFeatureName(name)) {
-    return independent;
+    return toIndependentCondition(`@media ${mediaFeature.toString()}`);
   }
 
   const { feature } = mediaFeature;
@@ -222,7 +230,7 @@ function toFeatureCondition(mediaFeature: MediaFeature): Condition {
 
   // A discrete feature has no range form, so `(hover > none)` is invalid
   if (!isMediaFeaturePlain(feature)) {
-    return independent;
+    return toIndependentCondition(`@media ${mediaFeature.toString()}`);
   }
 
   const { value } = feature.value;

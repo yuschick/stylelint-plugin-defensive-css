@@ -400,3 +400,149 @@ describe('getCoverage with a `@supports` guard', () => {
     }>().not.toExtend<Guard>();
   });
 });
+
+describe('getCoverage within the conditions of other declarations', () => {
+  interface GetPairCoverageOptions {
+    css: string;
+    parser?: typeof postcss.parse;
+  }
+
+  // The trigger is the one `display`, and every `flex-wrap` is a requirement
+  function getPairCoverage({
+    css,
+    parser = postcss.parse,
+  }: GetPairCoverageOptions): Coverage {
+    const triggers: Declaration[] = [];
+    const requirements: Declaration[] = [];
+
+    parser(css).walkDecls((decl) => {
+      (decl.prop === 'display' ? triggers : requirements).push(decl);
+    });
+
+    const [trigger] = triggers;
+    const [firstRequirement, ...otherRequirements] = requirements;
+
+    if (!trigger || !firstRequirement || triggers.length > 1) {
+      throw new Error('Expected one trigger and at least one requirement');
+    }
+
+    return getCoverage({
+      condition: getCondition(trigger),
+      within: [
+        getCondition(firstRequirement),
+        ...otherRequirements.map(getCondition),
+      ],
+    });
+  }
+
+  it.each([
+    ['both unconditional', '.a { display: flex; flex-wrap: wrap }'],
+    [
+      'both in one condition',
+      '.a { @media (min-width: 40em) { display: flex; flex-wrap: wrap } }',
+    ],
+    [
+      'the same condition written twice',
+      '.a { @media (min-width: 40em) { display: flex } @media ( min-width:40em ) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement wider than the trigger',
+      '.a { @media screen and (min-width: 40em) { display: flex } @media (min-width: 40em) { flex-wrap: wrap } }',
+    ],
+    [
+      'requirements that together allow every hover value',
+      '.a { display: flex; @media (hover: hover) { flex-wrap: wrap } @media (hover: none) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement in a list that includes the trigger',
+      '.a { @media (hover: hover) { display: flex } @media print, (hover: hover) { flex-wrap: wrap } }',
+    ],
+    [
+      'the same container query',
+      '.a { @container card (width > 40em) { display: flex; flex-wrap: wrap } }',
+    ],
+    [
+      'the same independent `@supports` test',
+      '.a { @supports (display: grid) { display: flex } @supports (display:grid) { flex-wrap: wrap } }',
+    ],
+  ])('covers %s', (_description, css) => {
+    expect(getPairCoverage({ css })).toBe('covered');
+  });
+
+  it.each([
+    [
+      'a requirement only at some widths',
+      '.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement only outside some widths',
+      '.a { display: flex; @media not all and (min-width: 40em) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement only with hover',
+      '.a { display: flex; @media (hover: hover) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement narrowed by hover inside the shared condition',
+      '.a { @media (min-width: 40em) { display: flex; @media (hover: hover) { flex-wrap: wrap } } }',
+    ],
+    [
+      'a trigger with an independent condition and a requirement with hover',
+      '.a { @media screen { display: flex } @media (hover: hover) { flex-wrap: wrap } }',
+    ],
+    [
+      'a container query that is not the same container',
+      '.a { display: flex; @container card (width > 40em) { flex-wrap: wrap } }',
+    ],
+  ])('does not cover %s', (_description, css) => {
+    expect(getPairCoverage({ css })).toBe('not-covered');
+  });
+
+  it.each([
+    [
+      'ranges that may together allow every width',
+      '.a { display: flex; @media (width < 40em) { flex-wrap: wrap } @media (width >= 40em) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement range that may include the trigger range',
+      '.a { @media (min-width: 60em) { display: flex } @media (min-width: 40em) { flex-wrap: wrap } }',
+    ],
+    [
+      'a requirement in a condition it cannot read',
+      '.a { display: flex; @media (--wide) { flex-wrap: wrap } }',
+    ],
+    [
+      'a trigger in a condition it cannot read, which may require hover',
+      '@media (--can-hover) { .a { display: flex; @media (hover: hover) { flex-wrap: wrap } } }',
+    ],
+  ])('is unknown with %s', (_description, css) => {
+    expect(getPairCoverage({ css })).toBe('unknown');
+  });
+
+  it('is unknown with SCSS interpolation in the requirement', () => {
+    expect(
+      getPairCoverage({
+        css: '.a { display: flex; @media #{$wide} { flex-wrap: wrap } }',
+        parser: scss.parse,
+      }),
+    ).toBe('unknown');
+  });
+
+  it('is unknown past the limit on independent parts', () => {
+    const widths = Array.from({ length: 13 }, (_value, index) => index + 1);
+    const css = widths.reduceRight(
+      (inner, width) => `@media (min-width: ${width}em) { ${inner} }`,
+      '.a { display: flex; @media (hover: hover) { flex-wrap: wrap } }',
+    );
+
+    expect(getPairCoverage({ css })).toBe('unknown');
+    expect(
+      getPairCoverage({
+        css: css.replace(
+          '@media (min-width: 13em) {',
+          '@media (min-width: 12em) {',
+        ),
+      }),
+    ).toBe('not-covered');
+  });
+});

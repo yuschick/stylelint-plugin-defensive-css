@@ -189,8 +189,32 @@ testRule({
 
   accept: [
     {
-      code: '.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap; } }',
-      description: 'flex-wrap inside a condition nested in the rule',
+      code: '.a { @media (min-width: 40em) { display: flex; flex-wrap: wrap; } }',
+      description: 'display and flex-wrap share one condition',
+    },
+    {
+      code: '.a { @media (min-width: 40em) { display: flex; } @media (min-width:40em) { flex-wrap: wrap; } }',
+      description:
+        'display and flex-wrap under the same condition written twice',
+    },
+    {
+      code: '.a { display: flex; @media (hover: hover) { flex-wrap: wrap; } @media (hover: none) { flex-wrap: nowrap; } }',
+      description:
+        'flex-wrap under conditions that together cover every hover value',
+    },
+    {
+      code: '.a { display: flex; @media (width < 40em) { flex-wrap: wrap; } @media (width >= 40em) { flex-wrap: nowrap; } }',
+      description:
+        'flex-wrap under width ranges the plugin cannot compare, which may cover every width',
+    },
+    {
+      code: '.a { display: flex; @media (--wide) { flex-wrap: wrap; } }',
+      description:
+        'flex-wrap under a custom media query, which may always match',
+    },
+    {
+      code: '.a { @media (min-width: 40em) { display: flex; flex-direction: column; } }',
+      description: 'a column direction wherever display applies',
     },
     {
       code: '.a { display: flex; @layer base { flex-wrap: wrap; } }',
@@ -233,7 +257,35 @@ testRule({
     },
     {
       code: '.a { display: flex; @media (min-width: 40em) { display: inline-flex; } }',
-      description: 'display inside a condition nested in the rule',
+      description: 'each display without flex-wrap is reported',
+      warnings: [
+        { message: messages.rejected('.a') },
+        { message: messages.rejected('.a') },
+      ],
+    },
+    {
+      code: '.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap; } }',
+      description: 'flex-wrap only from 40em leaves narrower widths unwrapped',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; @media (hover: hover) { flex-wrap: wrap; } }',
+      description: 'flex-wrap only with hover leaves touch screens unwrapped',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { @media (min-width: 40em) { display: flex; @media (hover: hover) { flex-wrap: wrap; } } }',
+      description: 'flex-wrap narrowed by hover inside the shared condition',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; @media (min-width: 40em) { flex-direction: column; } }',
+      description: 'a column direction only from 40em',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: flex; @supports (display: grid) { flex-wrap: wrap; } }',
+      description: 'flex-wrap only where a @supports test passes',
       message: messages.rejected('.a'),
     },
   ],
