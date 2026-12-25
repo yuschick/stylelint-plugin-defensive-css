@@ -345,3 +345,19 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
+  differences: {
+    coverage: {
+      'Requirement in `& {}`':
+        "It reads only the rule's own block, so `& {}` is a separate element",
+      'Trigger in `& {}`, requirement in the parent':
+        "It reads only the rule's own block, so `& {}` is a separate element",
+      'Trigger in `&.b`, requirement in the parent':
+        'It judges `&.b` without the requirement its parent gives it',
+    },
+  },
+  pair: ['display: flex', 'flex-wrap: wrap'],
+  ruleName: name,
+});

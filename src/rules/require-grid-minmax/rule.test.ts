@@ -491,3 +491,15 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: {
+    body: 'display: grid; grid-template-columns: subgrid',
+    selector: '.class',
+  },
+  reject: {
+    body: 'display: grid; grid-template-columns: 1fr 250px',
+    selector: '.class',
+  },
+  ruleName: name,
+});

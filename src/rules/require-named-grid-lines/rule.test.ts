@@ -248,3 +248,12 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: {
+    body: 'grid-template-columns: [start] 1fr [end]',
+    selector: '.class',
+  },
+  reject: { body: 'grid-template-columns: 1fr 2fr', selector: '.class' },
+  ruleName: name,
+});

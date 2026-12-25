@@ -278,3 +278,9 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'color: var(--primary-color, blue)', selector: '.class' },
+  reject: { body: 'color: var(--primary-color)', selector: '.class' },
+  ruleName: name,
+});

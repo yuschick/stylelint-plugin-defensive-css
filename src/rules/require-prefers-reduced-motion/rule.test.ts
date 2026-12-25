@@ -440,3 +440,13 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: {
+    body: 'transition: all 0.3s',
+    selector: '.box',
+    wrap: '@media (prefers-reduced-motion: no-preference)',
+  },
+  reject: { body: 'transition: all 0.3s', selector: '.box' },
+  ruleName: name,
+});

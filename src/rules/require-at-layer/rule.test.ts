@@ -161,3 +161,24 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'color: red', selector: 'div', wrap: '@layer components' },
+  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
+  differences: {
+    accept: {
+      'Condition inside the rule':
+        'It judges rules, not declarations, so a declaration in a nested `@layer` is reported',
+    },
+    reject: {
+      '`@layer` inside a rule':
+        'It judges rules, not declarations, so a declaration in a nested `@layer` is reported',
+      'Rule, `@supports`, then `&`':
+        'It also reports the parent rule, which has no declarations of its own',
+      'Less mixin':
+        'It also reports the mixin definition, which only a preprocessor outputs',
+    },
+  },
+  reject: { body: 'color: red', selector: 'div' },
+  ruleName: name,
+});

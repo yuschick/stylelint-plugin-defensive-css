@@ -133,3 +133,9 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'user-select: auto', selector: '.class' },
+  reject: { body: 'user-select: none', selector: '.class' },
+  ruleName: name,
+});

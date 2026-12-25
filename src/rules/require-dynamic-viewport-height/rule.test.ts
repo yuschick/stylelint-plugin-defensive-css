@@ -363,3 +363,9 @@ testRule({
     },
   ],
 });
+
+testNesting({
+  accept: { body: 'height: 100dvh', selector: '.class' },
+  reject: { body: 'height: 100vh', selector: '.class' },
+  ruleName: name,
+});
