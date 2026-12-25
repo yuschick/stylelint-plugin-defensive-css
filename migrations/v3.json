@@ -112,5 +112,11 @@
     "pullRequest": 292,
     "change": "Rules skip syntax only a preprocessor reads, following Stylelint's own utilities. `no-accidental-hover`, `require-flex-wrap`, `require-focus-visible` and `require-pure-selectors` no longer report a rule that only a preprocessor outputs, or that it may not output: an SCSS `%placeholder`, a Less mixin such as `.mixin()`, a Less guard such as `.a when (@dark)`, or a selector with interpolation such as `#{&} .a`. A rule nested inside one, such as `.a` in `.mixin() { .a {} }`, is still checked. `require-flex-wrap` also no longer reports a keyframe such as `from`. `require-system-font-fallback` no longer reports a value only a preprocessor can read, such as `$font-stack` or `@font-stack`.",
     "action": "None."
+  },
+  {
+    "id": "require-flex-wrap-coverage",
+    "pullRequest": 294,
+    "change": "`require-flex-wrap` checks that wrapping applies everywhere the flex `display` does. A `flex-wrap`, a `flex-flow` that sets wrapping, or a column direction under a narrower condition, such as `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` or `@media (hover: hover)`, no longer satisfies a `display` outside it, so the `display` is reported. Each flex `display` is judged on its own, so a container that sets `display: flex` and, under a condition, `display: inline-flex` can be reported twice. Wrapping under conditions the plugin can't compare with the `display`'s, such as `(width < 40em)` and `(width >= 40em)` together, or a custom media query, is not reported.",
+    "action": "Declare `flex-wrap` wherever the flex `display` applies: beside it, or under the same condition."
   }
 ]

@@ -17,7 +17,7 @@ Measured with `npm run baseline -- --only nesting`:
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
 | Nested forms that match their flat equivalent | 802 of 872 | 802 of 872 |
-| Coverage cases correct, for the four pairing rules | 20 of 44 | 22 of 44 |
+| Coverage cases correct, for the four pairing rules | 20 of 44 | 23 of 44 |
 
 36 of the 70 forms that still differ are duplicate reports from `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
@@ -29,7 +29,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | --- | --- | --- |
 | 1 | ~~Match `ignore` patterns by Stylelint's string and `/regex/` conventions.~~ Done in #291. | 1 |
 | 2 | ~~Skip non-standard syntax, such as SCSS and Less, with one shared helper.~~ Done in #292. | 1 |
-| 3 | Apply the coverage principle to rules that pair declarations, piloted on `require-flex-wrap`. **Breaking**, and the hardest design work left: `getCoverage()` takes fixed guards today, and must also compare one declaration's condition with others'. | 1 |
+| 3 | ~~Apply the coverage principle to rules that pair declarations, piloted on `require-flex-wrap`.~~ Done in #294: `getCoverage()` compares a declaration's condition with others' as well as with guards. | 1 |
 | 4 | ~~Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run~~ Done in #293. | 1 |
 | 5 | ~~Test adapter: the `parsers` option and letter-case variants~~ Done in #293, together with item 4. | 1 |
 | 6 | `testStandardOptions()`, required by the conformance test | 1 |
@@ -44,7 +44,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 12 | The custom Vitest reporter | 1 |
 | 13 | The test run history | 1 |
 
-**Next:** item 3, the coverage principle for rules that pair declarations. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
+**Next:** item 6, `testStandardOptions()`. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
 
 ## Decisions
 
@@ -309,7 +309,7 @@ These come first, so the refactors start from current dependencies and complete 
     - [x] `findLayer(node)`, the node's full layer name built from every enclosing `@layer`, so `@layer a { @layer b {} }` and `@layer a.b {}` are both `a.b`. It returns anonymous when any layer in the chain is unnamed, and `undefined` outside any layer. It's unknown when a name can't be read, such as `#{$layer}`. Piloted on `require-at-layer`, which replaces its upward `while` loop (#282).
   - **Conditions:**
     - [x] `getCondition(node)`, the combined condition of every enclosing at-rule, with each at-rule's prelude parsed once and again only when its `params` change (#277)
-    - [x] `getCoverage({ condition, within })`, which answers whether a condition always falls within any of the guards in `within`, with `covered`, `not-covered` or `unknown` (#277)
+    - [x] `getCoverage({ condition, within })`, which answers whether a condition always falls within any of the guards in `within`, with `covered`, `not-covered` or `unknown` (#277). `within` also takes other declarations' conditions, so a pairing rule asks whether the requirement applies everywhere the trigger does (#294).
     - [x] typed guard objects for the condition being asked about, such as `{ feature: 'hover', value: 'hover' }`, checked against the media feature table so a misspelled feature or an impossible value fails to compile (#277)
     - [x] a `@supports` guard, so every test whose value uses a dynamic viewport unit counts as the same capability. Piloted on `require-dynamic-viewport-height`, which read any `not` in the params as negated (#282). Capabilities join a table the same way media features do, and a test the module can read but doesn't list, such as `(display: grid)` or `selector()`, is independent.
 - [x] Decide how a rule asks about a union or an inverse. A union is the `within` list on `getCoverage()`. An inverse needs no option, because each media feature's values are finite, so `not (forced-colors: active)` is `(forced-colors: none)`. `outside`, `anyOf()` and `not()` wait for a rule that needs them. Guards are typed objects rather than builders, so they need no `NAME-01` or `TS-03` exception.
@@ -436,12 +436,13 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - [x] Resolve nested selectors against their parents: `resolveSelector()` gives one flat selector for each selector in the parents' lists, using `@csstools/selector-resolve-nested`, as Stylelint 17 and 18 do. Piloted on `require-pure-selectors`, which reported `.p { div {} }` but not `.p div` (#284).
   - [x] Clearly mark selectors it cannot resolve: `resolveSelector()` gives `undefined`, so each rule handles them deliberately. The resolver doesn't detect them, and turns SCSS `.a { &__x {} }` into `__x.a` without an error, so the module catches preprocessor forms first (#284).
 - [x] Add a guard check, piloted on `no-accidental-hover` (#285), that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`. Each declaration is reported once, on the nearest rule that writes `:hover`. It follows `getNestedRules()` in css-context and `shouldMatchParent()` in the selector module instead of resolving selectors, so `&__link:hover { .icon {} }` is still judged when a parent can't be resolved.
-- [ ] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies.
+- [x] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies. Piloted on `require-flex-wrap` (#294). The other pairing rules follow in their audits. `& {}` and `&.b` still count as different elements, because `getOwnDeclarations()` reads only the rule's own block, so 3 of its 11 coverage cases still differ.
   - A nested `.b` never satisfies `.a`, because it targets a different element.
   - `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` is reported, because `flex-wrap` is undefined below 40em.
   - `.a { @media (min-width: 40em) { display: flex; flex-wrap: wrap } }` passes, because both declarations share the same condition.
   - The requirement can be several declarations, so the trigger's condition is checked against all of their conditions together. `.a { display: flex; @media (width < 40em) { flex-wrap: wrap } @media (width >= 40em) { flex-wrap: wrap } }` is unknown until range features are modelled, so it isn't reported.
   - Coverage that can't be decided is unknown, and unknown is never reported (`RULE-04`). Unresolved content, such as an `@include` that may supply the requirement, also makes a missing requirement unknown.
+  - Independent parts written the same way, apart from whitespace and comments, are the same condition. Different parts may be related in ways the module can't see, so a report needs a case that doesn't depend on how they relate: the trigger's parts are assumed possible together, and a part found only in the requirements is assumed possible either way on its own. `(min-width: 60em)` against `(min-width: 40em)` is therefore unknown, not reported.
 - [ ] Add a shared nesting test suite:
   - **Equivalence:** flat cases are rewritten into nested forms automatically, and must produce the same result as the flat version.
   - **Fixtures:** cases that can't be generated, such as guards and declaration pairing, are written by hand for each rule.

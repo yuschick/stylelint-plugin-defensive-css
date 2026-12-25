@@ -15,6 +15,7 @@ import {
 } from '@csstools/css-tokenizer';
 
 import type { Condition } from './condition';
+import { toIndependentCondition } from './independent';
 
 /**
  * Every capability the module evaluates in `@supports`, with the units that
@@ -71,7 +72,6 @@ const supportsFunctionNames: ReadonlySet<string> = new Set([
   'selector',
 ]);
 
-const independent: Condition = { kind: 'independent' };
 const unknown: Condition = { kind: 'unknown' };
 
 /**
@@ -153,7 +153,7 @@ function toInParensCondition(componentValue: ComponentValue): Condition {
   if (isFunctionNode(componentValue)) {
     // Anything else is general enclosed syntax, which is usually a preprocessor's
     return supportsFunctionNames.has(componentValue.getName().toLowerCase())
-      ? independent
+      ? toIndependentCondition(`@supports ${componentValue.toString()}`)
       : unknown;
   }
 
@@ -179,7 +179,9 @@ function toInParensCondition(componentValue: ComponentValue): Condition {
 
   const capability = findCapability(componentValue);
 
-  return capability ? { capability, kind: 'capability' } : independent;
+  return capability
+    ? { capability, kind: 'capability' }
+    : toIndependentCondition(`@supports ${componentValue.toString()}`);
 }
 
 // The capability whose unit appears anywhere in the declaration test

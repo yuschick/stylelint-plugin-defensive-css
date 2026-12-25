@@ -8,7 +8,10 @@ const DYNAMIC_VIEWPORT_UNITS: Condition = {
   capability: 'dynamic-viewport-units',
   kind: 'capability',
 };
-const INDEPENDENT: Condition = { kind: 'independent' };
+const INDEPENDENT: Condition = {
+  key: expect.any(String) as string,
+  kind: 'independent',
+};
 const UNKNOWN: Condition = { kind: 'unknown' };
 
 afterEach(() => {
@@ -24,6 +27,17 @@ describe('parseSupportsCondition', () => {
     expect(parseSupportsCondition(' ( HEIGHT : 100SVH ) ')).toEqual(
       DYNAMIC_VIEWPORT_UNITS,
     );
+  });
+
+  it('keys an independent test by its tokens', () => {
+    expect(parseSupportsCondition('( display:grid )')).toEqual({
+      key: '@supports ( display : grid )',
+      kind: 'independent',
+    });
+    expect(parseSupportsCondition('selector(.a)')).toEqual({
+      key: '@supports selector( . a )',
+      kind: 'independent',
+    });
   });
 
   it('reads any other declaration test as independent', () => {
