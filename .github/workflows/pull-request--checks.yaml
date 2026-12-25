@@ -118,3 +118,13 @@ jobs:
 
       - name: Run tests
         run: npm run test
+
+      # The run's time by rule and group, also shown in the job summary
+      - name: Upload the test run
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-run-stylelint-${{ matrix.stylelint }}-node-${{ matrix.node }}
+          path: .test-history/run.json
+          if-no-files-found: ignore
+          include-hidden-files: true
