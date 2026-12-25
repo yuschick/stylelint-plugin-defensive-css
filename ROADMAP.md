@@ -335,7 +335,7 @@ These come first, so the refactors start from current dependencies and complete 
   - **Then:** each remaining API item above, with its pilot rule, as one commit each in #282: `followingSiblings()` and `isAtRule()` on `require-dynamic-viewport-height`, `styleRules()` on `require-pure-selectors`, `findLayer()` on `require-at-layer`, `getOwnDeclarations()` on `require-flex-wrap` and `no-accidental-hover`, and the `@supports` guard on `require-dynamic-viewport-height`.
   - **Name fixes:** changes to letter case and vendor prefix handling are called out as fixes in each rule's pull request.
 - Rules on the module so far: `no-accidental-hover`, `require-at-layer`, `require-dynamic-viewport-height`, `require-flex-wrap`, `require-forced-colors-focus`, `require-prefers-reduced-motion`, `require-pure-selectors` and `require-system-font-fallback`. Each pilot moved only the code its item replaced, so some keep other traversal code until their audit. Three more call `ancestors()` but keep other traversal code.
-- [ ] Add shared helpers for:
+- [x] Add shared helpers for:
   - finding functions and dimensions in values (done in the css-values module: `getDimensions()` in #286, and `getFunctions()` in #287, piloted on `require-custom-property-fallback`)
   - walking selectors, including `:not()` and selector lists (done in the selector module, #283)
   - normalizing property and function case (done: `normalizeProperty()` in `src/utils/property.ts`, which keeps the case of custom properties, piloted on `require-flex-wrap` in #289, while `getFunctions()` and `getDimensions()` already give lowercase names. Each other rule moves to it in its audit.)
@@ -460,7 +460,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 - Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.
 - Use `result.stylelint.postcss` when creating nodes. It is new in Stylelint 18, so 16 and 17 need a fallback. No rule creates a node today, so this waits for one that does (`GEN-03`).
 - [x] Decide where `utils.checkAgainstRule()` does a built-in rule's work (#299). Only `no-fixed-sizes` uses it, in its audit. The [overlap review](#overlap-with-stylelints-built-in-rules) records every decision.
-- [ ] Review each rule for overlap with built-in rules.
+- [x] Review each rule for overlap with built-in rules (#299).
 
 ---
 
@@ -472,7 +472,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [ ] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 11 rules, which all visit keyframe selectors and move to `styleRules()`. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 8 rules, which all visit keyframe selectors and move to `styleRules()`: `no-list-style-none`, `no-mixed-vendor-prefixes`, `require-at-layer`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-overscroll-behavior` and `require-scrollbar-gutter`. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 9 files.
 
@@ -480,6 +480,8 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [ ] Uses the shared parsers instead of regular expressions on raw values
 - [ ] Uses the traversal module for all tree navigation
+- [ ] Compares property names with `normalizeProperty()`, and skips non-standard syntax with `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`
+- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `getCoverage()` as `require-flex-wrap` is (#296)
 - [ ] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`. When the option landed (#293), it failed for `no-fixed-sizes`, `no-list-style-none`, `no-unsafe-clamp-font-size`, `no-unsafe-will-change`, `no-user-select-none`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-named-grid-lines`, `require-overscroll-behavior`, `require-prefers-reduced-motion`, `require-scrollbar-gutter` and `require-system-font-fallback`
 - [ ] Gives inverse conditions and selectors the same result as their positive equivalents
 - [ ] Reports every problem in a file in one run
