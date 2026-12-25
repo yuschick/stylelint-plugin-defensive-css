@@ -12,19 +12,20 @@ v3 is in progress on `release/v3.0.0`, which acts as the main branch until 3.0.0
 
 Use the Node version in `.nvmrc`.
 
-| Command                         | What it does                                      |
-| :------------------------------ | :------------------------------------------------ |
-| `npm test`                      | Run every test once                               |
-| `npm test -- <path>`            | Run one test file, such as a single rule          |
-| `npm run lint`                  | ESLint with zero warnings allowed                 |
-| `npm run typecheck`             | TypeScript without emitting                       |
-| `npm run format`                | Format everything with Prettier                   |
-| `npm run build`                 | Build `dist/` with tsdown                         |
-| `npm run check:package`         | Validate the packed package with publint and attw |
-| `npm run baseline`              | Record a baseline of the plugin in `baselines/`   |
-| `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests |
+| Command                         | What it does                                                                                               |
+| :------------------------------ | :--------------------------------------------------------------------------------------------------------- |
+| `npm test`                      | Run every test once                                                                                        |
+| `npm test -- <path>`            | Run one test file, such as a single rule                                                                   |
+| `npm run lint`                  | ESLint with zero warnings allowed                                                                          |
+| `npm run typecheck`             | TypeScript without emitting                                                                                |
+| `npm run format`                | Format everything with Prettier                                                                            |
+| `npm run build`                 | Build `dist/` with tsdown                                                                                  |
+| `npm run check:package`         | Validate the packed package with publint and attw                                                          |
+| `npm run test:compat`           | Install the packed package for each supported Stylelint version and lint the fixtures in `scripts/compat/` |
+| `npm run baseline`              | Record a baseline of the plugin in `baselines/`                                                            |
+| `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests                                                          |
 
-Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18.
+Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18. Run `npm run test:compat` after changing the build, exports, presets or dependencies. When a change deliberately alters what the fixtures report, run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`.
 
 ## Layout
 

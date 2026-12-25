@@ -43,7 +43,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "check:package": "publint && attw --pack . --profile esm-only",
-    "baseline": "node scripts/baseline/index.ts"
+    "baseline": "node scripts/baseline/index.ts",
+    "test:compat": "node scripts/test-compat.ts"
   },
   "dependencies": {
     "@csstools/css-parser-algorithms": "^4.0.3",
