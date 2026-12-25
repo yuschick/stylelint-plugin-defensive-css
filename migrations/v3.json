@@ -115,7 +115,7 @@
   },
   {
     "id": "require-flex-wrap-coverage",
-    "pullRequest": 294,
+    "pullRequest": 296,
     "change": "`require-flex-wrap` checks that wrapping applies everywhere the flex `display` does. A `flex-wrap`, a `flex-flow` that sets wrapping, or a column direction under a narrower condition, such as `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` or `@media (hover: hover)`, no longer satisfies a `display` outside it, so the `display` is reported. Each flex `display` is judged on its own, so a container that sets `display: flex` and, under a condition, `display: inline-flex` can be reported twice. Wrapping under conditions the plugin can't compare with the `display`'s, such as `(width < 40em)` and `(width >= 40em)` together, or a custom media query, is not reported.",
     "action": "Declare `flex-wrap` wherever the flex `display` applies: beside it, or under the same condition."
   }
