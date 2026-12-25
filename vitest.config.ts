@@ -2,6 +2,13 @@ import { resolve } from 'node:path';
 
 import { defineConfig } from 'vitest/config';
 
+import { HistoryReporter } from './test/history-reporter.ts';
+import { DefensiveReporter } from './test/reporter.ts';
+
+// The custom reporter suits a terminal, while CI logs and annotations need
+// Vitest's own output
+const isInteractive = process.stdout.isTTY && !process.env.CI;
+
 function fromRoot(path: string) {
   return resolve(import.meta.dirname, path);
 }
@@ -34,6 +41,12 @@ export default defineConfig({
         },
       },
     },
+    reporters: [
+      ...(isInteractive
+        ? [new DefensiveReporter()]
+        : ['default', 'github-actions']),
+      new HistoryReporter(),
+    ],
     setupFiles: [fromRoot('vitest.setup.ts')],
   },
 });

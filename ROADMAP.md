@@ -6,11 +6,12 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 22, 2026, after #293. Update this section when a pull request finishes one of the items below.
+Last updated December 25, 2026, after #302. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
-- **In progress:** Milestone 3. The parsing foundations are finished: `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Most of what remains is test tooling.
-- **Not started:** Milestones 4 to 9. No rule has had its full audit, though 13 of the 21 already use the shared modules for part of their work.
+- **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
+- **Next:** Milestone 4, the audit of every rule. No rule has had its full audit, though 13 of the 21 already use the shared modules for part of their work.
+- **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -23,7 +24,7 @@ Measured with `npm run baseline -- --only nesting`:
 
 ### What remains in Milestone 3
 
-About 10 to 12 pull requests. The first group blocks Milestone 4, because every audit uses it. The second doesn't, and can land alongside the audits.
+Every item is done. The first group blocked Milestone 4, because every audit uses it. The second didn't.
 
 | # | Before the audits | Pull requests |
 | --- | --- | --- |
@@ -40,11 +41,11 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | --- | --- | --- |
 | 9 | ~~The benchmark, recorded for 2.10.1~~ Done in #300. | 1 |
 | 10 | ~~Cache parsed values, only if the benchmark shows it helps.~~ Not needed, decided in #300: each declaration's value is parsed once. | 0 |
-| 11 | `npm run test:compat`, which tests the packed package | 1 |
-| 12 | The custom Vitest reporter | 1 |
-| 13 | The test run history | 1 |
+| 11 | ~~`npm run test:compat`, which tests the packed package~~ Done in #301. | 1 |
+| 12 | ~~The custom Vitest reporter~~ Done in #302. | 1 |
+| 13 | ~~The test run history~~ Done in #302, together with item 12. | 1 |
 
-**Next:** item 11, `npm run test:compat`. Items 1 to 10 are done, and the Milestone 4 audits can begin alongside the rest. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
+**Next:** Milestone 3 is complete, so the [Milestone 4 audits](#milestone-4-audit-of-the-existing-rules) can begin.
 
 ## Decisions
 
@@ -401,12 +402,12 @@ The plugin must never be the reason someone's lint is slow.
 
 ### Test output and run history
 
-- [ ] Add a custom Vitest reporter: a banner, then one row per rule with its test count and time, then rows for the conformance test, the nesting matrix, each parser and the doc examples, then a summary. Failures print Vitest's full output. CI and non-interactive runs use the default and `github-actions` reporters.
+- [x] Add a custom Vitest reporter: a banner, then one row per rule with its test count and time, then rows for the conformance test, the nesting matrix, each parser, the library and the utilities, then Vitest's summary. Failures print Vitest's full output. CI and non-interactive runs use the default and `github-actions` reporters (#302). The doc examples get their row when Milestone 5 tests them.
 - [x] Add `npm run test:compat`, which packs the package, installs the tarball into a temporary project for each supported Stylelint version, and lints a fixture with known results under each parser. CI tests the source today, so this is the first test of what users actually install. Done with a `Compatibility` CI job: it installs without `--legacy-peer-deps`, so npm checks the peer range, and lints CSS, SCSS and Less fixtures with Stylelint's CLI through the `strict` preset (#301).
-- [ ] Record every test run: the time, commit, branch, whether there were uncommitted changes, which tests ran, Node, Stylelint, the OS and CPU, the total time and each group's time.
+- [x] Record every test run: the time, commit, branch, whether there were uncommitted changes, which tests ran, Node, Stylelint, the OS and CPU, the total time and each group's time (#302).
   - Local runs append to a gitignored `.test-history/runs.jsonl`, and `npm run test:history` shows the trend across full runs.
   - CI runs write the record to the job summary and upload it as an artifact.
-  - Each official release commits a snapshot with the benchmark results to `baselines/<version>/`, so the history stays in the repository.
+  - Each official release commits a snapshot with the benchmark results to `baselines/<version>/`, so the history stays in the repository. Moved to [Milestone 9](#milestone-9-release), because it belongs to the release workflow.
 
 ### Nesting and selector model
 
@@ -600,7 +601,7 @@ Tick off as each rule's pull request merges.
 - [ ] Add `docs/guides/` for getting started, presets, nesting and custom syntaxes, ignoring patterns and troubleshooting.
 - [ ] Add `docs/migrations/v3.md`.
 - [ ] Generate the rule and preset tables from rule metadata, and fail CI if they are stale.
-- [ ] Test the fenced CSS examples in each doc page against its rule.
+- [ ] Test the fenced CSS examples in each doc page against its rule, and give them their own row in the test reporter.
 - [ ] Use front matter and relative links, so the pages can be moved into a site later.
 - [ ] Add `CONTRIBUTING.md`, linked from `AGENTS.md`.
 - [ ] Add a `write-rule-docs` repository skill for the template, and update the scaffold's `README.md` to match it.
@@ -705,6 +706,7 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [ ] Add a README note pointing v2 users to the migration guide.
 - [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 5 pages land there.
 - [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
+- [ ] Have the official release workflow commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`.
 - [ ] Write a launch post covering what the audit found and why accuracy was the priority, using the baseline comparison as its data.
 
 ## Baselines

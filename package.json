@@ -44,7 +44,8 @@
     "typecheck": "tsc --noEmit",
     "check:package": "publint && attw --pack . --profile esm-only",
     "baseline": "node scripts/baseline/index.ts",
-    "test:compat": "node scripts/test-compat.ts"
+    "test:compat": "node scripts/test-compat.ts",
+    "test:history": "node scripts/test-history.ts"
   },
   "dependencies": {
     "@csstools/css-parser-algorithms": "^4.0.3",

@@ -22,10 +22,13 @@ Use the Node version in `.nvmrc`.
 | `npm run build`                 | Build `dist/` with tsdown                                                                                  |
 | `npm run check:package`         | Validate the packed package with publint and attw                                                          |
 | `npm run test:compat`           | Install the packed package for each supported Stylelint version and lint the fixtures in `scripts/compat/` |
+| `npm run test:history`          | Show how test time changed across the full test runs recorded locally                                      |
 | `npm run baseline`              | Record a baseline of the plugin in `baselines/`                                                            |
 | `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests                                                          |
 
 Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18. Run `npm run test:compat` after changing the build, exports, presets or dependencies. When a change deliberately alters what the fixtures report, run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`.
+
+In a terminal, `npm test` prints one row per rule and per shared group of tests, such as the nesting matrix, with its test count and time. Every run is also recorded in the gitignored `.test-history/runs.jsonl`, so after a change that may affect speed, run `npm run test:history` to compare it with earlier full runs. CI shows the same rows in each test job's summary.
 
 ## Layout
 

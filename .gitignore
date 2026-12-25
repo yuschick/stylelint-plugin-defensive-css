@@ -142,3 +142,5 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 # Baselines recorded from a local checkout
 baselines/local/
+# Test run history, recorded by test/history-reporter.ts
+.test-history/
