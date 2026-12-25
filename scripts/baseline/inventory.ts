@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 import type { Subject } from './subject.ts';
 import {
+  getRuleEntry,
   importConfig,
   isRecord,
   NAMESPACE,
@@ -27,19 +28,6 @@ interface RuleSummary {
   isFixable: boolean;
   name: string;
   presets: string[];
-}
-
-// `createPlugin()` returns the rule, while an ESM default import may wrap it
-function getRuleEntry(plugin: unknown): Record<string, unknown> | undefined {
-  if (!isRecord(plugin)) {
-    return undefined;
-  }
-
-  return 'ruleName' in plugin
-    ? plugin
-    : isRecord(plugin.default)
-      ? plugin.default
-      : undefined;
 }
 
 function getMeta(entry: Record<string, unknown>): Record<string, unknown> {
