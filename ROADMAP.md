@@ -39,12 +39,12 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | # | Alongside the audits | Pull requests |
 | --- | --- | --- |
 | 9 | ~~The benchmark, recorded for 2.10.1~~ Done in #300. | 1 |
-| 10 | Cache parsed values, only if the benchmark shows it helps. Selectors and conditions are already cached. | 0–1 |
+| 10 | ~~Cache parsed values, only if the benchmark shows it helps.~~ Not needed, decided in #300: each declaration's value is parsed once. | 0 |
 | 11 | `npm run test:compat`, which tests the packed package | 1 |
 | 12 | The custom Vitest reporter | 1 |
 | 13 | The test run history | 1 |
 
-**Next:** item 10, deciding from the benchmark whether to cache parsed values. Items 1 to 9 are done, and the Milestone 4 audits can begin alongside the rest. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
+**Next:** item 11, `npm run test:compat`. Items 1 to 10 are done, and the Milestone 4 audits can begin alongside the rest. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
 
 ## Decisions
 
@@ -384,8 +384,8 @@ Definitions in the same file and imported token files come in Milestone 8.
 
 The plugin must never be the reason someone's lint is slow.
 
-- [ ] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry. Selectors and conditions are cached. Values wait for the benchmark to show that it helps.
-- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early.
+- [x] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry. Selectors and conditions are cached. Values are not, because the benchmark shows each rule parses a declaration's value at most once, and the two rules that parse values rarely read the same declaration, so a cache would almost never be hit (#300). Revisit when more rules move onto the values module in their audits.
+- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early. The benchmark found the first case: `require-custom-property-fallback` parses every declaration, and testing for `var(` first cuts its time by a third with the same reports, so its audit adds the check (#300).
 - Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
 - Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
 - [x] Add a benchmark that lints vendored stylesheets with Stylelint's `TIMING`, reporting each rule's time next to Stylelint's built-in rules. Record it for 2.10.1 in `baselines/2.10.1/`, like the nesting baseline. Done as the real-world and performance parts of `npm run baseline`, over Bootstrap 5.3.9 as CSS and SCSS, Open Props, Pico and modern-normalize in `scripts/baseline/fixtures/` (#300).
