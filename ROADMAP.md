@@ -402,7 +402,7 @@ The plugin must never be the reason someone's lint is slow.
 ### Test output and run history
 
 - [ ] Add a custom Vitest reporter: a banner, then one row per rule with its test count and time, then rows for the conformance test, the nesting matrix, each parser and the doc examples, then a summary. Failures print Vitest's full output. CI and non-interactive runs use the default and `github-actions` reporters.
-- [ ] Add `npm run test:compat`, which packs the package, installs the tarball into a temporary project for each supported Stylelint version, and lints a fixture with known results under each parser. CI tests the source today, so this is the first test of what users actually install.
+- [x] Add `npm run test:compat`, which packs the package, installs the tarball into a temporary project for each supported Stylelint version, and lints a fixture with known results under each parser. CI tests the source today, so this is the first test of what users actually install. Done with a `Compatibility` CI job: it installs without `--legacy-peer-deps`, so npm checks the peer range, and lints CSS, SCSS and Less fixtures with Stylelint's CLI through the `strict` preset (#301).
 - [ ] Record every test run: the time, commit, branch, whether there were uncommitted changes, which tests ran, Node, Stylelint, the OS and CPU, the total time and each group's time.
   - Local runs append to a gitignored `.test-history/runs.jsonl`, and `npm run test:history` shows the trend across full runs.
   - CI runs write the record to the job summary and upload it as an artifact.
