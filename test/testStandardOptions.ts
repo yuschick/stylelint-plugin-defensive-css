@@ -5,9 +5,11 @@
  * every rule to call it.
  */
 
-import type { LintResult, Plugin, Rule, RuleMessage } from 'stylelint';
+import type { LintResult, Plugin, RuleMessage } from 'stylelint';
 import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
+
+import { toRegisteredRule } from './registered-rule';
 
 const { lint } = stylelint;
 
@@ -34,18 +36,6 @@ interface LintOptions {
   code: string;
   fix?: boolean;
   secondaryOptions?: Record<string, unknown>;
-}
-
-function toRule(plugin: Plugin): { rule: Rule; ruleName: string } {
-  if ('ruleName' in plugin) {
-    return plugin;
-  }
-
-  if (plugin.default === undefined) {
-    throw new TypeError('A registered plugin has no rule');
-  }
-
-  return plugin.default;
 }
 
 // Stylelint 17 and later append the rule name to a custom message, and 16 doesn't
@@ -76,7 +66,7 @@ export function getTestStandardOptions({
 }: {
   plugins: Plugin[];
 }): TestStandardOptions {
-  const rules = plugins.map(toRule);
+  const rules = plugins.map(toRegisteredRule);
 
   return ({ ignore, reject, ruleName }) => {
     const rule = rules.find(

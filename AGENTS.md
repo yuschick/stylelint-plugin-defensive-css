@@ -118,7 +118,17 @@ testStandardOptions({
 });
 ```
 
-- Cover nested CSS. Native nesting is the reference: a nested selector must give the same result as its flat equivalent, and syntax only a preprocessor can resolve must never crash a rule or produce a misleading report.
+- Every rule also calls the global `testNesting()`, the shared nesting test suite. It rewrites an accepted and a reported example into every nested form of the matrix in `scripts/baseline/nesting-forms.ts`, under each parser, and expects the same number of problems as the flat form. A form only a preprocessor can resolve, such as SCSS `#{&}` or legacy `@nest`, may be skipped without a report, but never reports more than its flat form. A rule that pairs declarations gives `pair: [trigger, requirement]` and also gets the coverage cases. `differences` lists what a rule still gets wrong, with the reason, and may only shrink. A new rule never uses it. The conformance test requires the call.
+
+```ts
+testNesting({
+  accept: { body: 'user-select: auto', selector: '.class' },
+  reject: { body: 'user-select: none', selector: '.class' },
+  ruleName: name,
+});
+```
+
+- Cover nested CSS beyond the generated forms. Native nesting is the reference: a nested selector must give the same result as its flat equivalent, and syntax only a preprocessor can resolve must never crash a rule or produce a misleading report.
 
 ## Conventions
 

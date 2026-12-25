@@ -33,7 +33,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 4 | ~~Test adapter: range markers, running each fix twice, and a test that every problem is reported in one run~~ Done in #293. | 1 |
 | 5 | ~~Test adapter: the `parsers` option and letter-case variants~~ Done in #293, together with item 4. | 1 |
 | 6 | ~~`testStandardOptions()`, required by the conformance test~~ Done in #297. | 1 |
-| 7 | The shared nesting test suite, with tests for the forms rules can't resolve, required by the conformance test | 1–2 |
+| 7 | ~~The shared nesting test suite, with tests for the forms rules can't resolve, required by the conformance test~~ Done in #298. | 1 |
 | 8 | Review every rule for overlap with Stylelint's built-in rules, and where `checkAgainstRule()` can do the work. It comes before the audits so no effort goes into a rule that should change or go. | 1 |
 
 | # | Alongside the audits | Pull requests |
@@ -44,7 +44,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 12 | The custom Vitest reporter | 1 |
 | 13 | The test run history | 1 |
 
-**Next:** item 7, the shared nesting test suite. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
+**Next:** item 8, the review of every rule against Stylelint's built-in rules. Every item ships in v3, including items 12 and 13: the test output and run history are part of the polish v3 should have, so they aren't dropped if time runs short.
 
 ## Decisions
 
@@ -430,7 +430,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - The current code gives the same result as 2.10.1 in every case.
   - The defects found are in the Milestone 4 table. Most come from walking every nested declaration as if it were the rule's own.
 - [x] Decide whether `@scope (.p) { div {} }` is pure for `require-pure-selectors`, as `.p div` is, since the scope root limits where `div` matches. It's not reported: `@scope (<selector>)` leaves a selector unresolved, and unresolved is never reported (#284).
-- [ ] Decide deliberately how rules treat forms they can't resolve. Today `@nest`, SCSS `@at-root` and Less guards are skipped without a report by 6 rules, which is safe but not yet tested.
+- [x] Decide deliberately how rules treat forms they can't resolve. A form only a preprocessor can resolve, such as SCSS `#{&}`, `@at-root`, `&__element` or a Less guard, and legacy `@nest`, may be skipped without a report, but never reports more than its flat form and never crashes (`RULE-04`). The nesting test suite checks every rule against this (#298).
 - [x] Build a selector module in `src/lib/css-selectors/`, to the same standard as css-context: one `index.ts`, TSDoc on every export, full coverage, and it never throws. Each step lands with one pilot rule:
   - [x] Read selectors as written: `getSelectors(ruleNode)` gives each selector in the list, parsed once per rule, `getUsedPseudoClasses()` applies polarity, and `getCompound()` gives the parts that test the same element. Piloted on `require-focus-visible` (#283).
   - [x] Resolve nested selectors against their parents: `resolveSelector()` gives one flat selector for each selector in the parents' lists, using `@csstools/selector-resolve-nested`, as Stylelint 17 and 18 do. Piloted on `require-pure-selectors`, which reported `.p { div {} }` but not `.p div` (#284).
@@ -443,12 +443,12 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - The requirement can be several declarations, so the trigger's condition is checked against all of their conditions together. `.a { display: flex; @media (width < 40em) { flex-wrap: wrap } @media (width >= 40em) { flex-wrap: wrap } }` is unknown until range features are modelled, so it isn't reported.
   - Coverage that can't be decided is unknown, and unknown is never reported (`RULE-04`). Unresolved content, such as an `@include` that may supply the requirement, also makes a missing requirement unknown.
   - Independent parts written the same way, apart from whitespace and comments, are the same condition. Different parts may be related in ways the module can't see, so a report needs a case that doesn't depend on how they relate: the trigger's parts are assumed possible together, and a part found only in the requirements is assumed possible either way on its own. `(min-width: 60em)` against `(min-width: 40em)` is therefore unknown, not reported.
-- [ ] Add a shared nesting test suite:
+- [x] Add a shared nesting test suite, `testNesting()`, which every rule calls (#298). The forms live in `scripts/baseline/nesting-forms.ts`, shared with `npm run baseline`. Each rule lists the differences it still has in `differences`, with the reason, and the list may only shrink. When it landed, 8 rules had differences: mostly duplicate reports from the three pairing rules that walk nested rules as their own, plus `no-list-style-none`, `require-at-layer`, the `& {}` and `&.b` coverage cases in `require-flex-wrap`, and selector lists in `no-accidental-hover` and `require-focus-visible`.
   - **Equivalence:** flat cases are rewritten into nested forms automatically, and must produce the same result as the flat version.
   - **Fixtures:** cases that can't be generated, such as guards and declaration pairing, are written by hand for each rule.
   - **Parsers:** cases run with the default parser, `postcss-scss` and `postcss-less`.
   - **Autofix:** fixes on nested code produce valid output that is stable when run twice.
-- Record any intentional difference from the flat result in the rule's test file and docs.
+- Record any intentional difference from the flat result in the rule's test file and docs. The test file records each in `differences` (#298), and the docs follow in Milestone 5.
 
 ### Adopt Stylelint's built-in behavior
 

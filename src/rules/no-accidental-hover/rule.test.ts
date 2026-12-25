@@ -338,3 +338,20 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: {
+    body: 'color: red',
+    selector: '.btn:hover',
+    wrap: '@media (hover: hover)',
+  },
+  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
+  differences: {
+    reject: {
+      'Parent list `.p, .q { & .b {} }`':
+        'The flat list reports each selector, and the nested form reports its rule once',
+    },
+  },
+  reject: { body: 'color: red', selector: '.btn:hover' },
+  ruleName: name,
+});

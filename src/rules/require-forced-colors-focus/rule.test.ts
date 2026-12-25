@@ -448,3 +448,15 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: {
+    body: 'outline: 2px solid transparent; box-shadow: 0 0 0 2px blue',
+    selector: '.btn:focus-visible',
+  },
+  reject: {
+    body: 'outline: none; box-shadow: 0 0 0 2px blue',
+    selector: '.btn:focus-visible',
+  },
+  ruleName: name,
+});

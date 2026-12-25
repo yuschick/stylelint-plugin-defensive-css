@@ -353,3 +353,20 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'list-style-type: ""', selector: '.class' },
+  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
+  differences: {
+    reject: {
+      '`@media` inside a rule':
+        'It reads only declarations directly in the rule, not in a nested at-rule',
+      '`@container` inside a rule':
+        'It reads only declarations directly in the rule, not in a nested at-rule',
+      '`@layer` inside a rule':
+        'It reads only declarations directly in the rule, not in a nested at-rule',
+    },
+  },
+  reject: { body: 'list-style: none', selector: 'ul' },
+  ruleName: name,
+});

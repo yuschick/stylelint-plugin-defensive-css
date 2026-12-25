@@ -424,3 +424,9 @@ testStandardOptions({
   },
   ruleName: name,
 });
+
+testNesting({
+  accept: { body: 'font-size: 1.5rem', selector: '.title' },
+  reject: { body: 'font-size: clamp(10px, 5vw, 50px)', selector: '.title' },
+  ruleName: name,
+});

@@ -724,3 +724,17 @@ testRule({
     },
   ],
 });
+
+testNesting({
+  accept: {
+    body: 'width: 10rem',
+    selector: '.class',
+    wrap: '@media (min-width: 125rem)',
+  },
+  reject: {
+    body: 'width: 10px',
+    selector: '.class',
+    wrap: '@media (min-width: 125px) and (max-width: 500px)',
+  },
+  ruleName: name,
+});
