@@ -34,7 +34,7 @@ About 10 to 12 pull requests. The first group blocks Milestone 4, because every 
 | 5 | ~~Test adapter: the `parsers` option and letter-case variants~~ Done in #293, together with item 4. | 1 |
 | 6 | ~~`testStandardOptions()`, required by the conformance test~~ Done in #297. | 1 |
 | 7 | The shared nesting test suite, with tests for the forms rules can't resolve, required by the conformance test | 1–2 |
-| 8 | Review every rule for overlap with Stylelint's built-in rules, and where `checkAgainstRule()` can do the work. It comes before the audits so no effort goes into a rule that should change or go. | 1 |
+| 8 | ~~Review every rule for overlap with Stylelint's built-in rules, and where `checkAgainstRule()` can do the work.~~ Done in #299, recorded in [Milestone 4](#overlap-with-stylelints-built-in-rules). | 1 |
 
 | # | Alongside the audits | Pull requests |
 | --- | --- | --- |
@@ -458,7 +458,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 - [x] Give each rule its own `meta.url`, pointing at its `README.md`.
 - Report precise ranges with `index` and `endIndex` where a problem is narrower than its node.
 - Use `result.stylelint.postcss` when creating nodes. It is new in Stylelint 18, so 16 and 17 need a fallback. No rule creates a node today, so this waits for one that does (`GEN-03`).
-- [ ] Use `utils.checkAgainstRule()` wherever a built-in rule already does the work.
+- [x] Decide where `utils.checkAgainstRule()` does a built-in rule's work (#299). Only `no-fixed-sizes` uses it, in its audit. The [overlap review](#overlap-with-stylelints-built-in-rules) records every decision.
 - [ ] Review each rule for overlap with built-in rules.
 
 ---
@@ -494,6 +494,21 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Autofix output is valid CSS and stable when run twice
 - [ ] Tested with SCSS and Less syntaxes where relevant
 - [ ] Tested with `disableFix`, custom `message`, `severity` and `ignore`
+
+### Overlap with Stylelint's built-in rules
+
+Every rule was reviewed against Stylelint's built-in rules before the audits, so no audit polishes code that should change or go (#299). Each built-in below exists in Stylelint 16.7, the supported floor. A rule not listed has no built-in equivalent.
+
+| Rule | Built-in | Decision |
+| --- | --- | --- |
+| `require-system-font-fallback` | `font-family-no-missing-generic-family-keyword` | **Breaking:** remove `strict`, which requires a generic family exactly as the built-in does. The rule keeps its default mode, where a web-safe font such as Arial also counts. The docs and migration entry point to the built-in, and its `ignoreFontFamilies`. |
+| `require-pure-selectors` | `selector-max-type` | **Breaking:** remove `strict`, which reports any element as `selector-max-type: 0` does. The rule keeps its default mode, which requires at least one class or ID. The docs and migration entry point to `selector-max-type: [0, { ignoreTypes }]`. |
+| `no-fixed-sizes` | `declaration-property-unit-disallowed-list`, `media-feature-name-unit-allowed-list` | Keep the rule and its property and at-rule lists, but run the built-ins through `checkAgainstRule()` for declarations and `@media`, and keep its own check only for `@container`, which no built-in reads. One message for every severity. `checkAgainstRule()` is async, so this audit lets `createRule()` accept an async `lint`. |
+| `require-dynamic-viewport-height` | `declaration-property-unit-disallowed-list` | Keep. The built-in can't tell a `vh` fallback from a mistake, and has no fix. |
+| `require-focus-visible` | `selector-pseudo-class-disallowed-list` | Keep. The built-in reports `:not(:focus)` and the `:focus:not(:focus-visible)` fallback. |
+| `no-list-style-none` | `declaration-property-value-disallowed-list` | Keep. The built-in has no fix, and can't exempt lists in a `nav`. |
+| `no-user-select-none` | `declaration-property-value-disallowed-list` | Keep. The built-in can't ignore by selector. |
+| `no-mixed-vendor-prefixes` | `selector-no-vendor-prefix` | Keep. The built-in disallows every prefix, while the rule only splits different vendors' prefixes into their own rules. |
 
 ### Confirmed defects
 
