@@ -2,7 +2,11 @@ import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { styleRules } from '@package-lib/css-context';
-import { getSelectors, toSelectorText } from '@package-lib/css-selectors';
+import {
+  getSelectors,
+  resolveSelector,
+  toSelectorText,
+} from '@package-lib/css-selectors';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
@@ -19,6 +23,8 @@ const { report } = stylelint.utils;
  * - each selector that requires `:hover`, in any letter case, when any
  *   declaration it applies to can match on a device that doesn't hover,
  *   including declarations in nested rules
+ * - a nested selector once for each flat selector it gives, so
+ *   `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover`
  *
  * Allows:
  * - a guard of `(hover: hover)`, `(any-hover: hover)` or an equivalent such as
@@ -47,15 +53,24 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
           continue;
         }
 
-        report({
-          endIndex: pseudo.sourceIndex + pseudo.value.length,
-          index: pseudo.sourceIndex,
-          message: messages.rejected,
-          messageArgs: [toSelectorText(selector)],
-          node: ruleNode,
-          result,
-          ruleName: name,
-        });
+        // A parent list gives one flat selector for each parent, as Stylelint's
+        // selector rules report them. A parent only a preprocessor can resolve
+        // leaves the selector as written, because its `:hover` is still certain
+        const flatSelectors = resolveSelector({ ruleNode, selector }) ?? [
+          selector,
+        ];
+
+        for (const flatSelector of flatSelectors) {
+          report({
+            endIndex: pseudo.sourceIndex + pseudo.value.length,
+            index: pseudo.sourceIndex,
+            message: messages.rejected,
+            messageArgs: [toSelectorText(flatSelector)],
+            node: ruleNode,
+            result,
+            ruleName: name,
+          });
+        }
       }
     }
   },

@@ -1,7 +1,9 @@
 import { messages, name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -127,6 +129,16 @@ testRule({
       message: messages.rejected('.btn:hover'),
     },
     {
+      code: '@media not all and (hover: hover) { .btn:hover { color: black; } }',
+      description: 'an inverse condition that excludes hover',
+      message: messages.rejected('.btn:hover'),
+    },
+    {
+      code: '@media (hover: hover), (pointer: coarse) { .btn:hover { color: black; } }',
+      description: 'a second query that may not hover',
+      message: messages.rejected('.btn:hover'),
+    },
+    {
       code: '@supports (display: grid) { .btn:hover { color: black; } }',
       description: 'a condition that is independent of hover',
       message: messages.rejected('.btn:hover'),
@@ -146,7 +158,9 @@ testRule({
 
 /* Content the plugin can't read may hold the hover guard */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -180,7 +194,9 @@ testRule({
 
 /* The guard can sit on either side of a nested selector */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -231,10 +247,42 @@ testRule({
   ],
   reject: [
     {
-      code: '.a { &:hover { color: red; } }',
-      description: 'a nested :hover',
+      code: '.a { &«:hover» { color: red; } }',
+      description: 'a nested :hover, named by its flat selector',
+      message: messages.rejected('.a:hover'),
+    },
+    {
+      code: '.p, .q { & .b:hover { color: red; } }',
+      description:
+        'a parent list, reported for each flat selector, as in `.p .b:hover, .q .b:hover`',
       warnings: [
-        { column: 7, endColumn: 13, message: messages.rejected('&:hover') },
+        {
+          column: 14,
+          endColumn: 20,
+          message: messages.rejected('.p .b:hover'),
+        },
+        {
+          column: 14,
+          endColumn: 20,
+          message: messages.rejected('.q .b:hover'),
+        },
+      ],
+    },
+    {
+      code: '.p, .q { .a:hover { .b { color: red; } } }',
+      description:
+        'a parent list above a :hover that a nested rule relies on, as in `.p .a:hover .b, .q .a:hover .b`',
+      warnings: [
+        {
+          column: 12,
+          endColumn: 18,
+          message: messages.rejected('.p .a:hover'),
+        },
+        {
+          column: 12,
+          endColumn: 18,
+          message: messages.rejected('.q .a:hover'),
+        },
       ],
     },
     {
@@ -262,7 +310,11 @@ testRule({
       code: '.a:hover { .b:hover { color: red; } }',
       description: 'nested :hover rules, reported once on the nearest',
       warnings: [
-        { column: 14, endColumn: 20, message: messages.rejected('.b:hover') },
+        {
+          column: 14,
+          endColumn: 20,
+          message: messages.rejected('.a:hover .b:hover'),
+        },
       ],
     },
     {
@@ -270,7 +322,11 @@ testRule({
       description: 'a nested list where one selector relies on the parent',
       warnings: [
         { column: 3, endColumn: 9, message: messages.rejected('.a:hover') },
-        { column: 18, endColumn: 24, message: messages.rejected('.c:hover') },
+        {
+          column: 18,
+          endColumn: 24,
+          message: messages.rejected('.a:hover .c:hover'),
+        },
       ],
     },
     {
@@ -344,13 +400,6 @@ testNesting({
     body: 'color: red',
     selector: '.btn:hover',
     wrap: '@media (hover: hover)',
-  },
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    reject: {
-      'Parent list `.p, .q { & .b {} }`':
-        'The flat list reports each selector, and the nested form reports its rule once',
-    },
   },
   reject: { body: 'color: red', selector: '.btn:hover' },
   ruleName: name,

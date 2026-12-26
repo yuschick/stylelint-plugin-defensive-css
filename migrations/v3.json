@@ -220,5 +220,11 @@
     "pullRequest": 310,
     "change": "`require-pure-selectors` matches `ignoreElements` in any letter case, as HTML matches element names, so `ignoreElements: ['button']` also allows `BUTTON`. The option is typed `string[]` rather than a list of HTML tag names, so custom elements such as `my-card` can be listed without a type error.",
     "action": "None."
+  },
+  {
+    "id": "no-accidental-hover-flat-selectors",
+    "pullRequest": 311,
+    "change": "`no-accidental-hover` reports a nested selector once for each flat selector it gives, as Stylelint's own selector rules do, and its message names the flat selector. `.p, .q { & .b:hover {} }` is now reported twice, as `.p .b:hover` and `.q .b:hover`, as its flat form `.p .b:hover, .q .b:hover` is, where it used to be reported once. `.a { &:hover {} }` is reported as `.a:hover` rather than `&:hover`. A selector whose parent only a preprocessor can resolve, such as `&__link:hover`, is still reported once, as written.",
+    "action": "None beyond fixing what is reported. Update any tooling that matches the message text of nested selectors."
   }
 ]
