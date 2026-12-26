@@ -41,7 +41,7 @@ const noParents: readonly Selector[] = [];
 
 interface ResolveSelectorOptions {
   ruleNode: Rule;
-  /** One of `getSelectors(ruleNode)` */
+  /** One of `getSelectors(ruleNode)`, or a copy of one */
   selector: Selector;
 }
 

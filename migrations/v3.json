@@ -226,5 +226,11 @@
     "pullRequest": 311,
     "change": "`no-accidental-hover` reports a nested selector once for each flat selector it gives, as Stylelint's own selector rules do, and its message names the flat selector. `.p, .q { & .b:hover {} }` is now reported twice, as `.p .b:hover` and `.q .b:hover`, as its flat form `.p .b:hover, .q .b:hover` is, where it used to be reported once. `.a { &:hover {} }` is reported as `.a:hover` rather than `&:hover`. A selector whose parent only a preprocessor can resolve, such as `&__link:hover`, is still reported once, as written.",
     "action": "None beyond fixing what is reported. Update any tooling that matches the message text of nested selectors."
+  },
+  {
+    "id": "require-focus-visible-flat-selectors",
+    "pullRequest": 312,
+    "change": "`require-focus-visible` judges a nested selector by the flat selectors it gives, as Stylelint's own selector rules do, and its message names the flat selector. `.p, .q { & .b:focus {} }` is now reported twice, as `.p .b:focus` and `.q .b:focus`, as its flat form is, where it used to be reported once, and `.a { &:focus {} }` is reported as `.a:focus` rather than `&:focus`. The `:focus:not(:focus-visible)` fallback is now allowed when nesting splits it, as in `.btn:not(:focus-visible) { &:focus {} }`, which used to be reported. A selector whose parent only a preprocessor can resolve, such as `&__link:focus`, is still reported once, as written.",
+    "action": "None beyond fixing what is reported. Update any tooling that matches the message text of nested selectors."
   }
 ]

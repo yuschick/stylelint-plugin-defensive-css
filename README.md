@@ -1361,6 +1361,8 @@ The `:focus` pseudo-class shows focus indicators for both mouse clicks and keybo
 
 **Enable this rule to:** Require `:focus-visible` instead of `:focus` for better keyboard navigation UX.
 
+**Configuration:** `:focus:not(:focus-visible)` is allowed, because it removes a focus style only where the browser wouldn't show one, including when nesting splits it, as in `.btn:not(:focus-visible) { &:focus {} }`. A nested selector is reported for each flat selector it gives, as Stylelint's own selector rules report it, so `.p, .q { & .b:focus {} }` is reported as `.p .b:focus` and `.q .b:focus`.
+
 ```json
 {
   "rules": {
@@ -1387,6 +1389,11 @@ The `:focus` pseudo-class shows focus indicators for both mouse clicks and keybo
 .input:not(:focus) {
   border: 1px solid gray;
 }
+
+/* The fallback for a focus style the browser wouldn't show */
+.btn:focus:not(:focus-visible) {
+  outline: none;
+}
 ```
 
 </details>
@@ -1405,6 +1412,12 @@ button:focus {
 
 .input:focus:hover {
   border-color: blue;
+}
+
+/* :focus-visible in another selector doesn't pair with :focus */
+a:focus,
+b:focus-visible {
+  color: red;
 }
 ```
 

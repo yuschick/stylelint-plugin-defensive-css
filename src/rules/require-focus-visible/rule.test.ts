@@ -1,7 +1,9 @@
 import { messages, name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -107,14 +109,16 @@ testRule({
           }
         }
       `,
-      description: 'nested selector with :focus',
-      message: messages.rejected('.child:focus'),
+      description: 'nested selector with :focus, named by its flat selector',
+      message: messages.rejected('.parent .child:focus'),
     },
   ],
 });
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -145,6 +149,11 @@ testRule({
     {
       code: '.btn:focus:$(state) { color: red; }',
       description: 'a selector that cannot be parsed',
+    },
+    {
+      code: '.btn:not(:focus-visible) { &:focus { outline: none; } }',
+      description:
+        'the fallback split across nesting, as in the flat `.btn:not(:focus-visible):focus`',
     },
     {
       code: '[data-state=":focus"] { color: red; }',
@@ -228,6 +237,45 @@ testRule({
       ],
     },
     {
+      code: '.btn«:focus» { &:not(:focus-visible) { outline: none; } }',
+      description:
+        'a parent with its own :focus, reported as the flat `.btn:focus` is, while the nested rule completes the fallback',
+      message: messages.rejected('.btn:focus'),
+    },
+    {
+      code: '.a { &«:focus» { color: red; } }',
+      description: 'a nested :focus, named by its flat selector',
+      message: messages.rejected('.a:focus'),
+    },
+    {
+      code: '.p, .q { & .b:focus { color: red; } }',
+      description:
+        'a parent list, reported for each flat selector, as in `.p .b:focus, .q .b:focus`',
+      warnings: [
+        {
+          column: 14,
+          endColumn: 20,
+          message: messages.rejected('.p .b:focus'),
+        },
+        {
+          column: 14,
+          endColumn: 20,
+          message: messages.rejected('.q .b:focus'),
+        },
+      ],
+    },
+    {
+      code: '.p:not(:focus-visible), .q { &«:focus» { color: red; } }',
+      description:
+        'a parent list where only one parent completes the fallback, as in `.p:not(:focus-visible):focus, .q:focus`',
+      message: messages.rejected('.q:focus'),
+    },
+    {
+      code: '.card { &__link«:focus» { color: red; } }',
+      description: 'a parent only a preprocessor can resolve, named as written',
+      message: messages.rejected('&__link:focus'),
+    },
+    {
       code: '.a, /* :focus */\n.b:focus { color: red; }',
       column: 3,
       description: 'a comment before the problem',
@@ -249,13 +297,6 @@ testStandardOptions({
 
 testNesting({
   accept: { body: 'outline: 2px solid blue', selector: '.btn:focus-visible' },
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    reject: {
-      'Parent list `.p, .q { & .b {} }`':
-        'The flat list reports each selector, and the nested form reports its rule once',
-    },
-  },
   reject: { body: 'outline: 2px solid blue', selector: '.btn:focus' },
   ruleName: name,
 });
