@@ -6,21 +6,21 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #313. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 9 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312) and `no-user-select-none` (#313). 7 of the 12 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 10 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313) and `no-list-style-none` (#PR_NUMBER). 6 of the 11 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
 
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
-| Nested forms that match their flat equivalent | 802 of 872 | 825 of 872 |
+| Nested forms that match their flat equivalent | 802 of 872 | 826 of 872 |
 | Coverage cases correct, for the four pairing rules | 20 of 44 | 44 of 44 |
 
-No nested form gives a duplicate report any more. The pairing rules walked nested rules as their own until their audits: `require-flex-wrap` until #282, `require-background-repeat` until #306, `require-overscroll-behavior` until #307 and `require-scrollbar-gutter` until #308. 20 of the 47 forms that still differ are the five preprocessor-only forms in each pairing rule, 4 each are the preprocessor-only forms in `no-accidental-hover` and `require-focus-visible`, and the rest belong to rules not yet audited. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
+No nested form gives a duplicate report any more. The pairing rules walked nested rules as their own until their audits: `require-flex-wrap` until #282, `require-background-repeat` until #306, `require-overscroll-behavior` until #307 and `require-scrollbar-gutter` until #308. 20 of the 46 forms that still differ are the five preprocessor-only forms in each pairing rule, 4 each are the preprocessor-only forms in `no-accidental-hover`, `require-focus-visible` and `no-list-style-none`, and the rest belong to rules not yet audited. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
 ### What remains in Milestone 3
 
@@ -473,7 +473,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 5 rules, which all visit keyframe selectors and move to `styleRules()`: `no-list-style-none`, `no-mixed-vendor-prefixes`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 4 rules, which all visit keyframe selectors and move to `styleRules()`: `no-mixed-vendor-prefixes`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 7 files.
 
@@ -523,8 +523,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-grid-minmax` | `var(--col-1fr)` | Fixed to `var(--col-minmax(0, 1fr))` | Untouched |
 | `require-grid-minmax` | `--grid-template-columns: 1fr` | Reported | Not reported |
 | `require-grid-minmax` | `GRID-TEMPLATE-COLUMNS: 1FR` | Missed | Reported |
-| `require-grid-minmax`, `no-list-style-none`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
-| `no-list-style-none` | `ul { @media (min-width: 40em) { list-style: none } }`, and the same in `@container` or `@layer` | Missed | Reported |
+| `require-grid-minmax`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
 | `require-at-layer` | `div { @layer components { color: red } }` | Reported | Not reported |
 | `require-at-layer` | `.p { & div { color: red } }` | Reports `.p`, which has no declarations of its own | Reports `& div` only |
 | `require-at-layer` | A Less mixin definition | Reported | Not reported |
@@ -555,7 +554,7 @@ Tick off as each rule's pull request merges.
 
 - [x] `no-accidental-hover` (#311)
 - [ ] `no-fixed-sizes`
-- [ ] `no-list-style-none`
+- [x] `no-list-style-none` (#PR_NUMBER)
 - [ ] `no-mixed-vendor-prefixes`
 - [ ] `no-unsafe-clamp-font-size`
 - [ ] `no-unsafe-will-change`
@@ -762,6 +761,8 @@ Tasks:
 | `require-focus-visible` reports a nested selector once for each flat selector it gives, and names the flat selector, and allows the `:focus:not(:focus-visible)` fallback when nesting splits it | None beyond fixing what is reported |
 | `no-user-select-none` compares `ignore` with the flat selectors of the rule that holds the declaration, rather than with every ancestor's selector as written, so `.list { .drag-handle {} }` is compared as `.list .drag-handle`, and a list is ignored only when every selector matches | Match nested selectors by their flat form, with the recipes in the rule's README, such as `"/\\.drag-handle$/"`. A keyframe or mixin can't be ignored, so use a disable comment |
 | `no-user-select-none` reports `user-select` in any letter case and with any vendor prefix, such as `-ms-user-select`, on its value | None beyond fixing what is reported |
+| `no-list-style-none` exempts only lists inside the `nav` element, so a class or id such as `.nav ul`, a sibling `nav + ul`, `ul:has(nav)`, `:is(nav, aside) ul` and a list such as `nav ul, .menu ul` are reported | Move the list inside a `nav`, use `list-style-type: ""`, or disable the rule for that line |
+| `no-list-style-none` reports a declaration inside a condition, such as `ul { @media … { list-style: none } }`, in any letter case, on the `none` | Run `--fix` |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References

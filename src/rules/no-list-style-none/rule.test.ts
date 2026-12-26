@@ -2,7 +2,9 @@ import { messages, name } from './meta';
 
 /* test the default rule with fix disabled */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -142,12 +144,113 @@ testRule({
       description:
         'a quoted "none" string is a list-style-type string, not the keyword',
     },
+    {
+      code: 'NAV ul { list-style: none; }',
+      description: 'the nav element in uppercase, as HTML matches it',
+    },
+    {
+      code: 'nav div + ul { list-style: none; }',
+      description: 'a list beside an element inside a nav is inside the nav',
+    },
+    {
+      code: 'nav { ul { list-style: none; } }',
+      description: 'a list nested in a nav, as the flat `nav ul`',
+    },
+    {
+      code: 'nav { @media (min-width: 40em) { ul { list-style: none; } } }',
+      description: 'a nav around a condition',
+    },
+    {
+      code: 'nav ul, nav ol { list-style: none; }',
+      description: 'a list where every selector is inside a nav',
+    },
+    {
+      code: 'ul { list-style-type: var(--type); }',
+      description: 'a var() whose value is unknown',
+    },
+    {
+      code: 'ul { --list-style: none; }',
+      description: 'a custom property with a similar name',
+    },
+    {
+      code: 'ul { content: "list-style: none"; }',
+      description: 'the declaration inside a string',
+    },
+    {
+      code: '@keyframes fade { from { list-style: none; } }',
+      description: 'a keyframe, which styles no list itself',
+    },
   ],
   reject: [
     {
-      code: 'ul { list-style: none; }',
-      description: 'ul with list-style: none',
+      code: 'ul { list-style: «none»; }',
+      description: 'ul with list-style: none, reported on the none',
       message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { LIST-STYLE-TYPE: «NONE»; }',
+      description: 'a property and value in uppercase',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { list-style: inside «none» url("a.png"); }',
+      description: 'the none that sets the type in a shorthand',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { @media (min-width: 40em) { list-style: «none»; } }',
+      description: 'a condition inside the rule',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { @container (min-width: 40em) { list-style: «none»; } }',
+      description: 'a container query inside the rule',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { @layer base { list-style: «none»; } }',
+      description: 'a layer inside the rule',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: '.nav ul { list-style: «none»; }',
+      description: 'a class named nav, which may be on any element',
+      message: messages.rejected('.nav ul'),
+    },
+    {
+      code: '.main-nav ul { list-style: «none»; }',
+      description: 'a class whose name contains nav',
+      message: messages.rejected('.main-nav ul'),
+    },
+    {
+      code: '#nav ul { list-style: «none»; }',
+      description: 'an id named nav',
+      message: messages.rejected('#nav ul'),
+    },
+    {
+      code: '[data-nav] ul { list-style: «none»; }',
+      description: 'an attribute named nav',
+      message: messages.rejected('[data-nav] ul'),
+    },
+    {
+      code: 'nav + ul { list-style: «none»; }',
+      description: 'a list beside a nav, not inside it',
+      message: messages.rejected('nav + ul'),
+    },
+    {
+      code: 'ul:has(nav) { list-style: «none»; }',
+      description: 'a list that contains a nav',
+      message: messages.rejected('ul:has(nav)'),
+    },
+    {
+      code: ':is(nav, aside) ul { list-style: «none»; }',
+      description: 'a list that may be inside an aside instead',
+      message: messages.rejected(':is(nav, aside) ul'),
+    },
+    {
+      code: 'nav ul, .menu ul { list-style: «none»; }',
+      description: 'a list where one selector is not inside a nav',
+      message: messages.rejected('nav ul, .menu ul'),
     },
     {
       code: 'ol { list-style: none; }',
@@ -228,8 +331,10 @@ testRule({
 
 /* test the default rule with fix enabled */
 testRule({
+  caseVariants: true,
   config: [true],
   fix: true,
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   reject: [
@@ -301,6 +406,18 @@ testRule({
       message: messages.rejected('.child'),
     },
     {
+      code: 'ul { list-style: /* marker */ none; }',
+      fixed: 'ul { list-style: /* marker */ ""; }',
+      description: 'auto-fix keeps a comment in the value',
+      message: messages.rejected('ul'),
+    },
+    {
+      code: 'ul { @media (min-width: 40em) { list-style: none; } }',
+      fixed: 'ul { @media (min-width: 40em) { list-style: ""; } }',
+      description: 'auto-fix inside a condition',
+      message: messages.rejected('ul'),
+    },
+    {
       code: 'ul { list-style: none none; }',
       fixed: 'ul { list-style: "" none; }',
       description: 'auto-fix only the none that sets list-style-type',
@@ -356,17 +473,6 @@ testStandardOptions({
 
 testNesting({
   accept: { body: 'list-style-type: ""', selector: '.class' },
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    reject: {
-      '`@media` inside a rule':
-        'It reads only declarations directly in the rule, not in a nested at-rule',
-      '`@container` inside a rule':
-        'It reads only declarations directly in the rule, not in a nested at-rule',
-      '`@layer` inside a rule':
-        'It reads only declarations directly in the rule, not in a nested at-rule',
-    },
-  },
   reject: { body: 'list-style: none', selector: 'ul' },
   ruleName: name,
 });

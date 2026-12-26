@@ -1,68 +1,84 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to prevent list-style: none which removes list semantics in Safari.
- * @license MIT
- */
-
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { ancestors } from '@package-lib/css-context';
+import { getOwner } from '@package-lib/css-context';
+import { getSelectors, resolveSelector } from '@package-lib/css-selectors';
+import {
+  findListStyleType,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
-import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import { findListStyleTypeNone, isNavSelector } from './utils';
+import { isInsideNav } from './utils';
 
 const { report } = stylelint.utils;
 
+/**
+ * Disallows `list-style: none`, because Safari then drops the list's
+ * semantics, so VoiceOver no longer announces it as a list. An empty marker,
+ * `list-style-type: ""`, looks the same and keeps them.
+ *
+ * Reports:
+ * - `list-style-type: none`, and the `none` that sets the type in the
+ *   `list-style` shorthand, such as in `list-style: none` or
+ *   `list-style: none url(a.png)`, in any letter case, on that `none`
+ * - a declaration inside a condition, such as `ul { @media … {} }`
+ *
+ * Allows:
+ * - a `none` that sets the image in the shorthand, as in `list-style: none disc`
+ * - a list inside a `nav` element, or the `nav` itself, which keeps its
+ *   semantics, when every flat selector of its rule is inside one
+ * - a value the plugin can't read, such as `var(--type)`
+ * - a keyframe, and a rule only a preprocessor reads, which style no list
+ *   themselves
+ */
 export const noListStyleNone: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
-    root.walkRules((ruleNode) => {
-      const { selector } = ruleNode;
+    root.walkDecls(/^list-style(?:-type)?$/i, (decl) => {
+      const type = findListStyleType(decl);
 
-      const isWrappedInNavSelector =
-        isNavSelector(selector) ||
-        ancestors(ruleNode).some(
-          (ancestor) =>
-            ancestor.type === 'rule' && isNavSelector(ancestor.selector),
-        );
+      if (type?.keyword !== 'none') {
+        return;
+      }
 
-      ruleNode.walkDecls(/^list-style(?:-type)?$/, (decl) => {
-        if (isWrappedInNavSelector) {
-          return;
-        }
+      const owner = getOwner(decl);
 
-        if (decl.parent !== ruleNode) {
-          return;
-        }
+      if (owner.kind !== 'style-rule') {
+        return;
+      }
 
-        const prop = normalizeProperty(decl.prop);
-        const noneIndex = findListStyleTypeNone({ prop, value: decl.value });
+      const { ruleNode } = owner;
 
-        // Skip if list-style-type doesn't resolve to 'none'
-        if (noneIndex === -1) {
-          return;
-        }
+      // Compared as flat selectors, or as written when only a preprocessor
+      // can resolve a parent
+      const isNavList = getSelectors(ruleNode)
+        .flatMap(
+          (selector) => resolveSelector({ ruleNode, selector }) ?? [selector],
+        )
+        .every(isInsideNav);
 
-        // Replace only the 'none' that sets list-style-type, keeping any list-style-image
-        function fix() {
-          decl.value =
-            decl.value.slice(0, noneIndex) +
-            '""' +
-            decl.value.slice(noneIndex + 'none'.length);
-        }
+      if (isNavList) {
+        return;
+      }
 
-        report({
-          fix,
-          message: messages.rejected,
-          messageArgs: [selector],
-          node: decl,
-          result,
-          ruleName: name,
-          word: selector,
-        });
+      const offset = getValueOffset(decl);
+
+      report({
+        endIndex: offset + type.end,
+        fix: () => {
+          const source = getValueSource(decl);
+
+          decl.value = `${source.slice(0, type.start)}""${source.slice(type.end)}`;
+        },
+        index: offset + type.start,
+        message: messages.rejected,
+        messageArgs: [ruleNode.selector],
+        node: decl,
+        result,
+        ruleName: name,
       });
     });
   },
