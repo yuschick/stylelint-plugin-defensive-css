@@ -50,7 +50,7 @@ const CHECK_NAMES: CheckName[] = [
  */
 const EXEMPTIONS: Record<CheckName, string[]> = {
   createRule: [],
-  // Milestone 5 writes every rule's README.md
+  // Milestone 6 writes every rule's README.md
   docs: [
     'no-accidental-hover',
     'no-fixed-sizes',

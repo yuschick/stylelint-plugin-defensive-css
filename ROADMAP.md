@@ -2,7 +2,7 @@
 
 **Status:** In progress, December 2026. Target: 3.0.0 by the end of March 2027. Dates are estimates. Start with [Where things stand](#where-things-stand).
 
-v3 makes the plugin accurate first and larger second. Every existing rule is audited and moved to real CSS parsing, the project adopts Stylelint's own conventions, and releases become tokenless and verifiable. New rules come after that work is done.
+v3 makes the plugin accurate first and larger second. Every existing rule is audited and moved to real CSS parsing, the code is then refined as a whole, the project adopts Stylelint's own conventions, and releases become tokenless and verifiable. New rules come after that work is done.
 
 ## Where things stand
 
@@ -11,7 +11,7 @@ Last updated December 26, 2026, after #314. Update this section when a pull requ
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 10 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313) and `no-list-style-none` (#314). 6 of the 11 left already use the shared modules for part of their work.
-- **Not started:** Milestones 5 to 9.
+- **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -64,7 +64,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | Breaking changes | Anything that changes what gets reported or fixed ships in 3.0.0. |
 | Conditions | Conditions are evaluated, not pattern matched, so an inverse form such as `not (prefers-reduced-motion: no-preference)` gives the same result as `(prefers-reduced-motion: reduce)`. |
 | Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
-| Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 8 as opt-in. A value that stays unknown is never reported. |
+| Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 9 as opt-in. A value that stays unknown is never reported. |
 | Stylelint first | Anything Stylelint provides for every rule, such as severity, messages, fixes and option validation, is left to Stylelint, following the patterns of its built-in rules. Handling of our own is added only where Stylelint has no equivalent (`RULE-05`). |
 | Scope | The plugin supplements Stylelint. Its presets enable only its own rules, never Stylelint's built-in rules. Where a rule overlaps a built-in, the overlapping mode is removed and the docs point to the built-in (#309). |
 | Parsing | Values and conditions use the `@csstools` stack Stylelint's newer rules use: `css-tokenizer` and `css-parser-algorithms` for values, and `media-query-list-parser` for `@media`. Stylelint has no parser for `@supports` or `@container`, so their conditions are evaluated from the same component values. Selectors keep `postcss-selector-parser`. One tokenizer for values and conditions gives one model, with exact token types such as dimension, percentage and number. It costs about 1 µs per value, and selectors, at about 4 µs each, are where caching matters. `postcss-value-parser` is not used: it is faster and shared with every Stylelint version, but Stylelint's newer rules, such as `value-no-invalid` and `media-feature-range-notation`, use the tokenizer instead, and it would mean a second model beside the media parser. |
@@ -81,13 +81,14 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | 2 | Release pipeline | Dec | 1 |
 | 3 | Shared architecture | Dec–Jan | 1 |
 | 4 | Audit of the existing rules | Jan | 3 |
-| 5 | Documentation | Jan–Feb | 4 |
-| 6 | New rule development | Feb | 4, 5 |
-| 7 | Agent integrations and migration | Feb–Mar | 5 |
-| 8 | Custom property resolution | Mar | 4 |
-| 9 | Beta, release candidate and 3.0.0 | Mar | All |
+| 5 | Code refinement | Jan–Feb | 4 |
+| 6 | Documentation | Feb | 5 |
+| 7 | New rule development | Feb–Mar | 5, 6 |
+| 8 | Agent integrations and migration | Feb–Mar | 6 |
+| 9 | Custom property resolution | Mar | 5 |
+| 10 | Beta, release candidate and 3.0.0 | Mar | All |
 
-Milestones 6 and 8 can continue in 3.x if time runs short. New rules are not breaking changes unless they join an existing preset, and custom property resolution is opt-in.
+Milestones 7 and 9 can continue in 3.x if time runs short. New rules are not breaking changes unless they join an existing preset, and custom property resolution is opt-in.
 
 ---
 
@@ -380,7 +381,7 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
 - Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown. No rule needs this yet, because an unknown value is never reported, so it waits for one that does (`GEN-03`).
 - Leave a value that is still unknown unreported. `require-grid-minmax` does, including a `1fr` in arithmetic or an unfamiliar function (#286). The other rules follow in their audits.
 
-Definitions in the same file and imported token files come in Milestone 8.
+Definitions in the same file and imported token files come in Milestone 9.
 
 ### Performance
 
@@ -403,12 +404,12 @@ The plugin must never be the reason someone's lint is slow.
 
 ### Test output and run history
 
-- [x] Add a custom Vitest reporter: a banner, then one row per rule with its test count and time, then rows for the conformance test, the nesting matrix, each parser, the library and the utilities, then Vitest's summary. Failures print Vitest's full output. CI and non-interactive runs use the default and `github-actions` reporters (#302). The doc examples get their row when Milestone 5 tests them.
+- [x] Add a custom Vitest reporter: a banner, then one row per rule with its test count and time, then rows for the conformance test, the nesting matrix, each parser, the library and the utilities, then Vitest's summary. Failures print Vitest's full output. CI and non-interactive runs use the default and `github-actions` reporters (#302). The doc examples get their row when Milestone 6 tests them.
 - [x] Add `npm run test:compat`, which packs the package, installs the tarball into a temporary project for each supported Stylelint version, and lints a fixture with known results under each parser. CI tests the source today, so this is the first test of what users actually install. Done with a `Compatibility` CI job: it installs without `--legacy-peer-deps`, so npm checks the peer range, and lints CSS, SCSS and Less fixtures with Stylelint's CLI through the `strict` preset (#301).
 - [x] Record every test run: the time, commit, branch, whether there were uncommitted changes, which tests ran, Node, Stylelint, the OS and CPU, the total time and each group's time (#302).
   - Local runs append to a gitignored `.test-history/runs.jsonl`, and `npm run test:history` shows the trend across full runs.
   - CI runs write the record to the job summary and upload it as an artifact.
-  - Each official release commits a snapshot with the benchmark results to `baselines/<version>/`, so the history stays in the repository. Moved to [Milestone 9](#milestone-9-release), because it belongs to the release workflow.
+  - Each official release commits a snapshot with the benchmark results to `baselines/<version>/`, so the history stays in the repository. Moved to [Milestone 10](#milestone-10-release), because it belongs to the release workflow.
 
 ### Nesting and selector model
 
@@ -450,7 +451,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - **Fixtures:** cases that can't be generated, such as guards and declaration pairing, are written by hand for each rule.
   - **Parsers:** cases run with the default parser, `postcss-scss` and `postcss-less`.
   - **Autofix:** fixes on nested code produce valid output that is stable when run twice.
-- Record any intentional difference from the flat result in the rule's test file and docs. The test file records each in `differences` (#298), and the docs follow in Milestone 5.
+- Record any intentional difference from the flat result in the rule's test file and docs. The test file records each in `differences` (#298), and the docs follow in Milestone 6.
 
 ### Adopt Stylelint's built-in behavior
 
@@ -576,7 +577,77 @@ Tick off as each rule's pull request merges.
 
 ---
 
-## Milestone 5: Documentation
+## Milestone 5: Code refinement
+
+**Outcome:** a smaller, faster and more consistent codebase, with less technical debt and one clear way to do each thing.
+
+Milestone 4 audits one rule per pull request, so nobody looks at the code as a whole until it ends. This milestone does, once every rule has its final shape and shared code has all its callers. It comes before the docs, new rules and custom property resolution, so they build on the refined code.
+
+### Ground rules
+
+- Refactors change no behavior: the rule tests, `scripts/compat/expected.json` and the nesting baseline stay the same. A defect found on the way gets its own `fix` pull request, with a failing test first and a migration entry if it is breaking.
+- Review the whole codebase: `src/`, `test/`, `scripts/` and the build, lint and CI config.
+- One theme per pull request, such as one shared helper and every caller it replaces. This is the exception to one rule per pull request, because no rule's behavior changes.
+- Prefer deleting code to moving it. Shared code still needs a real use (`GEN-03`), so a repeat that only looks similar stays where it is.
+
+### Survey
+
+- [ ] Record the starting point: lines of code, package size, full test time, and the `performance` and `real-world` parts of `npm run baseline`, all on one machine.
+- [ ] Review the codebase against each section below, and list every finding here with its files and a decision: do it, or leave it with a reason. The work below starts from this list.
+
+### Dead code
+
+- [ ] Remove unused files, exports, types, parameters, options, test helpers, fixtures and dependencies. An export used only by its own test counts as unused.
+- [ ] Remove what the audits left behind, such as `checkForCustomProperty()` in `src/utils/css.ts`, a text match for `var(` that two unaudited rules still use.
+- [ ] Empty the conformance test's exemption lists that Milestone 4 owns, and delete the mechanism for each list that is empty.
+- [ ] Evaluate a tool such as Knip to find unused files, exports and dependencies, and run it in CI if its reports are reliable. ESLint and TypeScript don't report an unused export.
+
+### Shared logic
+
+- [ ] Compare all 21 rules side by side for repeated logic, and move each real repeat to `src/lib/` or `src/utils/`. Known places to start:
+  - `require-overscroll-behavior` and `require-scrollbar-gutter`, which follow the same steps for an `overflow` axis
+  - options that take `boolean | [boolean, { severity }]`, which 7 rules declare and validate one by one with `validateBasicOption()`
+- [ ] Look for the same repeats in the rule tests, the shared test utilities and the scripts.
+- [ ] Merge helpers that answer the same question in different ways, and check that each one lives in the module that matches its purpose.
+
+### Simplification
+
+- [ ] Simplify the code that is hardest to follow, starting with the longest functions and deepest nesting. `coverage.ts`, `owner.ts` and `condition.ts` are the largest files in `src/lib/`.
+- [ ] Review each shared module's API as a new contributor would: names, parameters, return types and comments. The rules in Milestone 7 are written against it.
+- [ ] Remove abstractions that no longer earn their place, such as a wrapper with one caller.
+- [ ] Resolve every `TODO` and lint suppression, or link the one that must stay to its issue.
+
+### Stylelint and existing dependencies
+
+A final pass over `RULE-05`, now that every helper is known.
+
+- [ ] Check each helper of ours against what is already installed, and replace it where the result is the same: Stylelint's public API (`stylelint.utils` and `stylelint.reference`), PostCSS, `postcss-selector-parser`, the `@csstools` packages and Node itself.
+- [ ] Only use an API that exists in every supported Stylelint version, from 16.7. Stylelint's internal utilities aren't public, so they are copied as its docs ask, never imported.
+- [ ] Compare each copied utility, such as those in `standard-syntax.ts`, with Stylelint's current version, and take any fixes.
+- [ ] Confirm each runtime dependency is still needed. Adding one is out of scope.
+
+### Performance
+
+- [ ] Profile the slowest rules from the benchmark, and fix what stands out, such as a value parsed twice or a walk without a property filter.
+- [ ] Check again whether caching parsed values helps, now that every rule uses the values module (#300).
+
+### Consistency, conventions and structure
+
+- [ ] Check all code against every rule in `docs/conventions/`, including code written before the rule existed.
+- [ ] Give every rule the same shape: file layout, order within a file, option types, message wording and test structure. Update the scaffold and the `create-rule` skill to match.
+- [ ] Review the folder structure, including the line between `src/lib/` and `src/utils/`.
+- [ ] Turn a convention that was broken more than once into a lint rule or conformance check where a tool can check it, and retire or correct any that no longer fits.
+- [ ] Update `AGENTS.md` to match the result.
+
+### Done when
+
+- [ ] Every finding in the survey is finished, or left with a reason.
+- [ ] The starting measurements are recorded again and compared here. No rule is slower beyond normal variation between runs, and the package is no larger.
+- [ ] Lint, types, tests and `npm run test:compat` pass, with no new suppressions or exemptions.
+
+---
+
+## Milestone 6: Documentation
 
 **Outcome:** every rule has a complete page, and every example in the docs is proven by a test.
 
@@ -592,11 +663,11 @@ Tick off as each rule's pull request merges.
 
 ---
 
-## Milestone 6: New rule development
+## Milestone 7: New rule development
 
 **Outcome:** new rules that catch CSS that fails unsafely, each held to the same standard as the audited rules.
 
-Individual rules are deliberately not defined yet. This milestone starts only once Milestones 4 and 5 are complete.
+Individual rules are deliberately not defined yet. This milestone starts only once Milestones 4 to 6 are complete.
 
 ### Areas to research
 
@@ -631,7 +702,7 @@ Proposed rules, not yet committed to the final list.
 
 ---
 
-## Milestone 7: Agent integrations and migration
+## Milestone 8: Agent integrations and migration
 
 **Outcome:** agents follow the rules while generating CSS, and can move a project from v2 to v3.
 
@@ -658,7 +729,7 @@ Proposed rules, not yet committed to the final list.
 
 ---
 
-## Milestone 8: Custom property resolution
+## Milestone 9: Custom property resolution
 
 **Outcome:** design tokens are linted by their values, instead of skipped because they are written as `var()`.
 
@@ -673,14 +744,14 @@ Every rule skips a `var()` today, because its value can't be known reliably. A t
 
 ---
 
-## Milestone 9: Release
+## Milestone 10: Release
 
 RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and published when approved. These checkpoints decide when to ask for wider testing and when to ship.
 
 | Checkpoint | Dist-tag | Exit criteria |
 | --- | --- | --- |
 | Internal testing | `next` | RC pipeline proven, and used on your own projects |
-| Public testing | `next` | All rules audited, and docs complete |
+| Public testing | `next` | All rules audited, code refinement complete, and docs complete |
 | Release ready | `next` | Migration skill verified on at least 2 real projects, with no open blockers |
 | 3.0.0 | `latest` | At least 2 weeks of RCs with no breaking issues, then run the official release |
 
@@ -688,7 +759,7 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
 - [ ] Add a README note pointing v2 users to the migration guide.
-- [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 5 pages land there.
+- [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 6 pages land there.
 - [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
 - [ ] Have the official release workflow commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`.
 - [ ] Write a launch post covering what the audit found and why accuracy was the priority, using the baseline comparison as its data.
