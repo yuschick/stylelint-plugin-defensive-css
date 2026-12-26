@@ -6,8 +6,8 @@ const { ruleMessages } = stylelint.utils;
 export const name = 'defensive-css/no-mixed-vendor-prefixes';
 
 export const messages = ruleMessages(name, {
-  rejected: (selector: string) =>
-    `Multiple vendor prefixes found in selector "${selector}". Split each vendor prefix into its own, individual rule. Learn more: https://defensivecss.dev/tip/grouping-selectors`,
+  rejected: (selector: string, prefixes: string) =>
+    `Multiple vendor prefixes (${prefixes}) found in selector "${selector}". Split each vendor prefix into its own, individual rule. Learn more: https://defensivecss.dev/tip/grouping-selectors`,
 });
 
 export const meta: RuleMeta = {

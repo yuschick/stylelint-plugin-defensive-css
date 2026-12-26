@@ -545,6 +545,8 @@ Grouping vendor-prefixed selectors in a single rule can cause the entire rule to
 
 **Enable this rule to:** Require vendor-prefixed selectors to be separated into individual rules, ensuring browser-specific styles apply correctly.
 
+**Configuration:** The prefixes `-moz-`, `-ms-`, `-o-` and `-webkit-` are read from pseudo-classes and pseudo-elements only, so a class such as `.icon-ms-word` is never reported. A nested rule counts the prefixes of the rules it is in, because a browser that drops the parent drops the nested rule with it. Prefixes inside `:is()` and `:where()` are allowed, because those drop only the selectors a browser doesn't know. One prefix beside the standard selector, as in `::-moz-placeholder, ::placeholder`, is not reported. To disallow every prefix, use Stylelint's [`selector-no-vendor-prefix`](https://stylelint.io/user-guide/rules/selector-no-vendor-prefix/).
+
 ```json
 {
   "rules": {
@@ -566,6 +568,10 @@ input::-webkit-input-placeholder {
 input::-moz-placeholder {
   color: #222;
 }
+
+input:is(:-webkit-autofill, :-moz-autofill) {
+  color: #222;
+}
 ```
 
 </details>
@@ -577,6 +583,16 @@ input::-moz-placeholder {
 input::-webkit-input-placeholder,
 input::-moz-placeholder {
   color: #222;
+}
+
+input:not(:-webkit-autofill, :-moz-autofill) {
+  color: #222;
+}
+
+input:-webkit-autofill {
+  &:-moz-autofill {
+    color: #222;
+  }
 }
 ```
 
