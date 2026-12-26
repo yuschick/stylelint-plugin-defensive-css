@@ -18,13 +18,14 @@ import {
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import type { Axis } from '@package-utils/overflow';
+import { getScrollableAxes } from '@package-utils/overflow';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
-import type { Axis } from './utils';
-import { getOverscrollAxes, getScrollableAxes } from './utils';
+import { getOverscrollAxes } from './utils';
 
 const { report } = stylelint.utils;
 

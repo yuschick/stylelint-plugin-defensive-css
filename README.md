@@ -2101,11 +2101,10 @@ When content grows and triggers a scrollbar, the sudden appearance of the scroll
 
 #### Require Scrollbar Gutter Options
 
-**Configuration:** By default, this rule validates both horizontal and vertical overflow. Use the `x` and `y` options to control which axes are checked.
+**Configuration:** This rule checks vertical overflow, because `scrollbar-gutter` only reserves space for the vertical scrollbar. Horizontal overflow, such as `overflow-x: auto`, isn't reported. Use the `y` option to turn the check off or give it its own severity.
 
 ```ts
 interface SecondaryOptions {
-  x?: boolean | [boolean, { severity?: Severity }];
   y?: boolean | [boolean, { severity?: Severity }];
 }
 ```
@@ -2116,8 +2115,7 @@ interface SecondaryOptions {
     "defensive-css/require-scrollbar-gutter": [
       true,
       {
-        "x": [true, { "severity": "warning" }],
-        "y": [true, { "severity": "error" }]
+        "y": [true, { "severity": "warning" }]
       }
     ]
   }
@@ -2131,7 +2129,7 @@ interface SecondaryOptions {
 
 ```css
 div {
-  overflow-x: auto;
+  overflow-y: auto;
   scrollbar-gutter: auto;
 }
 
@@ -2142,6 +2140,10 @@ div {
 
 div {
   overflow: hidden; /* No scrollbar-gutter is needed in the case of hidden */
+}
+
+div {
+  overflow-x: auto; /* scrollbar-gutter doesn't affect a horizontal scrollbar */
 }
 
 div {
@@ -2157,7 +2159,7 @@ div {
 
 ```css
 div {
-  overflow-x: auto;
+  overflow-y: auto;
 }
 
 div {

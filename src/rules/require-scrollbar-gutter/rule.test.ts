@@ -1,8 +1,13 @@
+import stylelint from 'stylelint';
+import { describe, expect, it } from 'vitest';
+
+import { requireScrollbarGutterPlugin } from './index';
 import { messages, name } from './meta';
 
-/* Test when both x and y are enabled (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -15,140 +20,206 @@ testRule({
       description: 'overflow scroll with scrollbar-gutter',
     },
     {
-      code: '.class { overflow-x: auto; scrollbar-gutter: stable; }',
-      description: 'overflow-x auto with scrollbar-gutter',
-    },
-    {
       code: '.class { overflow-y: scroll; scrollbar-gutter: stable; }',
-      description: 'overflow-y scroll with scrollbar-gutter',
+      description: 'overflow-y with scrollbar-gutter',
     },
     {
-      code: '.class { overflow-inline: auto; scrollbar-gutter: stable; }',
-      description: 'overflow-inline auto with scrollbar-gutter',
+      code: '.class { overflow-block: scroll; scrollbar-gutter: stable both-edges; }',
+      description: 'overflow-block with scrollbar-gutter',
     },
     {
-      code: '.class { overflow-block: scroll; scrollbar-gutter: stable; }',
-      description: 'overflow-block scroll with scrollbar-gutter',
+      code: '.class { overflow: auto; scrollbar-gutter: auto; }',
+      description: 'scrollbar-gutter auto, which is an explicit choice',
     },
     {
       code: '.class { overflow: hidden; }',
-      description: 'overflow hidden (not scrollable)',
+      description: 'hidden overflow does not scroll',
     },
     {
       code: '.class { overflow: visible; }',
-      description: 'overflow visible (not scrollable)',
-    },
-    {
-      code: '.class { overflow-x: hidden; overflow-y: hidden; }',
-      description: 'both overflows hidden (not scrollable)',
-    },
-    {
-      code: '.class { overflow: auto scroll; scrollbar-gutter: stable; }',
-      description: 'overflow with two values and scrollbar-gutter',
-    },
-    {
-      code: '.class { overflow-x: auto; overflow-y: hidden; scrollbar-gutter: stable; }',
-      description: 'mixed overflow with scrollbar-gutter',
+      description: 'visible overflow does not scroll',
     },
     {
       code: '.class { overflow: clip; }',
-      description: 'overflow clip (not scrollable)',
+      description: 'clipped overflow does not scroll',
+    },
+    {
+      code: '.class { overflow-x: hidden; overflow-y: hidden; }',
+      description: 'neither axis scrolls',
+    },
+    {
+      code: '.class { overflow-x: auto; }',
+      description:
+        'only the x axis scrolls, and scrollbar-gutter affects only the vertical scrollbar',
+    },
+    {
+      code: '.class { overflow-inline: scroll; }',
+      description: 'only the inline axis scrolls',
+    },
+    {
+      code: '.class { overflow: auto hidden; }',
+      description: 'the two-value syntax scrolls only the x axis',
+    },
+    {
+      code: '.class { overflow-x: auto; overflow-y: hidden; }',
+      description: 'only the x axis scrolls, with the y axis hidden',
     },
     {
       code: 'div { overflow-anchor: auto; }',
-      description:
-        'A container with overflow-anchor property which should be ignored.',
+      description: 'overflow-anchor is not overflow',
+    },
+    {
+      code: 'div { overflow-wrap: anywhere; }',
+      description: 'overflow-wrap is not overflow',
     },
   ],
 
   reject: [
     {
-      code: '.class { overflow: auto; }',
+      code: '.class { «overflow: auto»; }',
       description: 'overflow auto without scrollbar-gutter',
       message: messages.rejected('.class'),
     },
     {
-      code: '.class { overflow: scroll; }',
+      code: '.class { «overflow: scroll»; }',
       description: 'overflow scroll without scrollbar-gutter',
       message: messages.rejected('.class'),
     },
     {
-      code: '.class { overflow-x: auto; }',
-      description: 'overflow-x auto without scrollbar-gutter',
+      code: '.class { «overflow-y: scroll»; }',
+      description: 'overflow-y without scrollbar-gutter',
       message: messages.rejected('.class'),
     },
     {
-      code: '.class { overflow-y: scroll; }',
-      description: 'overflow-y scroll without scrollbar-gutter',
+      code: '.class { «overflow-block: auto»; }',
+      description: 'overflow-block without scrollbar-gutter',
       message: messages.rejected('.class'),
     },
     {
-      code: '.class { overflow-inline: auto; }',
-      description: 'overflow-inline auto without scrollbar-gutter',
+      code: '.class { «overflow: hidden scroll»; }',
+      description: 'the two-value syntax scrolls the y axis',
       message: messages.rejected('.class'),
     },
     {
-      code: '.class { overflow-block: scroll; }',
-      description: 'overflow-block scroll without scrollbar-gutter',
-      message: messages.rejected('.class'),
-    },
-    {
-      code: '.class { overflow: auto scroll; }',
-      description:
-        'overflow with two values, one scrollable, without scrollbar-gutter',
-      message: messages.rejected('.class'),
-    },
-    {
-      code: '.class { overflow-x: auto; overflow-y: hidden; }',
-      description:
-        'mixed overflow with one scrollable axis, without scrollbar-gutter',
+      code: '.class { «overflow: auto scroll»; }',
+      description: 'both axes of the two-value syntax scroll',
       message: messages.rejected('.class'),
     },
   ],
 });
 
-/* Test when x is disabled and y is enabled */
+/* Values are read as keywords */
 testRule({
-  config: [true, { x: false }],
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
     {
-      code: '.class { overflow-x: auto; }',
-      description: 'overflow-x auto without scrollbar-gutter (x disabled)',
+      code: '.a { overflow: var(--overflow); }',
+      description: 'an overflow from a custom property, which is unknown',
     },
     {
-      code: '.class { overflow-inline: scroll; }',
-      description:
-        'overflow-inline scroll without scrollbar-gutter (x disabled)',
+      code: '.a { overflow: hidden /* auto */; }',
+      description: 'auto only in a comment',
     },
     {
-      code: '.class { overflow-y: auto; scrollbar-gutter: stable; }',
-      description: 'overflow-y auto with scrollbar-gutter (y still checked)',
+      code: '.a { overflow-y: autoscroll; }',
+      description: 'a longer identifier that contains auto',
+    },
+    {
+      code: '.a { overflow: auto; scrollbar-gutter: var(--gutter); }',
+      description: 'any scrollbar-gutter value is an explicit choice',
+    },
+    {
+      code: '.a { --overflow: auto; }',
+      description: 'a custom property is never overflow',
     },
   ],
 
   reject: [
     {
-      code: '.class { overflow-y: auto; }',
-      description: 'overflow-y auto without scrollbar-gutter (y still checked)',
-      message: messages.rejected('.class'),
+      code: '.a { «overflow: overlay»; }',
+      description: 'overlay, a legacy alias of auto',
+      message: messages.rejected('.a'),
     },
     {
-      code: '.class { overflow-block: scroll; }',
-      description:
-        'overflow-block scroll without scrollbar-gutter (y still checked)',
-      message: messages.rejected('.class'),
+      code: '.a { «overflow: auto»; «overflow-y: scroll»; }',
+      description: 'each scrollable declaration is reported in one run',
+      warnings: [
+        { message: messages.rejected('.a') },
+        { message: messages.rejected('.a') },
+      ],
     },
     {
-      code: '.class { overflow: auto; }',
-      description: 'overflow shorthand affects both axes, y still checked',
-      message: messages.rejected('.class'),
+      code: '.a { «overflow-y: auto»; overflow-x: hidden; }',
+      description: 'the scrollable declaration is reported, not the last one',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto» !important; }',
+      description: 'the range leaves out `!important`',
+      message: messages.rejected('.a'),
     },
   ],
 });
 
-/* Test when x is enabled and y is disabled */
+/* Pairing: scrollbar-gutter must apply wherever the overflow does, on the same element */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { overflow: auto; & { scrollbar-gutter: stable; } }',
+      description: 'scrollbar-gutter in `& {}`, the same element',
+    },
+    {
+      code: '.a { scrollbar-gutter: stable; &.b { overflow: auto; } }',
+      description: 'overflow in `&.b`, which is also `.a`',
+    },
+    {
+      code: '.a { @media (min-width: 40em) { overflow: auto; scrollbar-gutter: stable; } }',
+      description: 'both share one condition',
+    },
+    {
+      code: '.a { overflow: auto; @include gutter; }',
+      description: 'an @include the plugin cannot read may set it',
+    },
+    {
+      code: '@keyframes k { from { overflow: auto; } }',
+      description: 'a keyframe is not an element',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { «overflow: auto»; .b { scrollbar-gutter: stable; } }',
+      description:
+        'scrollbar-gutter only on a nested descendant does not reserve space on .a',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto»; &:hover { scrollbar-gutter: stable; } }',
+      description: 'scrollbar-gutter only on hover',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto»; @media (min-width: 40em) { scrollbar-gutter: stable; } }',
+      description: 'scrollbar-gutter only from 40em',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.p { & .a { «overflow: auto»; } }',
+      description: 'a nested rule is reported once, not once per ancestor',
+      message: messages.rejected('& .a'),
+    },
+  ],
+});
+
 testRule({
   config: [true, { y: false }],
   ruleName: name,
@@ -156,65 +227,13 @@ testRule({
   accept: [
     {
       code: '.class { overflow-y: auto; }',
-      description: 'overflow-y auto without scrollbar-gutter (y disabled)',
-    },
-    {
-      code: '.class { overflow-block: scroll; }',
-      description:
-        'overflow-block scroll without scrollbar-gutter (y disabled)',
-    },
-    {
-      code: '.class { overflow-x: auto; scrollbar-gutter: stable; }',
-      description: 'overflow-x auto with scrollbar-gutter (x still checked)',
-    },
-  ],
-
-  reject: [
-    {
-      code: '.class { overflow-x: auto; }',
-      description: 'overflow-x auto without scrollbar-gutter (x still checked)',
-      message: messages.rejected('.class'),
-    },
-    {
-      code: '.class { overflow-inline: scroll; }',
-      description:
-        'overflow-inline scroll without scrollbar-gutter (x still checked)',
-      message: messages.rejected('.class'),
+      description: 'overflow-y without scrollbar-gutter (check disabled)',
     },
     {
       code: '.class { overflow: auto; }',
-      description: 'overflow shorthand affects both axes, x still checked',
-      message: messages.rejected('.class'),
+      description: 'overflow without scrollbar-gutter (check disabled)',
     },
   ],
-});
-
-/* Test when both x and y are disabled */
-testRule({
-  config: [true, { x: false, y: false }],
-  ruleName: name,
-
-  accept: [
-    {
-      code: '.class { overflow: auto; }',
-      description: 'overflow auto without scrollbar-gutter (both disabled)',
-    },
-    {
-      code: '.class { overflow-x: scroll; }',
-      description: 'overflow-x scroll without scrollbar-gutter (both disabled)',
-    },
-    {
-      code: '.class { overflow-y: auto; }',
-      description: 'overflow-y auto without scrollbar-gutter (both disabled)',
-    },
-    {
-      code: 'div { overflow-anchor: auto; }',
-      description:
-        'A container with overflow-anchor property which should be ignored.',
-    },
-  ],
-
-  reject: [],
 });
 
 /* An option without a severity of its own takes the rule's */
@@ -224,8 +243,8 @@ testRule({
 
   reject: [
     {
-      code: '.class { overflow-x: auto; }',
-      description: 'the x axis takes the rule severity',
+      code: '.class { overflow-y: auto; }',
+      description: 'the y axis takes the rule severity',
       message: messages.rejected('.class'),
       severity: 'warning',
     },
@@ -234,17 +253,35 @@ testRule({
 
 /* An option's own severity overrides the rule's */
 testRule({
-  config: [true, { x: [true, { severity: 'error' }], severity: 'warning' }],
+  config: [true, { severity: 'warning', y: [true, { severity: 'error' }] }],
   ruleName: name,
 
   reject: [
     {
-      code: '.class { overflow-x: auto; }',
-      description: 'the x axis takes its own severity',
+      code: '.class { overflow-y: auto; }',
+      description: 'the y axis takes its own severity',
       message: messages.rejected('.class'),
       severity: 'error',
     },
   ],
+});
+
+describe('the removed `x` option', () => {
+  it('is invalid', async () => {
+    const { results } = await stylelint.lint({
+      code: '.class { overflow-x: auto; }',
+      config: {
+        plugins: [requireScrollbarGutterPlugin],
+        rules: { [name]: [true, { x: false }] },
+      },
+    });
+
+    expect(
+      results.flatMap(({ invalidOptionWarnings }) =>
+        invalidOptionWarnings.map(({ text }) => text),
+      ),
+    ).toEqual([`Invalid option name "x" for rule "${name}"`]);
+  });
 });
 
 testStandardOptions({
@@ -256,49 +293,6 @@ testStandardOptions({
 });
 
 testNesting({
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    coverage: {
-      'Requirement in a nested `.b`':
-        "It counts a nested rule's declarations as its own",
-      'Requirement in `&:hover`':
-        "It counts a nested rule's declarations as its own",
-      'Requirement in a nested `@media`':
-        'It ignores the condition the requirement is under',
-      'Trigger in `& {}`, requirement in the parent':
-        'It judges `& {}` as a separate element',
-      'Trigger in `&.b`, requirement in the parent':
-        'It judges `&.b` without the requirement its parent gives it',
-      'Trigger in the parent, requirement in `&.b`':
-        "It counts a nested rule's declarations as its own",
-    },
-    reject: {
-      'Explicit `& .b`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Compound `&.b`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Implicit `.a { .b {} }`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Parent after `.b &`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Parent list `.p, .q { & .b {} }`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      '`&` inside `:is()`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Two levels deep':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Rule, `@supports`, then `&`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS `&__element`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS `#{&}`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS variable before nesting':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Less `&-suffix`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-    },
-  },
   pair: ['overflow: auto', 'scrollbar-gutter: stable'],
   ruleName: name,
 });
