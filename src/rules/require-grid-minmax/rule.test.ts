@@ -2,7 +2,9 @@ import { messages, name } from './meta';
 
 /* Test the default configuration */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -133,13 +135,16 @@ testRule({
       message: messages.rejected,
     },
     {
-      code: '.class { grid-template-columns: 1fr 1fr 1fr; }',
-      description:
-        'grid-template-columns with multiple raw 1fr values is rejected once',
-      message: messages.rejected,
+      code: '.class { grid-template-columns: «1fr» «1fr» «1fr»; }',
+      description: 'each raw 1fr is reported on its own',
+      warnings: [
+        { message: messages.rejected },
+        { message: messages.rejected },
+        { message: messages.rejected },
+      ],
     },
     {
-      code: '.class { grid-template-columns: 250px 1fr 2fr; }',
+      code: '.class { grid-template-columns: 250px «1fr» 2fr; }',
       description:
         'grid-template-columns mixing fixed, raw 1fr, and other fr units is rejected',
       message: messages.rejected,
@@ -198,10 +203,12 @@ testRule({
       message: messages.rejected,
     },
     {
-      code: '.class { grid-auto-columns: 1fr 1fr; }',
-      description:
-        'grid-auto-columns with multiple raw 1fr values is rejected once',
-      message: messages.rejected,
+      code: '.class { grid-auto-columns: «1fr» «1fr»; }',
+      description: 'each raw 1fr of grid-auto-columns is reported on its own',
+      warnings: [
+        { message: messages.rejected },
+        { message: messages.rejected },
+      ],
     },
     {
       code: '.class { grid-auto-columns: minmax(0, 1fr) 1fr; }',
@@ -223,7 +230,9 @@ testRule({
 
 /* Test the default configuration with autofix enabled */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   fix: true,
   ruleName: name,
 
@@ -253,7 +262,11 @@ testRule({
       fixed:
         '.class { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }',
       description: 'fix every raw 1fr to minmax(0, 1fr)',
-      message: messages.rejected,
+      warnings: [
+        { message: messages.rejected },
+        { message: messages.rejected },
+        { message: messages.rejected },
+      ],
     },
     {
       code: '.class { grid-template-columns: repeat(3, 1fr); }',
@@ -308,7 +321,9 @@ testRule({
 
 /* Test the ignore configuration */
 testRule({
+  caseVariants: true,
   config: [true, { ignore: ['/^\\.grid-/', '.legacy-layout'] }],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -327,12 +342,11 @@ testRule({
     {
       code: '.grid-wrapper { .child { grid-template-columns: 1fr; } }',
       description:
-        'declaration nested inside an ignored ancestor selector is not flagged',
+        'a nested rule compared as its flat `.grid-wrapper .child`, which the regex matches',
     },
     {
-      code: '.wrapper { .legacy-layout { grid-template-columns: 1fr 250px; } }',
-      description:
-        'declaration nested inside an ignored ancestor with an exact match is not flagged',
+      code: '.legacy-layout { @media (min-width: 40em) { grid-template-columns: 1fr 250px; } }',
+      description: 'an ignored selector around a condition',
     },
   ],
   reject: [
@@ -353,6 +367,23 @@ testRule({
       message: messages.rejected,
     },
     {
+      code: '.wrapper { .legacy-layout { grid-template-columns: 1fr 250px; } }',
+      description:
+        'a nested rule compared as its flat `.wrapper .legacy-layout`, which the plain string does not equal',
+      message: messages.rejected,
+    },
+    {
+      code: '.legacy-layout { .child { grid-template-columns: 1fr 250px; } }',
+      description:
+        'a rule nested in an ignored selector, as the flat `.legacy-layout .child`',
+      message: messages.rejected,
+    },
+    {
+      code: '.legacy-layout, .other { grid-template-columns: 1fr 250px; }',
+      description: 'a list where one selector is not ignored',
+      message: messages.rejected,
+    },
+    {
       code: '.wrapper { .child { grid-template-columns: minmax(0, 1fr) 1fr; } }',
       description:
         'raw 1fr is still flagged when no ancestor selector matches the ignore pattern',
@@ -363,7 +394,9 @@ testRule({
 
 /* Stylelint's `disableFix` reports the problem without fixing it */
 testRule({
+  caseVariants: true,
   config: [true, { disableFix: true }],
+  parsers: ['scss', 'less'],
   fix: true,
   ruleName: name,
 
@@ -371,7 +404,10 @@ testRule({
     {
       code: '.class { grid-template-columns: 1fr 1fr; }',
       description: 'is left unchanged with disableFix',
-      message: messages.rejected,
+      warnings: [
+        { message: messages.rejected },
+        { message: messages.rejected },
+      ],
       unfixable: true,
     },
   ],
@@ -379,7 +415,9 @@ testRule({
 
 /* Only a real `1fr` track counts, and the fix leaves everything else alone */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   fix: true,
   ruleName: name,
 
@@ -453,12 +491,13 @@ testRule({
       message: messages.rejected,
     },
     {
-      code: '.a { grid-template-columns: 1.0fr +1fr; }',
+      code: '.a { grid-template-columns: «1.0fr» «+1fr»; }',
       description: 'other ways to write 1fr',
       fixed: '.a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }',
-      message: messages.rejected,
-      column: 29,
-      endColumn: 39,
+      warnings: [
+        { message: messages.rejected },
+        { message: messages.rejected },
+      ],
     },
     {
       code: '.a { grid-template-columns: repeat(2, var(--size, 1fr)); }',
@@ -468,11 +507,14 @@ testRule({
       message: messages.rejected,
     },
     {
-      code: '.a { grid-template-columns: 1fr /* 1fr */ 1fr; }',
+      code: '.a { grid-template-columns: «1fr» /* 1fr */ «1fr»; }',
       description: 'a comment between tracks, which the fix keeps',
       fixed:
         '.a { grid-template-columns: minmax(0, 1fr) /* 1fr */ minmax(0, 1fr); }',
-      message: messages.rejected,
+      warnings: [
+        { message: messages.rejected },
+        { message: messages.rejected },
+      ],
     },
     {
       code: '.a { grid-template-columns: [a] 1fr [b-1fr] 2fr; }',

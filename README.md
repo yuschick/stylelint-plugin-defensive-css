@@ -1657,9 +1657,11 @@ A grid column defined with a raw `1fr` will size to its content's intrinsic mini
 > [!TIP]
 > Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
-A `1fr` value already wrapped in `minmax()` or `fit-content()` is considered safe and is left untouched, even when it appears alongside a raw `1fr` in the same declaration.
+A `1fr` value already wrapped in `minmax()` or `fit-content()` is considered safe and is left untouched, even when it appears alongside a raw `1fr` in the same declaration. Each raw `1fr` is reported on its own, and the fix replaces them all.
 
-**Configuration:** By default, this rule checks all selectors. Use the `ignore` option to exclude specific selectors. Nested declarations are skipped when any ancestor selector matches an ignore pattern. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+**Configuration:** By default, this rule checks all selectors. Use the `ignore` option to exclude specific selectors. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+
+Each pattern is compared with the flat selector of the rule that holds the declaration, as in [`no-user-select-none`](#no-user-select-none-options): `.page { .grid {} }` is compared as `.page .grid`, and `.grid { .child {} }` as `.grid .child`. A condition inside the rule, such as `.grid { @media … {} }`, is still compared as `.grid`. In a selector list, every selector must match. That section's recipes and fallbacks apply here too, such as `"/\\.grid$/"` for the element wherever it's nested.
 
 ```ts
 interface SecondaryOptions {

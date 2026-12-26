@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #316. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #317. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 11 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314) and `require-custom-property-fallback` (#316). 5 of the 10 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 12 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316) and `require-grid-minmax` (#317). 4 of the 9 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -519,12 +519,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 
 | Rule | Input | Current result | Expected |
 | --- | --- | --- | --- |
-| `require-grid-minmax` | `11fr 1fr` | Fixed to `1minmax(0, 1fr) minmax(0, 1fr)` | Valid output |
-| `require-grid-minmax` | `1.1fr 2fr` | Fixed to `1.minmax(0, 1fr) 2fr` | Valid output |
-| `require-grid-minmax` | `var(--col-1fr)` | Fixed to `var(--col-minmax(0, 1fr))` | Untouched |
-| `require-grid-minmax` | `--grid-template-columns: 1fr` | Reported | Not reported |
-| `require-grid-minmax` | `GRID-TEMPLATE-COLUMNS: 1FR` | Missed | Reported |
-| `require-grid-minmax`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
+| `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
 | `require-at-layer` | `div { @layer components { color: red } }` | Reported | Not reported |
 | `require-at-layer` | `.p { & div { color: red } }` | Reports `.p`, which has no declarations of its own | Reports `& div` only |
 | `require-at-layer` | A Less mixin definition | Reported | Not reported |
@@ -563,7 +558,7 @@ Tick off as each rule's pull request merges.
 - [x] `require-flex-wrap` (#305)
 - [x] `require-focus-visible` (#312)
 - [ ] `require-forced-colors-focus`
-- [ ] `require-grid-minmax`
+- [x] `require-grid-minmax` (#317)
 - [ ] `require-named-grid-lines`
 - [x] `require-overscroll-behavior` (#307)
 - [ ] `require-prefers-reduced-motion`
@@ -831,6 +826,8 @@ Tasks:
 | `no-list-style-none` exempts only lists inside the `nav` element, so a class or id such as `.nav ul`, a sibling `nav + ul`, `ul:has(nav)`, `:is(nav, aside) ul` and a list such as `nav ul, .menu ul` are reported | Move the list inside a `nav`, use `list-style-type: ""`, or disable the rule for that line |
 | `no-list-style-none` reports a declaration inside a condition, such as `ul { @media … { list-style: none } }`, in any letter case, on the `none` | Run `--fix` |
 | `require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`, whose fallback belongs where it's used | No change needed |
+| `require-grid-minmax` compares `ignore` with the flat selectors of the rule that holds the declaration, as `no-user-select-none` does, so `.page { .legacy {} }` is compared as `.page .legacy`, and a list is ignored only when every selector matches | Match nested selectors by their flat form, with the recipes in the `no-user-select-none` docs |
+| `require-grid-minmax` reports each raw `1fr` on its own, rather than once per declaration | None beyond fixing what is reported |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
