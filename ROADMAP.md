@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 25, 2026, after #302. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **Next:** Milestone 4, the audit of every rule. The `audit-rule` skill walks through the checklist. No rule has had its full audit, though 13 of the 21 already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 1 of 21 audited: `require-flex-wrap` (#PR_NUMBER). 12 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -18,7 +18,7 @@ Measured with `npm run baseline -- --only nesting`:
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
 | Nested forms that match their flat equivalent | 802 of 872 | 802 of 872 |
-| Coverage cases correct, for the four pairing rules | 20 of 44 | 23 of 44 |
+| Coverage cases correct, for the four pairing rules | 20 of 44 | 26 of 44 |
 
 36 of the 70 forms that still differ are duplicate reports from `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
@@ -437,7 +437,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - [x] Resolve nested selectors against their parents: `resolveSelector()` gives one flat selector for each selector in the parents' lists, using `@csstools/selector-resolve-nested`, as Stylelint 17 and 18 do. Piloted on `require-pure-selectors`, which reported `.p { div {} }` but not `.p div` (#284).
   - [x] Clearly mark selectors it cannot resolve: `resolveSelector()` gives `undefined`, so each rule handles them deliberately. The resolver doesn't detect them, and turns SCSS `.a { &__x {} }` into `__x.a` without an error, so the module catches preprocessor forms first (#284).
 - [x] Add a guard check, piloted on `no-accidental-hover` (#285), that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`. Each declaration is reported once, on the nearest rule that writes `:hover`. It follows `getNestedRules()` in css-context and `shouldMatchParent()` in the selector module instead of resolving selectors, so `&__link:hover { .icon {} }` is still judged when a parent can't be resolved.
-- [x] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies. Piloted on `require-flex-wrap` (#296). The other pairing rules follow in their audits. `& {}` and `&.b` still count as different elements, because `getOwnDeclarations()` reads only the rule's own block, so 3 of its 11 coverage cases still differ.
+- [x] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies. Piloted on `require-flex-wrap` (#296). The other pairing rules follow in their audits. `& {}` and `&.b` still count as different elements, because `getOwnDeclarations()` reads only the rule's own block, so 3 of its 11 coverage cases still differ. Its audit fixed them with `isOwnedByParent()` and `getParentDeclarations()` (#PR_NUMBER).
   - A nested `.b` never satisfies `.a`, because it targets a different element.
   - `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` is reported, because `flex-wrap` is undefined below 40em.
   - `.a { @media (min-width: 40em) { display: flex; flex-wrap: wrap } }` passes, because both declarations share the same condition.
@@ -481,7 +481,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Uses the shared parsers instead of regular expressions on raw values
 - [ ] Uses the traversal module for all tree navigation
 - [ ] Compares property names with `normalizeProperty()`, and skips non-standard syntax with `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`
-- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `getCoverage()` as `require-flex-wrap` is (#296)
+- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `getCoverage()` as `require-flex-wrap` is (#296), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#PR_NUMBER)
 - [ ] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`. When the option landed (#293), it failed for `no-fixed-sizes`, `no-list-style-none`, `no-unsafe-clamp-font-size`, `no-unsafe-will-change`, `no-user-select-none`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-named-grid-lines`, `require-overscroll-behavior`, `require-prefers-reduced-motion`, `require-scrollbar-gutter` and `require-system-font-fallback`
 - [ ] Gives inverse conditions and selectors the same result as their positive equivalents
 - [ ] Reports every problem in a file in one run
@@ -523,11 +523,9 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-grid-minmax` | `--grid-template-columns: 1fr` | Reported | Not reported |
 | `require-grid-minmax` | `GRID-TEMPLATE-COLUMNS: 1FR` | Missed | Reported |
 | `require-grid-minmax`, `no-list-style-none`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
-| `require-flex-wrap`, `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | `.a { display: flex; .b { flex-wrap: wrap } }`, and the requirement in `&:hover` or a nested `@media` | Missed | Reported on `.a` |
-| The same four rules | `.a { flex-wrap: wrap; &.b { display: flex } }` | Reported | Not reported, because `.a.b` is also `.a` |
-| The same four rules | `.p { & .a { display: flex } }` | Reported twice, once per ancestor rule | Reported once |
-| `require-flex-wrap` | `DISPLAY: FLEX` | Missed | Reported |
-| `require-flex-wrap` | `a { display: flex }` | Highlights the "a" in `display` | Correct range |
+| `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | `.a { display: flex; .b { flex-wrap: wrap } }`, and the requirement in `&:hover` or a nested `@media` | Missed | Reported on `.a` |
+| The same three rules | `.a { flex-wrap: wrap; &.b { display: flex } }` | Reported | Not reported, because `.a.b` is also `.a` |
+| The same three rules | `.p { & .a { display: flex } }` | Reported twice, once per ancestor rule | Reported once |
 | `require-scrollbar-gutter` | Parent `overflow`, gutter only in nested child | Missed | Reported on parent |
 | `no-list-style-none` | `ul { @media (min-width: 40em) { list-style: none } }`, and the same in `@container` or `@layer` | Missed | Reported |
 | `no-accidental-hover` | `.btn:hover { @media (hover: hover) { color: red } }` | Reported | Not reported |
@@ -554,7 +552,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-system-font-fallback` | `@FONT-FACE { font-family: Foo }` | Reported | Not reported |
 | `require-system-font-fallback` | `@font-palette-values --x { font-family: Foo }` | Reported | Not reported, because it's a descriptor |
 | `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
-| `require-flex-wrap` | `@keyframes k { from { display: flex } }` | Reported | Not reported, because a keyframe isn't an element |
 | `require-prefers-reduced-motion` | `@media (prefers-reduced-motion: no-preference) and (…), print` | Treated as guarded | Reported, because the `print` query is unguarded |
 | `require-prefers-reduced-motion` | `(no-preference)` nested inside `(reduce)` | Reported | Not reported, because it never applies |
 | `require-forced-colors-focus` | `@media (forced-colors: none), print` | Treated as outside forced colors | Checked, because the `print` query allows forced colors |
@@ -564,7 +561,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-at-layer` | An unlayered `@keyframes` | Reports its `from` rule | Reports the `@keyframes` |
 | `require-at-layer` | `@layer a { @layer b { … } }` with `supportedLayerNames: ['a']` | Passes, because only the outermost name is compared | Reported, because the layer is `a.b` |
 
-Up to 8 rules use the same `word: selector` reporting pattern as `require-flex-wrap`. The audit should check each one. The checklist is expected to uncover more defects.
+Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` used until its audit, which highlights the first match of the selector's text, such as the "a" in `display`. The audit should check each one. The checklist is expected to uncover more defects.
 
 ### Rules audited
 
@@ -581,7 +578,7 @@ Tick off as each rule's pull request merges.
 - [ ] `require-background-repeat`
 - [ ] `require-custom-property-fallback`
 - [ ] `require-dynamic-viewport-height`
-- [ ] `require-flex-wrap`
+- [x] `require-flex-wrap` (#PR_NUMBER)
 - [ ] `require-focus-visible`
 - [ ] `require-forced-colors-focus`
 - [ ] `require-grid-minmax`
@@ -758,6 +755,7 @@ Tasks:
 | More accurate rules report new problems | Run `--fix`, then review what remains |
 | Conditions the plugin can't read, such as `@include mq {}`, `@media #{$q}` and `@media (--custom)`, are treated as unknown and no longer reported | No change needed |
 | `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`. A `/regex/` isn't supported yet. |
+| `require-flex-wrap` reads values as keywords, skips prefixed and unreadable values, and counts wrapping from `& {}` and from the parent of `&.b` | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References

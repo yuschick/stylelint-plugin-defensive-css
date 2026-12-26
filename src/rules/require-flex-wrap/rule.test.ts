@@ -142,8 +142,9 @@ testRule({
       message: messages.rejected('.item'),
     },
     {
-      code: '.class { display: flex; }',
-      description: 'display flex without flex-wrap',
+      code: '.class { «display: flex»; }',
+      description:
+        'display flex without flex-wrap, reported on the declaration',
       message: messages.rejected('.class'),
     },
     {
@@ -291,6 +292,141 @@ testRule({
   ],
 });
 
+/* Values are read as keywords, and a value the plugin can't read is unknown */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { display: var(--flex-display); }',
+      description: 'a display from a custom property, which is unknown',
+    },
+    {
+      code: '.a { display: block /* flex */; }',
+      description: 'flex only in a comment',
+    },
+    {
+      code: '.a { display: flexible; }',
+      description: 'a longer identifier that contains flex',
+    },
+    {
+      code: '.a { display: -webkit-flex; }',
+      description:
+        'a prefixed display, which comes beside a standard one that is checked',
+    },
+    {
+      code: '.a { display: flex; flex-flow: var(--flow); }',
+      description: 'a flex-flow from a custom property may set wrapping',
+    },
+    {
+      code: '.a { display: flex; flex-direction: var(--direction); }',
+      description: 'a direction from a custom property may be a column',
+    },
+    {
+      code: '.a { display: flex; flex-flow: inherit; }',
+      description: 'a flex-flow inherited from the parent may set wrapping',
+    },
+    {
+      code: '.a { display: flex; flex-flow: row var(--wrap); }',
+      description: 'a flex-flow with a custom property may set wrapping',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { «display: flex» !important; }',
+      description: 'the range leaves out `!important`',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «display: block flex»; }',
+      description: 'the two-value syntax for a block flex container',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «display: flex inline»; }',
+      description: 'the two-value syntax for an inline flex container',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { display: -webkit-box; display: -webkit-flex; «display: flex»; }',
+      description:
+        'prefixed fallbacks are reported once, on the standard value',
+      message: messages.rejected('.a'),
+    },
+  ],
+});
+
+/* `& {}` styles the same element, and `&.b` narrows it, so its parent's declarations apply too */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { display: flex; & { flex-wrap: wrap; } }',
+      description: 'flex-wrap in `& {}`, the same element',
+    },
+    {
+      code: '.a { flex-wrap: wrap; & { display: flex; } }',
+      description: 'display in `& {}`, with flex-wrap in the parent',
+    },
+    {
+      code: '.a { flex-wrap: wrap; &.b { display: flex; } }',
+      description: 'display in `&.b`, which is also `.a`',
+    },
+    {
+      code: '.a { flex-wrap: wrap; &:hover { display: flex; } }',
+      description: 'display only on hover, with flex-wrap on `.a`',
+    },
+    {
+      code: '.a { flex-wrap: wrap; .theme & { display: flex; } }',
+      description: '`.theme .a` is also `.a`',
+    },
+    {
+      code: '.a { flex-wrap: wrap; &.b { &:hover { display: flex; } } }',
+      description: 'flex-wrap from a grandparent through a narrowed parent',
+    },
+    {
+      code: '.a { flex-wrap: wrap; @media (min-width: 40em) { &.b { display: flex; } } }',
+      description:
+        'flex-wrap from the parent reaches a rule inside a condition',
+    },
+    {
+      code: '.a { @media (min-width: 40em) { flex-wrap: wrap; &.b { display: flex; } } }',
+      description: 'flex-wrap and the narrowed rule share one condition',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { & { «display: flex»; } }',
+      description: 'display in `& {}` is reported once, as the parent',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { flex-wrap: wrap; & .b { «display: flex»; } }',
+      description: 'a descendant does not get the parent flex-wrap',
+      message: messages.rejected('& .b'),
+    },
+    {
+      code: '.a { «display: flex»; &.b { flex-wrap: wrap; } }',
+      description: 'flex-wrap only on `.a.b` leaves a plain `.a` unwrapped',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { @media print { flex-wrap: wrap; } &.b { «display: flex»; } }',
+      description: 'flex-wrap from the parent only in print',
+      message: messages.rejected('&.b'),
+    },
+  ],
+});
+
 /* Browsers ignore the letter case of properties and keywords */
 testRule({
   config: [true],
@@ -347,17 +483,6 @@ testStandardOptions({
 });
 
 testNesting({
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    coverage: {
-      'Requirement in `& {}`':
-        "It reads only the rule's own block, so `& {}` is a separate element",
-      'Trigger in `& {}`, requirement in the parent':
-        "It reads only the rule's own block, so `& {}` is a separate element",
-      'Trigger in `&.b`, requirement in the parent':
-        'It judges `&.b` without the requirement its parent gives it',
-    },
-  },
   pair: ['display: flex', 'flex-wrap: wrap'],
   ruleName: name,
 });
