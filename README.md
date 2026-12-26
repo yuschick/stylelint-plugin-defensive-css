@@ -444,7 +444,9 @@ interface SecondaryOptions {
 
 In Safari, using `list-style: none` on `<ul>`, `<ol>`, or `<li>` elements removes list semantics from the accessibility tree, making the list invisible to VoiceOver users. Using `list-style-type: ""` (empty string) achieves the same visual result while preserving accessibility.
 
-**Exception:** Lists inside `<nav>` elements maintain their semantics even with `list-style: none`, so this rule allows that pattern.
+**Exception:** Lists inside `<nav>` elements maintain their semantics even with `list-style: none`, so this rule allows that pattern. Only the `nav` element counts, on the list or on an ancestor: `nav ul`, `nav > ul`, `nav div + ul`, and `nav { ul {} }`, which is `nav ul` once flat. A class or id such as `.nav` or `#main-nav` may be on any element, so it doesn't count, nor does a list beside a nav (`nav + ul`), one that contains a nav (`ul:has(nav)`), or one that may be elsewhere (`:is(nav, aside) ul`). In a selector list, every selector must be inside a nav.
+
+In the `list-style` shorthand, `none` sets whichever of the marker type and image nothing else sets. So `list-style: none` and `list-style: none url(a.png)` remove the marker type and are reported, while `list-style: none disc` only removes the image and is allowed. The fix replaces just the `none` that sets the type.
 
 **Enable this rule to:** Prevent `list-style: none` on lists outside of navigation, requiring the accessible `list-style-type: ""` approach instead.
 
@@ -476,6 +478,18 @@ nav ul {
 ul {
   list-style: disc;
 }
+
+/* Here none sets the image, and disc the type */
+ul {
+  list-style: none disc;
+}
+
+/* Nested in a nav, as `nav ul` */
+nav {
+  ul {
+    list-style: none;
+  }
+}
 ```
 
 </details>
@@ -498,6 +512,23 @@ ol.items {
 
 :not(nav) ul {
   list-style: none;
+}
+
+/* A class may be on any element, not only a nav */
+.nav ul {
+  list-style: none;
+}
+
+/* Beside the nav, not inside it */
+nav + ul {
+  list-style: none;
+}
+
+/* Inside a condition */
+ul {
+  @media (min-width: 40em) {
+    list-style: none;
+  }
 }
 ```
 

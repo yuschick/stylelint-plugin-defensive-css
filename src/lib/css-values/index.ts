@@ -12,4 +12,6 @@ export { getFunctions } from './functions';
 export { findKeywords } from './keywords';
 export type { ListItem } from './list-items';
 export { getListItems } from './list-items';
+export type { ListStyleType } from './list-style';
+export { findListStyleType } from './list-style';
 export { getValueOffset, getValueSource } from './source';
