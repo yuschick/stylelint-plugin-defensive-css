@@ -160,5 +160,29 @@
     "pullRequest": 307,
     "change": "`require-overscroll-behavior` reads properties in any letter case and values as keywords, so `var(--overflow)` is no longer reported. It judges each element on its own, as `require-flex-wrap` does: `overscroll-behavior` in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an overflow outside it, while one in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, and keyframes and rules only a preprocessor reads are skipped. The reported range is the declaration.",
     "action": "Declare `overscroll-behavior` wherever the overflow applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-scrollbar-gutter-x-option",
+    "pullRequest": 0,
+    "change": "`require-scrollbar-gutter` checks only vertical overflow, and its `x` option is removed. `scrollbar-gutter` reserves space only for the scrollbar at the inline edges, which in a horizontal writing mode is the vertical one, so it does nothing for horizontal overflow. `overflow-x: auto`, `overflow-inline: scroll` and `overflow: auto hidden` are no longer reported, and `x` is reported as an invalid option.",
+    "action": "Remove the `x` option from the rule's config. The `y` option still turns the check off or gives it its own severity."
+  },
+  {
+    "id": "require-scrollbar-gutter-axes",
+    "pullRequest": 0,
+    "change": "`require-scrollbar-gutter` reads the two-value `overflow` shorthand per axis, so only its second value decides: `overflow: hidden scroll` is reported, and `overflow: scroll hidden` isn't. `overflow: overlay`, a legacy alias of `auto`, is now reported.",
+    "action": "Set `scrollbar-gutter` wherever the y axis scrolls."
+  },
+  {
+    "id": "require-scrollbar-gutter-each-declaration",
+    "pullRequest": 0,
+    "change": "`require-scrollbar-gutter` reports each scrollable `overflow` declaration, on that declaration. It used to report at most once per rule, on its last `overflow` declaration even when that one didn't scroll.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-scrollbar-gutter-audit",
+    "pullRequest": 0,
+    "change": "`require-scrollbar-gutter` reads properties in any letter case and values as keywords, so `var(--overflow)` is no longer reported. It judges each element on its own, as `require-flex-wrap` does: `scrollbar-gutter` in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an overflow outside it, while one in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, and keyframes and rules only a preprocessor reads are skipped. The reported range is the declaration.",
+    "action": "Declare `scrollbar-gutter` wherever the overflow applies: beside it, or under the same condition."
   }
 ]
