@@ -121,7 +121,7 @@
   },
   {
     "id": "require-flex-wrap-audit",
-    "pullRequest": 0,
+    "pullRequest": 305,
     "change": "`require-flex-wrap` reads values as keywords and knows which nested rules style the same element. A `display` that isn't a keyword, such as `var(--flex-display)`, and a prefixed `display`, such as `-webkit-flex` or `-ms-flexbox`, are no longer reported: the standard `display: flex` beside them is checked instead. A `flex-flow` or `flex-direction` the plugin can't read, such as `var(--flow)` or `inherit`, counts as setting wrapping. Wrapping in a nested `& {}`, or in the parent of a rule that narrows it, such as `.a { flex-wrap: wrap; &.b { display: flex } }`, now counts, while `& .b` is still a different element. A `display` inside `& {}` is reported once, naming the parent's selector. The reported range is the declaration, without its `!important`.",
     "action": "None."
   }

@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #305. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 1 of 21 audited: `require-flex-wrap` (#PR_NUMBER). 12 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 1 of 21 audited: `require-flex-wrap` (#305). 12 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -437,7 +437,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
   - [x] Resolve nested selectors against their parents: `resolveSelector()` gives one flat selector for each selector in the parents' lists, using `@csstools/selector-resolve-nested`, as Stylelint 17 and 18 do. Piloted on `require-pure-selectors`, which reported `.p { div {} }` but not `.p div` (#284).
   - [x] Clearly mark selectors it cannot resolve: `resolveSelector()` gives `undefined`, so each rule handles them deliberately. The resolver doesn't detect them, and turns SCSS `.a { &__x {} }` into `__x.a` without an error, so the module catches preprocessor forms first (#284).
 - [x] Add a guard check, piloted on `no-accidental-hover` (#285), that sees conditions on either side of a nested selector, such as `@media (hover: hover) { .a { &:hover {} } }` and `.a { @media (hover: hover) { &:hover {} } }`. Each declaration is reported once, on the nearest rule that writes `:hover`. It follows `getNestedRules()` in css-context and `shouldMatchParent()` in the selector module instead of resolving selectors, so `&__link:hover { .icon {} }` is still judged when a parent can't be resolved.
-- [x] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies. Piloted on `require-flex-wrap` (#296). The other pairing rules follow in their audits. `& {}` and `&.b` still count as different elements, because `getOwnDeclarations()` reads only the rule's own block, so 3 of its 11 coverage cases still differ. Its audit fixed them with `isOwnedByParent()` and `getParentDeclarations()` (#PR_NUMBER).
+- [x] Apply one coverage principle to rules that pair declarations: the required declaration must apply everywhere the triggering declaration applies. Piloted on `require-flex-wrap` (#296). The other pairing rules follow in their audits. `& {}` and `&.b` still count as different elements, because `getOwnDeclarations()` reads only the rule's own block, so 3 of its 11 coverage cases still differ. Its audit fixed them with `isOwnedByParent()` and `getParentDeclarations()` (#305).
   - A nested `.b` never satisfies `.a`, because it targets a different element.
   - `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` is reported, because `flex-wrap` is undefined below 40em.
   - `.a { @media (min-width: 40em) { display: flex; flex-wrap: wrap } }` passes, because both declarations share the same condition.
@@ -481,7 +481,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Uses the shared parsers instead of regular expressions on raw values
 - [ ] Uses the traversal module for all tree navigation
 - [ ] Compares property names with `normalizeProperty()`, and skips non-standard syntax with `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`
-- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `getCoverage()` as `require-flex-wrap` is (#296), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#PR_NUMBER)
+- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `getCoverage()` as `require-flex-wrap` is (#296), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#305)
 - [ ] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`. When the option landed (#293), it failed for `no-fixed-sizes`, `no-list-style-none`, `no-unsafe-clamp-font-size`, `no-unsafe-will-change`, `no-user-select-none`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-named-grid-lines`, `require-overscroll-behavior`, `require-prefers-reduced-motion`, `require-scrollbar-gutter` and `require-system-font-fallback`
 - [ ] Gives inverse conditions and selectors the same result as their positive equivalents
 - [ ] Reports every problem in a file in one run
@@ -578,7 +578,7 @@ Tick off as each rule's pull request merges.
 - [ ] `require-background-repeat`
 - [ ] `require-custom-property-fallback`
 - [ ] `require-dynamic-viewport-height`
-- [x] `require-flex-wrap` (#PR_NUMBER)
+- [x] `require-flex-wrap` (#305)
 - [ ] `require-focus-visible`
 - [ ] `require-forced-colors-focus`
 - [ ] `require-grid-minmax`
