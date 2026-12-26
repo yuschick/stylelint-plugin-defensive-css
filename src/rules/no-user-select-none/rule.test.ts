@@ -195,6 +195,176 @@ testRule({
   ],
 });
 
+/* The `ignore` recipes in the README, each compared with flat selectors */
+testRule({
+  caseVariants: true,
+  config: [true, { ignore: ['/\\.drag-handle$/'] }],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.drag-handle { user-select: none; }',
+      description: 'recipe for the element itself: at the top level',
+    },
+    {
+      code: '.list .drag-handle { user-select: none; }',
+      description: 'recipe for the element itself: inside another element',
+    },
+    {
+      code: '.list { .drag-handle { user-select: none; } }',
+      description:
+        'recipe for the element itself: nested, as `.list .drag-handle`',
+    },
+  ],
+  reject: [
+    {
+      code: '.drag-handle:active { user-select: none; }',
+      description: 'recipe for the element itself: not its states',
+      message: messages.rejected,
+    },
+    {
+      code: '.drag-handle .icon { user-select: none; }',
+      description: 'recipe for the element itself: not what is inside it',
+      message: messages.rejected,
+    },
+    {
+      code: '.drag-handle-icon { user-select: none; }',
+      description: 'recipe for the element itself: not a longer class name',
+      message: messages.rejected,
+    },
+  ],
+});
+
+testRule({
+  caseVariants: true,
+  config: [true, { ignore: ['/\\.drag-handle(?![\\w-])[^\\s>+~]*$/'] }],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.drag-handle { user-select: none; }',
+      description: 'recipe for the element and its states: the element',
+    },
+    {
+      code: '.drag-handle:active { user-select: none; }',
+      description: 'recipe for the element and its states: a pseudo-class',
+    },
+    {
+      code: '.drag-handle::before { user-select: none; }',
+      description: 'recipe for the element and its states: a pseudo-element',
+    },
+    {
+      code: '.drag-handle.is-dragging { user-select: none; }',
+      description: 'recipe for the element and its states: a modifier class',
+    },
+    {
+      code: '.list { .drag-handle { &:active { user-select: none; } } }',
+      description:
+        'recipe for the element and its states: nested, as `.list .drag-handle:active`',
+    },
+  ],
+  reject: [
+    {
+      code: '.drag-handle .icon { user-select: none; }',
+      description:
+        'recipe for the element and its states: not what is inside it',
+      message: messages.rejected,
+    },
+    {
+      code: '.drag-handle-icon { user-select: none; }',
+      description:
+        'recipe for the element and its states: not a longer class name',
+      message: messages.rejected,
+    },
+  ],
+});
+
+testRule({
+  caseVariants: true,
+  config: [true, { ignore: ['/\\.drag-handle(?![\\w-])/'] }],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.drag-handle .icon { user-select: none; }',
+      description: 'recipe for everything in the element: a descendant',
+    },
+    {
+      code: '.drag-handle { .icon { user-select: none; } }',
+      description:
+        'recipe for everything in the element: nested, as `.drag-handle .icon`',
+    },
+    {
+      code: '.list .drag-handle:active { user-select: none; }',
+      description:
+        'recipe for everything in the element: the element and its states',
+    },
+    {
+      code: '.item:not(.drag-handle) { user-select: none; }',
+      description:
+        'recipe for everything in the element: also any selector that names the class, such as inside :not()',
+    },
+  ],
+  reject: [
+    {
+      code: '.drag-handle-icon { user-select: none; }',
+      description:
+        'recipe for everything in the element: not a longer class name',
+      message: messages.rejected,
+    },
+  ],
+});
+
+/* A parent only a preprocessor can resolve is compared as written */
+testRule({
+  caseVariants: true,
+  config: [true, { ignore: ['/__handle$/', '/drag/'] }],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.card { &__handle { user-select: none; } }',
+      description: 'a BEM suffix, compared as the written `&__handle`',
+    },
+    {
+      code: '.card__handle { user-select: none; }',
+      description: 'the same pattern matches the compiled `.card__handle`',
+    },
+  ],
+  reject: [
+    {
+      code: '@keyframes drag { from { user-select: none; } }',
+      description:
+        'a keyframe has no selector to compare, so it is never ignored',
+      message: messages.rejected,
+    },
+    {
+      code: '.card { &__handle-icon { user-select: none; } }',
+      description: 'a longer BEM suffix',
+      message: messages.rejected,
+    },
+  ],
+});
+
+/* A rule only a preprocessor reads styles whatever includes it, so it has no selector to compare */
+testRule({
+  config: [true, { ignore: ['/no-select/'] }],
+  parsers: ['less'],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.no-select() { user-select: none; }',
+      description: 'a Less mixin is never ignored',
+      message: messages.rejected,
+    },
+  ],
+});
+
 testStandardOptions({
   ignore: '.class',
   reject: {

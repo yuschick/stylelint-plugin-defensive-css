@@ -991,7 +991,28 @@ Disabling text selection with `user-select: none` prevents users from copying co
 
 #### No User Select None Options
 
-**`ignore`:** An array of patterns for selectors that should be excluded from this rule. Each pattern is compared with the flat selector of the rule that holds the declaration, so nested CSS gives the same result as its flat form: `.list { .drag-handle {} }` is compared as `.list .drag-handle`, and `.drag-handle { .icon {} }` as `.drag-handle .icon`. In a list, the declaration is ignored only when every selector matches. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+**`ignore`:** An array of selector patterns to exclude from this rule. A plain string must equal the selector exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+
+Each pattern is compared with the **flat selector**, the one the compiled CSS and the browser's developer tools show, of the rule that holds the declaration. Nested CSS gives the same result as the same CSS written flat:
+
+| You write | Compared as |
+| :-- | :-- |
+| `.drag-handle { user-select: none }` | `.drag-handle` |
+| `.list { .drag-handle { user-select: none } }` | `.list .drag-handle` |
+| `.drag-handle { &:active { user-select: none } }` | `.drag-handle:active` |
+| `.drag-handle { .icon { user-select: none } }` | `.drag-handle .icon` |
+| `.drag-handle { @media (pointer: coarse) { user-select: none } }` | `.drag-handle` |
+
+So a plain string only fits a selector that is never nested and never has a state. Most configs want a regular expression. These recipes match the class `.drag-handle`:
+
+| To ignore | Pattern | Matches | Doesn't match |
+| :-- | :-- | :-- | :-- |
+| Only that exact selector | `".drag-handle"` | `.drag-handle` | `.list .drag-handle`, `.drag-handle:active` |
+| The element, wherever it's nested | `"/\\.drag-handle$/"` | `.drag-handle`, `.list .drag-handle` | `.drag-handle:active`, `.drag-handle .icon` |
+| The element and its states | `"/\\.drag-handle(?![\\w-])[^\\s>+~]*$/"` | `.drag-handle:active`, `.drag-handle::before`, `.drag-handle.is-dragging` | `.drag-handle .icon` |
+| The element and everything inside it | `"/\\.drag-handle(?![\\w-])/"` | `.drag-handle .icon`, `.list .drag-handle:active` | `.drag-handle-icon` |
+
+The last recipe matches any selector that names the class, including `.item:not(.drag-handle)`, so check what it covers. Each recipe leaves out longer class names, such as `.drag-handle-icon`.
 
 ```json
 {
@@ -999,12 +1020,18 @@ Disabling text selection with `user-select: none` prevents users from copying co
     "defensive-css/no-user-select-none": [
       true,
       {
-        "ignore": [".drag-handle", "/^\\.icon-/"]
+        "ignore": ["/\\.drag-handle(?![\\w-])[^\\s>+~]*$/", "/^\\.icon-/"]
       }
     ]
   }
 }
 ```
+
+The fallbacks, where a flat selector isn't available:
+
+- **A selector list** is ignored only when every selector in it matches, so `.a, .drag-handle` is still reported unless `.a` matches too.
+- **A parent only a preprocessor can resolve**, such as the SCSS BEM suffix in `.card { &__handle {} }`, is compared as written: `&__handle`. A pattern such as `"/__handle$/"` matches both that and the compiled `.card__handle`.
+- **A declaration with no selector to compare** is never ignored: one in a keyframe, such as `@keyframes drag { from {} }`, or in a rule only a preprocessor reads, such as a Less mixin `.no-select()` or an SCSS `%placeholder`. Use a `/* stylelint-disable-next-line defensive-css/no-user-select-none */` comment there.
 
 #### No User Select None Examples
 
@@ -1040,7 +1067,7 @@ Disabling text selection with `user-select: none` prevents users from copying co
   }
 }
 
-/* With ignore option: ["/\\.drag-handle$/"], a nested selector compared as `.list .drag-handle` */
+/* With ignore option: ["/\\.drag-handle$/"], compared as `.list .drag-handle` */
 .list {
   .drag-handle {
     user-select: none;

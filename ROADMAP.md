@@ -760,7 +760,7 @@ Tasks:
 | `require-pure-selectors` matches `ignoreElements` in any letter case, and types it `string[]` | No change needed |
 | `no-accidental-hover` reports a nested selector once for each flat selector it gives, and names the flat selector, so `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover` | None beyond fixing what is reported |
 | `require-focus-visible` reports a nested selector once for each flat selector it gives, and names the flat selector, and allows the `:focus:not(:focus-visible)` fallback when nesting splits it | None beyond fixing what is reported |
-| `no-user-select-none` compares `ignore` with the flat selectors of the rule that holds the declaration, rather than with every ancestor's selector as written, so `.list { .drag-handle {} }` is compared as `.list .drag-handle`, and a list is ignored only when every selector matches | Match nested selectors by their flat form, such as `"/\\.drag-handle$/"` |
+| `no-user-select-none` compares `ignore` with the flat selectors of the rule that holds the declaration, rather than with every ancestor's selector as written, so `.list { .drag-handle {} }` is compared as `.list .drag-handle`, and a list is ignored only when every selector matches | Match nested selectors by their flat form, with the recipes in the rule's README, such as `"/\\.drag-handle$/"`. A keyframe or mixin can't be ignored, so use a disable comment |
 | `no-user-select-none` reports `user-select` in any letter case and with any vendor prefix, such as `-ms-user-select`, on its value | None beyond fixing what is reported |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
