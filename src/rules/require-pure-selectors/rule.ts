@@ -12,26 +12,16 @@ import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
+import type { PurityOptions } from './utils';
 import { findImpureElement } from './utils';
 
 const { report } = stylelint.utils;
 
-export interface SecondaryOptions extends SeverityProps {
-  ignoreAttributeModifiers?: boolean;
-  /**
-   * @deprecated Use the 'ignoreAttributeModifiers' prop instead.
-   * The 'ignoreAttributeSelectors' prop will be removed in the next major release.
-   */
-  ignoreAttributeSelectors?: boolean;
-  ignoreElements?: (keyof HTMLElementTagNameMap)[];
-  strict?: boolean;
-}
+interface SecondaryOptions extends PurityOptions, SeverityProps {}
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
   ignoreAttributeModifiers: [true, false],
-  ignoreAttributeSelectors: [true, false],
   ignoreElements: [(value: unknown) => typeof value === 'string'],
-  strict: [true, false],
 };
 
 /**
@@ -40,35 +30,30 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  *
  * Reports:
  * - a selector made only of elements, attributes or `*`, such as `div` or
- *   `ul > li`
+ *   `ul > li`, at its first element
  * - the same in a nested rule whose parents add no class or ID, such as
  *   `span` in `div { span {} }`
- * - with `strict`, any element, even beside a class, such as `.card button`
  *
  * Allows:
  * - an element beside a class or ID, such as `.card button`, and its nested
- *   form `.card { button {} }`
+ *   form `.card { button {} }`. To report any element, use Stylelint's
+ *   `selector-max-type: [0, { ignoreTypes }]`.
  * - a nested selector that adds nothing impure itself, such as `&:hover` in
  *   `div { &:hover {} }`, because only `div` needs to change
- * - elements in `ignoreElements`, and attributes with
- *   `ignoreAttributeModifiers`
- * - a nested selector only a preprocessor can resolve
+ * - elements in `ignoreElements`, in any letter case, and with
+ *   `ignoreAttributeModifiers`, an element with an attribute, such as
+ *   `button[disabled]`, nested or not. The element on its own, such as
+ *   `button` in `button { &[disabled] {} }`, is still reported.
+ * - a nested selector only a preprocessor can resolve, and keyframes
  */
 export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
-  lint: ({ result, root, secondaryOptions: options }) => {
+  lint: ({ result, root, secondaryOptions }) => {
+    const { ignoreAttributeModifiers, ignoreElements } = secondaryOptions;
+    const options = { ignoreAttributeModifiers, ignoreElements };
+
     for (const ruleNode of styleRules(root)) {
-      const hasNestedAttributeModifier =
-        options.ignoreAttributeModifiers &&
-        ruleNode.some(
-          (child) => child.type === 'rule' && /^&\[/.test(child.selector),
-        );
-
-      if (hasNestedAttributeModifier) {
-        continue;
-      }
-
       for (const selector of getSelectors(ruleNode)) {
-        const impureNode = findImpureElement({ options, selector });
+        const impureNode = findImpureElement({ ...options, selector });
 
         if (!impureNode) {
           continue;
@@ -76,7 +61,7 @@ export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
 
         // A parent may add the class or ID that makes the selector pure
         const hasImpureResult = resolveSelector({ ruleNode, selector })?.some(
-          (resolved) => findImpureElement({ options, selector: resolved }),
+          (resolved) => findImpureElement({ ...options, selector: resolved }),
         );
 
         if (!hasImpureResult) {

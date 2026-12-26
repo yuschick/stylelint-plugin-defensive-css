@@ -1,7 +1,13 @@
+import stylelint from 'stylelint';
+import { describe, expect, it } from 'vitest';
+
+import { requirePureSelectorsPlugin } from './index';
 import { messages, name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -211,34 +217,26 @@ testRule({
       description: 'button with attribute selector ',
     },
     {
-      code: 'button { color: red; &[aria-disabled="true"] { color: blue; } }',
-      description: 'attribute selector nested within an element selector',
+      code: 'BUTTON[disabled] { color: red; }',
+      description: 'an uppercase element with an attribute modifier',
     },
   ],
   reject: [
+    {
+      code: '«*»[hidden] { display: none }',
+      description:
+        '`*[hidden]` is a global attribute selector, like `[hidden]`',
+      message: messages.rejected('*[hidden]'),
+    },
+    {
+      code: '«button» { color: red; &[aria-disabled="true"] { color: blue; } }',
+      description:
+        'the element is reported, as in the flat `button {} button[aria-disabled] {}`, while its nested modifier is allowed',
+      message: messages.rejected('button'),
+    },
     {
       code: '[hidden] { display: none }',
       description: 'a global attribute selector',
-      message: messages.rejected('[hidden]'),
-    },
-  ],
-});
-
-testRule({
-  config: [true, { ignoreAttributeSelectors: true }],
-  ruleName: name,
-
-  accept: [
-    {
-      code: 'button[disabled] { color: red; }',
-      description: 'button with attribute selector using legacy option',
-    },
-  ],
-  reject: [
-    {
-      code: '[hidden] { display: none }',
-      description:
-        'global attribute selector remains invalid with legacy option',
       message: messages.rejected('[hidden]'),
     },
   ],
@@ -260,6 +258,17 @@ testRule({
     {
       code: 'button[type=reset] { color: red; }',
       description: 'button element with attribute selector',
+    },
+    {
+      code: 'BUTTON { color: red; }',
+      description: 'an element name in any letter case, as HTML matches it',
+    },
+  ],
+  reject: [
+    {
+      code: '«a» { color: red; }',
+      description: 'an element not in the list',
+      message: messages.rejected('a'),
     },
   ],
 });
@@ -284,130 +293,9 @@ testRule({
 });
 
 testRule({
-  config: [true, { strict: true }],
-  ruleName: name,
-
-  accept: [
-    {
-      code: '@-webkit-keyframes spin { from { opacity: 0; } to { opacity: 1; } }',
-      description: 'keyframes in a vendor-prefixed @keyframes in strict mode',
-    },
-    {
-      code: '.btn { color: red; }',
-      description: 'a .btn class selector',
-    },
-    {
-      code: '.btn:hover { color: blue; }',
-      description: 'a .btn class selector with pseudo-class',
-    },
-    {
-      code: '.btn[type=reset] { color: red; }',
-      description: 'a .btn class selector with attribute selector',
-    },
-    {
-      code: '.btn, #header { color: red; }',
-      description: 'selector list containing only pure selectors',
-    },
-    {
-      code: '::selection { background: yellow; }',
-      description: 'standalone pseudo-element selector',
-    },
-  ],
-  reject: [
-    {
-      code: '[hidden] { display: none }',
-      description: 'a global attribute selector',
-      message: messages.rejected('[hidden]'),
-    },
-    {
-      code: 'button { display: none }',
-      description: 'a button tag selector',
-      message: messages.rejected('button'),
-    },
-    {
-      code: '.table td { display: none }',
-      description: 'a table cell tag selector',
-      message: messages.rejected('.table td'),
-    },
-    {
-      code: 'a.link { color: red; }',
-      description:
-        'compound selector with class and element tag in strict mode',
-      message: messages.rejected('a.link'),
-    },
-    {
-      code: '.card button { color: red; }',
-      description: 'mixed class and element tag selector in strict mode',
-      message: messages.rejected('.card button'),
-    },
-    {
-      code: '.btn, button { color: red; }',
-      description: 'selector list with impure branch in strict mode',
-      message: messages.rejected('button'),
-    },
-    {
-      code: ':where(button) { color: red; }',
-      description: 'tag selector wrapped in pseudo-class in strict mode',
-      message: messages.rejected(':where(button)'),
-    },
-  ],
-});
-
-testRule({
-  config: [true, { ignoreElements: ['button'], strict: true }],
-  ruleName: name,
-
-  accept: [
-    {
-      code: 'button { color: red; }',
-      description: 'a button tag selector',
-    },
-    {
-      code: '.card button { color: red; }',
-      description: 'mixed selector with ignored element tag in strict mode',
-    },
-    {
-      code: 'button[disabled] { color: red; }',
-      description: 'ignored element tag with attribute selector in strict mode',
-    },
-  ],
-});
-
-testRule({
-  config: [true, { ignoreAttributeModifiers: true, strict: true }],
-  ruleName: name,
-
-  accept: [
-    {
-      code: 'button[disabled] { color: red; }',
-      description: 'a button tag with [disabled] attribute selector',
-    },
-  ],
-});
-
-testRule({
-  config: [true, { ignoreAttributeSelectors: true, strict: true }],
-  ruleName: name,
-
-  accept: [
-    {
-      code: 'button[disabled] { color: red; }',
-      description:
-        'legacy option allows element attribute selector in strict mode',
-    },
-  ],
-  reject: [
-    {
-      code: '[hidden] { display: none }',
-      description:
-        'legacy option still rejects global attribute selector in strict mode',
-      message: messages.rejected('[hidden]'),
-    },
-  ],
-});
-
-testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -493,23 +381,25 @@ testRule({
   ],
 });
 
-testRule({
-  config: [true, { strict: true }],
-  ruleName: name,
+describe('removed options', () => {
+  it.each(['strict', 'ignoreAttributeSelectors'])(
+    'rejects `%s`',
+    async (option) => {
+      const { results } = await stylelint.lint({
+        code: 'div { color: red; }',
+        config: {
+          plugins: [requirePureSelectorsPlugin],
+          rules: { [name]: [true, { [option]: true }] },
+        },
+      });
 
-  accept: [
-    {
-      code: '.card { &:hover { .title { color: red; } } }',
-      description: 'nested classes in strict mode',
+      expect(
+        results.flatMap(({ invalidOptionWarnings }) =>
+          invalidOptionWarnings.map(({ text }) => text),
+        ),
+      ).toEqual([`Invalid option name "${option}" for rule "${name}"`]);
     },
-  ],
-  reject: [
-    {
-      code: '.card { & button { color: red; } }',
-      description: 'a nested element in strict mode, like .card button',
-      message: messages.rejected('& button'),
-    },
-  ],
+  );
 });
 
 testStandardOptions({

@@ -1920,15 +1920,16 @@ Element selectors (e.g., `div`, `input`, `section`) couple styles directly to HT
 
 #### Require Pure Selectors Options
 
-**Configuration:** By default (`strict: false`), this rule rejects selectors that are entirely element-based and requires at least one class or ID when element tags are present. Set `strict: true` to reject any non-ignored element tag in a selector (even when a class or ID is also present, e.g., `.card button`). Use `ignoreElements` to allowlist specific tags (e.g., `*`, `html`, `body`) and `ignoreAttributeModifiers` (_or deprecated `ignoreAttributeSelectors`_) to permit element tags that have an attached attribute selector (e.g., `input[type="text"]`).
+**Configuration:** This rule rejects selectors that are entirely element-based, and requires at least one class or ID when element tags are present. Use `ignoreElements` to allowlist specific tags (e.g., `*`, `html`, `body`), matched in any letter case, and `ignoreAttributeModifiers` to permit element tags that have an attached attribute selector (e.g., `input[type="text"]`). An element on its own is still reported, nested or not, so `button` in `button { &[disabled] {} }` is reported, as it is in `button {} button[disabled] {}`.
+
+> [!NOTE]
+> To reject any element tag, even beside a class or ID (e.g., `.card button`), use Stylelint's built-in [`selector-max-type`](https://stylelint.io/user-guide/rules/selector-max-type/) set to `0`, with its `ignoreTypes` option to allowlist tags. This rule's former `strict` option did the same, and was removed in v3, along with the deprecated `ignoreAttributeSelectors`, which `ignoreAttributeModifiers` replaced.
 
 ```ts
 interface SecondaryOptions {
   ignoreAttributeModifiers?: boolean;
-  ignoreAttributeSelectors?: boolean;
-  ignoreElements?: (keyof HTMLElementTagNameMap)[];
+  ignoreElements?: string[];
   severity?: Severity;
-  strict?: boolean;
 }
 ```
 
@@ -1940,8 +1941,7 @@ interface SecondaryOptions {
       {
         "ignoreElements": ["html", "*"],
         "ignoreAttributeModifiers": true,
-        "severity": "error",
-        "strict": true
+        "severity": "error"
       }
     ]
   }
@@ -1964,7 +1964,7 @@ interface SecondaryOptions {
   color: red;
 }
 
-/* Default mode (strict: false): mixed class + tag selector is allowed */
+/* A class beside an element tag is allowed */
 .card button {
   color: red;
 }
@@ -2003,6 +2003,13 @@ interface SecondaryOptions {
 .card {
   .btn {
     background: yellow;
+  }
+}
+
+/* A nested tag inside a class, like .card span */
+.card {
+  span {
+    color: red;
   }
 }
 
@@ -2065,16 +2072,11 @@ header nav ul li a {
   text-decoration: none;
 }
 
-/* Nested tag inside class */
-.card {
+/* Nested tag inside a tag */
+div {
   span {
     color: red;
   }
-}
-
-/* With strict: true, mixed class + tag selectors are also rejected */
-.table td {
-  display: none;
 }
 ```
 

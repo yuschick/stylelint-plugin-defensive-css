@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #309. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 5 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), and `require-system-font-fallback` (#309). 8 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 6 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309) and `require-pure-selectors` (#PR_NUMBER). 7 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -473,9 +473,9 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 5 rules, which all visit keyframe selectors and move to `styleRules()`: `no-list-style-none`, `no-mixed-vendor-prefixes`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 5 rules, which all visit keyframe selectors and move to `styleRules()`: `no-list-style-none`, `no-mixed-vendor-prefixes`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#PR_NUMBER).
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
-- [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 9 files.
+- [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 7 files.
 
 ### Audit checklist
 
@@ -506,7 +506,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | Rule | Built-in | Decision |
 | --- | --- | --- |
 | `require-system-font-fallback` | `font-family-no-missing-generic-family-keyword` | **Breaking:** remove `strict`, which requires a generic family exactly as the built-in does. The rule keeps its default mode, where a web-safe font such as Arial also counts. The docs and migration entry point to the built-in, and its `ignoreFontFamilies`. Done in #309. The `strict` preset uses the default mode, because the plugin's presets don't enable Stylelint's own rules. |
-| `require-pure-selectors` | `selector-max-type` | **Breaking:** remove `strict`, which reports any element as `selector-max-type: 0` does. The rule keeps its default mode, which requires at least one class or ID. The docs and migration entry point to `selector-max-type: [0, { ignoreTypes }]`. |
+| `require-pure-selectors` | `selector-max-type` | **Breaking:** remove `strict`, which reports any element as `selector-max-type: 0` does. The rule keeps its default mode, which requires at least one class or ID. The docs and migration entry point to `selector-max-type: [0, { ignoreTypes }]`. Done in #PR_NUMBER. The `strict` preset uses the default mode. |
 | `no-fixed-sizes` | `declaration-property-unit-disallowed-list`, `media-feature-name-unit-allowed-list` | Keep the rule and its property and at-rule lists, but run the built-ins through `checkAgainstRule()` for declarations and `@media`, and keep its own check only for `@container`, which no built-in reads. One message for every severity. `checkAgainstRule()` is async, so this audit lets `createRule()` accept an async `lint`. |
 | `require-dynamic-viewport-height` | `declaration-property-unit-disallowed-list` | Keep. The built-in can't tell a `vh` fallback from a mistake, and has no fix. |
 | `require-focus-visible` | `selector-pseudo-class-disallowed-list` | Keep. The built-in reports `:not(:focus)` and the `:focus:not(:focus-visible)` fallback. |
@@ -529,7 +529,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-at-layer` | `div { @layer components { color: red } }` | Reported | Not reported |
 | `require-at-layer` | `.p { & div { color: red } }` | Reports `.p`, which has no declarations of its own | Reports `& div` only |
 | `require-at-layer` | A Less mixin definition | Reported | Not reported |
-| `require-pure-selectors` | `.p { div { color: red } }` | Reported | Not reported, like `.p div` |
 | `require-custom-property-fallback` | `var(--a, var(--b))` | Inner `--b` missed | Reported |
 | `require-custom-property-fallback` | `VAR(--a)` | Missed | Reported |
 | `require-custom-property-fallback` | `"var(--a)"` in a string | Reported | Not reported |
@@ -544,7 +543,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
-| `require-pure-selectors` | `@-webkit-keyframes` or `@KEYFRAMES` | Reports `from` and `to` | Not reported |
 | `no-accidental-hover` | `@MEDIA (hover: hover) { a:hover {} }` | Reported | Not reported |
 | `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
 | `require-prefers-reduced-motion` | `@media (prefers-reduced-motion: no-preference) and (…), print` | Treated as guarded | Reported, because the `print` query is unguarded |
@@ -580,7 +578,7 @@ Tick off as each rule's pull request merges.
 - [ ] `require-named-grid-lines`
 - [x] `require-overscroll-behavior` (#307)
 - [ ] `require-prefers-reduced-motion`
-- [ ] `require-pure-selectors`
+- [x] `require-pure-selectors` (#PR_NUMBER)
 - [x] `require-scrollbar-gutter` (#308)
 - [x] `require-system-font-fallback` (#309)
 
@@ -763,6 +761,10 @@ Tasks:
 | `require-scrollbar-gutter` judges each element and condition on its own, as `require-flex-wrap` does | Declare `scrollbar-gutter` wherever the overflow applies |
 | `require-system-font-fallback` no longer has a `strict` option, and the `strict` preset uses its default mode | Remove `strict`. To require a generic family, enable Stylelint's `font-family-no-missing-generic-family-keyword` |
 | `require-system-font-fallback` reads each family, so `Times New Roman` and `Sans-Serif` count, and `font-family: caption` is reported | Add a fallback to each newly reported list |
+| `require-pure-selectors` no longer has a `strict` option, and the `strict` preset uses its default mode | Remove `strict`. To reject any element, enable Stylelint's `selector-max-type: [0, { ignoreTypes }]` |
+| `require-pure-selectors` no longer accepts the deprecated `ignoreAttributeSelectors` | Rename it to `ignoreAttributeModifiers` |
+| `require-pure-selectors` gives a nested selector the result of its flat form, so `button` in `button { &[disabled] {} }` is reported under `ignoreAttributeModifiers` | Give the element a class, or add it to `ignoreElements` |
+| `require-pure-selectors` matches `ignoreElements` in any letter case, and types it `string[]` | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
