@@ -37,6 +37,23 @@ function resolveInnermost(css: string): (string[] | undefined)[] {
 
 describe('resolveSelector', () => {
   it.each([
+    ['.a { > .b {} }', '.a > .b'],
+    ['.a { + .b > .c {} }', '.a + .b > .c'],
+    ['.a { > .b { ~ .c {} } }', ':is(.a > .b) ~ .c'],
+    ['.a { .b {} }', '.a .b'],
+  ])(
+    'writes the flat selector of `%s` without extra whitespace',
+    (css, flat) => {
+      const ruleNode = getInnermostRule(css);
+      const resolved = getSelectors(ruleNode).flatMap(
+        (selector) => resolveSelector({ ruleNode, selector }) ?? [],
+      );
+
+      expect(resolved.map(String)).toEqual([flat]);
+    },
+  );
+
+  it.each([
     ['.a {}', ['.a']],
     ['& .a {}', ['& .a']],
     ['@media print { .a {} }', ['.a']],

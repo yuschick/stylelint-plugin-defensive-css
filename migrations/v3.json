@@ -334,5 +334,29 @@
     "pullRequest": 320,
     "change": "`no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, such as `calc(1rem + clamp(…))` or `min(2rem, clamp(…))`, the line height in `font`, a function whose name only ends in `clamp`, or a ratio that equals `maxRatio` but was rounded up, such as `clamp(0.94rem, 5vw, 2.35rem)`. With `reportUnresolvable`, it no longer reports a min or max that can't be known, such as `env()`, `none`, `$min` or a custom function.",
     "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "no-unsafe-will-change-each-property",
+    "pullRequest": 321,
+    "change": "`no-unsafe-will-change` reports each property the browser can't composite on its own range, so `will-change: width, height` gives two problems, each naming one property as written. It used to report once per declaration, with a list in lowercase. Too many properties are now reported on the value, rather than the whole declaration.",
+    "action": "None beyond fixing what is reported. Update any tooling that uses the old message text or range."
+  },
+  {
+    "id": "no-unsafe-will-change-universal-selectors",
+    "pullRequest": 321,
+    "change": "`no-unsafe-will-change` finds a universal selector inside a condition or a nested rule, such as `* { @media print { will-change: transform } }` and `.card { > * { will-change: transform } }`, and in a pseudo-element of it, such as `*::before`. The message names only the universal selectors of a list, in their flat form. It no longer reports one that isn't the subject or is narrowed, such as `* > .card` or `*.card`, or an asterisk in a string.",
+    "action": "Move `will-change` to the elements that need it."
+  },
+  {
+    "id": "no-unsafe-will-change-values",
+    "pullRequest": 321,
+    "change": "`no-unsafe-will-change` reads `will-change` in any letter case. It no longer reports a value it can't know, such as `var(--property)`, `$property` or `@property`, or a prefixed form of a property that is composited, such as `-webkit-opacity`.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "no-unsafe-will-change-ignore",
+    "pullRequest": 321,
+    "change": "The `ignore` option of `no-unsafe-will-change` accepts a `/regex/` string and a `RegExp`, as Stylelint's rules do. A string such as `/^margin/` used to be compared as plain text.",
+    "action": "None."
   }
 ]
