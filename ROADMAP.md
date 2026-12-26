@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #307. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 3 of 21 audited: `require-flex-wrap` (#305), `require-background-repeat` (#306) and `require-overscroll-behavior` (#PR_NUMBER). 10 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 3 of 21 audited: `require-flex-wrap` (#305), `require-background-repeat` (#306) and `require-overscroll-behavior` (#307). 10 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -20,7 +20,7 @@ Measured with `npm run baseline -- --only nesting`:
 | Nested forms that match their flat equivalent | 802 of 872 | 816 of 872 |
 | Coverage cases correct, for the four pairing rules | 20 of 44 | 38 of 44 |
 
-12 of the 56 forms that still differ are duplicate reports from `require-scrollbar-gutter`, which still walks nested rules as its own. `require-flex-wrap` had the same problem until #282, `require-background-repeat` until #306 and `require-overscroll-behavior` until #PR_NUMBER. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
+12 of the 56 forms that still differ are duplicate reports from `require-scrollbar-gutter`, which still walks nested rules as its own. `require-flex-wrap` had the same problem until #282, `require-background-repeat` until #306 and `require-overscroll-behavior` until #307. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
 ### What remains in Milestone 3
 
@@ -481,7 +481,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [ ] Uses the shared parsers instead of regular expressions on raw values
 - [ ] Uses the traversal module for all tree navigation
 - [ ] Compares property names with `normalizeProperty()`, and skips non-standard syntax with `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`
-- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `isCoveredOrUnknown()`, which wraps `getCoverage()` (#296, #PR_NUMBER), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#305)
+- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `isCoveredOrUnknown()`, which wraps `getCoverage()` (#296, #307), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#305)
 - [ ] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`. When the option landed (#293), it failed for `no-fixed-sizes`, `no-list-style-none`, `no-unsafe-clamp-font-size`, `no-unsafe-will-change`, `no-user-select-none`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-named-grid-lines`, `require-overscroll-behavior`, `require-prefers-reduced-motion`, `require-scrollbar-gutter` and `require-system-font-fallback`
 - [ ] Gives inverse conditions and selectors the same result as their positive equivalents
 - [ ] Reports every problem in a file in one run
@@ -583,7 +583,7 @@ Tick off as each rule's pull request merges.
 - [ ] `require-forced-colors-focus`
 - [ ] `require-grid-minmax`
 - [ ] `require-named-grid-lines`
-- [x] `require-overscroll-behavior` (#PR_NUMBER)
+- [x] `require-overscroll-behavior` (#307)
 - [ ] `require-prefers-reduced-motion`
 - [ ] `require-pure-selectors`
 - [ ] `require-scrollbar-gutter`
