@@ -187,13 +187,13 @@
   },
   {
     "id": "require-system-font-fallback-strict",
-    "pullRequest": 0,
+    "pullRequest": 309,
     "change": "`require-system-font-fallback` no longer has a `strict` option, which required a generic family exactly as Stylelint's built-in `font-family-no-missing-generic-family-keyword` does. The rule keeps its only mode, where a web-safe font such as Arial or a generic family such as `sans-serif` counts as a fallback. The `strict` preset now uses that mode, so it no longer reports a list whose only fallback is a web-safe font, such as `font-family: Verdana, Georgia`. The plugin's presets don't enable Stylelint's own rules.",
     "action": "Remove `strict` from the rule's config. To require a generic family, enable `font-family-no-missing-generic-family-keyword`, and use its `ignoreFontFamilies` in place of this rule's `ignore`."
   },
   {
     "id": "require-system-font-fallback-families",
-    "pullRequest": 0,
+    "pullRequest": 309,
     "change": "`require-system-font-fallback` reads each family from the parsed value. A web-safe name of several words now counts, whether unquoted, such as `Times New Roman`, or quoted, such as `\"Times New Roman\"`: both used to be reported. Generic families and web-safe fonts count in any letter case, such as `Sans-Serif` or `ARIAL`. `caption`, `icon`, `menu`, `message-box`, `small-caption` and `status-bar` are system fonts only as a whole `font` value, such as `font: caption`, so `font-family: caption` is now reported as a family with no fallback. Uppercase properties, such as `FONT-FAMILY`, are now checked. The reported range is the last family, as Stylelint's built-in rule reports it.",
     "action": "Add a fallback to each newly reported list."
   }

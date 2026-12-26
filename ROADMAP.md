@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #309. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 5 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), and `require-system-font-fallback` (#PR_NUMBER). 8 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 5 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), and `require-system-font-fallback` (#309). 8 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -66,7 +66,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
 | Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 8 as opt-in. A value that stays unknown is never reported. |
 | Stylelint first | Anything Stylelint provides for every rule, such as severity, messages, fixes and option validation, is left to Stylelint, following the patterns of its built-in rules. Handling of our own is added only where Stylelint has no equivalent (`RULE-05`). |
-| Scope | The plugin supplements Stylelint. Its presets enable only its own rules, never Stylelint's built-in rules. Where a rule overlaps a built-in, the overlapping mode is removed and the docs point to the built-in (#PR_NUMBER). |
+| Scope | The plugin supplements Stylelint. Its presets enable only its own rules, never Stylelint's built-in rules. Where a rule overlaps a built-in, the overlapping mode is removed and the docs point to the built-in (#309). |
 | Parsing | Values and conditions use the `@csstools` stack Stylelint's newer rules use: `css-tokenizer` and `css-parser-algorithms` for values, and `media-query-list-parser` for `@media`. Stylelint has no parser for `@supports` or `@container`, so their conditions are evaluated from the same component values. Selectors keep `postcss-selector-parser`. One tokenizer for values and conditions gives one model, with exact token types such as dimension, percentage and number. It costs about 1 µs per value, and selectors, at about 4 µs each, are where caching matters. `postcss-value-parser` is not used: it is faster and shared with every Stylelint version, but Stylelint's newer rules, such as `value-no-invalid` and `media-feature-range-notation`, use the tokenizer instead, and it would mean a second model beside the media parser. |
 | Rule logic | Rules walk the tree with PostCSS, but make their decisions in pure functions over parsed values and conditions. These can be tested without Stylelint, and a port to other tools, such as StyleX through ESLint, stays possible without building for one. |
 | Performance | Every test run is recorded and each rule is benchmarked, so a slowdown shows up as the plugin grows. |
@@ -505,7 +505,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 
 | Rule | Built-in | Decision |
 | --- | --- | --- |
-| `require-system-font-fallback` | `font-family-no-missing-generic-family-keyword` | **Breaking:** remove `strict`, which requires a generic family exactly as the built-in does. The rule keeps its default mode, where a web-safe font such as Arial also counts. The docs and migration entry point to the built-in, and its `ignoreFontFamilies`. Done in #PR_NUMBER. The `strict` preset uses the default mode, because the plugin's presets don't enable Stylelint's own rules. |
+| `require-system-font-fallback` | `font-family-no-missing-generic-family-keyword` | **Breaking:** remove `strict`, which requires a generic family exactly as the built-in does. The rule keeps its default mode, where a web-safe font such as Arial also counts. The docs and migration entry point to the built-in, and its `ignoreFontFamilies`. Done in #309. The `strict` preset uses the default mode, because the plugin's presets don't enable Stylelint's own rules. |
 | `require-pure-selectors` | `selector-max-type` | **Breaking:** remove `strict`, which reports any element as `selector-max-type: 0` does. The rule keeps its default mode, which requires at least one class or ID. The docs and migration entry point to `selector-max-type: [0, { ignoreTypes }]`. |
 | `no-fixed-sizes` | `declaration-property-unit-disallowed-list`, `media-feature-name-unit-allowed-list` | Keep the rule and its property and at-rule lists, but run the built-ins through `checkAgainstRule()` for declarations and `@media`, and keep its own check only for `@container`, which no built-in reads. One message for every severity. `checkAgainstRule()` is async, so this audit lets `createRule()` accept an async `lint`. |
 | `require-dynamic-viewport-height` | `declaration-property-unit-disallowed-list` | Keep. The built-in can't tell a `vh` fallback from a mistake, and has no fix. |
@@ -582,7 +582,7 @@ Tick off as each rule's pull request merges.
 - [ ] `require-prefers-reduced-motion`
 - [ ] `require-pure-selectors`
 - [x] `require-scrollbar-gutter` (#308)
-- [x] `require-system-font-fallback` (#PR_NUMBER)
+- [x] `require-system-font-fallback` (#309)
 
 ---
 
