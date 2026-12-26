@@ -247,13 +247,13 @@
   },
   {
     "id": "no-list-style-none-nav",
-    "pullRequest": 0,
+    "pullRequest": 314,
     "change": "`no-list-style-none` exempts only lists inside the `nav` element, whose lists keep their semantics in Safari. It used to match the text `nav` anywhere in the selector. A `nav` type selector in any letter case counts on the list or on an ancestor, as in `nav ul`, `nav > ul`, `nav div + ul` and `nav { ul {} }`. These are now reported: a class, id or attribute such as `.nav ul`, `.main-nav ul`, `#nav ul` or `[data-nav] ul`; a list beside a nav, `nav + ul`; one that contains a nav, `ul:has(nav)`; one that may be elsewhere, `:is(nav, aside) ul`; and a selector list where any selector is outside a nav, such as `nav ul, .menu ul`. `NAV ul` is no longer reported.",
     "action": "Use `list-style-type: \"\"`, which `--fix` writes, or move the list inside a `nav` element. Where a class always sits on a `nav`, disable the rule for that declaration."
   },
   {
     "id": "no-list-style-none-audit",
-    "pullRequest": 0,
+    "pullRequest": 314,
     "change": "`no-list-style-none` reads every declaration a rule owns, so one inside a condition, such as `ul { @media (min-width: 40em) { list-style: none } }`, or inside `@container` or `@layer`, is now reported. Properties are read in any letter case, so `LIST-STYLE: none` is reported, and the value is parsed rather than split on spaces. The reported range is the `none` that sets the marker type, rather than the selector's text. A keyframe, and a rule only a preprocessor reads, such as a Less mixin or guard or SCSS `#{&}`, are no longer reported.",
     "action": "Run `--fix` to replace each reported `none` with `\"\"`."
   }
