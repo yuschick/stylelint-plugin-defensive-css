@@ -602,9 +602,9 @@ input:-webkit-autofill {
 
 ### Require At Layer
 
-CSS cascade layers (`@layer`) provide explicit control over specificity ordering, preventing unexpected style overrides in large codebases or design systems. Without layers, the cascade relies solely on source order and specificity, making it fragile and difficult to manage as styles scale. Scoping component styles to a top-level `@layer` ensures predictable cascade behavior and clearer style boundaries.
+CSS cascade layers (`@layer`) provide explicit control over specificity ordering, preventing unexpected style overrides in large codebases or design systems. Without layers, the cascade relies solely on source order and specificity, making it fragile and difficult to manage as styles scale. Putting component styles in a `@layer` ensures predictable cascade behavior and clearer style boundaries.
 
-**Enable this rule to:** Require all style rules to be wrapped in a top-level `@layer` rule, optionally restricting to a set of supported layer names.
+**Enable this rule to:** Require all styles to be in a `@layer` rule, optionally restricting to a set of supported layer names.
 
 ```json
 {
@@ -616,7 +616,9 @@ CSS cascade layers (`@layer`) provide explicit control over specificity ordering
 
 #### Require At Layer Options
 
-**Configuration:** By default, this rule requires all styles to be inside any `@layer`. Use the `supportedLayerNames` option to restrict which layer names are allowed.
+**Configuration:** By default, this rule requires all styles to be inside any `@layer`. Use the `supportedLayerNames` option to restrict which layer names are allowed. Names are compared in full, so `@layer ds { @layer components {} }` is `ds.components`.
+
+Each rule with styles outside a layer is reported on its selector, including nested rules. A `@layer` may be around the rule or inside it. An `@keyframes` needs a layer too, because layers also decide which keyframes of the same name win. A layer the rule can't know, such as `@layer #{$name}` or inside an SCSS mixin, is never reported.
 
 ```ts
 interface SecondaryOptions {
@@ -652,6 +654,13 @@ interface SecondaryOptions {
   }
 }
 
+/* A layer inside the rule */
+div {
+  @layer components {
+    color: red;
+  }
+}
+
 /* Supported layer name (with supportedLayerNames: ['ds.components']) */
 @layer ds.components {
   div {
@@ -669,6 +678,13 @@ interface SecondaryOptions {
 /* Not wrapped in any @layer */
 div {
   color: red;
+}
+
+/* Keyframes outside every layer */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Unsupported layer name (with supportedLayerNames: ['ds.components']) */

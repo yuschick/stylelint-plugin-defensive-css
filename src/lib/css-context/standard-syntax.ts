@@ -135,9 +135,12 @@ function isStandardSyntaxValue(value: string): boolean {
   );
 }
 
-// An SCSS variable, list or map, such as `$gap`, or one in a namespace, such
-// as `theme.$gap`
-function isScssVariable(prop: string): boolean {
+/**
+ * Whether `prop` declares an SCSS variable, list or map, such as `$gap`, or
+ * one in a namespace, such as `theme.$gap`, which is never output as CSS. It
+ * isn't for a custom property such as `--gap`.
+ */
+export function isScssVariable(prop: string): boolean {
   return prop.startsWith('$') || prop.includes('.$');
 }
 

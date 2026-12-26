@@ -19,6 +19,7 @@ export {
 } from './owner';
 export { followingSiblings } from './siblings';
 export {
+  isScssVariable,
   isStandardSyntaxDeclaration,
   isStandardSyntaxRule,
 } from './standard-syntax';

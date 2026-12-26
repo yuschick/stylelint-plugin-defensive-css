@@ -6,8 +6,10 @@ import {
 } from '@csstools/css-tokenizer';
 import type { AtRule, Node } from 'postcss';
 
+import type { ContextNode } from './ancestors';
 import { ancestors } from './ancestors';
-import { isAtRule } from './at-rules';
+import { getAtRuleOwnership, isAtRule } from './at-rules';
+import { isStandardSyntaxRule } from './standard-syntax';
 
 /**
  * The cascade layer a node is in.
@@ -15,12 +17,15 @@ import { isAtRule } from './at-rules';
  * - `named`: the full name, built from every enclosing `@layer`, such as `a.b`
  * - `anonymous`: an `@layer` without a name encloses the node, so the layer
  *   can't be named or added to from anywhere else
- * - `unknown`: a layer name the module can't read, such as SCSS `#{$layer}`
+ * - `unknown`: a layer name the module can't read, such as SCSS `#{$layer}`, or
+ *   something around the node that may put it in a layer the module can't see,
+ *   such as SCSS `@include` or a Less mixin
  */
 export type Layer =
   { kind: 'anonymous' } | { kind: 'named'; name: string } | { kind: 'unknown' };
 
 const isLayerAtRule = isAtRule('layer');
+const isScopeAtRule = isAtRule('scope');
 
 /**
  * The cascade layer `node` is in, or `undefined` outside every layer. Nested
@@ -36,10 +41,12 @@ const isLayerAtRule = isAtRule('layer');
  * }
  */
 export function findLayer(node: Node): Layer | undefined {
-  const layerAtRules = ancestors(node).filter(isLayerAtRule).toArray();
+  const context = ancestors(node).toArray();
+  const layerAtRules = context.filter(isLayerAtRule);
+  const isUnknown = context.some(canHideLayer);
 
   if (layerAtRules.length === 0) {
-    return undefined;
+    return isUnknown ? { kind: 'unknown' } : undefined;
   }
 
   const layerNames = layerAtRules.reverse().map(parseLayerName);
@@ -48,11 +55,25 @@ export function findLayer(node: Node): Layer | undefined {
     return { kind: 'anonymous' };
   }
 
-  if (layerNames.includes(undefined)) {
+  if (isUnknown || layerNames.includes(undefined)) {
     return { kind: 'unknown' };
   }
 
   return { kind: 'named', name: layerNames.join('.') };
+}
+
+// A preprocessor may output what's inside it somewhere else, or in a layer
+function canHideLayer(node: ContextNode): boolean {
+  if (node.type === 'rule') {
+    return !isStandardSyntaxRule(node);
+  }
+
+  // `@scope (.card)` changes which block is styled, but never the layer
+  return (
+    node.type === 'atrule' &&
+    !isScopeAtRule(node) &&
+    getAtRuleOwnership(node) === 'unknown'
+  );
 }
 
 // The layer's name, an empty string for an anonymous layer, or `undefined`

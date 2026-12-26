@@ -358,5 +358,29 @@
     "pullRequest": 321,
     "change": "The `ignore` option of `no-unsafe-will-change` accepts a `/regex/` string and a `RegExp`, as Stylelint's rules do. A string such as `/^margin/` used to be compared as plain text.",
     "action": "None."
+  },
+  {
+    "id": "require-at-layer-each-rule",
+    "pullRequest": 322,
+    "change": "`require-at-layer` reports each rule that has declarations outside a layer, with its selector as the range. It used to report only the outermost rule, with its whole block. So `.card { color: red; &:hover { color: blue } }` gives two problems, as its flat form does, and `.p { & div { color: red } }` is reported for `& div`, because `.p` has no styles. The message no longer says the `@layer` must be top-level.",
+    "action": "Move the outermost rule into a layer, which fixes the rules nested in it too. Update any tooling that uses the old message text or range, and move a disable comment to the reported rule."
+  },
+  {
+    "id": "require-at-layer-inner-layers",
+    "pullRequest": 322,
+    "change": "`require-at-layer` checks the layer of each declaration, so a `@layer` inside a rule counts, as in `div { @layer base { color: red } }`. With `supportedLayerNames`, that inner layer must be a supported one.",
+    "action": "None, or use a supported name for the inner layer."
+  },
+  {
+    "id": "require-at-layer-keyframes",
+    "pullRequest": 322,
+    "change": "`require-at-layer` reports an `@keyframes` outside every layer, or in an unsupported one, once. It used to report each keyframe selector inside it, such as `from`.",
+    "action": "Move the `@keyframes` into a layer."
+  },
+  {
+    "id": "require-at-layer-false-positives",
+    "pullRequest": 322,
+    "change": "`require-at-layer` no longer reports a rule without declarations, or what a preprocessor may output in a layer: an SCSS `@mixin`, `@include` or `%placeholder`, and a Less mixin. A selector only a preprocessor can resolve, such as `.#{$name}`, is no longer reported either.",
+    "action": "None. Remove any disable comments that are no longer needed."
   }
 ]
