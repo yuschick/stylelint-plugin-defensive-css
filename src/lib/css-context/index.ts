@@ -18,7 +18,10 @@ export {
   isOwnedByParent,
 } from './owner';
 export { followingSiblings } from './siblings';
-export { isStandardSyntaxDeclaration } from './standard-syntax';
+export {
+  isStandardSyntaxDeclaration,
+  isStandardSyntaxRule,
+} from './standard-syntax';
 export { styleRules } from './style-rules';
 export type { Condition } from './condition';
 export { getCondition } from './condition';

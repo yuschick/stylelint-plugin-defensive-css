@@ -298,5 +298,23 @@
     "pullRequest": 318,
     "change": "`require-named-grid-lines` reads properties in any letter case, so `GRID-TEMPLATE-COLUMNS: 1fr` is reported. It no longer reports `none`, CSS-wide keywords such as `inherit`, a value it can't read, such as `var(--columns)`, or a name without a space after it, as in `[a]1fr`. An axis set to `[false, { severity }]` is now turned off.",
     "action": "None beyond fixing what is reported. Change `[false, …]` to `true` for an axis that should be checked."
+  },
+  {
+    "id": "no-mixed-vendor-prefixes-prefixes",
+    "pullRequest": 319,
+    "change": "`no-mixed-vendor-prefixes` reads prefixes in any letter case, so `::-WEBKIT-a, ::-MOZ-b` is reported. It also counts the prefixes of the rules a nested rule is in, so `a:-webkit-b { &:-moz-c {} }` is reported, because a browser that drops the parent drops the nested rule with it.",
+    "action": "Put each vendor prefix in its own top-level rule."
+  },
+  {
+    "id": "no-mixed-vendor-prefixes-range",
+    "pullRequest": 319,
+    "change": "`no-mixed-vendor-prefixes` reports the first pseudo-class or pseudo-element whose prefix differs from the one before it, rather than the whole selector list. The message now lists the prefixes, as in `Multiple vendor prefixes (-webkit-, -moz-) found in selector`, and they are a second message argument after the selector.",
+    "action": "None beyond fixing what is reported. In a list across several lines, move a `stylelint-disable-next-line` comment to the line before the reported one, and update tooling that uses the old message text."
+  },
+  {
+    "id": "no-mixed-vendor-prefixes-false-positives",
+    "pullRequest": 319,
+    "change": "`no-mixed-vendor-prefixes` reads prefixes from pseudo-classes and pseudo-elements only, so `.icon-ms-word, .icon-o-ring` is no longer reported. Nor are prefixes inside `:is()` and `:where()`, which drop only the selectors a browser doesn't know, or a selector only a preprocessor can resolve, such as `%placeholder`.",
+    "action": "None. Remove any disable comments that are no longer needed."
   }
 ]
