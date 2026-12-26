@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #327. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #328. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#327).
+- **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Next:** [Milestone 5](#milestone-5-code-refinement), the refinement of the code as a whole.
 - **Not started:** Milestones 5 to 10.
 
@@ -482,8 +482,8 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [x] Remove each audited rule from the conformance test's exemption lists. Only the `docs` list is left, for Milestone 6.
 - [x] Move each rule onto the css-context module during its audit, replacing direct `.parent` reads and `walkRules`, which visits keyframe selectors, with `styleRules()`. The last of them went with `require-forced-colors-focus` (#324). The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px` with the value helpers (#326). `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
-- [x] Add lint restrictions against `.parent` and `walkRules` in `src/`, outside `css-context` and `css-selectors` (#327). Three rules still read the parent of a selector node, and now use `enclosingPseudos()` from `css-selectors`.
-- [x] Enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09 (#327). Two assertions remain, in scripts that read JSON the repository wrote itself, and each has a suppression with its reason.
+- [x] Add lint restrictions against `.parent` and `walkRules` in `src/`, outside `css-context` and `css-selectors` (#328). Three rules still read the parent of a selector node, and now use `enclosingPseudos()` from `css-selectors`.
+- [x] Enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09 (#328). Two assertions remain, in scripts that read JSON the repository wrote itself, and each has a suppression with its reason.
 
 ### Audit checklist
 
