@@ -6,13 +6,13 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #328. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
-- **Next:** [Milestone 5](#milestone-5-code-refinement), the refinement of the code as a whole.
-- **Not started:** Milestones 5 to 10.
+- **In progress:** [Milestone 5](#milestone-5-code-refinement), the refinement of the code as a whole. The [survey](#survey) is done, and its findings are the work list.
+- **Not started:** Milestones 6 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -68,7 +68,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | Nesting | Native CSS nesting is the reference behavior. A nested selector must produce the same result as its flat equivalent, and syntax that only a preprocessor can resolve must never crash a rule or produce a misleading report. |
 | Docs | Structured Markdown that can move to a site later without rewriting. Each rule's page is the `README.md` in its folder, so GitHub shows it beside the source. |
 | New presets | Undecided. Revisit once the new rules are known. |
-| Breaking changes | Anything that changes what gets reported or fixed ships in 3.0.0. |
+| Breaking changes | Anything that changes what gets reported or fixed ships in 3.0.0. Consistency and Stylelint's conventions are reasons enough to break something, as long as the migration guide covers it and the migration tools handle it where they can. |
 | Conditions | Conditions are evaluated, not pattern matched, so an inverse form such as `not (prefers-reduced-motion: no-preference)` gives the same result as `(prefers-reduced-motion: reduce)`. |
 | Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
 | Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Definitions in the same file and imported token files come in Milestone 9 as opt-in. A value that stays unknown is never reported. |
@@ -576,8 +576,66 @@ Milestone 4 audits one rule per pull request, so nobody looks at the code as a w
 
 ### Survey
 
-- [ ] Record the starting point: lines of code, package size, full test time, and the `performance` and `real-world` parts of `npm run baseline`, all on one machine.
-- [ ] Review the codebase against each section below, and list every finding here with its files and a decision: do it, or leave it with a reason. The work below starts from this list.
+- [x] Record the starting point: lines of code, package size, full test time, and the `performance` and `real-world` parts of `npm run baseline`, all on one machine.
+- [x] Review the codebase against each section below, and list every finding here with its files and a decision: do it, or leave it with a reason. The work below starts from this list.
+
+#### Starting point
+
+Recorded on December 26, 2026 at `67acb24`, on an Apple A18 Pro with Node 24.15.0 and Stylelint 18.2.0.
+
+| Measure | Start |
+| --- | --- |
+| Lines in `src/`, without tests | 9,459 |
+| Lines of tests, in `src/` and `test/` | 16,451 |
+| Lines in `scripts/`, without fixtures | 2,955 |
+| Shipped JavaScript | 193,490 bytes, 49,878 gzipped |
+| Tarball | 68,598 bytes, 265,394 unpacked |
+| Full test run | 7.2 s for 9,964 tests |
+| All 21 rules on the real-world fixtures | 180.7 ms |
+| Slowest rules in that run | `require-background-repeat` 37.3 ms, `require-custom-property-fallback` 18.5 ms, `require-focus-visible` 18.0 ms, `no-accidental-hover` 15.9 ms |
+| Problems on the real-world fixtures | 6,249, with no errors |
+
+A selector is parsed once and cached, so in a run of every rule, the first rule to read it pays for it. That is why `require-background-repeat` looks four times slower than the other pairing rules. Compare a rule's time on its own as well.
+
+#### Findings to do
+
+Each row is one pull request, in this order. Options come first, because the shared option code takes its final shape there.
+
+| # | Finding | Where | Change |
+| --- | --- | --- | --- |
+| 1 | Every option of the plugin accepts some value it can't use. Stylelint validates each item of an array on its own, so `[true, { severity }]` is checked as `true` and then `{ severity }`, and a list option can't tell `".grid"` from `[".grid"]`. **15 options crash Stylelint:** the 8 on/off options outside `properties`, on `[true]`, and the 7 list options, such as `ignore`, on a single string. The others are misread: `maxRatio: [1, 9]` turns the check off, `ignoreAttributeModifiers: [false]` turns it on, and `properties: [{ width: false }]` and a misspelled `{ sverity: 'warning' }` in `properties` are ignored. | `create-rule.ts`, `validation.ts`, and the 14 rules with options | Validate each option's whole value in `createRule()`. **Breaking.** |
+| 2 | `[false, { severity }]` still checks the axis, because 3 rules compare the option with `false`. Reading `boolean \| [boolean, { severity }]` is written out in 7 rules, in 3 ways. | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter`, and the 4 other rules with the option | One function that reads the option, used by all 7 |
+| 3 | `getParentDeclarations()` parses a rule's selector before it checks that the rule has a parent, so the pairing rules parse every top-level selector for nothing. In a trial, checking first took each of the four from about 48 ms to 23 ms on its own. `require-background-repeat` also tests every declaration's syntax before its property. | `owner.ts`, `require-background-repeat/rule.ts` | Check the cheap condition first |
+| 4 | Unused code: `src/configs/index.d.ts`, which is neither shipped nor imported, 5 exports used only in their own file, `HISTORY_DIR`, and 12 exported types nothing imports. | Knip's report | Remove them, and run Knip in CI. Its one false alarm is the compat config, which a script loads by path. |
+| 5 | 7 of the 8 conformance exemption lists are empty. | `conformance.test.ts` | Keep a list only for `docs` |
+| 6 | The four pairing rules repeat the same walk: skip `& {}`, collect the element's and its parents' declarations, stop on unreadable content, compare conditions, and report the declaration without its `!important`. | `require-flex-wrap`, `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | One shared walk that gives each uncovered trigger. `require-forced-colors-focus` keeps its own, because it judges a removal and what restores it. |
+| 7 | "The flat selectors of a rule, or as written when only a preprocessor can resolve them" is written out in 6 places. | `ignore.ts`, `no-accidental-hover`, `no-list-style-none`, `no-unsafe-will-change`, `require-focus-visible`, `require-forced-colors-focus` | A function in `css-selectors` |
+| 8 | The values module repeats its own basics: top-level parts are filtered in 7 files, a value is split at commas by 5 functions, and `unknownFunctions` and `isVariable()` are copied in 3 files. | `font-families.ts`, `font-size-clamps.ts`, `grid-tracks.ts`, `keywords.ts`, `list-items.ts`, `list-style.ts`, `value-parts.ts` | Shared helpers inside `css-values`. This also simplifies `addPart()` in `list-items.ts`. |
+| 9 | Small repeats: `require-flex-wrap` has its own copy of `globalKeywords`, two rules share a vendor prefix pattern, and 4 rules test for `:is()` or `:where()`, two of them to ask whether a pseudo-class tests the subject. | `css.ts` and those rules | One definition each, in the module that matches it |
+| 10 | The longest and deepest functions: `getCoverage()`, and the loops in `require-focus-visible` and `require-system-font-fallback`. | Those files | Split where a name explains a step |
+| 11 | Leftovers: a comment in `overflow.ts` about a function that moved, one in `component-values.ts` over the line length, and one in `require-background-repeat/utils.ts` on a type instead of its function. `MAX_RESOLVED_SELECTORS` breaks `NAME-04`. | Those files, `resolve.ts` | Correct them |
+| 12 | Three rules have a second logic file, such as `cascade.ts`, which `FS-04` doesn't mention. | `structure.md` | Allow a file named after what it holds |
+| 13 | Messages follow no one pattern: some open with `Expected` or `Unexpected`, others with `Avoid`, `Use` or `The`, and only some link to a page. | Every `meta.ts` | One pattern for all. The link belongs in `meta.url`. **Breaking** for anyone who matches message text. |
+| 14 | The scaffold, `create-rule` and `AGENTS.md` describe the shape from before this milestone. | Those files | Update them last |
+
+#### Decisions on options
+
+- `{ severity: 'warning' }` without the array is rejected, as are `[true]` and `[]`. The docs have only ever shown `boolean | [boolean, { severity }]`.
+- A list option takes a single value too, so `ignore: ".grid"` means `[".grid"]`, as in Stylelint's built-in rules (`RULE-05`).
+- An invalid regular expression in `ignore`, such as `"/(/"`, still throws. Stylelint's built-in rules do the same.
+
+#### Findings left as they are
+
+| Finding | Reason |
+| --- | --- |
+| `getOverrides()` is similar in `require-forced-colors-focus` and `require-prefers-reduced-motion` | Two uses with different inputs. A third is the signal to share it (`GEN-03`). |
+| `getTruth()` and `isStandardSyntaxSelector()` have many branches | One flat branch per case. Splitting them would hide the list. |
+| Keyword and function lists that Stylelint also has, such as color functions | Only `longhandSubPropertiesOfShorthandProperties` is public in `stylelint.reference`. |
+| `standard-syntax.ts` | Compared with Stylelint 18.2.0, and nothing is missing. |
+| The 5 runtime dependencies | Each is imported by `src/`. |
+| Lint suppressions | 6 in our own code, all permanent, each with its reason. There is no `TODO` outside the scaffold's templates and the fixtures. |
+| Caching parsed values | Profiles of the slowest rules show no single cost to remove. Checked again after finding 3. |
+| `css.ts`, `types.ts`, `independent.ts` and `media-features.ts` have no test file of their own | They hold data, or are covered fully through `condition.test.ts` and `coverage.test.ts`. |
 
 ### Dead code
 
@@ -598,7 +656,7 @@ Milestone 4 audits one rule per pull request, so nobody looks at the code as a w
 
 Every option of every rule works as its documentation says. These change behavior, so each fix gets its own pull request, as the ground rules say.
 
-- [ ] Decide what `{ severity: 'warning' }` without the array means for an option that takes `boolean | [boolean, { severity }]`, and do the same in every rule. `validateBasicOption()` accepts it, and the severity is then ignored, so the problem is reported as an error.
+- [x] Decide what `{ severity: 'warning' }` without the array means for an option that takes `boolean | [boolean, { severity }]`, and do the same in every rule. `validateBasicOption()` accepts it, and the severity is then ignored, so the problem is reported as an error. Rejected: see [the decisions](#decisions-on-options).
 - [ ] Turn an axis off for `[false, { severity: 'warning' }]` in `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still check it.
 - [ ] Report an option given as an array of objects, such as `properties: [{ width: true }]`, as a misconfiguration. Stylelint validates each item of an array on its own, so it passes, and is then ignored. This affects every rule with an object option, and the README showed it for `no-fixed-sizes` until its audit (#326).
 - [ ] Review every option of all 21 rules: each accepted form changes the result as documented, on its own and with the others, and anything else is reported as a misconfiguration.
@@ -609,7 +667,7 @@ Every option of every rule works as its documentation says. These change behavio
 - [ ] Simplify the code that is hardest to follow, starting with the longest functions and deepest nesting. `coverage.ts`, `owner.ts` and `condition.ts` are the largest files in `src/lib/`.
 - [ ] Review each shared module's API as a new contributor would: names, parameters, return types and comments. The rules in Milestone 7 are written against it.
 - [ ] Remove abstractions that no longer earn their place, such as a wrapper with one caller.
-- [ ] Resolve every `TODO` and lint suppression, or link the one that must stay to its issue.
+- [x] Resolve every `TODO` and lint suppression, or link the one that must stay to its issue.
 
 ### Stylelint and existing dependencies
 
@@ -617,8 +675,8 @@ A final pass over `RULE-05`, now that every helper is known.
 
 - [ ] Check each helper of ours against what is already installed, and replace it where the result is the same: Stylelint's public API (`stylelint.utils` and `stylelint.reference`), PostCSS, `postcss-selector-parser`, the `@csstools` packages and Node itself.
 - [ ] Only use an API that exists in every supported Stylelint version, from 16.7. Stylelint's internal utilities aren't public, so they are copied as its docs ask, never imported.
-- [ ] Compare each copied utility, such as those in `standard-syntax.ts`, with Stylelint's current version, and take any fixes.
-- [ ] Confirm each runtime dependency is still needed. Adding one is out of scope.
+- [x] Compare each copied utility, such as those in `standard-syntax.ts`, with Stylelint's current version, and take any fixes.
+- [x] Confirm each runtime dependency is still needed. Adding one is out of scope.
 
 ### Performance
 
@@ -710,6 +768,8 @@ Proposed rules, not yet committed to the final list.
 
 ### v2 to v3 migration
 
+Consumers get help with the migration itself, not only a document about it. The guide, the skill and any script all come from one register, so they can't disagree.
+
 - [ ] Keep a register of every breaking change in `migrations/v3.json`. Started in Milestone 3, and each breaking pull request adds its entry.
 - [ ] Ship a migration skill that reads the register and:
   - updates the Stylelint config and peer version
@@ -718,8 +778,12 @@ Proposed rules, not yet committed to the final list.
   - runs Stylelint before and after
   - sorts new warnings into autofixable, needs review, and worth a suppression comment
   - summarizes the changes for the developer to review
-- [ ] Test the skill against fixture projects with known expected configs.
-- [ ] Publish the human migration guide from the same register.
+- [ ] Make the skill available to consumers, not only in this repository. Decide how it's installed, such as a Claude Code plugin or a file shipped in the package, and support other agent tools where the same instructions work.
+- [ ] Decide whether a dedicated migration agent adds anything to the skill, such as migrating several packages of a monorepo on its own.
+- [ ] Automate the config changes that need no judgment, such as removed and renamed options, with a script that works without an agent. The skill runs the same script, and handles what needs judgment.
+- [ ] Mark each entry in the register as automatic or needing review, so the script, the skill and the guide agree on which is which.
+- [ ] Test the skill and the script against fixture projects with known expected configs.
+- [ ] Publish the human migration guide from the same register, and open it with how to run the skill and the script.
 
 ---
 
