@@ -1,7 +1,6 @@
 import type { Config } from 'stylelint';
 
 import { strictOptions as strictFixedSizesOptions } from '../rules/no-fixed-sizes/categories';
-import { strictOptions as strictDynamicViewportHeightOptions } from '../rules/require-dynamic-viewport-height/utils';
 
 const config: Config = {
   plugins: ['stylelint-plugin-defensive-css'],
@@ -21,7 +20,7 @@ const config: Config = {
     'defensive-css/require-custom-property-fallback': true,
     'defensive-css/require-dynamic-viewport-height': [
       true,
-      { properties: strictDynamicViewportHeightOptions, severity: 'error' },
+      { properties: { 'min-block-size': true, 'min-height': true } },
     ],
     'defensive-css/require-flex-wrap': true,
     'defensive-css/require-focus-visible': true,

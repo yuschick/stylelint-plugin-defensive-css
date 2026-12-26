@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #322. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #323. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 17 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319), `no-unsafe-clamp-font-size` (#320), `no-unsafe-will-change` (#321) and `require-at-layer` (#322). 3 of the 4 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 18 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319), `no-unsafe-clamp-font-size` (#320), `no-unsafe-will-change` (#321), `require-at-layer` (#322) and `require-dynamic-viewport-height` (#323). 2 of the 3 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -474,7 +474,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 2 rules, which both visit keyframe selectors and move to `styleRules()`: `require-dynamic-viewport-height` and `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
+- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads and `walkRules`, which visits keyframe selectors and moves to `styleRules()`, in `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 7 files.
 
@@ -519,7 +519,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 
 | Rule | Input | Current result | Expected |
 | --- | --- | --- | --- |
-| `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
 | `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
 | `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
 | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318), in [Milestone 5](#rule-options) |
@@ -532,7 +531,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-prefers-reduced-motion` | `(no-preference)` nested inside `(reduce)` | Reported | Not reported, because it never applies |
 | `require-forced-colors-focus` | `@media (forced-colors: none), print` | Treated as outside forced colors | Checked, because the `print` query allows forced colors |
 | `require-forced-colors-focus` | Outline removed in one nested rule | Carries into sibling rules, and resets inside a nested `@media` | Each rule judged from its own declarations and its ancestors' |
-| `require-dynamic-viewport-height` | `@supports (min-height: 100dvh) and (not (display: grid))` beside `height: 100vh` | Reported, because any `not` reads as negated | Not reported |
 
 Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` used until its audit, which highlights the first match of the selector's text, such as the "a" in `display`. The audit should check each one. The checklist is expected to uncover more defects.
 
@@ -550,7 +548,7 @@ Tick off as each rule's pull request merges.
 - [x] `require-at-layer` (#322)
 - [x] `require-background-repeat` (#306)
 - [x] `require-custom-property-fallback` (#316)
-- [ ] `require-dynamic-viewport-height`
+- [x] `require-dynamic-viewport-height` (#323)
 - [x] `require-flex-wrap` (#305)
 - [x] `require-focus-visible` (#312)
 - [ ] `require-forced-colors-focus`
@@ -844,6 +842,9 @@ Tasks:
 | `no-unsafe-will-change` reports each property the browser can't composite on its own, rather than once per declaration | None beyond fixing what is reported |
 | `no-unsafe-will-change` reports `will-change` on every element inside a condition or a nested rule, such as `* { @media … { will-change: transform } }`, and on `*::before` | Move it to the elements that need it |
 | `no-unsafe-will-change` no longer reports `* > .card` or `var(--property)`, and its `ignore` accepts `/regex/` strings and `RegExp` | No change needed |
+| `require-dynamic-viewport-height` reports as an error by default, rather than a warning. The `recommended` preset still sets `severity: 'warning'`. | Set `severity: 'warning'` to keep warnings |
+| `require-dynamic-viewport-height` reports each `100vh` or `100vb` on its own, in any letter case | None beyond fixing what is reported |
+| `require-dynamic-viewport-height` compares the order, importance and condition of a fallback pair, so `height: 100vh !important; height: 100dvh` is reported, and a pair in two rules or in nested CSS is not | Declare the dynamic value after the static one, with the same importance |
 | `require-at-layer` reports each rule with styles outside a layer, on its selector, so a nested rule is reported on its own, as its flat form is | Move the outermost rule into a layer, which fixes the rules nested in it too |
 | `require-at-layer` no longer reports a rule without styles, a rule whose styles are in a `@layer` inside it, or what a mixin outputs | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |

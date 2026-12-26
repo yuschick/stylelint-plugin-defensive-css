@@ -17,7 +17,6 @@ export {
   getParentDeclarations,
   isOwnedByParent,
 } from './owner';
-export { followingSiblings } from './siblings';
 export {
   isScssVariable,
   isStandardSyntaxDeclaration,

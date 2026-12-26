@@ -80,7 +80,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
     'no-fixed-sizes',
-    'require-dynamic-viewport-height',
     'require-forced-colors-focus',
     'require-prefers-reduced-motion',
   ],
@@ -88,8 +87,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   standardOptions: [
     // Its message changes with its severity, which Stylelint's rules never do
     'no-fixed-sizes',
-    // Its default severity is `warning` for some properties
-    'require-dynamic-viewport-height',
   ],
   url: [],
 };

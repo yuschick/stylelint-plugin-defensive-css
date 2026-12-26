@@ -1,35 +1,61 @@
+import type { Declaration } from 'postcss';
+
+import type { Dimension } from '@package-lib/css-values';
+import { getDimensions, getValueSource } from '@package-lib/css-values';
 import type { SeverityProps } from '@package-utils/types';
 
-export function hasStaticViewportHeight(value: string): boolean {
-  // Match 100vh or 100vb (word boundary to avoid matching 1100vh)
-  const staticViewportRegex = /\b100v[hb]\b/i;
-  return staticViewportRegex.test(value);
+/** Whether each property is checked by default */
+export const defaultProperties = {
+  'block-size': true,
+  height: true,
+  'max-block-size': true,
+  'max-height': true,
+  // A minimum doesn't clip content when the viewport shrinks
+  'min-block-size': false,
+  'min-height': false,
+} satisfies Record<string, boolean>;
+
+export type SizeProperty = keyof typeof defaultProperties;
+
+export type Properties = Partial<
+  Record<SizeProperty, boolean | [boolean, SeverityProps]>
+>;
+
+export function isSizeProperty(prop: string): prop is SizeProperty {
+  return Object.hasOwn(defaultProperties, prop);
 }
 
-export interface Properties {
-  'block-size'?: boolean | [boolean, SeverityProps];
-  height?: boolean | [boolean, SeverityProps];
-  'max-block-size'?: boolean | [boolean, SeverityProps];
-  'max-height'?: boolean | [boolean, SeverityProps];
-  'min-block-size'?: boolean | [boolean, SeverityProps];
-  'min-height'?: boolean | [boolean, SeverityProps];
+const dynamicUnits: ReadonlySet<string> = new Set([
+  'dvb',
+  'dvh',
+  'lvb',
+  'lvh',
+  'svb',
+  'svh',
+]);
+
+/** Whether a value uses a dynamic, small or large viewport height unit */
+export function hasDynamicViewportHeight(decl: Declaration): boolean {
+  return getDimensions(decl).some(({ unit }) => dynamicUnits.has(unit));
 }
 
-export const recommendedOptions: Properties = {
-  'block-size': [true, { severity: 'warning' }],
-  height: [true, { severity: 'warning' }],
-  'max-block-size': [true, { severity: 'warning' }],
-  'max-height': [true, { severity: 'warning' }],
-  /* min-* sizes do not clip content when the viewport shrinks, so they are opt-in */
-  'min-block-size': [false, { severity: 'warning' }],
-  'min-height': [false, { severity: 'warning' }],
-};
+/** Each `100vh` or `100vb` in the value of `decl`, at any depth */
+export function getStaticViewportHeights(decl: Declaration): Dimension[] {
+  return getDimensions(decl).filter(
+    ({ unit, value }) =>
+      (unit === 'vb' || unit === 'vh') && Math.abs(value) === 100,
+  );
+}
 
-export const strictOptions: Properties = {
-  'block-size': [true, { severity: 'error' }],
-  height: [true, { severity: 'error' }],
-  'max-block-size': [true, { severity: 'error' }],
-  'max-height': [true, { severity: 'error' }],
-  'min-block-size': [true, { severity: 'error' }],
-  'min-height': [true, { severity: 'error' }],
-};
+/**
+ * The value of `decl` with each static viewport height in its dynamic unit.
+ * Only the unit changes, so `100.0vh` becomes `100.0dvh`.
+ */
+export function getFixedValue(decl: Declaration): string {
+  // From the last to the first, so each replacement leaves the earlier positions unchanged
+  return getStaticViewportHeights(decl).reduceRight(
+    (value, { end, unit }) =>
+      `${value.slice(0, end - unit.length)}d${unit}${value.slice(end)}`,
+    getValueSource(decl),
+  );
+}

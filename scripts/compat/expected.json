@@ -28,7 +28,7 @@
     "severity": "warning"
   },
   {
-    "column": 5,
+    "column": 13,
     "file": "fixture.css",
     "line": 20,
     "rule": "defensive-css/require-dynamic-viewport-height",

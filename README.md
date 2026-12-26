@@ -1295,7 +1295,9 @@ Dynamic viewport units (`100dvh`, `100dvb`) automatically adjust to the current 
 > [!TIP]
 > Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
-**Configuration:** By default, this rule validates `height`, `block-size`, `max-height`, and `max-block-size` properties. Use the `properties` option to customize which properties are checked and their severity level.
+**Configuration:** By default, this rule validates `height`, `block-size`, `max-height`, and `max-block-size` properties. Use the `properties` option to customize which properties are checked and their severity level. A property without a severity of its own takes the rule's.
+
+A static unit is allowed as a fallback when a later dynamic value overrides it wherever the unit is supported: in the same rule, or in another rule for the same selector, with or without `@supports`.
 
 ```ts
 interface SecondaryOptions {
@@ -1318,7 +1320,7 @@ interface SecondaryOptions {
       {
         "properties": {
           "height": [true, { "severity": "error" }],
-          "min-block-size": false
+          "min-height": true
         },
         "severity": "warning"
       }
@@ -1357,7 +1359,7 @@ interface SecondaryOptions {
   max-height: 75vb;
 }
 
-/* min-height is not validated */
+/* min-height is not validated by default */
 .flexible {
   min-height: 100vh;
 }
@@ -1405,6 +1407,21 @@ interface SecondaryOptions {
 
 .overlay {
   max-block-size: 100vb;
+}
+
+/* The static value comes last, so it always applies */
+.late {
+  height: 100dvh;
+  height: 100vh;
+}
+
+/* The dynamic value applies only on wide screens */
+.partly-covered {
+  height: 100vh;
+
+  @media (min-width: 40em) {
+    height: 100dvh;
+  }
 }
 
 /* Also flags usage in functions */

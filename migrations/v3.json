@@ -382,5 +382,29 @@
     "pullRequest": 322,
     "change": "`require-at-layer` no longer reports a rule without declarations, or what a preprocessor may output in a layer: an SCSS `@mixin`, `@include` or `%placeholder`, and a Less mixin. A selector only a preprocessor can resolve, such as `.#{$name}`, is no longer reported either.",
     "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "require-dynamic-viewport-height-severity",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` takes its severity from Stylelint, so it reports errors unless `severity` or `defaultSeverity` says otherwise. Each property used to default to `warning`. The `recommended` preset still sets `severity: 'warning'`, and the `strict` preset still reports errors.",
+    "action": "Set `severity: 'warning'` on the rule to keep warnings."
+  },
+  {
+    "id": "require-dynamic-viewport-height-each-unit",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` reports each `100vh` and `100vb` on its own range, so `clamp(100vb, 50vb, 100vb)` gives two problems. It used to report once per declaration, on the whole declaration. It reads properties in any letter case, and numbers in any form, such as `100.0vh`.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-dynamic-viewport-height-overrides",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` checks that a fallback's dynamic value really overrides it. It is now reported when the static value is `!important` and the dynamic one isn't, and when the `@supports` rule comes before the static one.",
+    "action": "Declare the dynamic value after the static one, with the same importance."
+  },
+  {
+    "id": "require-dynamic-viewport-height-false-positives",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` no longer reports a fallback paired in nested CSS, in a list whose selectors are paired in different rules, or in a later rule for the same selector without an `@supports`. It also no longer reports `100vh` in a string, a URL, a comment or a longer number such as `0.100vh`, and `--fix` leaves them unchanged.",
+    "action": "None. Remove any disable comments that are no longer needed."
   }
 ]
