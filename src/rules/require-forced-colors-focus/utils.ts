@@ -7,7 +7,11 @@ import {
   getCondition,
   getCoverage,
 } from '@package-lib/css-context';
-import { getCompound, getUsedPseudoClasses } from '@package-lib/css-selectors';
+import {
+  enclosingPseudos,
+  getCompound,
+  getUsedPseudoClasses,
+} from '@package-lib/css-selectors';
 import type { ValuePart } from '@package-lib/css-values';
 import { findKeywords, getValueParts } from '@package-lib/css-values';
 import { globalKeywords } from '@package-utils/css';
@@ -36,7 +40,7 @@ function isSubjectTest(pseudo: Pseudo): boolean {
     return false;
   }
 
-  const enclosingPseudo = pseudo.parent?.parent;
+  const [enclosingPseudo] = enclosingPseudos(pseudo);
 
   return (
     !parser.isPseudoClass(enclosingPseudo) ||

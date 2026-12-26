@@ -70,7 +70,7 @@ const fullRuns = existsSync(HISTORY_FILE)
   ? readFileSync(HISTORY_FILE, 'utf8')
       .split('\n')
       .filter((line) => line !== '')
-      // Only the history reporter writes this file, and it writes a `TestRun`
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS-09: only the history reporter writes this file, and it writes a `TestRun`
       .map((line) => JSON.parse(line) as TestRun)
       .filter(({ isFullRun }) => isFullRun)
   : [];

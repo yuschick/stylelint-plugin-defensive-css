@@ -8,8 +8,9 @@ const DYNAMIC_VIEWPORT_UNITS: Condition = {
   capability: 'dynamic-viewport-units',
   kind: 'capability',
 };
-const INDEPENDENT: Condition = {
-  key: expect.any(String) as string,
+// The key is a matcher, so this isn't a `Condition` itself
+const INDEPENDENT: Record<'key' | 'kind', unknown> = {
+  key: expect.any(String),
   kind: 'independent',
 };
 const UNKNOWN: Condition = { kind: 'unknown' };

@@ -2,50 +2,40 @@ import type { Severity } from 'stylelint';
 
 import { severityOption } from './types';
 
+/**
+ * Whether `value` is a form a rule's own on/off option accepts: a boolean,
+ * `[boolean, { severity }]`, or `{ severity }` alone
+ */
 export function validateBasicOption(value: unknown): boolean {
-  // Allow boolean
   if (typeof value === 'boolean') {
     return true;
   }
 
-  // Allow { severity: 'error' | 'warning' }
-  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-    const obj = value as Record<string, unknown>;
-
-    if ('severity' in obj) {
-      const severity = obj.severity as string;
-      return severityOption.severity.includes(severity as Severity);
-    }
-
-    // Empty object is valid
-    return Object.keys(obj).length === 0;
-  }
-
-  // Allow [boolean, SeverityProps]
-  if (Array.isArray(value) && value.length === 2) {
+  if (Array.isArray(value)) {
     const entries: unknown[] = value;
     const [enabled, severityProps] = entries;
 
-    if (typeof enabled !== 'boolean') {
-      return false;
-    }
-
-    if (
-      typeof severityProps !== 'object' ||
-      severityProps === null ||
-      Array.isArray(severityProps)
-    ) {
-      return false;
-    }
-
-    if ('severity' in severityProps) {
-      return severityOption.severity.includes(
-        severityProps.severity as Severity,
-      );
-    }
-
-    return true;
+    return (
+      entries.length === 2 &&
+      typeof enabled === 'boolean' &&
+      isObject(severityProps) &&
+      (!('severity' in severityProps) || isSeverity(severityProps.severity))
+    );
   }
 
-  return false;
+  if (!isObject(value)) {
+    return false;
+  }
+
+  return 'severity' in value
+    ? isSeverity(value.severity)
+    : Object.keys(value).length === 0;
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isSeverity(value: unknown): value is Severity {
+  return severityOption.severity.some((severity) => severity === value);
 }

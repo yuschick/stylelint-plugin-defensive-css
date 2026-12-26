@@ -1,7 +1,11 @@
 import type { Node, Pseudo, Selector } from 'postcss-selector-parser';
 import parser from 'postcss-selector-parser';
 
-import { getCompound, getUsedPseudoClasses } from '@package-lib/css-selectors';
+import {
+  enclosingPseudos,
+  getCompound,
+  getUsedPseudoClasses,
+} from '@package-lib/css-selectors';
 
 /**
  * Each `:focus` in `selector` that applies however the element was focused,
@@ -67,7 +71,7 @@ function isPairedWithFocusVisible(pseudo: Pseudo): boolean {
     return true;
   }
 
-  const enclosingPseudo = pseudo.parent?.parent;
+  const [enclosingPseudo] = enclosingPseudos(pseudo);
   const isSubject = !compound.at(-1)?.next();
 
   return (

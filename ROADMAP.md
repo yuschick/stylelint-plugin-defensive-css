@@ -6,11 +6,12 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #326. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #327. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. All 21 are audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319), `no-unsafe-clamp-font-size` (#320), `no-unsafe-will-change` (#321), `require-at-layer` (#322), `require-dynamic-viewport-height` (#323), `require-forced-colors-focus` (#324), `require-prefers-reduced-motion` (#325) and `no-fixed-sizes` (#326). The lint restrictions that waited for the last audit are left.
+- **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#327).
+- **Next:** [Milestone 5](#milestone-5-code-refinement), the refinement of the code as a whole.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -20,7 +21,15 @@ Measured with `npm run baseline -- --only nesting`:
 | Nested forms that match their flat equivalent | 802 of 872 | 822 of 872 |
 | Coverage cases correct, for the four pairing rules | 20 of 44 | 44 of 44 |
 
-No nested form gives a duplicate report any more. The pairing rules walked nested rules as their own until their audits: `require-flex-wrap` until #282, `require-background-repeat` until #306, `require-overscroll-behavior` until #307 and `require-scrollbar-gutter` until #308. 20 of the 48 forms that still differ are the five preprocessor-only forms in each pairing rule, 4 each are the preprocessor-only forms in `no-accidental-hover`, `require-focus-visible`, `no-list-style-none`, `no-mixed-vendor-prefixes` and `require-at-layer`, and the rest belong to rules not yet audited. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
+No nested form gives a duplicate report any more. The 50 forms that still differ are all deliberate: syntax only a preprocessor can resolve, whose flat form is reported while the nested one is not (`RULE-04`). A Less guard may be false, for example, and `#{&}` is interpolation the plugin can't read. The other 8 rules have none.
+
+| Rules | Forms that differ, each |
+| --- | --- |
+| `require-background-repeat`, `require-flex-wrap`, `require-overscroll-behavior`, `require-scrollbar-gutter` | 5: `@nest`, `#{&}`, `@at-root`, a Less mixin and a Less guard |
+| `no-accidental-hover`, `no-list-style-none`, `no-mixed-vendor-prefixes`, `require-at-layer`, `require-focus-visible` | 4: the same without the Less mixin |
+| `require-forced-colors-focus` | 4: the same without `@nest` |
+| `require-dynamic-viewport-height`, `require-prefers-reduced-motion` | 2: `@nest` and `@at-root` |
+| `require-pure-selectors` | 2: `@at-root` and a Less guard |
 
 ### What remains in Milestone 3
 
@@ -44,8 +53,6 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | 11 | ~~`npm run test:compat`, which tests the packed package~~ Done in #301. | 1 |
 | 12 | ~~The custom Vitest reporter~~ Done in #302. | 1 |
 | 13 | ~~The test run history~~ Done in #302, together with item 12. | 1 |
-
-**Next:** Milestone 3 is complete, so the [Milestone 4 audits](#milestone-4-audit-of-the-existing-rules) can begin.
 
 ## Decisions
 
@@ -475,30 +482,32 @@ Every rule gets one pull request. Each case below starts as a failing test.
 - [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [x] Remove each audited rule from the conformance test's exemption lists. Only the `docs` list is left, for Milestone 6.
 - [x] Move each rule onto the css-context module during its audit, replacing direct `.parent` reads and `walkRules`, which visits keyframe selectors, with `styleRules()`. The last of them went with `require-forced-colors-focus` (#324). The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px` with the value helpers (#326). `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
-- [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
-- [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 4 files, `src/utils/validation.ts` among them.
+- [x] Add lint restrictions against `.parent` and `walkRules` in `src/`, outside `css-context` and `css-selectors` (#327). Three rules still read the parent of a selector node, and now use `enclosingPseudos()` from `css-selectors`.
+- [x] Enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09 (#327). Two assertions remain, in scripts that read JSON the repository wrote itself, and each has a suppression with its reason.
 
 ### Audit checklist
 
-- [ ] Uses the shared parsers instead of regular expressions on raw values
-- [ ] Uses the traversal module for all tree navigation
-- [ ] Compares property names with `normalizeProperty()`, and skips non-standard syntax with `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`
-- [ ] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `isCoveredOrUnknown()`, which wraps `getCoverage()` (#296, #307), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#305)
-- [ ] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`. When the option landed (#293), it failed for `no-fixed-sizes`, `no-list-style-none`, `no-unsafe-clamp-font-size`, `no-unsafe-will-change`, `no-user-select-none`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-named-grid-lines`, `require-overscroll-behavior`, `require-prefers-reduced-motion`, `require-scrollbar-gutter` and `require-system-font-fallback`
-- [ ] Gives inverse conditions and selectors the same result as their positive equivalents
-- [ ] Reports every problem in a file in one run
-- [ ] Passes the shared nesting test suite for every form in the Milestone 3 matrix
-- [ ] Ignores matches inside strings, comments, URLs and longer identifiers
-- [ ] Handles selector lists item by item
-- [ ] Handles `var()`, `calc()` and nested functions
-- [ ] Handles logical properties where a physical one is checked
-- [ ] Reports the correct source range, asserted with range markers
-- [ ] Walks with a property filter where it can, and checks cheaply before parsing
-- [ ] Never reports a value, condition or selector it can't resolve (`RULE-04`)
-- [ ] Records any intentional difference from the flat result in its test file and docs
-- [ ] Autofix output is valid CSS and stable when run twice
-- [ ] Tested with SCSS and Less syntaxes where relevant
-- [ ] Tested with `disableFix`, custom `message`, `severity` and `ignore`
+Every rule was audited against each item, and a new rule must meet them too.
+
+- [x] Uses the shared parsers instead of regular expressions on raw values
+- [x] Uses the traversal module for all tree navigation
+- [x] Compares property names with `normalizeProperty()`, and skips non-standard syntax with `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`
+- [x] A rule that pairs declarations requires the requirement wherever the trigger applies, judged with `isCoveredOrUnknown()`, which wraps `getCoverage()` (#296, #307), and reads requirements from a nested `& {}` and from the parents of a rule that narrows them with `isOwnedByParent()` and `getParentDeclarations()` (#305)
+- [x] Handles uppercase and mixed-case CSS, and its tests set `caseVariants: true`
+- [x] Gives inverse conditions and selectors the same result as their positive equivalents
+- [x] Reports every problem in a file in one run
+- [x] Passes the shared nesting test suite for every form in the Milestone 3 matrix
+- [x] Ignores matches inside strings, comments, URLs and longer identifiers
+- [x] Handles selector lists item by item
+- [x] Handles `var()`, `calc()` and nested functions
+- [x] Handles logical properties where a physical one is checked
+- [x] Reports the correct source range, asserted with range markers
+- [x] Walks with a property filter where it can, and checks cheaply before parsing
+- [x] Never reports a value, condition or selector it can't resolve (`RULE-04`)
+- [x] Records any intentional difference from the flat result in its test file and docs
+- [x] Autofix output is valid CSS and stable when run twice
+- [x] Tested with SCSS and Less syntaxes where relevant
+- [x] Tested with `disableFix`, custom `message`, `severity` and `ignore`
 
 ### Overlap with Stylelint's built-in rules
 
@@ -517,15 +526,12 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 
 ### Confirmed defects
 
+The audits fixed every defect listed here except these two, which concern how options are read and need one decision for every rule.
+
 | Rule | Input | Current result | Expected |
 | --- | --- | --- | --- |
 | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318), in [Milestone 5](#rule-options) |
 | Rules with an option of `[boolean, { severity }]` | The option as `{ severity: 'warning' }`, without the array | Accepted, but the severity is ignored | Rejected as a misconfiguration, or applied, in [Milestone 5](#rule-options) |
-| All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
-| All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
-| All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
-
-Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` used until its audit, which highlights the first match of the selector's text, such as the "a" in `display`. The audit should check each one. The checklist is expected to uncover more defects.
 
 ### Rules audited
 
@@ -576,8 +582,8 @@ Milestone 4 audits one rule per pull request, so nobody looks at the code as a w
 ### Dead code
 
 - [ ] Remove unused files, exports, types, parameters, options, test helpers, fixtures and dependencies. An export used only by its own test counts as unused.
-- [ ] Remove what the audits left behind, such as `checkForCustomProperty()` in `src/utils/css.ts`, a text match for `var(` that two unaudited rules still use.
-- [ ] Empty the conformance test's exemption lists that Milestone 4 owns, and delete the mechanism for each list that is empty.
+- [ ] Remove what the audits left behind, such as exports whose last caller moved to a shared module.
+- [ ] Delete the conformance test's exemption mechanism for each list that is empty. The audits emptied every list except `docs`, which Milestone 6 owns.
 - [ ] Evaluate a tool such as Knip to find unused files, exports and dependencies, and run it in CI if its reports are reliable. ESLint and TypeScript don't report an unused export.
 
 ### Shared logic

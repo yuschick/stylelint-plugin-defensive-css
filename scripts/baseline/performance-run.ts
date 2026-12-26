@@ -19,7 +19,7 @@ export interface PerformanceRunOptions {
   stylelintPath: string;
 }
 
-// The parent builds this JSON from `PerformanceRunOptions`, so nothing else can arrive
+// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TS-09: the parent builds this JSON from `PerformanceRunOptions`, so nothing else can arrive
 const options = JSON.parse(process.argv[2] ?? '{}') as PerformanceRunOptions;
 const stylelint = await importLinter(options.stylelintPath);
 const plugins = await importPlugins(options.pluginsPath);

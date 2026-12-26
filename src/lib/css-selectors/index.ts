@@ -4,6 +4,7 @@
  */
 
 export { getCompound } from './compound';
+export { enclosingPseudos } from './enclosing-pseudos';
 export { isOnlyParent, isSubsetOfParent } from './nesting';
 export { getUsedPseudoClasses, shouldMatchParent } from './pseudo-classes';
 export { resolveSelector } from './resolve';
