@@ -78,11 +78,7 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   messageArgs: [],
   nesting: [],
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
-  scope: [
-    'no-fixed-sizes',
-    'require-forced-colors-focus',
-    'require-prefers-reduced-motion',
-  ],
+  scope: ['no-fixed-sizes', 'require-prefers-reduced-motion'],
   // Milestone 4 decides each case in the rule's audit
   standardOptions: [
     // Its message changes with its severity, which Stylelint's rules never do

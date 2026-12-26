@@ -6,18 +6,18 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #323. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #324. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 18 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319), `no-unsafe-clamp-font-size` (#320), `no-unsafe-will-change` (#321), `require-at-layer` (#322) and `require-dynamic-viewport-height` (#323). 2 of the 3 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 19 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319), `no-unsafe-clamp-font-size` (#320), `no-unsafe-will-change` (#321), `require-at-layer` (#322), `require-dynamic-viewport-height` (#323) and `require-forced-colors-focus` (#324). Of the 2 left, `require-prefers-reduced-motion` already uses the shared modules for part of its work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
 
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
-| Nested forms that match their flat equivalent | 802 of 872 | 824 of 872 |
+| Nested forms that match their flat equivalent | 802 of 872 | 822 of 872 |
 | Coverage cases correct, for the four pairing rules | 20 of 44 | 44 of 44 |
 
 No nested form gives a duplicate report any more. The pairing rules walked nested rules as their own until their audits: `require-flex-wrap` until #282, `require-background-repeat` until #306, `require-overscroll-behavior` until #307 and `require-scrollbar-gutter` until #308. 20 of the 48 forms that still differ are the five preprocessor-only forms in each pairing rule, 4 each are the preprocessor-only forms in `no-accidental-hover`, `require-focus-visible`, `no-list-style-none`, `no-mixed-vendor-prefixes` and `require-at-layer`, and the rest belong to rules not yet audited. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
@@ -330,7 +330,7 @@ These come first, so the refactors start from current dependencies and complete 
   | Anything else | Unknown | Unknown, and its contents are unresolved |
 
 - Keep the boundary: the module answers where and when a node applies. What a value contains, such as the `px` in `@media` params for `no-fixed-sizes`, belongs to the value helpers.
-- Rules ask about declarations, not rules, so `.a:hover { @media (hover: hover) { color: red } }` is judged by the declaration's condition. `no-accidental-hover` does this for every declaration its `:hover` applies to, nested rules included (#285). `require-forced-colors-focus` still judges each rule's own condition, which its audit changes.
+- Rules ask about declarations, not rules, so `.a:hover { @media (hover: hover) { color: red } }` is judged by the declaration's condition. `no-accidental-hover` does this for every declaration its `:hover` applies to, nested rules included (#285). `require-forced-colors-focus` does since its audit (#324).
 - [x] Deliver it in small steps, each tested before the next:
   - **First:** `ancestors()` with its tooling, which replaces `hasMatchingAncestor` in its 9 files and removes `src/utils/traversal.ts`, with no change to what rules report. The tooling is the `@package-lib` alias in `tsconfig.json` and `vitest.config.ts`, and the Vitest v8 coverage provider (#275).
   - **Then:** structure and ownership piloted on `require-system-font-fallback` (#276), then conditions piloted on `no-accidental-hover` (#277). Each media feature then joined the table with the rule that needed it: `prefers-reduced-motion` (#278) and `forced-colors` (#280).
@@ -474,7 +474,7 @@ Every rule gets one pull request. Each case below starts as a failing test.
 
 - [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
-- [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads and `walkRules`, which visits keyframe selectors and moves to `styleRules()`, in `require-forced-colors-focus`. The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
+- [x] Move each rule onto the css-context module during its audit, replacing direct `.parent` reads and `walkRules`, which visits keyframe selectors, with `styleRules()`. The last of them went with `require-forced-colors-focus` (#324). The three pairing rules that used it moved in #306, #307 and #308. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walked selector nodes with `next()` and `prev()` until its audit (#310).
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
 - [ ] Once the last rule is audited, enable `@typescript-eslint/consistent-type-assertions` to enforce TS-09. Each audit removes its rule's type assertions, which remain in 7 files.
 
@@ -529,8 +529,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
 | `require-prefers-reduced-motion` | `@media (prefers-reduced-motion: no-preference) and (…), print` | Treated as guarded | Reported, because the `print` query is unguarded |
 | `require-prefers-reduced-motion` | `(no-preference)` nested inside `(reduce)` | Reported | Not reported, because it never applies |
-| `require-forced-colors-focus` | `@media (forced-colors: none), print` | Treated as outside forced colors | Checked, because the `print` query allows forced colors |
-| `require-forced-colors-focus` | Outline removed in one nested rule | Carries into sibling rules, and resets inside a nested `@media` | Each rule judged from its own declarations and its ancestors' |
+| `require-forced-colors-focus` | `outline: none; box-shadow: …` with `border: 2px solid transparent`, or with only `border-color: blue` | The transparent border is reported, and the color isn't | To be decided. Forced Colors Mode [forces `border-color`](https://drafts.csswg.org/css-color-adjust/#forced-colors-properties), so a transparent border shows and a color alone changes nothing. Its audit kept the current result (#324). |
 
 Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` used until its audit, which highlights the first match of the selector's text, such as the "a" in `display`. The audit should check each one. The checklist is expected to uncover more defects.
 
@@ -551,7 +550,7 @@ Tick off as each rule's pull request merges.
 - [x] `require-dynamic-viewport-height` (#323)
 - [x] `require-flex-wrap` (#305)
 - [x] `require-focus-visible` (#312)
-- [ ] `require-forced-colors-focus`
+- [x] `require-forced-colors-focus` (#324)
 - [x] `require-grid-minmax` (#317)
 - [x] `require-named-grid-lines` (#318)
 - [x] `require-overscroll-behavior` (#307)
@@ -845,6 +844,8 @@ Tasks:
 | `require-dynamic-viewport-height` reports as an error by default, rather than a warning. The `recommended` preset still sets `severity: 'warning'`. | Set `severity: 'warning'` to keep warnings |
 | `require-dynamic-viewport-height` reports each `100vh` or `100vb` on its own, in any letter case | None beyond fixing what is reported |
 | `require-dynamic-viewport-height` compares the order, importance and condition of a fallback pair, so `height: 100vh !important; height: 100dvh` is reported, and a pair in two rules or in nested CSS is not | Declare the dynamic value after the static one, with the same importance |
+| `require-forced-colors-focus` reports each unsafe `box-shadow` declaration instead of the whole rule | Move disable comments to the line above the `box-shadow` |
+| `require-forced-colors-focus` judges each declaration where it applies, tracks an outline's style and width separately, and finds `:focus` anywhere it tests the styled element, so `outline: 0; outline-style: solid` and a `box-shadow` in a nested `@media` are reported | Add `outline: 2px solid transparent` where the `box-shadow` applies |
 | `require-at-layer` reports each rule with styles outside a layer, on its selector, so a nested rule is reported on its own, as its flat form is | Move the outermost rule into a layer, which fixes the rules nested in it too |
 | `require-at-layer` no longer reports a rule without styles, a rule whose styles are in a `@layer` inside it, or what a mixin outputs | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |

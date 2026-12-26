@@ -406,5 +406,29 @@
     "pullRequest": 323,
     "change": "`require-dynamic-viewport-height` no longer reports a fallback paired in nested CSS, in a list whose selectors are paired in different rules, or in a later rule for the same selector without an `@supports`. It also no longer reports `100vh` in a string, a URL, a comment or a longer number such as `0.100vh`, and `--fix` leaves them unchanged.",
     "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "require-forced-colors-focus-range",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` reports the `box-shadow` declaration instead of the whole rule, once for each `box-shadow` that isn't safe. In a selector list, the message names only the selectors that target focus.",
+    "action": "Move a `stylelint-disable-next-line` comment from above the rule to above the `box-shadow`."
+  },
+  {
+    "id": "require-forced-colors-focus-nested",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` judges each declaration where it applies. It now reports a `box-shadow` or a removed outline inside a nested `@media`, a nested rule such as `&.active` under a `:focus` parent, an outline restored only under a narrower condition, and `:focus` inside `:is()` or `:where()`, before a class or in any letter case.",
+    "action": "Add `outline: 2px solid transparent` where the `box-shadow` applies."
+  },
+  {
+    "id": "require-forced-colors-focus-values",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` tracks an outline's style and width separately. It now reports an outline without a style, such as `outline: 2px blue`, and one only half restored, such as `outline: 0` followed by `outline-style: solid`. A border without a width, such as `border: 0 solid`, no longer counts as a focus style.",
+    "action": "Give the outline both a style and a width, such as `outline: 2px solid transparent`."
+  },
+  {
+    "id": "require-forced-colors-focus-false-positives",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` no longer reports a rule because a sibling nested rule removes the outline, an outline or border set in `@media (forced-colors: active)`, `forced-color-adjust: none`, an `!important` outline, a pseudo-element such as `.a:focus::before`, a `box-shadow` that a later one removes, or a rule with content the plugin can't read, such as `@include`.",
+    "action": "None. Remove any disable comments that are no longer needed."
   }
 ]
