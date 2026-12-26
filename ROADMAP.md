@@ -10,7 +10,7 @@ Last updated December 25, 2026, after #302. Update this section when a pull requ
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **Next:** Milestone 4, the audit of every rule. No rule has had its full audit, though 13 of the 21 already use the shared modules for part of their work.
+- **Next:** Milestone 4, the audit of every rule. The `audit-rule` skill walks through the checklist. No rule has had its full audit, though 13 of the 21 already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -470,7 +470,7 @@ Stylelint lints source code, so the differences that matter are in how nesting i
 
 Every rule gets one pull request. Each case below starts as a failing test.
 
-- [ ] Add an `audit-rule` repository skill that walks through the checklist below.
+- [x] Add an `audit-rule` repository skill that walks through the checklist below.
 - [ ] Remove each audited rule from the conformance test's exemption lists.
 - [ ] Move each rule onto the css-context module during its audit, replacing the traversal code that remains: direct `.parent` reads in `no-list-style-none`, `require-at-layer`, `require-dynamic-viewport-height` and `require-forced-colors-focus`, and `walkRules` in 8 rules, which all visit keyframe selectors and move to `styleRules()`: `no-list-style-none`, `no-mixed-vendor-prefixes`, `require-at-layer`, `require-background-repeat`, `require-dynamic-viewport-height`, `require-forced-colors-focus`, `require-overscroll-behavior` and `require-scrollbar-gutter`. `no-fixed-sizes` reads `@media` params for `px`, which belongs to the value helpers. `require-pure-selectors` walks selector nodes with `next()` and `prev()`, which is selector traversal rather than tree traversal, so its audit rewrites it on the selector module.
 - [ ] Once the last rule is audited, add lint restrictions against `.parent` and `walkRules` outside the traversal module.
