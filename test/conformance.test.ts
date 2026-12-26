@@ -80,7 +80,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
     'no-fixed-sizes',
-    'no-unsafe-will-change',
     'require-at-layer',
     'require-dynamic-viewport-height',
     'require-forced-colors-focus',
@@ -90,8 +89,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   standardOptions: [
     // Its message changes with its severity, which Stylelint's rules never do
     'no-fixed-sizes',
-    // Its `ignore` lists property names, without Stylelint's `/regex/` convention
-    'no-unsafe-will-change',
     // Its default severity is `warning` for some properties
     'require-dynamic-viewport-height',
   ],

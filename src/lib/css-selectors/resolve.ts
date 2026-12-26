@@ -169,7 +169,25 @@ interface NestSelectorOptions {
 }
 
 function nestSelector({ parent, selector }: NestSelectorOptions): Selector[] {
-  return resolveNestedSelector(toRoot(selector), toRoot(parent)).nodes;
+  const { nodes } = resolveNestedSelector(toRoot(selector), toRoot(parent));
+
+  nodes.forEach(removeImpliedDescendant);
+
+  return nodes;
+}
+
+// The resolver joins `.a { > .b {} }` with the descendant combinator an
+// implied `&` usually has, as `.a  > .b`, which an `ignore` of `.a > .b`
+// would never equal
+function removeImpliedDescendant(selector: Selector): void {
+  selector.nodes
+    .find(
+      (node) =>
+        node.type === 'combinator' &&
+        node.value === ' ' &&
+        node.next()?.type === 'combinator',
+    )
+    ?.remove();
 }
 
 // Passed as `nodes` rather than appended, which would move the selector out of

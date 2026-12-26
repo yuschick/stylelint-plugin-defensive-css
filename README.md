@@ -930,13 +930,16 @@ The `will-change` CSS property hints to browsers about expected changes to an el
 
 #### No Unsafe Will-Change Options
 
-**Configuration:** By default, this rule allows up to 2 properties and errors on violations. Use the options below to customize validation.
+**Configuration:** By default, this rule allows up to 2 properties. Each property the browser can't composite is reported on its own. A value the rule can't know, such as `var(--property)`, is never reported.
+
+- `maxProperties` sets how many properties one declaration may list.
+- `ignore` allows properties that aren't composited, as an exact name such as `"width"`, a regular expression such as `"/^margin/"`, or a `RegExp`. Names are compared in lowercase. An ignored property still counts toward `maxProperties`.
 
 ```ts
 type Severity = 'error' | 'warning';
 
 interface SecondaryOptions {
-  ignore?: (keyof PropertiesHyphen)[];
+  ignore?: (string | RegExp)[];
   maxProperties?: number;
   severity?: Severity;
 }
@@ -949,7 +952,7 @@ interface SecondaryOptions {
       true,
       {
         "maxProperties": 3,
-        "ignore": ["width"],
+        "ignore": ["width", "/^margin/"],
         "severity": "error"
       }
     ]
@@ -978,10 +981,14 @@ interface SecondaryOptions {
   will-change: opacity;
 }
 
-/* With ignore option for filter */
+/* With the ignore option set to ['width'] */
 .element {
-  will-change: transform, opacity, filter;
-  /* Passes if maxProperties: 3 and ignore: ['filter'] */
+  will-change: transform, width;
+}
+
+/* The universal selector is not the element that is styled */
+* > .card {
+  will-change: transform;
 }
 ```
 
@@ -1021,6 +1028,11 @@ interface SecondaryOptions {
 
 /* Universal selector in descendant */
 .container > * {
+  will-change: opacity;
+}
+
+/* Pseudo-elements of every element */
+*::before {
   will-change: opacity;
 }
 ```

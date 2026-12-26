@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #320. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #321. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 15 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319) and `no-unsafe-clamp-font-size` (#320). 4 of the 6 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 16 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319), `no-unsafe-clamp-font-size` (#320) and `no-unsafe-will-change` (#321). 4 of the 5 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -525,8 +525,8 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-at-layer` | A Less mixin definition | Reported | Not reported |
 | `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
 | `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
-| `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318) |
-| Rules with an option of `[boolean, { severity }]` | The option as `{ severity: 'warning' }`, without the array | Accepted, but the severity is ignored | Rejected as a misconfiguration, or applied |
+| `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318), in [Milestone 5](#rule-options) |
+| Rules with an option of `[boolean, { severity }]` | The option as `{ severity: 'warning' }`, without the array | Accepted, but the severity is ignored | Rejected as a misconfiguration, or applied, in [Milestone 5](#rule-options) |
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
@@ -536,7 +536,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-forced-colors-focus` | `@media (forced-colors: none), print` | Treated as outside forced colors | Checked, because the `print` query allows forced colors |
 | `require-forced-colors-focus` | Outline removed in one nested rule | Carries into sibling rules, and resets inside a nested `@media` | Each rule judged from its own declarations and its ancestors' |
 | `require-dynamic-viewport-height` | `@supports (min-height: 100dvh) and (not (display: grid))` beside `height: 100vh` | Reported, because any `not` reads as negated | Not reported |
-| `no-unsafe-will-change` | `* { @media (…) { will-change: transform } }` | Missed | Reported |
 | `require-at-layer` | An unlayered `@keyframes` | Reports its `from` rule | Reports the `@keyframes` |
 | `require-at-layer` | `@layer a { @layer b { … } }` with `supportedLayerNames: ['a']` | Passes, because only the outermost name is compared | Reported, because the layer is `a.b` |
 
@@ -551,7 +550,7 @@ Tick off as each rule's pull request merges.
 - [x] `no-list-style-none` (#314)
 - [x] `no-mixed-vendor-prefixes` (#319)
 - [x] `no-unsafe-clamp-font-size` (#320)
-- [ ] `no-unsafe-will-change`
+- [x] `no-unsafe-will-change` (#321)
 - [x] `no-user-select-none` (#313)
 - [ ] `require-at-layer`
 - [x] `require-background-repeat` (#306)
@@ -602,6 +601,15 @@ Milestone 4 audits one rule per pull request, so nobody looks at the code as a w
   - options that take `boolean | [boolean, { severity }]`, which 7 rules declare and validate one by one with `validateBasicOption()`
 - [ ] Look for the same repeats in the rule tests, the shared test utilities and the scripts.
 - [ ] Merge helpers that answer the same question in different ways, and check that each one lives in the module that matches its purpose.
+
+### Rule options
+
+Every option of every rule works as its documentation says. These change behavior, so each fix gets its own pull request, as the ground rules say.
+
+- [ ] Decide what `{ severity: 'warning' }` without the array means for an option that takes `boolean | [boolean, { severity }]`, and do the same in every rule. `validateBasicOption()` accepts it, and the severity is then ignored, so the problem is reported as an error.
+- [ ] Turn an axis off for `[false, { severity: 'warning' }]` in `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still check it.
+- [ ] Review every option of all 21 rules: each accepted form changes the result as documented, on its own and with the others, and anything else is reported as a misconfiguration.
+- [ ] Generate the cases for the shared option forms from one place, as `testStandardOptions()` does for `severity` and `ignore`, and have the conformance test require them.
 
 ### Simplification
 
@@ -838,6 +846,9 @@ Tasks:
 | `no-mixed-vendor-prefixes` no longer reports a prefix in a class, ID, element, attribute or string, or inside `:is()` and `:where()` | No change needed |
 | `no-unsafe-clamp-font-size` reports each `clamp()` that sets the font size on its own, with the function as the range, in any letter case, and in a `var()` fallback | None beyond fixing what is reported |
 | `no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, a line height, or a min or max that can't be known, such as `env()`, `$min` or a custom function | No change needed |
+| `no-unsafe-will-change` reports each property the browser can't composite on its own, rather than once per declaration | None beyond fixing what is reported |
+| `no-unsafe-will-change` reports `will-change` on every element inside a condition or a nested rule, such as `* { @media … { will-change: transform } }`, and on `*::before` | Move it to the elements that need it |
+| `no-unsafe-will-change` no longer reports `* > .card` or `var(--property)`, and its `ignore` accepts `/regex/` strings and `RegExp` | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References

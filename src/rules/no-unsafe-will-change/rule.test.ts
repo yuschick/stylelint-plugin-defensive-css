@@ -2,7 +2,9 @@ import { messages, name } from './meta';
 
 /* Test when there is no 'ignore' option passed (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -62,6 +64,62 @@ testRule({
       code: 'div { will-change: -webkit-transform, opacity; }',
       description: 'vendor prefix with standard property',
     },
+    {
+      code: '* > div { will-change: transform; }',
+      description: 'A universal selector that is not the subject.',
+    },
+    {
+      code: '* div, *.card, *[hidden], *#a { will-change: transform; }',
+      description: 'A universal selector narrowed by another part.',
+    },
+    {
+      code: '*:hover, *:not(.a) { will-change: transform; }',
+      description: 'A universal selector narrowed by a pseudo-class.',
+    },
+    {
+      code: '[title="a * b"] { will-change: transform; }',
+      description: 'An asterisk in a string.',
+    },
+    {
+      code: 'div /* * */ { will-change: transform; }',
+      description: 'An asterisk in a comment.',
+    },
+    {
+      code: '* { .card { will-change: transform; } }',
+      description: 'A nested rule that adds a class.',
+    },
+    {
+      code: '* { &:hover { will-change: transform; } }',
+      description: 'A nested rule that narrows its parent.',
+    },
+    {
+      code: 'div { will-change: var(--property); }',
+      description: 'A var(), which cannot be known.',
+    },
+    {
+      code: 'div { will-change: transform, opacity, var(--properties, width); }',
+      description: 'A var() beside the most properties allowed.',
+    },
+    {
+      code: 'div { will-change: transform /* , width, height */; }',
+      description: 'Properties in a comment.',
+    },
+    {
+      code: 'div { will-change: -webkit-opacity, -moz-initial; }',
+      description: 'A prefixed property and a prefixed keyword.',
+    },
+    {
+      code: 'div { --will-change: width; will-change-x: width; }',
+      description: 'Other properties.',
+    },
+    {
+      code: '@keyframes a { from { will-change: transform; } }',
+      description: 'A keyframe, which has no selector to check.',
+    },
+    {
+      code: ':is(.a, .b), *:is(.a) { will-change: transform; }',
+      description: 'A function that matches only some elements.',
+    },
   ],
 
   reject: [
@@ -81,7 +139,9 @@ testRule({
       warnings: [
         { message: messages.invalidSelector('*') },
         { message: messages.exceedsLimit(3, 2) },
-        { message: messages.invalidProperty('width, height, margin') },
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
+        { message: messages.invalidProperty('margin') },
       ],
     },
     {
@@ -125,7 +185,10 @@ testRule({
     {
       code: 'div { will-change: width, height; }',
       description: 'multiple non-composite properties',
-      message: messages.invalidProperty('width, height'),
+      warnings: [
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
+      ],
     },
     {
       code: 'div { will-change: transform, width, opacity; }',
@@ -134,9 +197,7 @@ testRule({
         {
           message: messages.exceedsLimit(3, 2),
         },
-        {
-          message: messages.invalidProperty('width'),
-        },
+        { message: messages.invalidProperty('width') },
       ],
     },
     {
@@ -149,9 +210,9 @@ testRule({
         {
           message: messages.exceedsLimit(3, 2),
         },
-        {
-          message: messages.invalidProperty('width, height, margin'),
-        },
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
+        { message: messages.invalidProperty('margin') },
       ],
     },
     {
@@ -164,10 +225,88 @@ testRule({
       description: 'moz prefix on non-composite property',
       message: messages.invalidProperty('-moz-box-sizing'),
     },
+    {
+      code: 'div { will-change: width, transform, Height; }',
+      description: 'Each property is reported on its own, as written.',
+      warnings: [
+        { message: messages.exceedsLimit(3, 2) },
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('Height') },
+      ],
+    },
+    {
+      code: 'div { will-change: /* a */ «transform, opacity, filter» !important; }',
+      description: 'The limit is reported on the value.',
+      message: messages.exceedsLimit(3, 2),
+    },
+    {
+      code: 'div { will-change: /* a */ «--Size»; }',
+      description: 'A custom property, which browsers do not composite.',
+      message: messages.invalidProperty('--Size'),
+    },
+    {
+      code: 'div { will-change: «transform, opacity, filter, var(--more)»; }',
+      description: 'More known properties than the limit beside a var().',
+      message: messages.exceedsLimit(3, 2),
+    },
+    {
+      code: '.a, *, .b > * { will-change: transform; }',
+      description: 'Universal selectors in a list, named without the others.',
+      message: messages.invalidSelector('*, .b > *'),
+    },
+    {
+      code: '*::before, *::after { will-change: transform; }',
+      description: 'Pseudo-elements of every element.',
+      message: messages.invalidSelector('*::before, *::after'),
+    },
+    {
+      code: '*|* { will-change: transform; }',
+      description: 'A universal selector with a namespace.',
+      message: messages.invalidSelector('*|*'),
+    },
+    {
+      code: '* { @media (min-width: 1px) { will-change: transform; } }',
+      description: 'A condition inside the rule.',
+      message: messages.invalidSelector('*'),
+    },
+    {
+      code: '* { & { will-change: transform; } }',
+      description: 'A nested rule for the same element.',
+      message: messages.invalidSelector('*'),
+    },
+    {
+      code: '.a, .b { > * { will-change: transform; } }',
+      description: 'A nested universal selector, named by its flat form.',
+      message: messages.invalidSelector('.a > *, .b > *'),
+    },
+    {
+      code: '* { &::before { will-change: transform; } }',
+      description: 'A nested pseudo-element of every element.',
+      message: messages.invalidSelector('*::before'),
+    },
+    {
+      code: 'div { will-change: «width», «Height»; }',
+      description: 'The range of each property.',
+      warnings: [
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('Height') },
+      ],
+    },
+    {
+      code: '.a > * { &::before { will-change: transform; } }',
+      description: 'A nested pseudo-element under a longer parent.',
+      message: messages.invalidSelector(':is(.a > *)::before'),
+    },
+    {
+      code: '.a :where(.b, *) { will-change: transform; }',
+      description: 'A function that matches every element.',
+      message: messages.invalidSelector('.a :where(.b, *)'),
+    },
   ],
 });
 
 testRule({
+  caseVariants: true,
   config: [true, { maxProperties: 3 }],
   ruleName: name,
 
@@ -210,7 +349,10 @@ testRule({
       warnings: [
         { message: messages.invalidSelector('*') },
         { message: messages.exceedsLimit(4, 3) },
-        { message: messages.invalidProperty('width, height, margin, padding') },
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
+        { message: messages.invalidProperty('margin') },
+        { message: messages.invalidProperty('padding') },
       ],
     },
     {
@@ -257,7 +399,10 @@ testRule({
     {
       code: 'div { will-change: width, height; }',
       description: 'multiple non-composite properties',
-      message: messages.invalidProperty('width, height'),
+      warnings: [
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
+      ],
     },
     {
       code: 'div { will-change: transform, width, opacity, height; }',
@@ -266,9 +411,8 @@ testRule({
         {
           message: messages.exceedsLimit(4, 3),
         },
-        {
-          message: messages.invalidProperty('width, height'),
-        },
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
       ],
     },
     {
@@ -281,15 +425,17 @@ testRule({
         {
           message: messages.exceedsLimit(4, 3),
         },
-        {
-          message: messages.invalidProperty('width, height, margin, padding'),
-        },
+        { message: messages.invalidProperty('width') },
+        { message: messages.invalidProperty('height') },
+        { message: messages.invalidProperty('margin') },
+        { message: messages.invalidProperty('padding') },
       ],
     },
   ],
 });
 
 testRule({
+  caseVariants: true,
   config: [true, { ignore: ['height', 'width'] }],
   ruleName: name,
 
@@ -322,8 +468,62 @@ testRule({
   ],
 });
 
+testRule({
+  config: [true, { ignore: ['/^margin/', /^padding-/, '--Size'] }],
+  ruleName: name,
+
+  accept: [
+    {
+      code: 'div { will-change: MARGIN-TOP, padding-left; }',
+      description: 'Properties that match a pattern, in any letter case.',
+    },
+    {
+      code: 'div { will-change: --Size; }',
+      description: 'A custom property in the same letter case.',
+    },
+  ],
+
+  reject: [
+    {
+      code: 'div { will-change: «--size», «padding»; }',
+      description: 'Properties that match no pattern.',
+      warnings: [
+        { message: messages.invalidProperty('--size') },
+        { message: messages.invalidProperty('padding') },
+      ],
+    },
+  ],
+});
+
+/* Values and selectors only a preprocessor can resolve */
+testRule({
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: 'div { will-change: $property; }',
+      description: 'An SCSS variable.',
+    },
+    {
+      code: 'div { will-change: transform, $property; }',
+      description: 'An SCSS variable in a list.',
+    },
+    {
+      code: 'div { will-change: transform, @property; }',
+      description: 'A Less variable in a list.',
+    },
+    {
+      code: '%universal { will-change: transform; }',
+      description: 'An SCSS placeholder.',
+    },
+  ],
+});
+
 /* Stylelint applies the severity, so `defaultSeverity` is respected */
 testRule({
+  caseVariants: true,
   config: [true],
   defaultSeverity: 'warning',
   ruleName: name,
@@ -339,9 +539,10 @@ testRule({
 });
 
 testStandardOptions({
+  ignore: 'width',
   reject: {
-    code: 'div { will-change: transform, opacity, perspective; }',
-    message: messages.exceedsLimit(3, 2),
+    code: 'div { will-change: width; }',
+    message: messages.invalidProperty('width'),
   },
   ruleName: name,
 });
