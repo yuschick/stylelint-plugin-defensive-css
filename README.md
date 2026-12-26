@@ -1150,7 +1150,9 @@ The fallbacks, where a flat selector isn't available:
 
 CSS custom properties (variables) can fail silently if undefined, potentially breaking layouts or causing visual issues. Providing fallback values ensures graceful degradation when variables are missing or invalid.
 
-**Enable this rule to:** Require all `var()` functions to include a fallback value (e.g., `var(--color, #000)`).
+**Enable this rule to:** Require all `var()` functions to include a fallback value (e.g., `var(--color, #000)`), at any depth, such as `--b` in `var(--a, var(--b))`.
+
+A `var()` in a custom property's own value, such as `--button-bg: var(--brand)`, isn't reported. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it wherever `$bg` is used, where this rule can't see it.
 
 ```json
 {
@@ -1190,6 +1192,15 @@ interface SecondaryOptions {
 div {
   color: var(--color-primary, #000);
 }
+
+/* A token defined from another, checked where it's used */
+:root {
+  --button-bg: var(--brand);
+}
+
+button {
+  background: var(--button-bg, blue);
+}
 ```
 
 </details>
@@ -1200,6 +1211,11 @@ div {
 ```css
 div {
   color: var(--color-primary);
+}
+
+/* The inner var() needs its own fallback */
+div {
+  color: var(--color-primary, var(--color-brand));
 }
 ```
 

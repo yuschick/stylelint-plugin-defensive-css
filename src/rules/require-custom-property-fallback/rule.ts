@@ -27,10 +27,15 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  *
  * Reports:
  * - a `var()` without a fallback, at any depth, such as `--b` in
- *   `var(--a, var(--b))`
+ *   `var(--a, var(--b))`, in any letter case
+ * - a `var()` in an SCSS variable, which is copied where the variable is
+ *   used, out of the rule's sight
  *
  * Allows:
  * - a fallback of any kind, including an empty one, as in `var(--a,)`
+ * - a `var()` in a custom property's own value, such as
+ *   `--button-bg: var(--brand)`, which is invalid without `--brand`, so the
+ *   fallback where `--button-bg` is used applies
  * - `var()` in a string or a comment, and functions whose name only ends in
  *   `var`
  * - a name only a preprocessor can resolve, such as `var(--#{$prefix}-size)`
@@ -42,6 +47,18 @@ export const requireCustomPropertyFallback: Rule = createRule<SecondaryOptions>(
       const { ignore = [] } = secondaryOptions;
 
       root.walkDecls((decl) => {
+        // A custom property is invalid when its `var()` is, so the fallback
+        // where it's used applies, and that `var()` is checked there
+        // https://drafts.csswg.org/css-variables/#invalid-variables
+        if (decl.prop.startsWith('--')) {
+          return;
+        }
+
+        // Most values have no `var()`, so skip them before parsing
+        if (!/var\(/i.test(decl.value)) {
+          return;
+        }
+
         const valueOffset = getValueOffset(decl);
 
         for (const { end, expression, start } of getMissingFallbacks(decl)) {

@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #314. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 10 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313) and `no-list-style-none` (#314). 6 of the 11 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 11 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314) and `require-custom-property-fallback` (#PR_NUMBER). 5 of the 10 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -388,7 +388,7 @@ Definitions in the same file and imported token files come in Milestone 9.
 The plugin must never be the reason someone's lint is slow.
 
 - [x] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry. Selectors and conditions are cached. Values are not, because the benchmark shows each rule parses a declaration's value at most once, and the two rules that parse values rarely read the same declaration, so a cache would almost never be hit (#300). Revisit when more rules move onto the values module in their audits.
-- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early. The benchmark found the first case: `require-custom-property-fallback` parses every declaration, and testing for `var(` first cuts its time by a third with the same reports, so its audit adds the check (#300).
+- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early. The benchmark found the first case: `require-custom-property-fallback` parses every declaration, and testing for `var(` first cuts its time by a third with the same reports, so its audit added the check (#300, #PR_NUMBER).
 - Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
 - Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
 - [x] Add a benchmark that lints vendored stylesheets with Stylelint's `TIMING`, reporting each rule's time next to Stylelint's built-in rules. Record it for 2.10.1 in `baselines/2.10.1/`, like the nesting baseline. Done as the real-world and performance parts of `npm run baseline`, over Bootstrap 5.3.9 as CSS and SCSS, Open Props, Pico and modern-normalize in `scripts/baseline/fixtures/` (#300).
@@ -528,10 +528,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-at-layer` | `div { @layer components { color: red } }` | Reported | Not reported |
 | `require-at-layer` | `.p { & div { color: red } }` | Reports `.p`, which has no declarations of its own | Reports `& div` only |
 | `require-at-layer` | A Less mixin definition | Reported | Not reported |
-| `require-custom-property-fallback` | `var(--a, var(--b))` | Inner `--b` missed | Reported |
-| `require-custom-property-fallback` | `VAR(--a)` | Missed | Reported |
-| `require-custom-property-fallback` | `"var(--a)"` in a string | Reported | Not reported |
-| `require-custom-property-fallback` | `somevar(--a)` | Reported | Not reported |
 | `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
 | `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
@@ -562,7 +558,7 @@ Tick off as each rule's pull request merges.
 - [x] `no-user-select-none` (#313)
 - [ ] `require-at-layer`
 - [x] `require-background-repeat` (#306)
-- [ ] `require-custom-property-fallback`
+- [x] `require-custom-property-fallback` (#PR_NUMBER)
 - [ ] `require-dynamic-viewport-height`
 - [x] `require-flex-wrap` (#305)
 - [x] `require-focus-visible` (#312)
@@ -834,6 +830,7 @@ Tasks:
 | `no-user-select-none` reports `user-select` in any letter case and with any vendor prefix, such as `-ms-user-select`, on its value | None beyond fixing what is reported |
 | `no-list-style-none` exempts only lists inside the `nav` element, so a class or id such as `.nav ul`, a sibling `nav + ul`, `ul:has(nav)`, `:is(nav, aside) ul` and a list such as `nav ul, .menu ul` are reported | Move the list inside a `nav`, use `list-style-type: ""`, or disable the rule for that line |
 | `no-list-style-none` reports a declaration inside a condition, such as `ul { @media … { list-style: none } }`, in any letter case, on the `none` | Run `--fix` |
+| `require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`, whose fallback belongs where it's used | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
