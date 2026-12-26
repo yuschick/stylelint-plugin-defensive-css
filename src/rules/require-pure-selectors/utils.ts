@@ -1,118 +1,112 @@
 import type { Node, Selector } from 'postcss-selector-parser';
 
-import type { SecondaryOptions } from './rule';
+export interface PurityOptions {
+  /** Allow an element with an attribute, such as `button[disabled]` */
+  ignoreAttributeModifiers?: boolean;
+  /** Element names, or `*`, to allow on their own, in any letter case */
+  ignoreElements?: readonly string[];
+}
 
-type Mode = 'loose' | 'strict';
-
-interface FindImpureElementOptions {
-  options: SecondaryOptions;
+interface FindImpureElementOptions extends PurityOptions {
   selector: Selector;
 }
 
 /**
- * The first part of `selector` that ties it to the HTML structure, or
- * `undefined` when the selector is pure
+ * The first part of `selector` that ties it to the HTML structure: an
+ * element, `*`, or an attribute that modifies nothing, such as `[hidden]`. It's
+ * `undefined` when the selector is pure, because a class or ID anywhere in it
+ * keeps it from styling every matching element.
  */
 export function findImpureElement({
-  options,
+  ignoreAttributeModifiers = false,
+  ignoreElements = [],
   selector,
 }: FindImpureElementOptions): Node | undefined {
-  const {
-    ignoreAttributeModifiers,
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- GEN-01: reads the deprecated public option so existing configs keep working; remove with the option in v3 (ROADMAP Milestone 4)
-    ignoreAttributeSelectors,
-    ignoreElements,
-    strict,
-  } = options;
-  const shouldAllowAttributeModifiers =
-    ignoreAttributeModifiers ?? ignoreAttributeSelectors;
-  const mode: Mode = strict ? 'strict' : 'loose';
-
-  const state: {
-    hasIgnoredTag: boolean | undefined;
-    impureNode: Node | undefined;
-    isLooselyPure: boolean;
-    isStrictlyPure: boolean;
-  } = {
-    hasIgnoredTag: false,
-    impureNode: undefined,
-    isLooselyPure: false,
-    isStrictlyPure: true,
-  };
+  const nodes: Node[] = [];
 
   selector.walk((node) => {
-    if (node.type === 'class' || node.type === 'id') {
-      state.isLooselyPure = true;
-      return;
-    }
-
-    if (node.type === 'tag') {
-      state.hasIgnoredTag = ignoreElements?.includes(
-        node.value as keyof HTMLElementTagNameMap,
-      );
-
-      if (state.hasIgnoredTag) {
-        return;
-      }
-
-      state.isStrictlyPure = false;
-
-      const nextNode = node.next();
-      const hasAttributeModifier = nextNode?.type === 'attribute';
-
-      if (shouldAllowAttributeModifiers && hasAttributeModifier) {
-        return;
-      }
-
-      if (!state.impureNode) {
-        state.impureNode = node;
-      }
-
-      return;
-    }
-
-    if (node.type === 'attribute') {
-      const prevNode = node.prev();
-
-      const shouldAllowAttributeModifier = state.hasIgnoredTag
-        ? // If the root tag is ignored, ignore the attribute modifier
-          true
-        : shouldAllowAttributeModifiers
-          ? // If attribute modifiers are allowed, check if the previous node exists to prevent global attribute selectors
-            !!prevNode?.type
-          : // if attribute modifiers are not allowed, only allow class, id, and nesting selectors
-            prevNode?.type === 'class' ||
-            prevNode?.type === 'id' ||
-            prevNode?.type === 'nesting';
-
-      if (shouldAllowAttributeModifier) {
-        return;
-      }
-
-      state.impureNode = node;
-      state.isStrictlyPure = false;
-      return;
-    }
-
-    if (node.type === 'universal') {
-      const isIgnored = ignoreElements?.includes(
-        '*' as keyof HTMLElementTagNameMap,
-      );
-
-      if (isIgnored) {
-        return;
-      }
-
-      if (!state.impureNode) {
-        state.impureNode = node;
-      }
-
-      state.isStrictlyPure = false;
-    }
+    nodes.push(node);
   });
 
-  const isPure =
-    state.isStrictlyPure || (mode === 'loose' && state.isLooselyPure);
+  if (nodes.some((node) => node.type === 'class' || node.type === 'id')) {
+    return undefined;
+  }
 
-  return isPure ? undefined : state.impureNode;
+  return nodes.find((node) =>
+    isImpure({ ignoreAttributeModifiers, ignoreElements, node }),
+  );
+}
+
+interface IsImpureOptions extends Required<PurityOptions> {
+  node: Node;
+}
+
+function isImpure({
+  ignoreAttributeModifiers,
+  ignoreElements,
+  node,
+}: IsImpureOptions): boolean {
+  switch (node.type) {
+    case 'tag': {
+      return (
+        !isIgnoredElement({ ignoreElements, node }) &&
+        !(ignoreAttributeModifiers && node.next()?.type === 'attribute')
+      );
+    }
+    // `*[hidden]` is `[hidden]`, so an attribute doesn't make it a modifier
+    case 'universal': {
+      return !isIgnoredElement({ ignoreElements, node });
+    }
+    case 'attribute': {
+      return !isModifier({ ignoreAttributeModifiers, ignoreElements, node });
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+// An attribute narrows what's before it in its compound, such as `&` or an
+// allowed element, so it only counts as impure on its own, as in `[hidden]`
+function isModifier({
+  ignoreAttributeModifiers,
+  ignoreElements,
+  node,
+}: IsImpureOptions): boolean {
+  const previous = node.prev();
+
+  if (!previous || previous.type === 'combinator') {
+    return false;
+  }
+
+  if (previous.type === 'universal') {
+    return isIgnoredElement({ ignoreElements, node: previous });
+  }
+
+  return (
+    ignoreAttributeModifiers ||
+    previous.type === 'nesting' ||
+    isIgnoredElement({ ignoreElements, node: previous })
+  );
+}
+
+interface IsIgnoredElementOptions {
+  ignoreElements: readonly string[];
+  node: Node;
+}
+
+// HTML element names match in any letter case
+function isIgnoredElement({
+  ignoreElements,
+  node,
+}: IsIgnoredElementOptions): boolean {
+  const elementName = node.type === 'universal' ? '*' : node.value;
+
+  return (
+    (node.type === 'tag' || node.type === 'universal') &&
+    elementName !== undefined &&
+    ignoreElements.some(
+      (ignored) => ignored.toLowerCase() === elementName.toLowerCase(),
+    )
+  );
 }

@@ -196,5 +196,29 @@
     "pullRequest": 309,
     "change": "`require-system-font-fallback` reads each family from the parsed value. A web-safe name of several words now counts, whether unquoted, such as `Times New Roman`, or quoted, such as `\"Times New Roman\"`: both used to be reported. Generic families and web-safe fonts count in any letter case, such as `Sans-Serif` or `ARIAL`. `caption`, `icon`, `menu`, `message-box`, `small-caption` and `status-bar` are system fonts only as a whole `font` value, such as `font: caption`, so `font-family: caption` is now reported as a family with no fallback. Uppercase properties, such as `FONT-FAMILY`, are now checked. The reported range is the last family, as Stylelint's built-in rule reports it.",
     "action": "Add a fallback to each newly reported list."
+  },
+  {
+    "id": "require-pure-selectors-strict",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` no longer has a `strict` option, which reported any element, even beside a class or ID, as Stylelint's built-in `selector-max-type: 0` does. The rule keeps its only mode, which requires at least one class or ID. The `strict` preset now uses that mode, so it no longer reports a selector such as `.table td`. The plugin's presets don't enable Stylelint's own rules.",
+    "action": "Remove `strict` from the rule's config. To reject any element, enable `selector-max-type: [0, { ignoreTypes }]`, with `ignoreTypes` in place of this rule's `ignoreElements`."
+  },
+  {
+    "id": "require-pure-selectors-ignore-attribute-selectors",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` no longer accepts `ignoreAttributeSelectors`, deprecated in favor of `ignoreAttributeModifiers`, and reports it as an invalid option.",
+    "action": "Rename `ignoreAttributeSelectors` to `ignoreAttributeModifiers`."
+  },
+  {
+    "id": "require-pure-selectors-nested-modifiers",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` gives a nested selector the result of its flat form. An element with a nested attribute modifier, such as `button { &[disabled] {} }`, used to be allowed under `ignoreAttributeModifiers`, and now `button` is reported, as it is in `button {} button[disabled] {}`. The nested `&[disabled]` itself is still allowed.",
+    "action": "Give the element a class, or add it to `ignoreElements`."
+  },
+  {
+    "id": "require-pure-selectors-ignore-elements",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` matches `ignoreElements` in any letter case, as HTML matches element names, so `ignoreElements: ['button']` also allows `BUTTON`. The option is typed `string[]` rather than a list of HTML tag names, so custom elements such as `my-card` can be listed without a type error.",
+    "action": "None."
   }
 ]
