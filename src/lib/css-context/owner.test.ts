@@ -388,6 +388,16 @@ describe('isOwnedByParent', () => {
   });
 });
 
+describe('isOwnedByParent for a detached rule', () => {
+  it('is false for `& {}` with no rule or root above it', () => {
+    const ruleNode = postcss.rule({ selector: '&' });
+
+    postcss.atRule({ name: 'media', params: 'print' }).append(ruleNode);
+
+    expect(isOwnedByParent(ruleNode)).toBe(false);
+  });
+});
+
 describe('getParentDeclarations', () => {
   function getParentLabels({
     css,
