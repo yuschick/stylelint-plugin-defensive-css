@@ -265,13 +265,13 @@
   },
   {
     "id": "require-grid-minmax-ignore",
-    "pullRequest": 0,
+    "pullRequest": 317,
     "change": "`require-grid-minmax` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, as `no-user-select-none` does since #313. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.page { .legacy-layout {} }` is compared as `.page .legacy-layout`, so `ignore: ['.legacy-layout']` no longer matches it, and `.legacy-layout { .child {} }` is compared as `.legacy-layout .child`. In a selector list, the declaration is ignored only when every selector matches. A condition inside the rule, such as `.legacy-layout { @media … {} }`, is still compared as `.legacy-layout`. A declaration in a keyframe or a rule only a preprocessor reads is never ignored, and a parent only a preprocessor can resolve is compared as written.",
     "action": "Write patterns that match the flat selector, using the recipes in the `no-user-select-none` docs, such as `\"/\\\\.legacy-layout$/\"` for the element wherever it's nested."
   },
   {
     "id": "require-grid-minmax-each-track",
-    "pullRequest": 0,
+    "pullRequest": 317,
     "change": "`require-grid-minmax` reports each raw `1fr` on its own range, so `1fr 250px 1fr` gives two problems. It used to report once per declaration, with a range from the first `1fr` to the last that covered the tracks between them. `--fix` still replaces every `1fr`.",
     "action": "None beyond fixing what is reported."
   }
