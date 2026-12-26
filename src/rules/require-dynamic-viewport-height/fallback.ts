@@ -1,135 +1,131 @@
-import type { Container, Declaration } from 'postcss';
+import type { Declaration, Rule } from 'postcss';
+import type { Selector } from 'postcss-selector-parser';
 
+import type { Condition, ContextNode, Guard } from '@package-lib/css-context';
 import {
-  followingSiblings,
+  ancestors,
+  getAtRuleOwnership,
   getCondition,
   getCoverage,
   isAtRule,
+  isOwnedByParent,
 } from '@package-lib/css-context';
+import {
+  getSelectors,
+  resolveSelector,
+  toSelectorText,
+} from '@package-lib/css-selectors';
 import { normalizeProperty } from '@package-utils/property';
 
-/* Match dynamic, small or large viewport block units: dvh, svh, lvh, dvb, svb, lvb */
-export function hasDynamicViewportHeight(value: string): boolean {
-  return /\d[dsl]v[hb]\b/i.test(value);
-}
+import { hasDynamicViewportHeight } from './utils';
 
-const isSupportsAtRule = isAtRule('supports');
-
-function normalizeSelector(selector: string): string {
-  return selector.replace(/\s+/g, ' ').trim();
-}
-
-interface HasSupportGuardOptions {
+interface IsStaticViewportFallbackOptions {
   decl: Declaration;
-  isSupported: boolean;
+  /** The declarations after `decl` in the file that may override it */
+  laterDecls: readonly Declaration[];
 }
 
-// Whether the declaration applies only where dynamic viewport units are, or
-// aren't, supported. An unknown condition may be that guard (RULE-04).
-function hasSupportGuard({
-  decl,
-  isSupported,
-}: HasSupportGuardOptions): boolean {
-  return (
-    getCoverage({
-      condition: getCondition(decl),
-      within: [{ capability: 'dynamic-viewport-units', isSupported }],
-    }) !== 'not-covered'
-  );
-}
-
-interface IsDynamicRedeclarationOptions {
-  decl: Declaration;
-  prop: string;
-}
-
-function isDynamicRedeclaration({
-  decl,
-  prop,
-}: IsDynamicRedeclarationOptions): boolean {
-  return (
-    normalizeProperty(decl.prop) === prop &&
-    hasDynamicViewportHeight(decl.value)
-  );
-}
-
-interface HasGuardedRedeclarationOptions {
-  container: Container;
-  prop: string;
-}
-
-// The property is declared again directly in `container` with a dynamic unit,
-// where only a browser that supports the unit applies it
-function hasGuardedRedeclaration({
-  container,
-  prop,
-}: HasGuardedRedeclarationOptions): boolean {
-  return container.some(
-    (node) =>
-      node.type === 'decl' &&
-      isDynamicRedeclaration({ decl: node, prop }) &&
-      hasSupportGuard({ decl: node, isSupported: true }),
-  );
-}
+const supported: Guard = {
+  capability: 'dynamic-viewport-units',
+  isSupported: true,
+};
+const unsupported: Guard = { ...supported, isSupported: false };
 
 /**
- * Check whether a static viewport declaration is an intentional fallback for browsers
- * without dynamic viewport unit support. A declaration is a fallback when:
- * - it only applies where dynamic viewport units are unsupported, such as inside
- *   `@supports not (height: 100dvh)`
- * - a later declaration of the same property in the same block uses a dynamic unit
- * - a later nested `@supports` block redeclares the property with a dynamic unit
- *   where the unit is supported
- * - an `@supports` block redeclares the property for the same selector with a
- *   dynamic unit where the unit is supported
+ * Whether a static viewport height is only a fallback, so it never applies
+ * where the browser supports dynamic viewport units: its own condition rules
+ * them out, such as `@supports not (height: 100dvh)`, or a later dynamic
+ * value for the same property and element overrides it.
+ *
+ * An override in an `@supports` that requires the unit always counts, even
+ * when it tests something else too, because it shows the pair is deliberate.
+ *
+ * It's also true when the plugin can't tell, such as inside an `@include`
+ * (`RULE-04`).
  */
-export function isStaticViewportFallback(decl: Declaration): boolean {
-  if (hasSupportGuard({ decl, isSupported: false })) {
-    return true;
-  }
-
+export function isStaticViewportFallback({
+  decl,
+  laterDecls,
+}: IsStaticViewportFallbackOptions): boolean {
   const prop = normalizeProperty(decl.prop);
+  const overrides = laterDecls
+    .filter(
+      (laterDecl) =>
+        normalizeProperty(laterDecl.prop) === prop &&
+        (laterDecl.important || !decl.important) &&
+        hasDynamicViewportHeight(laterDecl),
+    )
+    .map((laterDecl) => ({
+      condition: getCondition(laterDecl),
+      elementKeys: getElementKeys(laterDecl),
+    }));
+  const condition = getCondition(decl);
 
-  const isFollowedByDynamicValue = followingSiblings(decl).some((sibling) => {
-    if (sibling.type === 'decl') {
-      return isDynamicRedeclaration({ decl: sibling, prop });
-    }
+  // Each selector of a list needs an override of its own
+  return getElementKeys(decl).every((elementKey) => {
+    const overrideConditions = overrides
+      .filter(({ elementKeys }) => elementKeys.includes(elementKey))
+      .map((override) => override.condition);
 
     return (
-      isSupportsAtRule(sibling) &&
-      hasGuardedRedeclaration({ container: sibling, prop })
+      overrideConditions.some(requiresSupport) ||
+      getCoverage({
+        condition,
+        within: [unsupported, ...overrideConditions],
+      }) !== 'not-covered'
     );
   });
+}
 
-  if (isFollowedByDynamicValue) {
-    return true;
+function requiresSupport(condition: Condition): boolean {
+  return getCoverage({ condition, within: [supported] }) === 'covered';
+}
+
+type ElementKey = ContextNode | string;
+
+/**
+ * What `decl` styles, to compare with another declaration: the flat selectors
+ * of its rule, or the block itself when it has none the plugin can read, such
+ * as a keyframe, a mixin or SCSS `&__icon`.
+ */
+function getElementKeys(decl: Declaration): ElementKey[] {
+  const block = findBlock(decl);
+
+  if (block?.type !== 'rule' || ancestors(block).some(isAtRule('keyframes'))) {
+    return block ? [block] : [];
   }
 
-  const parent = decl.parent;
+  return getSelectors(block).flatMap((selector): ElementKey[] => {
+    const flatSelectors = resolveSelector({ ruleNode: block, selector });
 
-  if (parent?.type !== 'rule') {
-    return false;
-  }
-
-  const selector = normalizeSelector(parent.selector);
-  let hasSupportsPair = false;
-
-  decl.root().walkAtRules(/^supports$/i, (atRule) => {
-    atRule.walkRules((ruleNode) => {
-      if (
-        ruleNode !== parent &&
-        normalizeSelector(ruleNode.selector) === selector &&
-        hasGuardedRedeclaration({ container: ruleNode, prop })
-      ) {
-        hasSupportsPair = true;
-        return false;
-      }
-    });
-
-    if (hasSupportsPair) {
-      return false;
-    }
+    return flatSelectors?.map(toComparableText) ?? [block];
   });
+}
 
-  return hasSupportsPair;
+// The closest rule, or without one, the at-rule or root that holds the styles,
+// such as an SCSS `@mixin`
+function findBlock(decl: Declaration): ContextNode | undefined {
+  const ruleNode = ancestors(decl).find((node) => node.type === 'rule');
+
+  return ruleNode
+    ? getElementRule(ruleNode)
+    : ancestors(decl).find(
+        (node) =>
+          node.type === 'root' ||
+          (node.type === 'atrule' &&
+            getAtRuleOwnership(node) !== 'passes-through'),
+      );
+}
+
+// A `& {}` styles the same element as the rule it's in
+function getElementRule(ruleNode: Rule): Rule {
+  const parentRule = isOwnedByParent(ruleNode)
+    ? ancestors(ruleNode).find((node) => node.type === 'rule')
+    : undefined;
+
+  return parentRule ? getElementRule(parentRule) : ruleNode;
+}
+
+function toComparableText(selector: Selector): string {
+  return toSelectorText(selector).replaceAll(/\s+/g, ' ');
 }
