@@ -1,5 +1,11 @@
 import type { AtRule, ChildNode, Container, Declaration, Rule } from 'postcss';
 
+import {
+  getSelectors,
+  isOnlyParent,
+  isSubsetOfParent,
+} from '@package-lib/css-selectors';
+
 import { ancestors } from './ancestors';
 import { getAtRuleOwnership } from './at-rules';
 import { isKeyframe, isStyleRule } from './style-rules';
@@ -78,9 +84,10 @@ export interface OwnDeclarations {
 /**
  * The declarations that style `ruleNode`'s element, including those inside
  * at-rules that pass through, such as `@media`, `@supports`, `@container`,
- * `@layer` and a bare `@scope`. A nested rule styles a different element, so
- * its declarations are left out: `.a { .b { flex-wrap: wrap } }` doesn't give
- * `.a` a `flex-wrap`.
+ * `@layer` and a bare `@scope`, and inside a nested `& {}`, which styles the
+ * same element. Any other nested rule styles a different element, or only
+ * some states of it, so its declarations are left out: `.a { .b { flex-wrap:
+ * wrap } }` doesn't give `.a` a `flex-wrap`, and nor does `&:hover`.
  *
  * Ask `getCondition()` about each declaration for when it applies.
  *
@@ -107,6 +114,14 @@ function collectOwnDeclarations({
   container.each((child) => {
     if (child.type === 'decl') {
       collectDecl({ decl: child, ownDeclarations });
+
+      return;
+    }
+
+    if (child.type === 'rule') {
+      if (isParentAlias(child)) {
+        collectOwnDeclarations({ container: child, ownDeclarations });
+      }
 
       return;
     }
@@ -148,6 +163,89 @@ function collectDecl({ decl, ownDeclarations }: CollectDeclOptions): void {
   }
 
   ownDeclarations.decls.push(decl);
+}
+
+/**
+ * Whether `ruleNode` is nested in a rule and is `& {}`, so it styles the same
+ * element as that rule, unconditionally. The parent's `getOwnDeclarations()`
+ * includes its declarations, so a rule that judges each rule's declarations
+ * judges these with the parent's and skips this one, rather than reporting
+ * them twice.
+ *
+ * @example
+ * if (isOwnedByParent(ruleNode)) {
+ *   continue;
+ * }
+ */
+export function isOwnedByParent(ruleNode: Rule): boolean {
+  return findParentRule(ruleNode) !== undefined && isParentAlias(ruleNode);
+}
+
+/**
+ * The declarations of the rules `ruleNode` is nested in that also style its
+ * element, because each of its selectors narrows its parent's elements, such
+ * as `&.b`, `&:hover` or `.theme &`. `.a { flex-wrap: wrap; &.b {} }` gives
+ * `&.b` the `flex-wrap`, because `.a.b` is also `.a`. Each parent that narrows
+ * its own parent adds that one's declarations too.
+ *
+ * Nothing comes from a parent for a nested rule such as `& .b`, which styles a
+ * different element, or for a rule whose selector can't be read.
+ *
+ * Ask `getCondition()` about each declaration for when it applies.
+ *
+ * @example
+ * const fromParents = getParentDeclarations(ruleNode);
+ */
+export function getParentDeclarations(ruleNode: Rule): OwnDeclarations {
+  const parentRule = findParentRule(ruleNode);
+  const selectors = getSelectors(ruleNode);
+
+  if (
+    !parentRule ||
+    selectors.length === 0 ||
+    !selectors.every(isSubsetOfParent)
+  ) {
+    return { decls: [], unresolved: [] };
+  }
+
+  const fromAncestors = getParentDeclarations(parentRule);
+
+  // A `& {}` parent's declarations are already its own parent's
+  if (isOwnedByParent(parentRule)) {
+    return fromAncestors;
+  }
+
+  const fromParent = getOwnDeclarations(parentRule);
+
+  return {
+    decls: [...fromAncestors.decls, ...fromParent.decls],
+    unresolved: [...fromAncestors.unresolved, ...fromParent.unresolved],
+  };
+}
+
+// The rule whose `&` a nested rule stands for, looking only through at-rules
+// that pass through, since one such as `@include` may change the parent
+function findParentRule(ruleNode: Rule): Rule | undefined {
+  for (const ancestor of ancestors(ruleNode)) {
+    if (ancestor.type === 'rule') {
+      return ancestor;
+    }
+
+    if (
+      ancestor.type === 'root' ||
+      getAtRuleOwnership(ancestor) !== 'passes-through'
+    ) {
+      return undefined;
+    }
+  }
+
+  return undefined;
+}
+
+function isParentAlias(ruleNode: Rule): boolean {
+  const selectors = getSelectors(ruleNode);
+
+  return selectors.length > 0 && selectors.every(isOnlyParent);
 }
 
 // `postcss-less` parses a variable, such as `@gap: 1rem`, as an at-rule

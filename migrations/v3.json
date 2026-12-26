@@ -118,5 +118,11 @@
     "pullRequest": 296,
     "change": "`require-flex-wrap` checks that wrapping applies everywhere the flex `display` does. A `flex-wrap`, a `flex-flow` that sets wrapping, or a column direction under a narrower condition, such as `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` or `@media (hover: hover)`, no longer satisfies a `display` outside it, so the `display` is reported. Each flex `display` is judged on its own, so a container that sets `display: flex` and, under a condition, `display: inline-flex` can be reported twice. Wrapping under conditions the plugin can't compare with the `display`'s, such as `(width < 40em)` and `(width >= 40em)` together, or a custom media query, is not reported.",
     "action": "Declare `flex-wrap` wherever the flex `display` applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-flex-wrap-audit",
+    "pullRequest": 305,
+    "change": "`require-flex-wrap` reads values as keywords and knows which nested rules style the same element. A `display` that isn't a keyword, such as `var(--flex-display)`, and a prefixed `display`, such as `-webkit-flex` or `-ms-flexbox`, are no longer reported: the standard `display: flex` beside them is checked instead. A `flex-flow` or `flex-direction` the plugin can't read, such as `var(--flow)` or `inherit`, counts as setting wrapping. Wrapping in a nested `& {}`, or in the parent of a rule that narrows it, such as `.a { flex-wrap: wrap; &.b { display: flex } }`, now counts, while `& .b` is still a different element. A `display` inside `& {}` is reported once, naming the parent's selector. The reported range is the declaration, without its `!important`.",
+    "action": "None."
   }
 ]

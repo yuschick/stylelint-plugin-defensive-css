@@ -5,7 +5,12 @@ import scss from 'postcss-scss';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { OwnDeclarations, Owner } from './owner';
-import { getOwnDeclarations, getOwner } from './owner';
+import {
+  getOwnDeclarations,
+  getOwner,
+  getParentDeclarations,
+  isOwnedByParent,
+} from './owner';
 
 // Throws unless exactly one declaration exists, so a test can't silently check the wrong one
 function getOnlyDecl(root: Root): Declaration {
@@ -248,6 +253,29 @@ describe('getOwnDeclarations', () => {
     });
   });
 
+  it.each([
+    ['`& {}`', '.a { display: flex; & { flex-wrap: wrap } }'],
+    ['`&, & {}`', '.a { display: flex; &, & { flex-wrap: wrap } }'],
+    [
+      '`& {}` inside a condition',
+      '.a { display: flex; @media print { & { flex-wrap: wrap } } }',
+    ],
+  ])(
+    'includes the declarations of %s, the same element',
+    (_description, css) => {
+      expect(getOwnLabels({ css })).toEqual({
+        decls: ['display: flex', 'flex-wrap: wrap'],
+        unresolved: [],
+      });
+    },
+  );
+
+  it('marks unresolved content inside `& {}` as unresolved', () => {
+    expect(
+      getOwnLabels({ css: '.a { & { @include wrap; } }', parser: scss.parse }),
+    ).toEqual({ decls: [], unresolved: ['@include'] });
+  });
+
   it('ignores a layer statement, which has no block', () => {
     expect(getOwnLabels({ css: '.a { @layer base; color: red }' })).toEqual({
       decls: ['color: red'],
@@ -304,5 +332,174 @@ describe('getOwnDeclarations', () => {
   it('returns declarations and unresolved content as their own types', () => {
     expectTypeOf(getOwnDeclarations).returns.toEqualTypeOf<OwnDeclarations>();
     expectTypeOf<OwnDeclarations['decls']>().toEqualTypeOf<Declaration[]>();
+  });
+});
+
+// Throws unless exactly one rule has `selector`, so a test can't check the wrong one
+function findOnlyRule({ css, selector }: { css: string; selector: string }) {
+  const ruleNodes: Rule[] = [];
+
+  postcss.parse(css).walkRules((ruleNode) => {
+    if (ruleNode.selector === selector) {
+      ruleNodes.push(ruleNode);
+    }
+  });
+
+  const [ruleNode] = ruleNodes;
+
+  if (!ruleNode || ruleNodes.length > 1) {
+    throw new Error(
+      `Expected one \`${selector}\` rule, found ${ruleNodes.length}`,
+    );
+  }
+
+  return ruleNode;
+}
+
+describe('isOwnedByParent', () => {
+  it.each([
+    '.a { & {} }',
+    '.a { @media print { & {} } }',
+    '.a { @media print { @layer base { & {} } } }',
+  ])('is true for `& {}` in `%s`', (css) => {
+    expect(isOwnedByParent(findOnlyRule({ css, selector: '&' }))).toBe(true);
+  });
+
+  it('is true for a list of `&` only', () => {
+    expect(
+      isOwnedByParent(
+        findOnlyRule({ css: '.a { &, & {} }', selector: '&, &' }),
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    ['at the root, where `&` is the scoping root', '& {}', '&'],
+    ['narrowed', '.a { &.b {} }', '&.b'],
+    ['a descendant', '.a { & .b {} }', '& .b'],
+    ['in a list with another selector', '.a { &, .b {} }', '&, .b'],
+    [
+      'inside an at-rule that may change the parent',
+      '.a { @scope (.b) { & {} } }',
+      '&',
+    ],
+  ])('is false %s', (_description, css, selector) => {
+    expect(isOwnedByParent(findOnlyRule({ css, selector }))).toBe(false);
+  });
+});
+
+describe('isOwnedByParent for a detached rule', () => {
+  it('is false for `& {}` with no rule or root above it', () => {
+    const ruleNode = postcss.rule({ selector: '&' });
+
+    postcss.atRule({ name: 'media', params: 'print' }).append(ruleNode);
+
+    expect(isOwnedByParent(ruleNode)).toBe(false);
+  });
+});
+
+describe('getParentDeclarations', () => {
+  function getParentLabels({
+    css,
+    selector,
+  }: {
+    css: string;
+    selector: string;
+  }): OwnLabels {
+    const { decls, unresolved } = getParentDeclarations(
+      findOnlyRule({ css, selector }),
+    );
+
+    return {
+      decls: decls.map((decl) => `${decl.prop}: ${decl.value}`),
+      unresolved: unresolved.map((node) =>
+        node.type === 'atrule' ? `@${node.name}` : node.type,
+      ),
+    };
+  }
+
+  it.each(['&.b', '&:hover', '.theme &', '&.b, &.c'])(
+    "gives `%s` the parent's declarations",
+    (selector) => {
+      expect(
+        getParentLabels({
+          css: `.a { flex-wrap: wrap; ${selector} { display: flex } }`,
+          selector,
+        }),
+      ).toEqual({ decls: ['flex-wrap: wrap'], unresolved: [] });
+    },
+  );
+
+  it("includes the parent's declarations from conditions and `& {}`", () => {
+    expect(
+      getParentLabels({
+        css: '.a { @media print { gap: 0 } & { top: 0 } &.b {} }',
+        selector: '&.b',
+      }),
+    ).toEqual({ decls: ['gap: 0', 'top: 0'], unresolved: [] });
+  });
+
+  it('looks through a condition between the rule and its parent', () => {
+    expect(
+      getParentLabels({
+        css: '.a { gap: 0; @media print { &.b {} } }',
+        selector: '&.b',
+      }),
+    ).toEqual({ decls: ['gap: 0'], unresolved: [] });
+  });
+
+  it("adds each narrowed parent's parent, outermost first", () => {
+    expect(
+      getParentLabels({
+        css: '.a { gap: 0; &.b { top: 0; &:hover {} } }',
+        selector: '&:hover',
+      }),
+    ).toEqual({ decls: ['gap: 0', 'top: 0'], unresolved: [] });
+  });
+
+  it('gives each declaration once through a `& {}` parent', () => {
+    expect(
+      getParentLabels({
+        css: '.a { gap: 0; & { top: 0; &.b {} } }',
+        selector: '&.b',
+      }),
+    ).toEqual({ decls: ['gap: 0', 'top: 0'], unresolved: [] });
+  });
+
+  it('stops at a parent that styles a different element', () => {
+    expect(
+      getParentLabels({
+        css: '.a { gap: 0; & .b { top: 0; &:hover {} } }',
+        selector: '&:hover',
+      }),
+    ).toEqual({ decls: ['top: 0'], unresolved: [] });
+  });
+
+  it("passes on the parent's unresolved content", () => {
+    expect(
+      getParentLabels({ css: '.a { @apply wrap; &.b {} }', selector: '&.b' }),
+    ).toEqual({ decls: [], unresolved: ['@apply'] });
+  });
+
+  it.each([
+    ['a descendant', '& .b'],
+    ['an implied descendant', '.b'],
+    ['a list with a descendant', '&.b, .c'],
+    ['a preprocessor suffix', '&-suffix'],
+    ['an unreadable selector', '&:'],
+  ])('gives nothing to %s', (_description, selector) => {
+    expect(
+      getParentLabels({
+        css: `.a { gap: 0; ${selector} { top: 0 } }`,
+        selector,
+      }),
+    ).toEqual({ decls: [], unresolved: [] });
+  });
+
+  it('gives nothing to a rule that is not nested', () => {
+    expect(getParentLabels({ css: '.b { top: 0 }', selector: '.b' })).toEqual({
+      decls: [],
+      unresolved: [],
+    });
   });
 });
