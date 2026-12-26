@@ -86,7 +86,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-at-layer',
     'require-dynamic-viewport-height',
     'require-forced-colors-focus',
-    'require-named-grid-lines',
     'require-prefers-reduced-motion',
   ],
   // Milestone 4 decides each case in the rule's audit

@@ -63,6 +63,13 @@
     "severity": "error"
   },
   {
+    "column": 32,
+    "file": "fixture.css",
+    "line": 31,
+    "rule": "defensive-css/require-named-grid-lines",
+    "severity": "error"
+  },
+  {
     "column": 1,
     "file": "fixture.css",
     "line": 44,

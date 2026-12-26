@@ -1,23 +1,18 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require named grid lines in grid templates.
- * @license MIT
- */
-
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { isStandardSyntaxDeclaration } from '@package-lib/css-context';
+import {
+  getGridTracks,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
-import {
-  isValueInvalidForLineNames,
-  parseGridShorthand,
-  shouldSkipRowsValidation,
-} from './utils';
 
 const { report } = stylelint.utils;
 
@@ -31,97 +26,64 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
   rows: [(value: unknown) => validateBasicOption(value)],
 };
 
+/**
+ * Requires a named line before each grid track, so items are placed by name
+ * and stay in place when tracks are added or reordered.
+ *
+ * Reports:
+ * - each track without a `[name]` right before it, on its own, in
+ *   `grid-template-columns`, `grid-template-rows`, `grid` and `grid-template`
+ * - a track in `repeat()` that would have no name if the tracks were written
+ *   out, such as `2fr` in `repeat(2, [a] 1fr 2fr)`
+ *
+ * Allows:
+ * - a last line without a name, as in `[a] 1fr`
+ * - a row in a shorthand that follows an area string, as in `"head" 40px`,
+ *   because the area names its lines. The columns still need names, as they do
+ *   beside `grid-template-areas`.
+ * - `none`, `subgrid` and CSS-wide keywords, which size no tracks
+ * - implicit tracks, which can't have names: `grid-auto-columns`,
+ *   `grid-auto-rows` and the sizes beside `auto-flow`
+ * - an axis turned off with the `columns` or `rows` option
+ * - a value the plugin can't read, such as `var(--columns)`, and a track right
+ *   after one, which may end with a name
+ */
 export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    // Default both to true
-    const shouldValidateColumns = secondaryOptions.columns !== false;
-    const shouldValidateRows = secondaryOptions.rows !== false;
+    const axisOptions = {
+      columns: toAxisOption(secondaryOptions.columns),
+      rows: toAxisOption(secondaryOptions.rows),
+    };
 
-    // If both are disabled, nothing to check
-    if (!shouldValidateColumns && !shouldValidateRows) {
+    if (!axisOptions.columns.isEnabled && !axisOptions.rows.isEnabled) {
       return;
     }
 
-    // Without a severity of its own, an option takes the rule's severity
-    const columnsSeverity = Array.isArray(secondaryOptions.columns)
-      ? secondaryOptions.columns[1].severity
-      : undefined;
-    const rowsSeverity = Array.isArray(secondaryOptions.rows)
-      ? secondaryOptions.rows[1].severity
-      : undefined;
-
-    root.walkDecls((decl) => {
-      const { prop, value } = decl;
-
-      // Check grid-template-columns
-      if (prop === 'grid-template-columns' && shouldValidateColumns) {
-        if (isValueInvalidForLineNames(value)) {
-          report({
-            message: messages.rejected,
-            messageArgs: [`${decl.prop}: ${decl.value}`],
-            node: decl,
-            result,
-            ruleName: name,
-            severity: columnsSeverity,
-            word: decl.value,
-          });
-        }
+    root.walkDecls(/^grid(?:-template(?:-(?:columns|rows))?)?$/i, (decl) => {
+      if (!isStandardSyntaxDeclaration(decl)) {
         return;
       }
 
-      // Check grid-template-rows
-      if (prop === 'grid-template-rows' && shouldValidateRows) {
-        if (isValueInvalidForLineNames(value)) {
-          report({
-            message: messages.rejected,
-            messageArgs: [`${decl.prop}: ${decl.value}`],
-            node: decl,
-            result,
-            ruleName: name,
-            severity: rowsSeverity,
-            word: decl.value,
-          });
-        }
-        return;
-      }
+      const valueOffset = getValueOffset(decl);
+      const valueSource = getValueSource(decl);
 
-      // Check grid shorthand
-      if (prop === 'grid') {
-        const parsed = parseGridShorthand(value);
+      for (const { axis, end, start, startLine } of getGridTracks(decl)) {
+        const { isEnabled, severity } = axisOptions[axis];
 
-        if (!parsed) {
-          return;
+        if (!isEnabled || startLine !== 'unnamed') {
+          continue;
         }
 
-        const { rows: rowsValue, columns: colsValue } = parsed;
-        let hasInvalidRows = false;
-        let hasInvalidColumns = false;
-
-        // Validate rows
-        if (shouldValidateRows) {
-          const shouldSkipRows = shouldSkipRowsValidation(rowsValue);
-
-          if (!shouldSkipRows && isValueInvalidForLineNames(rowsValue)) {
-            hasInvalidRows = true;
-          }
-        }
-
-        // Validate columns
-        if (shouldValidateColumns && isValueInvalidForLineNames(colsValue)) {
-          hasInvalidColumns = true;
-        }
-
-        // Report if either is invalid
-        if (hasInvalidRows || hasInvalidColumns) {
-          report({
-            message: messages.rejected,
-            messageArgs: [`${decl.prop}: ${decl.value}`],
-            node: decl,
-            result,
-            ruleName: name,
-            word: decl.value,
-          });
-        }
+        report({
+          endIndex: valueOffset + end,
+          index: valueOffset + start,
+          message: messages.rejected,
+          messageArgs: [valueSource.slice(start, end), decl.prop],
+          node: decl,
+          result,
+          ruleName: name,
+          severity,
+        });
       }
     });
   },
@@ -130,3 +92,18 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
   name,
   possibleOptions,
 });
+
+interface AxisOption extends SeverityProps {
+  isEnabled: boolean;
+}
+
+// Without a severity of its own, an axis takes the rule's
+function toAxisOption(
+  option: boolean | [boolean, SeverityProps] = true,
+): AxisOption {
+  const [isEnabled, { severity }] = Array.isArray(option)
+    ? option
+    : [option, {}];
+
+  return { isEnabled, severity };
+}

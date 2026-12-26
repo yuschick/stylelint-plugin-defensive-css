@@ -2,7 +2,9 @@ import { messages, name } from './meta';
 
 /* Test when both columns and rows are enabled (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -15,10 +17,6 @@ testRule({
       description: 'grid-template-columns with multiple named lines',
     },
     {
-      code: '.class { grid-template-rows: [row-start] 100px [row-end]; }',
-      description: 'grid-template-rows with named lines',
-    },
-    {
       code: '.class { grid-template-rows: [header] auto [content] 1fr [footer] auto [end]; }',
       description: 'grid-template-rows with multiple named lines',
     },
@@ -27,25 +25,44 @@ testRule({
       description: 'grid shorthand with named lines for both rows and columns',
     },
     {
+      code: '.class { grid-template: [row] 1fr / [col] 1fr; }',
+      description: 'grid-template shorthand with named lines',
+    },
+    {
+      code: '.class { grid-template-columns: [a]\n    1fr\n    [b]\n    2fr; }',
+      description: 'a value over several lines',
+    },
+    {
+      code: '.class { grid-template-columns: [a]1fr[b]2fr; }',
+      description: 'names without a space before the track',
+    },
+    {
+      code: '.class { grid-template-columns: [a] /* 1fr */ 1fr; }',
+      description: 'a comment between the name and the track',
+    },
+    {
+      code: '.class { grid-template-columns: [a] minmax(100px, 1fr) [b] fit-content(200px); }',
+      description: 'track functions with named lines',
+    },
+    {
+      code: '.class { grid-template-columns: [a] calc(100% - 1rem); }',
+      description: 'calc() with a named line',
+    },
+    {
       code: '.class { grid-template-columns: repeat(3, [col] 1fr); }',
-      description: 'grid-template-columns with repeat and named lines',
-    },
-    {
-      code: '.class { display: grid; }',
-      description: 'grid display without template properties',
-    },
-    {
-      code: '.class { grid-template-columns: [a] minmax(100px, 1fr) [b]; }',
-      description: 'grid-template-columns with minmax and named lines',
-    },
-    {
-      code: '.class { grid-template-columns: [start] fit-content(200px) [end]; }',
-      description: 'grid-template-columns with fit-content and named lines',
+      description: 'repeat() with a named line in each copy',
     },
     {
       code: '.class { grid-template-columns: [a] repeat(auto-fill, [b] 100px [c]) [d]; }',
-      description:
-        'grid-template-columns with auto-fill repeat and named lines',
+      description: 'auto-fill repeat() with named lines',
+    },
+    {
+      code: '.class { grid-template-columns: [a] repeat(2, 1fr [b]) 2fr; }',
+      description: 'repeat() whose copies end with a name',
+    },
+    {
+      code: '.class { grid-template-columns: [a] repeat(var(--count), 1fr); }',
+      description: 'repeat() with a count that may be 1',
     },
     {
       code: '.class { grid-template-columns: subgrid; }',
@@ -53,61 +70,196 @@ testRule({
         'subgrid inherits tracks and line names from the parent grid',
     },
     {
-      code: '.class { grid-template-rows: subgrid; }',
-      description:
-        'subgrid rows inherit tracks and line names from the parent grid',
-    },
-    {
-      code: '.class { grid-template-columns: subgrid [a] [b]; }',
-      description: 'subgrid with its own line-name list',
-    },
-    {
-      code: '.class { grid-template-columns: subgrid repeat(2, [a] [b]); }',
-      description: 'subgrid with a repeated line-name list',
+      code: '.class { grid-template-rows: subgrid [a] repeat(2, [b]); }',
+      description: 'subgrid with its own line names',
     },
     {
       code: '.class { grid: subgrid / subgrid; }',
       description: 'grid shorthand with subgrid rows and columns',
     },
+    {
+      code: '.class { grid-template-columns: none; }',
+      description: 'no tracks',
+    },
+    {
+      code: '.class { grid-template-rows: inherit; }',
+      description: 'a CSS-wide keyword',
+    },
+    {
+      code: '.class { grid: none; }',
+      description: 'grid shorthand without tracks',
+    },
+    {
+      code: '.class { grid: auto-flow dense 100px / [a] 1fr; }',
+      description: 'implicit rows, which can not have names',
+    },
+    {
+      code: '.class { grid: [a] 1fr / auto-flow 100px; }',
+      description: 'implicit columns, which can not have names',
+    },
+    {
+      code: '.class { grid: "head head" 40px "main side" 1fr / [a] 1fr [b] 1fr; }',
+      description: 'rows named by their areas',
+    },
+    {
+      code: '.class { grid-template: "head" 40px "main"; }',
+      description: 'rows named by their areas, without columns',
+    },
+    {
+      code: '.class { grid-template-columns: var(--columns); }',
+      description: 'a var(), whose value is unknown',
+    },
+    {
+      code: '.class { grid-template-columns: [a] 1fr var(--rest) 1fr; }',
+      description: 'a track after a var(), which may end with a name',
+    },
+    {
+      code: '.class { grid-auto-columns: 1fr; }',
+      description: 'implicit tracks, which can not have names',
+    },
+    {
+      code: '.class { --grid-template-columns: 1fr; }',
+      description: 'a custom property with a similar name',
+    },
   ],
 
   reject: [
     {
-      code: '.class { grid-template-columns: 1fr 2fr; }',
+      code: '.class { grid-template-columns: «1fr» «2fr»; }',
       description: 'grid-template-columns without named lines',
-      message: messages.rejected('grid-template-columns: 1fr 2fr'),
+      warnings: [
+        { message: messages.rejected('1fr', 'grid-template-columns') },
+        { message: messages.rejected('2fr', 'grid-template-columns') },
+      ],
     },
     {
-      code: '.class { grid-template-columns: 100px 1fr; }',
-      description: 'grid-template-columns with sizes but no names',
-      message: messages.rejected('grid-template-columns: 100px 1fr'),
+      code: '.class { grid-template-rows: «100px» [a] auto «min-content»; }',
+      description: 'grid-template-rows with one named track',
+      warnings: [
+        { message: messages.rejected('100px', 'grid-template-rows') },
+        { message: messages.rejected('min-content', 'grid-template-rows') },
+      ],
     },
     {
-      code: '.class { grid-template-rows: 100px auto 1fr; }',
-      description: 'grid-template-rows without named lines',
-      message: messages.rejected('grid-template-rows: 100px auto 1fr'),
+      code: '.class { grid-template-columns: [a] 1fr\n    «2fr»; }',
+      description: 'a value over several lines',
+      message: messages.rejected('2fr', 'grid-template-columns'),
     },
     {
-      code: '.class { grid-template-columns: [start] 1fr 2fr; }',
-      description: 'grid-template-columns with only first line named',
-      message: messages.rejected('grid-template-columns: [start] 1fr 2fr'),
+      code: '.class { grid-template-columns: /* [a] 1fr */ «1fr»; }',
+      description: 'a name in a comment',
+      message: messages.rejected('1fr', 'grid-template-columns'),
     },
     {
-      code: '.class { grid: 1fr / 1fr 2fr; }',
-      description: 'grid shorthand without named lines',
-      message: messages.rejected('grid: 1fr / 1fr 2fr'),
-    },
-    {
-      code: '.class { grid-template-columns: minmax(100px, 1fr) 2fr; }',
-      description: 'grid-template-columns with minmax but no names',
+      code: '.class { grid-template-columns: «minmax(var(--min), 1fr)»; }',
+      description: 'a track function, whatever its arguments',
       message: messages.rejected(
-        'grid-template-columns: minmax(100px, 1fr) 2fr',
+        'minmax(var(--min), 1fr)',
+        'grid-template-columns',
       ),
     },
     {
-      code: '.class { grid-template-columns: repeat(3, 1fr); }',
-      description: 'grid-template-columns with repeat but no names',
-      message: messages.rejected('grid-template-columns: repeat(3, 1fr)'),
+      code: '.class { grid-template-columns: «1fr» var(--rest); }',
+      description: 'a track before a var()',
+      message: messages.rejected('1fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid-template-columns: repeat(3, «1fr»); }',
+      description: 'repeat() without names',
+      message: messages.rejected('1fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid-template-columns: [a] repeat(3, «1fr»); }',
+      description: 'repeat() where only the first copy has a name',
+      message: messages.rejected('1fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid-template-columns: repeat(2, [a] 1fr «2fr»); }',
+      description: 'a second track without a name in repeat()',
+      message: messages.rejected('2fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid-template-columns: repeat(2, «1fr» [a]); }',
+      description: 'repeat() where the first copy has no name',
+      message: messages.rejected('1fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid: «1fr» / [a] 1fr «2fr»; }',
+      description: 'grid shorthand, with a single row',
+      warnings: [
+        { message: messages.rejected('1fr', 'grid') },
+        { message: messages.rejected('2fr', 'grid') },
+      ],
+    },
+    {
+      code: '.class { grid-template: «1fr» / «2fr»; }',
+      description: 'grid-template shorthand',
+      warnings: [
+        { message: messages.rejected('1fr', 'grid-template') },
+        { message: messages.rejected('2fr', 'grid-template') },
+      ],
+    },
+    {
+      code: '.class { grid: "head" 40px / «1fr»; }',
+      description: 'areas, which only name the rows',
+      message: messages.rejected('1fr', 'grid'),
+    },
+  ],
+});
+
+/* Mixed case, which `caseVariants` doesn't cover */
+testRule({
+  config: [true],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.class { Grid-Template-Columns: Repeat(2, «1FR»); }',
+      description: 'quotes the property and track as written',
+      message: messages.rejected('1FR', 'Grid-Template-Columns'),
+    },
+  ],
+});
+
+/* Values only a preprocessor can resolve */
+testRule({
+  config: [true],
+  parsers: ['scss'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.class { grid-template-columns: $columns; }',
+      description: 'an SCSS variable',
+    },
+    {
+      code: '.class { grid-template-columns: [a] $size 1fr; }',
+      description: 'a track after an SCSS variable',
+    },
+    {
+      code: '.class { grid-template-columns: minmax(#{$min}, 1fr) 1fr; }',
+      description: 'SCSS interpolation',
+    },
+    {
+      code: '$grid-template-columns: 1fr;',
+      description: 'the definition of an SCSS variable',
+    },
+  ],
+});
+
+testRule({
+  config: [true],
+  parsers: ['less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.class { grid-template-columns: @columns; }',
+      description: 'a Less variable',
+    },
+    {
+      code: '.class { grid-template-columns: [a] @size 1fr; }',
+      description: 'a track after a Less variable',
     },
   ],
 });
@@ -120,35 +272,26 @@ testRule({
   accept: [
     {
       code: '.class { grid-template-columns: 1fr 2fr; }',
-      description:
-        'grid-template-columns without names (columns check disabled)',
-    },
-    {
-      code: '.class { grid-template-rows: [row-start] 100px [row-end]; }',
-      description: 'grid-template-rows with named lines (rows still checked)',
-    },
-    {
-      code: '.class { grid: [row-start] 1fr [row-end] / 1fr 2fr; }',
-      description:
-        'grid shorthand - rows named, columns unnamed (columns disabled)',
+      description: 'columns without names',
     },
     {
       code: '.class { grid: repeat(2, [row-start] 1fr [row-end]) / 1fr 2fr; }',
-      description:
-        'grid shorthand - rows named in repeat(), columns unnamed (columns disabled)',
+      description: 'grid shorthand with only its rows named',
     },
   ],
 
   reject: [
     {
-      code: '.class { grid-template-rows: 100px auto; }',
-      description: 'grid-template-rows without names (rows still checked)',
-      message: messages.rejected('grid-template-rows: 100px auto'),
+      code: '.class { grid-template-rows: «100px»; }',
+      description: 'rows take their own severity',
+      message: messages.rejected('100px', 'grid-template-rows'),
+      severity: 'warning',
     },
     {
-      code: '.class { grid-template-rows: repeat(3, 100px); }',
-      description: 'grid-template-rows without names (rows still checked)',
-      message: messages.rejected('grid-template-rows: repeat(3, 100px)'),
+      code: '.class { grid: «100px» / 1fr; }',
+      description: 'rows in the shorthand take their own severity',
+      message: messages.rejected('100px', 'grid'),
+      severity: 'warning',
     },
   ],
 });
@@ -161,69 +304,45 @@ testRule({
   accept: [
     {
       code: '.class { grid-template-rows: 100px auto 1fr; }',
-      description: 'grid-template-rows without names (rows check disabled)',
-    },
-    {
-      code: '.class { grid-template-columns: [col-start] 1fr [col-end]; }',
-      description:
-        'grid-template-columns with named lines (columns still checked)',
+      description: 'rows without names',
     },
     {
       code: '.class { grid: 1fr auto / [col-start] 1fr [col-end]; }',
-      description:
-        'grid shorthand - columns named, rows unnamed (rows disabled)',
+      description: 'grid shorthand with only its columns named',
     },
   ],
 
   reject: [
     {
-      code: '.class { grid-template-columns: 1fr 2fr; }',
-      description:
-        'grid-template-columns without names (columns still checked)',
-      message: messages.rejected('grid-template-columns: 1fr 2fr'),
+      code: '.class { grid-template-columns: «1fr»; }',
+      description: 'columns without names',
+      message: messages.rejected('1fr', 'grid-template-columns'),
     },
   ],
 });
 
 /* Test when both columns and rows are disabled */
 testRule({
-  config: [true, { columns: false, rows: false }],
+  config: [true, { columns: false, rows: [false, { severity: 'warning' }] }],
   ruleName: name,
 
   accept: [
     {
       code: '.class { grid-template-columns: 1fr 2fr; }',
-      description: 'grid-template-columns without names (both disabled)',
+      description: 'columns without names',
     },
     {
       code: '.class { grid-template-rows: 100px auto; }',
-      description: 'grid-template-rows without names (both disabled)',
+      description: 'rows turned off beside a severity',
     },
     {
       code: '.class { grid: 1fr / 1fr 2fr; }',
-      description: 'grid shorthand without names (both disabled)',
-    },
-  ],
-
-  reject: [],
-});
-
-/* An option without a severity of its own takes the rule's */
-testRule({
-  config: [true, { severity: 'warning' }],
-  ruleName: name,
-
-  reject: [
-    {
-      code: '.class { grid-template-columns: 1fr 2fr; }',
-      description: 'columns takes the rule severity',
-      message: messages.rejected('grid-template-columns: 1fr 2fr'),
-      severity: 'warning',
+      description: 'grid shorthand without names',
     },
   ],
 });
 
-/* An option's own severity overrides the rule's */
+/* An option's own severity overrides the rule's, which the other axis takes */
 testRule({
   config: [
     true,
@@ -233,18 +352,20 @@ testRule({
 
   reject: [
     {
-      code: '.class { grid-template-columns: 1fr 2fr; }',
-      description: 'columns takes its own severity',
-      message: messages.rejected('grid-template-columns: 1fr 2fr'),
-      severity: 'error',
+      code: '.class { grid: «1fr» / «2fr»; }',
+      description: 'each axis of the shorthand takes its own severity',
+      warnings: [
+        { message: messages.rejected('1fr', 'grid'), severity: 'warning' },
+        { message: messages.rejected('2fr', 'grid'), severity: 'error' },
+      ],
     },
   ],
 });
 
 testStandardOptions({
   reject: {
-    code: '.class { grid-template-columns: 1fr 2fr; }',
-    message: messages.rejected('grid-template-columns: 1fr 2fr'),
+    code: '.class { grid-template-columns: 1fr; }',
+    message: messages.rejected('1fr', 'grid-template-columns'),
   },
   ruleName: name,
 });
@@ -254,6 +375,6 @@ testNesting({
     body: 'grid-template-columns: [start] 1fr [end]',
     selector: '.class',
   },
-  reject: { body: 'grid-template-columns: 1fr 2fr', selector: '.class' },
+  reject: { body: 'grid-template-columns: 1fr', selector: '.class' },
   ruleName: name,
 });

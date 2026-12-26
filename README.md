@@ -1739,7 +1739,15 @@ div {
 
 ### Require Named Grid Lines
 
-**Enable this rule to:** Require all grid tracks to be associated with named lines using the `[name]` syntax in `grid-template-columns`, `grid-template-rows`, and the `grid` shorthand.
+**Enable this rule to:** Require a named line, such as `[main]`, before every grid track in `grid-template-columns`, `grid-template-rows`, and the `grid` and `grid-template` shorthands.
+
+Each track without a name is reported on its own. Tracks in `repeat()` are judged as if they were written out, so every copy needs its names.
+
+The rule doesn't report:
+
+- `none`, `subgrid` and implicit tracks, such as `grid-auto-rows` or the sizes beside `auto-flow`, which can't have names of this kind.
+- A row that follows an area in a shorthand, such as `"header" 40px`, because the area names its lines. The columns still need names.
+- A value it can't read, such as `var(--columns)`, or a track right after one.
 
 ```json
 {
@@ -1807,6 +1815,13 @@ div {
 div {
   grid-template-columns: repeat(auto-fit, [a]300px);
 }
+
+div {
+  grid-template:
+    "header header" 40px
+    "main aside" 1fr
+    / [main] 1fr [aside] 200px;
+}
 ```
 
 </details>
@@ -1843,13 +1858,18 @@ div {
   grid-template-columns: 1fr [after] 1fr;
 }
 
-/* Reserved identifiers cannot be used as line names */
+/* The second track of each copy has no name */
 div {
-  grid-template-columns: [auto] 1fr;
+  grid-template-columns: repeat(2, [a] 1fr 2fr);
+}
+
+/* The first copy has no name before its track */
+div {
+  grid-template-columns: repeat(2, 1fr [a]);
 }
 
 div {
-  grid-template-rows: [span] 1fr;
+  grid-template: 1fr / [a] 1fr;
 }
 ```
 
