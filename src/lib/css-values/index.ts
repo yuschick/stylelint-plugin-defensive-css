@@ -9,6 +9,8 @@ export type { FontFamily } from './font-families';
 export { findFontFamilies } from './font-families';
 export type { ValueFunction } from './functions';
 export { getFunctions } from './functions';
+export type { GridTrack } from './grid-tracks';
+export { getGridTracks } from './grid-tracks';
 export { findKeywords } from './keywords';
 export type { ListItem } from './list-items';
 export { getListItems } from './list-items';

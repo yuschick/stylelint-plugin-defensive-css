@@ -4,9 +4,10 @@ import stylelint from 'stylelint';
 const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-named-grid-lines';
+
 export const messages = ruleMessages(name, {
-  rejected: (selector: string) =>
-    `Expected named grid lines for grid container at selector "${selector}". Learn more: https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template`,
+  rejected: (track: string, prop: string) =>
+    `Expected a named line before "${track}" in "${prop}". Learn more: https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template`,
 });
 
 export const meta: RuleMeta = {

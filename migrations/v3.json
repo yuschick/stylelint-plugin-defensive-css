@@ -274,5 +274,29 @@
     "pullRequest": 317,
     "change": "`require-grid-minmax` reports each raw `1fr` on its own range, so `1fr 250px 1fr` gives two problems. It used to report once per declaration, with a range from the first `1fr` to the last that covered the tracks between them. `--fix` still replaces every `1fr`.",
     "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-named-grid-lines-each-track",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` reports each track without a named line on its own range, so `1fr 2fr` gives two problems. It used to report once per declaration, on the whole value. In `grid`, each track takes the severity of its own axis's option, which `grid` used to ignore. The message now reads `Expected a named line before \"1fr\" in \"grid-template-columns\"`, and its arguments are the track and the property, rather than the whole declaration.",
+    "action": "None beyond fixing what is reported. Update any custom message or tooling that uses the old message text or argument."
+  },
+  {
+    "id": "require-named-grid-lines-shorthands",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` checks the `grid-template` shorthand, and reports a single unnamed row in a shorthand, such as `grid: 1fr / [a] 1fr`, as it does in `grid-template-rows`. It no longer reports a row that follows an area, such as `\"head\" 40px`, because the area names its lines, or the sizes beside `auto-flow`, which can't have names.",
+    "action": "Name each newly reported track, as in `grid: [row] 1fr / [a] 1fr`."
+  },
+  {
+    "id": "require-named-grid-lines-repeat",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` judges the tracks in `repeat()` as if they were written out. It used to accept any name inside, so `repeat(2, [a] 1fr 2fr)` is now reported for `2fr`, and `repeat(2, 1fr [a])` for `1fr`, because nothing names the first copy's line. `[start] repeat(2, 1fr [a])` passes.",
+    "action": "Put a name before each track in `repeat()`, or before the `repeat()` itself when each copy ends with a name."
+  },
+  {
+    "id": "require-named-grid-lines-values",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` reads properties in any letter case, so `GRID-TEMPLATE-COLUMNS: 1fr` is reported. It no longer reports `none`, CSS-wide keywords such as `inherit`, a value it can't read, such as `var(--columns)`, or a name without a space after it, as in `[a]1fr`. An axis set to `[false, { severity }]` is now turned off.",
+    "action": "None beyond fixing what is reported. Change `[false, …]` to `true` for an axis that should be checked."
   }
 ]
