@@ -402,7 +402,33 @@ describe('removed options', () => {
   );
 });
 
+/* A single element, without a list */
+testRule({
+  config: [true, { ignoreElements: 'body' }],
+  ruleName: name,
+
+  accept: [
+    {
+      code: 'body { color: red; }',
+      description: 'the one ignored element',
+    },
+  ],
+
+  reject: [
+    {
+      code: 'b { color: red; }',
+      description: 'an element whose name is only part of the ignored one',
+      message: messages.rejected('b'),
+    },
+  ],
+});
+
 testStandardOptions({
+  invalidOptions: [
+    { ignoreAttributeModifiers: [false] },
+    { ignoreAttributeModifiers: [true, false] },
+    { ignoreElements: [['div']] },
+  ],
   reject: {
     code: 'div { color: red; }',
     message: messages.rejected('div'),

@@ -21,7 +21,7 @@ import type { PossibleOptions } from '@package-utils/create-rule';
 import { getScrollableAxes } from '@package-utils/overflow';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
-import { validateBasicOption } from '@package-utils/validation';
+import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 
@@ -32,7 +32,7 @@ interface SecondaryOptions extends SeverityProps {
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  y: [(value: unknown) => validateBasicOption(value)],
+  y: isToggleOption,
 };
 
 /**

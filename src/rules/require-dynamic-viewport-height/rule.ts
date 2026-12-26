@@ -7,7 +7,7 @@ import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
-import { validateBasicOption } from '@package-utils/validation';
+import { isObject, isToggleOption } from '@package-utils/validation';
 
 import { isStaticViewportFallback } from './fallback';
 import { messages, meta, name } from './meta';
@@ -26,15 +26,11 @@ interface SecondaryOptions extends SeverityProps {
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  properties: [
-    (value: unknown) =>
-      typeof value === 'object' &&
-      value !== null &&
-      !Array.isArray(value) &&
-      Object.entries(value).every(
-        ([prop, option]) => isSizeProperty(prop) && validateBasicOption(option),
-      ),
-  ],
+  properties: (value: unknown) =>
+    isObject(value) &&
+    Object.entries(value).every(
+      ([prop, option]) => isSizeProperty(prop) && isToggleOption(option),
+    ),
 };
 
 /**

@@ -12,7 +12,7 @@ import type { PossibleOptions } from '@package-utils/create-rule';
 import { isIgnorePattern, matchesIgnorePattern } from '@package-utils/ignore';
 import type { IgnorePattern } from '@package-utils/ignore';
 import { normalizeProperty } from '@package-utils/property';
-import type { SeverityProps } from '@package-utils/types';
+import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { getUniversalSelectors, isSafeName } from './utils';
@@ -20,13 +20,13 @@ import { getUniversalSelectors, isSafeName } from './utils';
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  ignore?: IgnorePattern[];
+  ignore?: ListOption<IgnorePattern>;
   maxProperties?: number;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
   ignore: [isIgnorePattern],
-  maxProperties: [(value: unknown) => typeof value === 'number' && value > 0],
+  maxProperties: (value: unknown) => typeof value === 'number' && value > 0,
 };
 
 /**

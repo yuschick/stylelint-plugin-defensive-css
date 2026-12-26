@@ -10,6 +10,7 @@ const RULE_NAME = 'defensive-css/test-rule';
 const META = { url: 'https://example.com' };
 
 interface SecondaryOptions {
+  ignore?: string | string[];
   maxCount?: number;
 }
 
@@ -39,7 +40,8 @@ const testRule = createRule<SecondaryOptions>({
   meta: META,
   name: RULE_NAME,
   possibleOptions: {
-    maxCount: [(value: unknown) => typeof value === 'number'],
+    ignore: [(value: unknown) => typeof value === 'string'],
+    maxCount: (value: unknown) => typeof value === 'number',
   },
 });
 
@@ -107,6 +109,40 @@ describe('createRule', () => {
     },
   );
 
+  it('gives a function the whole value of its option', async () => {
+    const { invalidOptions } = await lintWith([true, { maxCount: [1, 2] }]);
+
+    expect(invalidOptions).toEqual([
+      `Invalid value "[1,2]" for option "maxCount" of rule "${RULE_NAME}"`,
+    ]);
+  });
+
+  it.each(['margin', ['color', 'margin']])(
+    'accepts %j for an option that lists its possible items',
+    async (ignore) => {
+      const { invalidOptions } = await lintWith([true, { ignore }]);
+
+      expect(invalidOptions).toEqual([]);
+    },
+  );
+
+  it('checks each item of a list on its own', async () => {
+    const { invalidOptions } = await lintWith([true, { ignore: ['a', 1] }]);
+
+    expect(invalidOptions).toEqual([
+      `Invalid value "1" for option "ignore" of rule "${RULE_NAME}"`,
+    ]);
+  });
+
+  it.each([[/maxCount/], ['maxCount'], [[{ maxCount: 1 }]]])(
+    'rejects %s in place of the secondary options',
+    async (secondaryOptions) => {
+      const { invalidOptions } = await lintWith([true, secondaryOptions]);
+
+      expect(invalidOptions).toHaveLength(1);
+    },
+  );
+
   it('rejects a secondary option the rule does not list', async () => {
     const { invalidOptions } = await lintWith([true, { maxCuont: 2 }]);
 
@@ -161,7 +197,7 @@ describe('PossibleOptions', () => {
     expectTypeOf<
       PossibleOptions<{ ignore?: string; severity?: 'error' }>
     >().toEqualTypeOf<{
-      ignore: RuleOptionsPossible[];
+      ignore: ((value: unknown) => boolean) | RuleOptionsPossible[];
     }>();
   });
 

@@ -301,7 +301,29 @@ testRule({
   ],
 });
 
+/* A single layer name, without a list */
+testRule({
+  config: [true, { supportedLayerNames: 'base' }],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '@layer base { div { color: red; } }',
+      description: 'wrapped in the one supported layer',
+    },
+  ],
+
+  reject: [
+    {
+      code: '@layer bas { div { color: red; } }',
+      description: 'a layer name that is only part of the supported one',
+      message: messages.unsupportedName('bas', 'base'),
+    },
+  ],
+});
+
 testStandardOptions({
+  invalidOptions: [{ supportedLayerNames: [true] }],
   reject: {
     code: 'div { color: red; }',
     message: messages.notWrapped(''),

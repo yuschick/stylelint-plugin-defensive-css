@@ -16,7 +16,7 @@ import { globalKeywords } from '@package-utils/css';
 import { isIgnorePattern, matchesIgnorePattern } from '@package-utils/ignore';
 import type { IgnorePattern } from '@package-utils/ignore';
 import { normalizeProperty } from '@package-utils/property';
-import type { SeverityProps } from '@package-utils/types';
+import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import { isFallback, systemFontKeywords } from './utils';
@@ -24,7 +24,7 @@ import { isFallback, systemFontKeywords } from './utils';
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  ignore?: IgnorePattern[];
+  ignore?: ListOption<IgnorePattern>;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {

@@ -5,7 +5,7 @@ import type { ContextNode } from '@package-lib/css-context';
 import { ancestors, findLayer } from '@package-lib/css-context';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import type { SeverityProps } from '@package-utils/types';
+import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 import type { StyledBlock } from './utils';
@@ -14,7 +14,7 @@ import { findLayerProblem, findStyledBlock, getPreludeLength } from './utils';
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  supportedLayerNames?: string[];
+  supportedLayerNames?: ListOption<string>;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -45,7 +45,9 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const requireAtLayer: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { supportedLayerNames = [] } = secondaryOptions;
+    const supportedLayerNames = [
+      secondaryOptions.supportedLayerNames ?? [],
+    ].flat();
     // Every declaration directly in the same block is in the same layer
     const checkedParents = new Set<ContextNode>();
     const reportedProblems = new Map<StyledBlock, Set<string | undefined>>();

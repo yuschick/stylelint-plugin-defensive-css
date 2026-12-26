@@ -7,6 +7,8 @@ import {
   toSelectorText,
 } from '@package-lib/css-selectors';
 
+import type { ListOption } from './types';
+
 /**
  * One entry of an `ignore` option: a string compared exactly, a string
  * written as `/regex/`, or a `RegExp`.
@@ -14,7 +16,8 @@ import {
 export type IgnorePattern = string | RegExp;
 
 interface MatchesIgnorePatternOptions {
-  patterns: IgnorePattern[];
+  /** The `ignore` option */
+  patterns: ListOption<IgnorePattern>;
   value: string;
 }
 
@@ -36,33 +39,48 @@ export function matchesIgnorePattern({
   patterns,
   value,
 }: MatchesIgnorePatternOptions): boolean {
-  return patterns.some((pattern) => {
+  return [patterns].flat().some((pattern) => {
     if (pattern instanceof RegExp) {
       // `search()` ignores `lastIndex`, which `test()` advances under `g` and `y`
       return value.search(pattern) !== -1;
     }
 
-    const regexString = regexStringPattern.exec(pattern);
+    const regex = parseRegexString(pattern);
 
-    if (!regexString) {
-      return value === pattern;
-    }
-
-    const [, source = '', flags = ''] = regexString;
-    return new RegExp(source, flags).test(value);
+    return regex ? regex.test(value) : value === pattern;
   });
 }
 
+// Throws when the expression is invalid, which `isIgnorePattern()` rejects
+function parseRegexString(pattern: string): RegExp | undefined {
+  const [match, source = '', flags] = regexStringPattern.exec(pattern) ?? [];
+
+  return match === undefined ? undefined : new RegExp(source, flags);
+}
+
 /**
- * Validates one entry of an `ignore` option in `possibleOptions`.
+ * Validates one entry of an `ignore` option in `possibleOptions`. A string
+ * written as a regular expression must be a valid one, so `"/(/"` is reported
+ * as a misconfiguration. Stylelint's built-in rules throw on it instead.
  */
 export function isIgnorePattern(value: unknown): value is IgnorePattern {
-  return typeof value === 'string' || value instanceof RegExp;
+  if (typeof value !== 'string') {
+    return value instanceof RegExp;
+  }
+
+  try {
+    parseRegexString(value);
+
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 interface MatchesIgnoredSelectorOptions {
   decl: Declaration;
-  patterns: IgnorePattern[];
+  /** The `ignore` option */
+  patterns: ListOption<IgnorePattern>;
 }
 
 /**
@@ -85,7 +103,7 @@ export function matchesIgnoredSelector({
 }: MatchesIgnoredSelectorOptions): boolean {
   const owner = getOwner(decl);
 
-  if (patterns.length === 0 || owner.kind !== 'style-rule') {
+  if ([patterns].flat().length === 0 || owner.kind !== 'style-rule') {
     return false;
   }
 

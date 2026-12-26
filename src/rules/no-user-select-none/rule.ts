@@ -10,14 +10,14 @@ import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { isIgnorePattern, matchesIgnoredSelector } from '@package-utils/ignore';
 import type { IgnorePattern } from '@package-utils/ignore';
-import type { SeverityProps } from '@package-utils/types';
+import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  ignore?: IgnorePattern[];
+  ignore?: ListOption<IgnorePattern>;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {

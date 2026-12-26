@@ -3,36 +3,35 @@ import type { Severity } from 'stylelint';
 import { severityOption } from './types';
 
 /**
- * Whether `value` is a form a rule's own on/off option accepts: a boolean,
- * `[boolean, { severity }]`, or `{ severity }` alone
+ * Whether `value` is a form a rule's own on/off option accepts: a boolean, or
+ * `[boolean, { severity }]`. Give it to `possibleOptions` as a function, not
+ * in an array, so it judges the whole value.
+ *
+ * @example
+ * const possibleOptions: PossibleOptions<SecondaryOptions> = {
+ *   columns: isToggleOption,
+ * };
  */
-export function validateBasicOption(value: unknown): boolean {
-  if (typeof value === 'boolean') {
-    return true;
+export function isToggleOption(value: unknown): boolean {
+  if (!Array.isArray(value)) {
+    return typeof value === 'boolean';
   }
 
-  if (Array.isArray(value)) {
-    const entries: unknown[] = value;
-    const [enabled, severityProps] = entries;
+  const entries: unknown[] = value;
+  const [isEnabled, severityProps] = entries;
 
-    return (
-      entries.length === 2 &&
-      typeof enabled === 'boolean' &&
-      isObject(severityProps) &&
-      (!('severity' in severityProps) || isSeverity(severityProps.severity))
-    );
-  }
-
-  if (!isObject(value)) {
-    return false;
-  }
-
-  return 'severity' in value
-    ? isSeverity(value.severity)
-    : Object.keys(value).length === 0;
+  return (
+    entries.length === 2 &&
+    typeof isEnabled === 'boolean' &&
+    isObject(severityProps) &&
+    Object.entries(severityProps).every(
+      ([key, severity]) => key === 'severity' && isSeverity(severity),
+    )
+  );
 }
 
-function isObject(value: unknown): value is object {
+/** Whether `value` is an object with named keys, so not `null` or an array */
+export function isObject(value: unknown): value is object {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 

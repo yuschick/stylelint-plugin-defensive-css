@@ -22,7 +22,7 @@ import type { Axis } from '@package-utils/overflow';
 import { getScrollableAxes } from '@package-utils/overflow';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
-import { validateBasicOption } from '@package-utils/validation';
+import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { getOverscrollAxes } from './utils';
@@ -35,8 +35,8 @@ interface SecondaryOptions extends SeverityProps {
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  x: [(value: unknown) => validateBasicOption(value)],
-  y: [(value: unknown) => validateBasicOption(value)],
+  x: isToggleOption,
+  y: isToggleOption,
 };
 
 /**

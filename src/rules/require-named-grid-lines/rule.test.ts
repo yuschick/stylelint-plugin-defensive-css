@@ -368,6 +368,10 @@ testStandardOptions({
     message: messages.rejected('1fr', 'grid-template-columns'),
   },
   ruleName: name,
+  toggles: {
+    columns: '.a { grid-template-columns: 1fr; }',
+    rows: '.a { grid-template-rows: 1fr; }',
+  },
 });
 
 testNesting({

@@ -290,6 +290,7 @@ testStandardOptions({
     message: messages.rejected('.class'),
   },
   ruleName: name,
+  toggles: { y: '.class { overflow-y: auto; }' },
 });
 
 testNesting({

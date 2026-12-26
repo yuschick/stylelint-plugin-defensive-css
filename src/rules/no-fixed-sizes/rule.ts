@@ -11,7 +11,7 @@ import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
-import { validateBasicOption } from '@package-utils/validation';
+import { isObject, isToggleOption } from '@package-utils/validation';
 
 import { defaultAtRules, defaultProperties } from './categories';
 import { messages, meta, name } from './meta';
@@ -30,18 +30,16 @@ function isTargetsOption(
   defaults: Readonly<Record<string, boolean>>,
 ): (value: unknown) => boolean {
   return (value) =>
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Object.entries(value).every(
       ([target, option]) =>
-        Object.hasOwn(defaults, target) && validateBasicOption(option),
+        Object.hasOwn(defaults, target) && isToggleOption(option),
     );
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  'at-rules': [isTargetsOption(defaultAtRules)],
-  properties: [isTargetsOption(defaultProperties)],
+  'at-rules': isTargetsOption(defaultAtRules),
+  properties: isTargetsOption(defaultProperties),
 };
 
 /**

@@ -20,7 +20,7 @@ import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
-import { validateBasicOption } from '@package-utils/validation';
+import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { getShorthandRepeat, hasImage } from './utils';
@@ -33,8 +33,8 @@ interface SecondaryOptions extends SeverityProps {
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  'background-repeat': [(value: unknown) => validateBasicOption(value)],
-  'mask-repeat': [(value: unknown) => validateBasicOption(value)],
+  'background-repeat': isToggleOption,
+  'mask-repeat': isToggleOption,
 };
 
 /** The properties of one kind of layered image */

@@ -540,6 +540,11 @@ testRule({
 
 testStandardOptions({
   ignore: 'width',
+  invalidOptions: [
+    { maxProperties: 0 },
+    { maxProperties: [1, 9] },
+    { maxProperties: [] },
+  ],
   reject: {
     code: 'div { will-change: width; }',
     message: messages.invalidProperty('width'),

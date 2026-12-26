@@ -69,7 +69,7 @@ Create new rules with `npm run scaffold:rule -- <rule-name>` rather than by copy
 A rule must:
 
 - Leave to Stylelint whatever it already provides, such as severity, custom messages and fixes, and follow its built-in rules' patterns before adding our own (`RULE-05`).
-- Be made with `createRule()` from `@package-utils/create-rule`, which validates the options and attaches the metadata. A rule with its own secondary options lists what each accepts in `possibleOptions`.
+- Be made with `createRule()` from `@package-utils/create-rule`, which validates the options and attaches the metadata. A rule with its own secondary options lists what each accepts in `possibleOptions`: an array of possible items for an option that takes one item or a list, such as `ignore`, and a function that judges the whole value for any other. An on/off option uses `isToggleOption`.
 - Pass the message arguments to `report()` as `messageArgs`, and pass the message function itself as `message`, so users can override messages.
 - Set `meta.fixable: true` only when it passes a `fix` callback to `report()`. Never mutate the tree outside that callback.
 - Set `meta.url` to its own `README.md` on GitHub.
@@ -109,7 +109,7 @@ testRule({
 - With two or more reject cases, the adapter also lints them joined into one file and expects every problem in that one run (`RULE-03`).
 - `parsers: ['scss', 'less']` reruns every case under `postcss-scss` and `postcss-less`, each as its own group.
 - `caseVariants: true` reruns every case with property names and keywords uppercased, and expects the same problems at the same ranges. Selectors, strings, URLs and custom properties keep their case. Mixed case still needs cases of its own.
-- Every rule also calls the global `testStandardOptions()` with one reject case that has exactly one problem. It generates the cases for `severity`, a custom `message`, both as a string with `%s` and as a function, and `disableFix` when the rule is fixable. A rule with an `ignore` option also gives `ignore`, the text it compares, such as the selector, and gets cases for an exact string, a `/regex/` string, a `RegExp` and a partial match. The conformance test requires the call.
+- Every rule also calls the global `testStandardOptions()` with one reject case that has exactly one problem. It generates the cases for `severity`, a custom `message`, both as a string with `%s` and as a function, and `disableFix` when the rule is fixable. A rule with an `ignore` option also gives `ignore`, the text it compares, such as the selector, and gets cases for an exact string, a `/regex/` string, a `RegExp` and a partial match. A rule with on/off options gives `toggles`, code with exactly one problem for each option, such as `columns` or `properties.width`, and gets cases for every form that's accepted or rejected. `invalidOptions` lists values of other options that must be rejected. The conformance test requires the call, and `ignore` and `toggles` where the rule has them.
 
 ```ts
 testStandardOptions({
