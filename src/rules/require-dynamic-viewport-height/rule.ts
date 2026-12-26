@@ -5,9 +5,10 @@ import stylelint from 'stylelint';
 import { getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import { isObject } from '@package-utils/is-object';
 import { normalizeProperty } from '@package-utils/property';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isObject, isToggleOption } from '@package-utils/validation';
 
 import { isStaticViewportFallback } from './fallback';
 import { messages, meta, name } from './meta';
@@ -75,10 +76,7 @@ export const requireDynamicViewportHeight: Rule = createRule<SecondaryOptions>({
     for (const [index, decl] of viewportDecls.entries()) {
       const prop = normalizeProperty(decl.prop);
       const option = isSizeProperty(prop) && properties[prop];
-      // Without a severity of its own, a property takes the rule's
-      const [isEnabled, { severity }] = Array.isArray(option)
-        ? option
-        : [option, {}];
+      const { isEnabled, severity } = toToggle(option);
       const staticHeights = isEnabled ? getStaticViewportHeights(decl) : [];
 
       if (

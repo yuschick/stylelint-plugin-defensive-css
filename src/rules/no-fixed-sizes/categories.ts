@@ -1,6 +1,4 @@
-import type { Severity } from 'stylelint';
-
-type FixedSizeOption = boolean | [boolean, { severity?: Severity }];
+import type { ToggleOption } from '@package-utils/toggle-option';
 
 /** Sizes that decide whether a layout fits its screen */
 const sizeProperties = [
@@ -127,7 +125,7 @@ interface ToOptionsOptions<Option> {
   properties: readonly string[];
 }
 
-function toOptions<Option extends FixedSizeOption>({
+function toOptions<Option extends ToggleOption>({
   option,
   properties,
 }: ToOptionsOptions<Option>): Record<string, Option> {
@@ -160,8 +158,8 @@ export const defaultAtRules: Readonly<Record<string, boolean>> = {
  * The `strict` preset's `properties`: every one of them, as a warning unless a
  * fixed size can break a layout
  */
-export const strictProperties: Record<string, FixedSizeOption> = {
-  ...toOptions<FixedSizeOption>({
+export const strictProperties: Record<string, ToggleOption> = {
+  ...toOptions<ToggleOption>({
     option: [true, { severity: 'warning' }],
     properties: Object.keys(defaultProperties),
   }),

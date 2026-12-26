@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { isObject, isToggleOption } from './validation';
+import type { Toggle, ToggleOption } from './toggle-option';
+import { isToggleOption, toToggle } from './toggle-option';
 
 describe('isToggleOption', () => {
   it.each([
@@ -36,11 +37,20 @@ describe('isToggleOption', () => {
   });
 });
 
-describe('isObject', () => {
-  it('accepts only an object with named keys', () => {
-    expect(isObject({ height: true })).toBe(true);
-    expect(isObject([])).toBe(false);
-    expect(isObject(null)).toBe(false);
-    expect(isObject('height')).toBe(false);
-  });
+describe('toToggle', () => {
+  it.each([
+    { option: undefined, toggle: { isEnabled: true } },
+    { option: true, toggle: { isEnabled: true } },
+    { option: false, toggle: { isEnabled: false } },
+    { option: [true, {}], toggle: { isEnabled: true } },
+    {
+      option: [false, { severity: 'warning' }],
+      toggle: { isEnabled: false, severity: 'warning' },
+    },
+  ] satisfies { option?: ToggleOption; toggle: Toggle }[])(
+    'reads $option',
+    ({ option, toggle }) => {
+      expect(toToggle(option)).toEqual(toggle);
+    },
+  );
 });

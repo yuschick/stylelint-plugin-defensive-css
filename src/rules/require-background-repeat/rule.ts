@@ -19,8 +19,9 @@ import {
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { getShorthandRepeat, hasImage } from './utils';
@@ -28,8 +29,8 @@ import { getShorthandRepeat, hasImage } from './utils';
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  'background-repeat'?: boolean | [boolean, SeverityProps];
-  'mask-repeat'?: boolean | [boolean, SeverityProps];
+  'background-repeat'?: ToggleOption;
+  'mask-repeat'?: ToggleOption;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -87,9 +88,12 @@ const families: Family[] = [
  */
 export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const checkedFamilies = families.filter(
-      ({ option }) => secondaryOptions[option] !== false,
-    );
+    const checkedFamilies = families
+      .map((family) => ({
+        ...family,
+        ...toToggle(secondaryOptions[family.option]),
+      }))
+      .filter(({ isEnabled }) => isEnabled);
 
     if (checkedFamilies.length === 0) {
       return;
@@ -121,7 +125,6 @@ export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
         const requirements = [...fromParents.decls, ...own.decls]
           .filter((decl) => isRequirement({ decl, family }))
           .map(getCondition);
-        const option = secondaryOptions[family.option];
 
         for (const trigger of triggers) {
           if (
@@ -142,8 +145,7 @@ export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
             node: trigger,
             result,
             ruleName: name,
-            // Without a severity of its own, an option takes the rule's
-            severity: Array.isArray(option) ? option[1].severity : undefined,
+            severity: family.severity,
           });
         }
       }

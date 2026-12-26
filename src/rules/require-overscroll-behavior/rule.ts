@@ -18,11 +18,11 @@ import {
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import type { Axis } from '@package-utils/overflow';
 import { getScrollableAxes } from '@package-utils/overflow';
 import { normalizeProperty } from '@package-utils/property';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { getOverscrollAxes } from './utils';
@@ -30,8 +30,8 @@ import { getOverscrollAxes } from './utils';
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  x?: boolean | [boolean, SeverityProps];
-  y?: boolean | [boolean, SeverityProps];
+  x?: ToggleOption;
+  y?: ToggleOption;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -70,11 +70,12 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const checkedAxes = (['x', 'y'] satisfies Axis[]).filter(
-      (axis) => secondaryOptions[axis] !== false,
-    );
+    const axisToggles = {
+      x: toToggle(secondaryOptions.x),
+      y: toToggle(secondaryOptions.y),
+    };
 
-    if (checkedAxes.length === 0) {
+    if (!axisToggles.x.isEnabled && !axisToggles.y.isEnabled) {
       return;
     }
 
@@ -106,7 +107,7 @@ export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
           prop: normalizeProperty(trigger.prop),
         }).find(
           (axis) =>
-            checkedAxes.includes(axis) &&
+            axisToggles[axis].isEnabled &&
             !isCoveredOrUnknown({
               condition: getCondition(trigger),
               requirements: requirements
@@ -119,8 +120,6 @@ export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
           continue;
         }
 
-        const option = secondaryOptions[uncoveredAxis];
-
         // The declaration without its `!important` or `;`
         report({
           endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
@@ -130,8 +129,7 @@ export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
           node: trigger,
           result,
           ruleName: name,
-          // Without a severity of its own, an axis takes the rule's
-          severity: Array.isArray(option) ? option[1].severity : undefined,
+          severity: axisToggles[uncoveredAxis].severity,
         });
       }
     }

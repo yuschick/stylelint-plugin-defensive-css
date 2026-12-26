@@ -20,15 +20,16 @@ import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { getScrollableAxes } from '@package-utils/overflow';
 import { normalizeProperty } from '@package-utils/property';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  y?: boolean | [boolean, SeverityProps];
+  y?: ToggleOption;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -67,9 +68,9 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { y: option } = secondaryOptions;
+    const { isEnabled, severity } = toToggle(secondaryOptions.y);
 
-    if (option === false) {
+    if (!isEnabled) {
       return;
     }
 
@@ -113,8 +114,7 @@ export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
           node: trigger,
           result,
           ruleName: name,
-          // Without a severity of its own, the axis takes the rule's
-          severity: Array.isArray(option) ? option[1].severity : undefined,
+          severity,
         });
       }
     }

@@ -9,8 +9,9 @@ import {
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { findClampProblem } from './utils';
@@ -19,7 +20,7 @@ const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   maxRatio?: number;
-  reportUnresolvable?: boolean | [boolean, SeverityProps];
+  reportUnresolvable?: ToggleOption;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -51,13 +52,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { maxRatio = 2.5, reportUnresolvable = true } = secondaryOptions;
-    // Without a severity of its own, the option takes the rule's
-    const [shouldReportUnresolvable, unresolvableProps] = Array.isArray(
-      reportUnresolvable,
-    )
-      ? reportUnresolvable
-      : [reportUnresolvable, {}];
+    const { maxRatio = 2.5, reportUnresolvable } = secondaryOptions;
+    const unresolvable = toToggle(reportUnresolvable);
 
     root.walkDecls(/^font(?:-size)?$/i, (decl) => {
       if (!/clamp\(/i.test(decl.value) || !isStandardSyntaxDeclaration(decl)) {
@@ -84,12 +80,12 @@ export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
           });
         }
 
-        if (problem?.kind === 'unresolvable' && shouldReportUnresolvable) {
+        if (problem?.kind === 'unresolvable' && unresolvable.isEnabled) {
           report({
             ...position,
             message: messages.unresolvable,
             messageArgs: [getValueSource(decl).slice(clamp.start, clamp.end)],
-            severity: unresolvableProps.severity,
+            severity: unresolvable.severity,
           });
         }
       }

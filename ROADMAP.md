@@ -526,11 +526,11 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 
 ### Confirmed defects
 
-The audits fixed every defect listed here except these two, which concern how options are read and need one decision for every rule.
+The audits fixed every defect listed here except these two, which concern how options are read and needed one decision for every rule. Milestone 5 fixed both.
 
 | Rule | Input | Current result | Expected |
 | --- | --- | --- | --- |
-| `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318), in [Milestone 5](#rule-options) |
+| `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318), done in #331 |
 | Rules with an option of `[boolean, { severity }]` | The option as `{ severity: 'warning' }`, without the array | Accepted, but the severity is ignored | Rejected as a misconfiguration, done in #330 |
 
 ### Rules audited
@@ -604,7 +604,7 @@ Each row is one pull request, in this order. Options come first, because the sha
 | # | Finding | Where | Change |
 | --- | --- | --- | --- |
 | 1 | Every option of the plugin accepts some value it can't use. Stylelint validates each item of an array on its own, so `[true, { severity }]` is checked as `true` and then `{ severity }`, and a list option can't tell `".grid"` from `[".grid"]`. **15 options crash Stylelint:** the 8 on/off options outside `properties`, on `[true]`, and the 7 list options, such as `ignore`, on a single string. The others are misread: `maxRatio: [1, 9]` turns the check off, `ignoreAttributeModifiers: [false]` turns it on, and `properties: [{ width: false }]` and a misspelled `{ sverity: 'warning' }` in `properties` are ignored. | `create-rule.ts`, `validation.ts`, and the 14 rules with options | Validate each option's whole value in `createRule()`. **Breaking.** Done in #330. |
-| 2 | `[false, { severity }]` still checks the axis, because 3 rules compare the option with `false`. Reading `boolean \| [boolean, { severity }]` is written out in 7 rules, in 3 ways. | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter`, and the 4 other rules with the option | One function that reads the option, used by all 7 |
+| 2 | `[false, { severity }]` still checks the axis, because 3 rules compare the option with `false`. Reading `boolean \| [boolean, { severity }]` is written out in 7 rules, in 3 ways. | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter`, and the 4 other rules with the option | One function that reads the option, used by all 7. **Breaking.** Done in #331. |
 | 3 | `getParentDeclarations()` parses a rule's selector before it checks that the rule has a parent, so the pairing rules parse every top-level selector for nothing. In a trial, checking first took each of the four from about 48 ms to 23 ms on its own. `require-background-repeat` also tests every declaration's syntax before its property. | `owner.ts`, `require-background-repeat/rule.ts` | Check the cheap condition first |
 | 4 | Unused code: `src/configs/index.d.ts`, which is neither shipped nor imported, 5 exports used only in their own file, `HISTORY_DIR`, and 12 exported types nothing imports. | Knip's report | Remove them, and run Knip in CI. Its one false alarm is the compat config, which a script loads by path. |
 | 5 | 7 of the 8 conformance exemption lists are empty. | `conformance.test.ts` | Keep a list only for `docs` |
@@ -657,9 +657,9 @@ Each row is one pull request, in this order. Options come first, because the sha
 Every option of every rule works as its documentation says. These change behavior, so each fix gets its own pull request, as the ground rules say.
 
 - [x] Decide what `{ severity: 'warning' }` without the array means for an option that takes `boolean | [boolean, { severity }]`, and do the same in every rule. `validateBasicOption()` accepts it, and the severity is then ignored, so the problem is reported as an error. Rejected: see [the decisions](#decisions-on-options).
-- [ ] Turn an axis off for `[false, { severity: 'warning' }]` in `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still check it.
+- [x] Turn an axis off for `[false, { severity: 'warning' }]` in `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still check it.
 - [x] Report an option given as an array of objects, such as `properties: [{ width: true }]`, as a misconfiguration. Stylelint validates each item of an array on its own, so it passes, and is then ignored. This affects every rule with an object option, and the README showed it for `no-fixed-sizes` until its audit (#326).
-- [ ] Review every option of all 21 rules: each accepted form changes the result as documented, on its own and with the others, and anything else is reported as a misconfiguration.
+- [x] Review every option of all 21 rules: each accepted form changes the result as documented, on its own and with the others, and anything else is reported as a misconfiguration.
 - [x] Generate the cases for the shared option forms from one place, as `testStandardOptions()` does for `severity` and `ignore`, and have the conformance test require them.
 
 ### Simplification
@@ -923,6 +923,7 @@ Tasks:
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 | An on/off option accepts only `true`, `false` or `[true, { severity }]`, and any option given a value the plugin can't use is reported as a misconfiguration, where it used to be ignored or crash Stylelint | Replace `{ severity: 'warning' }` with `[true, { severity: 'warning' }]`, and `[true]` with `true` |
 | `ignore`, `ignoreElements` and `supportedLayerNames` accept a single value as well as a list | No change needed |
+| `[false, { severity }]` turns off an axis or image in `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, where it used to be checked | Change `false` to `true` to keep the check |
 
 ## References
 
