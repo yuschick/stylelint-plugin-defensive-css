@@ -2,8 +2,11 @@ import type { Declaration } from 'postcss';
 import type { Pseudo, Selector } from 'postcss-selector-parser';
 import parser from 'postcss-selector-parser';
 
-import type { Condition } from '@package-lib/css-context';
-import { getCondition, getCoverage } from '@package-lib/css-context';
+import {
+  findSharedCondition,
+  getCondition,
+  getCoverage,
+} from '@package-lib/css-context';
 import { getCompound, getUsedPseudoClasses } from '@package-lib/css-selectors';
 import type { ValuePart } from '@package-lib/css-values';
 import { findKeywords, getValueParts } from '@package-lib/css-values';
@@ -288,17 +291,6 @@ export function isForcedColorsOptOut(decl: Declaration): boolean {
   );
 }
 
-/** Where forced colors apply, whatever else `condition` asks for */
-function toForcedColorsCondition(condition: Condition): Condition {
-  return {
-    kind: 'and',
-    operands: [
-      condition,
-      { feature: 'forced-colors', kind: 'feature', value: 'active' },
-    ],
-  };
-}
-
 interface GetOverridesOptions {
   decl: Declaration;
   /** In cascade order, `decl` included */
@@ -347,10 +339,10 @@ export function isUnsafeBoxShadow({
         return false;
       }
 
-      const condition = findSharedCondition([
-        triggerCondition,
-        getCondition(removal),
-      ]);
+      const condition = findSharedCondition({
+        conditions: [triggerCondition, getCondition(removal)],
+        under: { feature: 'forced-colors', value: 'active' },
+      });
 
       if (!condition) {
         return false;
@@ -372,25 +364,4 @@ export function isUnsafeBoxShadow({
       );
     }),
   );
-}
-
-// Where both conditions apply in Forced Colors Mode, when one is within the
-// other. Otherwise they may never apply together, as with two width ranges
-function findSharedCondition(
-  conditions: readonly [Condition, Condition],
-): Condition | undefined {
-  const [first, second] = conditions;
-
-  return [
-    { inner: first, outer: second },
-    { inner: second, outer: first },
-  ]
-    .map(({ inner, outer }) => ({
-      condition: toForcedColorsCondition(inner),
-      outer,
-    }))
-    .find(
-      ({ condition, outer }) =>
-        getCoverage({ condition, within: [outer] }) === 'covered',
-    )?.condition;
 }

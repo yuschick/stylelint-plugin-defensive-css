@@ -1,20 +1,11 @@
-import type { Declaration, Rule } from 'postcss';
-import type { Selector } from 'postcss-selector-parser';
+import type { Declaration } from 'postcss';
 
-import type { Condition, ContextNode, Guard } from '@package-lib/css-context';
+import type { Condition, Guard } from '@package-lib/css-context';
 import {
-  ancestors,
-  getAtRuleOwnership,
   getCondition,
   getCoverage,
-  isAtRule,
-  isOwnedByParent,
+  getElementKeys,
 } from '@package-lib/css-context';
-import {
-  getSelectors,
-  resolveSelector,
-  toSelectorText,
-} from '@package-lib/css-selectors';
 import { normalizeProperty } from '@package-utils/property';
 
 import { hasDynamicViewportHeight } from './utils';
@@ -79,53 +70,4 @@ export function isStaticViewportFallback({
 
 function requiresSupport(condition: Condition): boolean {
   return getCoverage({ condition, within: [supported] }) === 'covered';
-}
-
-type ElementKey = ContextNode | string;
-
-/**
- * What `decl` styles, to compare with another declaration: the flat selectors
- * of its rule, or the block itself when it has none the plugin can read, such
- * as a keyframe, a mixin or SCSS `&__icon`.
- */
-function getElementKeys(decl: Declaration): ElementKey[] {
-  const block = findBlock(decl);
-
-  if (block?.type !== 'rule' || ancestors(block).some(isAtRule('keyframes'))) {
-    return block ? [block] : [];
-  }
-
-  return getSelectors(block).flatMap((selector): ElementKey[] => {
-    const flatSelectors = resolveSelector({ ruleNode: block, selector });
-
-    return flatSelectors?.map(toComparableText) ?? [block];
-  });
-}
-
-// The closest rule, or without one, the at-rule or root that holds the styles,
-// such as an SCSS `@mixin`
-function findBlock(decl: Declaration): ContextNode | undefined {
-  const ruleNode = ancestors(decl).find((node) => node.type === 'rule');
-
-  return ruleNode
-    ? getElementRule(ruleNode)
-    : ancestors(decl).find(
-        (node) =>
-          node.type === 'root' ||
-          (node.type === 'atrule' &&
-            getAtRuleOwnership(node) !== 'passes-through'),
-      );
-}
-
-// A `& {}` styles the same element as the rule it's in
-function getElementRule(ruleNode: Rule): Rule {
-  const parentRule = isOwnedByParent(ruleNode)
-    ? ancestors(ruleNode).find((node) => node.type === 'rule')
-    : undefined;
-
-  return parentRule ? getElementRule(parentRule) : ruleNode;
-}
-
-function toComparableText(selector: Selector): string {
-  return toSelectorText(selector).replaceAll(/\s+/g, ' ');
 }

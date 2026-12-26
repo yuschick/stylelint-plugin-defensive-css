@@ -16,6 +16,11 @@ import type { messages } from './meta';
 export interface MotionPart {
   /** The end in `getValueSource()`, exclusive */
   end: number;
+  /**
+   * Its place in the value's list, which pairs a transition's property with
+   * its duration
+   */
+  index: number;
   kind: keyof typeof messages;
   /** What a `transition` moves, as written, for its message */
   messageArgs: string[];
@@ -27,6 +32,9 @@ export interface MotionPart {
  * Every part of the value of `decl` that causes motion, or none when it's safe
  * or can't be read. `navigation` is judged as the `@view-transition`
  * descriptor.
+ *
+ * A property of a `transition` or `transition-property` moves only with a
+ * duration, which another declaration may set, so it's given either way.
  */
 export function getMotionParts(decl: Declaration): MotionPart[] {
   switch (normalizeProperty(decl.prop)) {
@@ -52,7 +60,8 @@ export function getMotionParts(decl: Declaration): MotionPart[] {
         kind: 'scrollBehavior',
       });
     }
-    case 'transition': {
+    case 'transition':
+    case 'transition-property': {
       return getTransitionParts(decl);
     }
     case 'view-transition-name': {
@@ -77,7 +86,13 @@ function getKeywordParts({
 }: GetKeywordPartsOptions): MotionPart[] {
   return getValueParts(decl)
     .filter((part) => part.kind === 'keyword' && part.keyword === keyword)
-    .map(({ end, start }) => ({ end, kind, messageArgs: [], start }));
+    .map(({ end, start }, index) => ({
+      end,
+      index,
+      kind,
+      messageArgs: [],
+      start,
+    }));
 }
 
 const unnamedKeywords = new Set(['none', ...globalKeywords]);
@@ -101,37 +116,38 @@ function getAnimationParts(decl: Declaration): MotionPart[] {
       ? 'animation'
       : 'animationDuration';
 
-  return getListedParts(decl)
-    .filter(hasDuration)
-    .map((parts) => ({ ...getRange(parts), kind, messageArgs: [] }));
+  return getListedParts(decl).flatMap((parts, index) =>
+    isPerceptible(findDuration(parts))
+      ? [{ ...getRange(parts), index, kind, messageArgs: [] }]
+      : [],
+  );
 }
 
 function getTransitionParts(decl: Declaration): MotionPart[] {
-  return getListedParts(decl)
-    .filter(hasDuration)
-    .flatMap((parts) => {
-      const property = parts.find(isTransitionProperty);
+  return getListedParts(decl).flatMap((parts, index): MotionPart[] => {
+    const property = parts.find(isTransitionProperty);
 
-      if (!property) {
-        // An unknown part may name the property. Without one, it's `all`
-        return parts.some(isUnknown)
-          ? []
-          : [
-              {
-                ...getRange(parts),
-                kind: 'transition',
-                messageArgs: ['all'],
-              },
-            ];
-      }
-
-      const { end, start } = property;
-      const prop = getValueSource(decl).slice(start, end);
-
-      return isSafeTransitionProperty(prop)
+    if (!property) {
+      // An unknown part may name the property. Without one, it's `all`
+      return parts.some(isUnknown)
         ? []
-        : [{ end, kind: 'transition', messageArgs: [prop], start }];
-    });
+        : [
+            {
+              ...getRange(parts),
+              index,
+              kind: 'transition',
+              messageArgs: ['all'],
+            },
+          ];
+    }
+
+    const { end, start } = property;
+    const prop = getValueSource(decl).slice(start, end);
+
+    return isSafeTransitionProperty(prop)
+      ? []
+      : [{ end, index, kind: 'transition', messageArgs: [prop], start }];
+  });
 }
 
 /** https://drafts.csswg.org/css-easing/#easing-functions */
@@ -168,10 +184,77 @@ function isTime(part: ValuePart): boolean {
 // The first time is the duration and the second is the delay, so a time after
 // an unknown part, as in `transform var(--duration) 1s`, may be only a delay
 // https://drafts.csswg.org/css-transitions/#transition-shorthand-property
-function hasDuration(parts: readonly ValuePart[]): boolean {
+function findDuration(parts: readonly ValuePart[]): number | undefined {
   const duration = parts.find((part) => isTime(part) || isUnknown(part));
 
-  return duration?.kind === 'number' && duration.value > 0;
+  if (!duration) {
+    return 0;
+  }
+
+  return duration.kind === 'number'
+    ? duration.value * (duration.unit === 's' ? 1000 : 1)
+    : undefined;
+}
+
+// Up to 1ms, resets such as `animation-duration: 0.01ms` turn motion off while
+// still firing its events
+function isPerceptible(milliseconds: number | undefined): boolean {
+  return milliseconds !== undefined && milliseconds > 1;
+}
+
+interface HasTransitionDurationOptions {
+  /** A `transition` or `transition-duration` */
+  decl: Declaration;
+  /** The property's place in the value of `propertyDecl` */
+  index: number;
+  /** The declaration that names the property */
+  propertyDecl: Declaration;
+}
+
+/**
+ * Whether `decl` gives a duration to one property of `propertyDecl`. The two
+ * lists pair up in order, and a shorter list of durations repeats. An unknown
+ * part may be several items, so the ones after it can't be paired.
+ * https://drafts.csswg.org/css-transitions/#transition-duration-property
+ */
+export function hasTransitionDuration({
+  decl,
+  index,
+  propertyDecl,
+}: HasTransitionDurationOptions): boolean {
+  const items = getListedParts(decl);
+  const durations = items.map(findDuration);
+
+  if (decl === propertyDecl || durations.length === 1) {
+    return isPerceptible(durations[index % durations.length]);
+  }
+
+  const isPairable = ![...items, ...getListedParts(propertyDecl)].some(
+    (parts) => parts.some(isUnknown),
+  );
+
+  return isPairable && isPerceptible(durations[index % durations.length]);
+}
+
+/**
+ * Whether an `animation-name` or `animation-play-state` stops every animation
+ */
+export function isAnimationStop(decl: Declaration): boolean {
+  const stopKeyword = {
+    'animation-name': 'none',
+    'animation-play-state': 'paused',
+  }[normalizeProperty(decl.prop)];
+  const items = getListedParts(decl);
+
+  return (
+    stopKeyword !== undefined &&
+    items.length > 0 &&
+    items.every((parts) =>
+      parts.every(
+        (part) => part.kind === 'keyword' && part.keyword === stopKeyword,
+      ),
+    )
+  );
 }
 
 function getRange(
@@ -191,6 +274,8 @@ const vendorPrefixPattern = /^-(?:moz|ms|o|webkit)-/;
 
 /** Properties whose change moves nothing, besides colors */
 const safeTransitionProperties = new Set([
+  // Taken from elsewhere, so unknown
+  ...globalKeywords,
   'backdrop-filter',
   // Switches at once, however long the transition
   'content-visibility',

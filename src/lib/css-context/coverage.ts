@@ -344,3 +344,44 @@ export function isCoveredOrUnknown({
     }) !== 'not-covered'
   );
 }
+
+interface FindSharedConditionOptions {
+  /** Two conditions from `getCondition()` */
+  conditions: readonly [Condition, Condition];
+  /** A media feature value both must be judged under */
+  under: MediaFeatureGuard;
+}
+
+/**
+ * Where two declarations both apply while `under` holds, when one applies
+ * wherever the other does. Otherwise it gives `undefined`, because the two may
+ * never apply together, as with `(width < 30em)` and `(width > 60em)`.
+ *
+ * @example
+ * const condition = findSharedCondition({
+ *   conditions: [getCondition(trigger), getCondition(removal)],
+ *   under: { feature: 'forced-colors', value: 'active' },
+ * });
+ */
+export function findSharedCondition({
+  conditions,
+  under,
+}: FindSharedConditionOptions): Condition | undefined {
+  const [first, second] = conditions;
+
+  return [
+    { inner: first, outer: second },
+    { inner: second, outer: first },
+  ]
+    .map(({ inner, outer }) => ({
+      condition: {
+        kind: 'and',
+        operands: [inner, toCondition(under)],
+      } satisfies Condition,
+      outer,
+    }))
+    .find(
+      ({ condition, outer }) =>
+        getCoverage({ condition, within: [outer] }) === 'covered',
+    )?.condition;
+}

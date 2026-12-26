@@ -525,8 +525,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
 | `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
-| `require-prefers-reduced-motion` | `transition-property: transform; transition-duration: 0.3s` | Not reported, while the same `transition` shorthand is | To be decided. Judging it means pairing the two longhands. Its audit kept the current result (#325). |
-| `require-prefers-reduced-motion` | `transition: transform 0.3s`, turned off in `@media (prefers-reduced-motion: reduce)` in the same rule | Reported | To be decided. It respects the preference, but the rule asks for motion to be opt-in. Its audit kept the current result (#325). |
 
 Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` used until its audit, which highlights the first match of the selector's text, such as the "a" in `display`. The audit should check each one. The checklist is expected to uncover more defects.
 
@@ -846,6 +844,7 @@ Tasks:
 | `require-forced-colors-focus` no longer counts a border color alone, such as `border-color: blue`, as a focus style, and counts a `transparent` border, because Forced Colors Mode replaces border colors | Add `outline: 2px solid transparent`, or use a system color such as `Highlight` | Add `outline: 2px solid transparent` where the `box-shadow` applies |
 | `require-prefers-reduced-motion` reports each moving part on its own range, such as each property of a `transition`, instead of the whole declaration once | None beyond fixing what is reported |
 | `require-prefers-reduced-motion` reads properties, keywords and units in any letter case, and no longer reports values it can't read, delays without a duration, or transitions that move nothing, such as `visibility` | Guard the uppercase motion it now finds |
+| `require-prefers-reduced-motion` accepts motion turned off for `(prefers-reduced-motion: reduce)`, in the same rule, for the same selector or with an `!important` reset, and judges `transition-property` with `transition-duration` | Guard or turn off the longhand transitions it now finds |
 | `require-at-layer` reports each rule with styles outside a layer, on its selector, so a nested rule is reported on its own, as its flat form is | Move the outermost rule into a layer, which fixes the rules nested in it too |
 | `require-at-layer` no longer reports a rule without styles, a rule whose styles are in a `@layer` inside it, or what a mixin outputs | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
