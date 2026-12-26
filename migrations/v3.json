@@ -259,7 +259,7 @@
   },
   {
     "id": "require-custom-property-fallback-definitions",
-    "pullRequest": 0,
+    "pullRequest": 316,
     "change": "`require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is still checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it where the variable is used. The message now reads `Expected a fallback in \"var(--name)\", …`, and its argument is the `var()` it always was, rather than being described as a selector.",
     "action": "None. Fallbacks in custom property definitions can stay or go. Update any custom message or tooling that matches the old message text."
   }

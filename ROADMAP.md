@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #316. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 11 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314) and `require-custom-property-fallback` (#PR_NUMBER). 5 of the 10 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 11 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314) and `require-custom-property-fallback` (#316). 5 of the 10 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -388,7 +388,7 @@ Definitions in the same file and imported token files come in Milestone 9.
 The plugin must never be the reason someone's lint is slow.
 
 - [x] Cache parsed selectors, media params and values per node in a `WeakMap`, stored with the raw string so a fix that changes it invalidates the entry. Selectors and conditions are cached. Values are not, because the benchmark shows each rule parses a declaration's value at most once, and the two rules that parse values rarely read the same declaration, so a cache would almost never be hit (#300). Revisit when more rules move onto the values module in their audits.
-- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early. The benchmark found the first case: `require-custom-property-fallback` parses every declaration, and testing for `var(` first cuts its time by a third with the same reports, so its audit added the check (#300, #PR_NUMBER).
+- Check cheaply before parsing, such as testing a selector for `hover` before running the selector parser, in line with returning early. The benchmark found the first case: `require-custom-property-fallback` parses every declaration, and testing for `var(` first cuts its time by a third with the same reports, so its audit added the check (#300, #316).
 - Walk with property filters such as `walkDecls(/^display$/i)` instead of visiting every node.
 - Stop each upward search at its first answer. This shortens the check for a single node only. Every node is still checked, so all of a file's problems are reported in one run, never revealed one fix at a time.
 - [x] Add a benchmark that lints vendored stylesheets with Stylelint's `TIMING`, reporting each rule's time next to Stylelint's built-in rules. Record it for 2.10.1 in `baselines/2.10.1/`, like the nesting baseline. Done as the real-world and performance parts of `npm run baseline`, over Bootstrap 5.3.9 as CSS and SCSS, Open Props, Pico and modern-normalize in `scripts/baseline/fixtures/` (#300).
@@ -558,7 +558,7 @@ Tick off as each rule's pull request merges.
 - [x] `no-user-select-none` (#313)
 - [ ] `require-at-layer`
 - [x] `require-background-repeat` (#306)
-- [x] `require-custom-property-fallback` (#PR_NUMBER)
+- [x] `require-custom-property-fallback` (#316)
 - [ ] `require-dynamic-viewport-height`
 - [x] `require-flex-wrap` (#305)
 - [x] `require-focus-visible` (#312)
