@@ -6,7 +6,7 @@ import {
   getAtRuleOwnership,
   isStandardSyntaxRule,
 } from '@package-lib/css-context';
-import { getSelectors } from '@package-lib/css-selectors';
+import { enclosingPseudos, getSelectors } from '@package-lib/css-selectors';
 
 /**
  * The vendor prefix of a pseudo-class or pseudo-element, such as `-moz-` in
@@ -101,14 +101,7 @@ export function findMixedPseudo({
 }
 
 function isForgiven(pseudo: Pseudo): boolean {
-  for (let ancestor = pseudo.parent; ancestor; ancestor = ancestor.parent) {
-    if (
-      ancestor.type === 'pseudo' &&
-      forgivingPseudoPattern.test(ancestor.value)
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+  return enclosingPseudos(pseudo).some(({ value }) =>
+    forgivingPseudoPattern.test(value),
+  );
 }

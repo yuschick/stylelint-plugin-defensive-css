@@ -13,7 +13,7 @@ How code in this repository is written. Every rule carries a permanent ID so it 
 
 `GEN`, `FS`, `RX` and `TS` are adapted from the author's shared standards. Their IDs match the originals, so gaps in the numbering are rules that don't apply to a Stylelint plugin. `NAME`, `DOC` and `RULE` were written for this repository.
 
-Rules that ESLint can't check are applied to existing code as each rule is audited in Milestone 4, and to all new code from the start.
+They apply to all code. ESLint and TypeScript check what they can, and reviews cover the rest.
 
 ## Precedence
 

@@ -1,5 +1,7 @@
 import type { Node, Pseudo, Selector } from 'postcss-selector-parser';
 
+import { enclosingPseudos } from './enclosing-pseudos';
+
 /**
  * A functional pseudo-class whose arguments can't be read as a test of the
  * element: an interpolated name, such as `:#{$name}()`, which could be
@@ -63,16 +65,12 @@ export function shouldMatchParent(selector: Selector): boolean {
 function isUsed(node: Node): boolean {
   let isNegated = false;
 
-  for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
-    if (ancestor.type !== 'pseudo') {
-      continue;
-    }
-
-    if (unreadablePseudoPattern.test(ancestor.value)) {
+  for (const pseudo of enclosingPseudos(node)) {
+    if (unreadablePseudoPattern.test(pseudo.value)) {
       return false;
     }
 
-    if (ancestor.value.toLowerCase() === ':not') {
+    if (pseudo.value.toLowerCase() === ':not') {
       isNegated = !isNegated;
     }
   }

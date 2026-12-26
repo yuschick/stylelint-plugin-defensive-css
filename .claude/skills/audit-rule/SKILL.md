@@ -51,6 +51,7 @@ Remove each entry from the rule's `testNesting()` `differences` and see which fo
 | `walkRules`                                       | `styleRules()`, which skips keyframes and non-standard rules                        |
 | `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                      |
 | Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                       |
+| `.parent` reads on a selector node                | `enclosingPseudos()`                                                                |
 | Comparing conditions                              | `getCoverage()`, or `isCoveredOrUnknown()` for a trigger and its requirements       |
 | Regular expressions on values                     | `getFunctions()`, `getDimensions()` or component values from `css-values`           |
 | Regular expressions on selectors                  | `getSelectors()`, `resolveSelector()`, `getCompound()` and `getUsedPseudoClasses()` |
@@ -59,7 +60,7 @@ Remove each entry from the rule's `testNesting()` `differences` and see which fo
 
 - Walk with a property filter, such as `root.walkDecls(/^display$/i, …)`, and make cheap checks before parsing.
 - Keep decisions in functions that take values, and keep walking and reporting in `rule.ts` (`RULE-02`).
-- Remove the rule's type assertions, so TS-09 can be enforced once every rule is audited.
+- Leave no type assertion (`TS-09`), which ESLint enforces.
 - Remove code the move leaves unused, including shared helpers no other rule needs (`GEN-03`).
 - When a shared module lacks something the rule needs, extend the module with its own tests rather than working around it in the rule.
 

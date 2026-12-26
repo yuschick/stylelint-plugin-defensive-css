@@ -31,6 +31,26 @@ const restrictedSyntax = [
   },
 ];
 
+// Only the traversal and selector modules read the tree by hand, since they
+// know which conditions apply and which rules select elements
+const restrictedTraversal = [
+  {
+    selector: "MemberExpression[property.name='parent']",
+    message:
+      'Use `ancestors()` or `getOwner()` from css-context, or `enclosingPseudos()` from css-selectors, instead of `.parent`.',
+  },
+  {
+    selector: "ObjectPattern > Property[key.name='parent']",
+    message:
+      'Use `ancestors()` or `getOwner()` from css-context, or `enclosingPseudos()` from css-selectors, instead of `.parent`.',
+  },
+  {
+    selector: "MemberExpression[property.name='walkRules']",
+    message:
+      'Use `styleRules()` from css-context instead of `walkRules()`, which also visits keyframe selectors.',
+  },
+];
+
 export default defineConfig(
   globalIgnores(['**/coverage/', '**/dist/']),
   js.configs.recommended,
@@ -78,6 +98,11 @@ export default defineConfig(
         { default: 'array', readonly: 'array' },
       ],
       '@typescript-eslint/consistent-type-imports': 'error',
+      // TS-09: annotations and type guards instead of casts, except `as const`
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'never' },
+      ],
       '@typescript-eslint/member-ordering': [
         'error',
         { default: { order: 'natural-case-insensitive' } },
@@ -215,6 +240,17 @@ export default defineConfig(
       // single-quoted; template literals are still fine with interpolation
       quotes: ['error', 'single', { avoidEscape: true }],
       'sort-keys': ['error', 'asc', { caseSensitive: false, natural: true }],
+    },
+  },
+  {
+    files: ['src/**/*.ts'],
+    ignores: ['src/lib/css-context/**', 'src/lib/css-selectors/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax,
+        ...restrictedTraversal,
+      ],
     },
   },
   // JavaScript files aren't part of the TypeScript project

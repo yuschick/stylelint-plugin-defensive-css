@@ -137,7 +137,7 @@ export type OverflowCheck = AxisCheck | ShorthandCheck;
 
 ### TS-09 · Casts Are the Last Resort
 
-- Type assertions (`as`) **MUST** be avoided wherever an annotation, `satisfies`, a type guard or a better generic can express the same thing. An unavoidable assertion **MUST** have a comment explaining why nothing else works.
+- Type assertions (`as`) **MUST** be avoided wherever an annotation, `satisfies`, a type guard or a better generic can express the same thing. ESLint reports every one, so an unavoidable assertion needs a suppression that says why nothing else works (GEN-01).
 - `as const` **MUST NOT** be used inside a function. Use `satisfies` with the target type. `as const` remains correct for module-level value sets.
 
 ```ts

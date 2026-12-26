@@ -64,7 +64,7 @@ Each rule lives in `src/rules/<rule-name>/`, and its Stylelint name is `defensiv
 | `README.md`    | The rule's documentation page, which `meta.url` links to           |
 | `utils.ts`     | Optional logic used only by this rule                              |
 
-Create new rules with `npm run scaffold:rule -- <rule-name>` rather than by copying an existing rule. The scaffold uses the current target shape, while existing rules are only brought up to it during the Milestone 4 audit.
+Create new rules with `npm run scaffold:rule -- <rule-name>` rather than by copying an existing rule. The scaffold starts from the shape every rule follows.
 
 A rule must:
 
@@ -76,7 +76,7 @@ A rule must:
 - State its scope in a TSDoc comment on the exported rule, with a summary and **Reports:** and **Allows:** lists (`RULE-01`).
 - Be registered in `src/index.ts`. The scaffold does this.
 
-`test/conformance.test.ts` enforces these. It keeps a temporary exemption list for each check, covering rules that predate the check. The lists may only shrink: a new rule never goes on one, and the test fails when an exempted rule starts passing, so remove it from the list.
+`test/conformance.test.ts` enforces these. It keeps a temporary exemption list for each check, covering rules that predate the check. Only `docs` still has entries, until Milestone 6. The lists may only shrink: a new rule never goes on one, and the test fails when an exempted rule starts passing, so remove it from the list.
 
 ## Writing tests
 
@@ -172,5 +172,5 @@ Run `npm run changelog:preview` to see the notes the next release will generate.
 
 Repository skills live in `.claude/skills/`:
 
-- `audit-rule`: audit an existing rule against the Milestone 4 checklist.
+- `audit-rule`: audit an existing rule against the checklist every rule meets.
 - `create-rule`: plan, scaffold, implement and test a new rule.
