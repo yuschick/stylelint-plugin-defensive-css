@@ -2064,6 +2064,20 @@ Some users experience motion sickness or vestibular disorders that make animatio
 }
 ```
 
+#### Require Prefers Reduced Motion Detection Logic
+
+Motion is reported wherever it can apply for someone who prefers reduced motion:
+
+- Each animation with a duration in `animation` or `animation-duration`
+- Each property a `transition` with a duration can move, such as `transform`, or every property when it names none
+- `fixed` in `background` or `background-attachment`
+- `scroll-behavior: smooth`
+- `view-transition-name`, and `navigation: auto` in `@view-transition`
+
+A transition of a color, `opacity` or `filter` moves nothing, so it needs no guard. Neither does a property that switches at once, such as `visibility` or `display`.
+
+The rule never reports a value it can't read, such as `transition: var(--transition)`, or a transition of a custom property, which may drive anything. What is certain beside it is still reported, such as `transform` in `transition: transform 1s var(--easing)`.
+
 #### Require Prefers Reduced Motion Examples
 
 <details>
@@ -2085,6 +2099,13 @@ Some users experience motion sickness or vestibular disorders that make animatio
 /* Instant transitions are allowed */
 .box {
   transition: transform 0s;
+}
+
+/* Transitions that move nothing are allowed */
+.box {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
 }
 
 /* No animation is allowed */

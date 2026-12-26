@@ -1,37 +1,98 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require animations and transitions to respect prefers-reduced-motion.
- * @license MIT
- */
-
-import type { PropertiesHyphen } from 'csstype';
 import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import type { Guard } from '@package-lib/css-context';
 import {
   getAtRuleName,
   getCondition,
   getCoverage,
   getOwner,
+  isStandardSyntaxDeclaration,
 } from '@package-lib/css-context';
+import { getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import {
-  isInstantValue,
-  motionProperties,
-  hasMotionBackgroundAttachment,
-  getInvalidTransitionProperties,
-} from './utils';
+import { getMotionParts } from './utils';
 
 const { report } = stylelint.utils;
 
-const motionGuards = [
-  { feature: 'prefers-reduced-motion', value: 'no-preference' },
-] satisfies [Guard, ...Guard[]];
+/** `transition` or `ANIMATION`, but not `transition-delay` or `--animation` */
+const motionPropertyPattern =
+  /^(?:animation|animation-duration|background|background-attachment|navigation|scroll-behavior|transition|view-transition-name)$/i;
+
+/**
+ * Requires motion to be opt-in, inside `@media (prefers-reduced-motion:
+ * no-preference)`, so people who ask their device for less motion get none.
+ *
+ * Reports:
+ * - each animation in `animation` or `animation-duration` that has a duration
+ * - each property a `transition` with a duration can move, such as
+ *   `transform`, or every property when it names none
+ * - each `fixed` in `background` or `background-attachment`
+ * - `scroll-behavior: smooth`
+ * - a `view-transition-name`, and `navigation: auto` in `@view-transition`
+ *
+ * Allows:
+ * - any equivalent guard, such as `not (prefers-reduced-motion: reduce)`, and a
+ *   condition the plugin can't read, such as `@include`, which may be one
+ * - a zero duration, even with a delay, as in `transform 0s 1s`
+ * - a transition that moves nothing: a color, `opacity`, `filter`, or a
+ *   property that switches at once, such as `visibility` or `display`
+ * - a value the plugin can't read, such as `var(--transition)`, SCSS
+ *   `$duration` or `calc()`, and a transition of a custom property, which may
+ *   drive anything. What is certain beside it is still reported, such as
+ *   `transform` in `transform 1s var(--easing)`.
+ * - `transition-duration` on its own, because the property it applies to is set
+ *   elsewhere
+ */
+export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
+    root.walkDecls(motionPropertyPattern, (decl) => {
+      if (!isStandardSyntaxDeclaration(decl)) {
+        return;
+      }
+
+      const motionParts = getMotionParts(decl);
+
+      if (motionParts.length === 0 || !canApplyWithReducedMotion(decl)) {
+        return;
+      }
+
+      const valueOffset = getValueOffset(decl);
+
+      for (const { end, kind, messageArgs, start } of motionParts) {
+        report({
+          endIndex: valueOffset + end,
+          index: valueOffset + start,
+          message: messages[kind],
+          messageArgs,
+          node: decl,
+          result,
+          ruleName: name,
+        });
+      }
+    });
+  },
+  messages,
+  meta,
+  name,
+});
+
+// `navigation` causes motion only as the `@view-transition` descriptor
+function canApplyWithReducedMotion(decl: Declaration): boolean {
+  if (/^navigation$/i.test(decl.prop) && !isViewTransitionDescriptor(decl)) {
+    return false;
+  }
+
+  return (
+    getCoverage({
+      condition: getCondition(decl),
+      within: [{ feature: 'prefers-reduced-motion', value: 'no-preference' }],
+    }) === 'not-covered'
+  );
+}
 
 function isViewTransitionDescriptor(decl: Declaration): boolean {
   const owner = getOwner(decl);
@@ -41,90 +102,3 @@ function isViewTransitionDescriptor(decl: Declaration): boolean {
     getAtRuleName(owner.atRule) === 'view-transition'
   );
 }
-
-export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
-  lint: ({ result, root }) => {
-    root.walkDecls((decl) => {
-      const { prop, value } = decl;
-      const isNavigation =
-        prop === 'navigation' && isViewTransitionDescriptor(decl);
-
-      if (
-        !isNavigation &&
-        !motionProperties.includes(prop as keyof PropertiesHyphen)
-      ) {
-        return;
-      }
-
-      // Only motion that can play without a no-preference guard is reported,
-      // so an unknown condition, such as an SCSS `@include`, never is
-      const coverage = getCoverage({
-        condition: getCondition(decl),
-        within: motionGuards,
-      });
-
-      if (coverage !== 'not-covered') {
-        return;
-      }
-
-      const problem = { node: decl, result, ruleName: name };
-
-      if (isNavigation) {
-        if (value !== 'none') {
-          report({ ...problem, message: messages.viewTransition });
-        }
-
-        return;
-      }
-
-      switch (prop) {
-        case 'animation': {
-          if (value !== 'none' && !isInstantValue(value)) {
-            report({ ...problem, message: messages.animation });
-          }
-          break;
-        }
-        case 'animation-duration': {
-          if (!isInstantValue(value)) {
-            report({ ...problem, message: messages.animationDuration });
-          }
-          break;
-        }
-        case 'background':
-        case 'background-attachment': {
-          if (hasMotionBackgroundAttachment(value)) {
-            report({ ...problem, message: messages.backgroundAttachment });
-          }
-          break;
-        }
-        case 'scroll-behavior': {
-          if (value === 'smooth') {
-            report({ ...problem, message: messages.scrollBehavior });
-          }
-          break;
-        }
-        case 'transition': {
-          const invalidTransitionProperties =
-            getInvalidTransitionProperties(value);
-
-          if (invalidTransitionProperties.length > 0) {
-            report({
-              ...problem,
-              message: messages.transition,
-              messageArgs: [invalidTransitionProperties.join(', ')],
-            });
-          }
-          break;
-        }
-        case 'view-transition-name':
-          if (value !== 'none') {
-            report({ ...problem, message: messages.viewTransition });
-          }
-          break;
-      }
-    });
-  },
-  messages,
-  meta,
-  name,
-});

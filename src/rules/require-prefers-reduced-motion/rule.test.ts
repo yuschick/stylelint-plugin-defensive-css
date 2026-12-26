@@ -1,7 +1,9 @@
 import { messages, name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -215,101 +217,110 @@ testRule({
 
   reject: [
     {
-      code: '.box { transition: 0.3s; }',
+      code: '.box { transition: «0.3s»; }',
       description:
         'transition: with only a duration set should fail as it applies to all properties',
       message: messages.transition('all'),
     },
     {
-      code: '.box { transition: all 0.3s; }',
+      code: '.box { transition: «all» 0.3s; }',
       description: 'transition: all is motion-causing',
       message: messages.transition('all'),
     },
     {
-      code: '.box { transition: transform 0.3s, width 0.5s; }',
+      code: '.box { transition: «transform» 0.3s, «width» 0.5s; }',
       description: 'mixed safe and unsafe transitions',
-      message: messages.transition('transform, width'),
+      warnings: [
+        { message: messages.transition('transform') },
+        { message: messages.transition('width') },
+      ],
     },
     {
-      code: '.box { transition: .5s transform; }',
+      code: '.box { transition: .5s «transform»; }',
       description: 'transition with decimal duration without leading zero',
       message: messages.transition('transform'),
     },
     {
-      code: 'div { transition: all 0.3s ease; }',
+      code: 'div { transition: «all» 0.3s ease; }',
       description: 'transition without prefers-reduced-motion',
       message: messages.transition('all'),
     },
     {
-      code: 'div { scroll-behavior: smooth; }',
+      code: 'div { scroll-behavior: «smooth»; }',
       description: 'scroll behavior smooth without prefers-reduced-motion',
       message: messages.scrollBehavior,
     },
     {
-      code: 'div { background-attachment: fixed; }',
+      code: 'div { background-attachment: «fixed»; }',
       description: 'background attachment fixed without prefers-reduced-motion',
       message: messages.backgroundAttachment,
     },
     {
-      code: 'div { background: url(fixed.jpg) fixed, linear-gradient(#000, #fff); }',
+      code: 'div { background: url(fixed.jpg) «fixed», linear-gradient(#000, #fff); }',
       description:
         'multiple background shorthand values with fixed attachment without prefers-reduced-motion',
       message: messages.backgroundAttachment,
     },
     {
-      code: '@view-transition { navigation: auto; }',
+      code: '@view-transition { navigation: «auto»; }',
       description: 'view-transition without prefers-reduced-motion',
       message: messages.viewTransition,
     },
     {
-      code: 'body { view-transition-name: slide; }',
+      code: 'body { view-transition-name: «slide»; }',
       description: 'view-transition-name without prefers-reduced-motion',
       message: messages.viewTransition,
     },
     {
-      code: '.box { transition: transform 0.3s; }',
+      code: '.box { transition: «transform» 0.3s; }',
       description: 'transition without prefers-reduced-motion',
       message: messages.transition('transform'),
     },
     {
-      code: '.box { animation: slide 1s ease; }',
+      code: '.box { animation: «slide 1s ease»; }',
       description: 'animation without prefers-reduced-motion',
       message: messages.animation,
     },
     {
-      code: '.box { animation-duration: 0.5s; }',
+      code: '.box { animation-duration: «0.5s»; }',
       description: 'animation-duration without prefers-reduced-motion',
       message: messages.animationDuration,
     },
     {
       code: `
         @media (min-width: 768px) {
-          .box { transition: transform 0.3s; }
+          .box { transition: «transform» 0.3s; }
         }
       `,
       description: 'transition in media query without prefers-reduced-motion',
       message: messages.transition('transform'),
     },
     {
-      code: '.box { animation: slide 1s, fade 0.5s; }',
+      code: '.box { animation: «slide 1s», «fade 0.5s»; }',
       description: 'multiple animations without prefers-reduced-motion',
-      message: messages.animation,
+      warnings: [
+        { message: messages.animation },
+        { message: messages.animation },
+      ],
     },
     {
       code: `
         .parent {
           .child {
-            transition: transform 0.3s, color 0.3s ease, scale 0.3s ease;
+            transition: «transform» 0.3s, color 0.3s ease, «scale» 0.3s ease;
           }
         }
       `,
       description: 'nested selector without prefers-reduced-motion',
-      message: messages.transition('transform, scale'),
+      warnings: [
+        { message: messages.transition('transform') },
+        { message: messages.transition('scale') },
+      ],
     },
     {
       code: `
         @media (prefers-reduced-motion: reduce) {
-          .box { transition: all 10s ease; }
+          .box { transition: «all» 10s ease; }
         }
       `,
       description:
@@ -319,7 +330,7 @@ testRule({
     {
       code: `
         @media (prefers-reduced-motion: reduce) {
-          .box { animation: slide 2s ease; }
+          .box { animation: «slide 2s ease»; }
         }
       `,
       description:
@@ -329,7 +340,7 @@ testRule({
     {
       code: `
         @media (prefers-reduced-motion: reduce) {
-          .box { animation-duration: 1s; }
+          .box { animation-duration: «1s»; }
         }
       `,
       description:
@@ -339,7 +350,7 @@ testRule({
     {
       code: `
       @media not (prefers-reduced-motion: no-preference) {
-        .animated { animation: slide-in 1s ease-in-out; }
+        .animated { animation: «slide-in 1s ease-in-out»; }
       }
     `,
       description:
@@ -349,7 +360,7 @@ testRule({
     {
       code: `
       @media not (prefers-reduced-motion: no-preference) {
-        .animated { transition: transform 0.5s; }
+        .animated { transition: «transform» 0.5s; }
       }
     `,
       description:
@@ -361,7 +372,9 @@ testRule({
 
 /* Conditions are evaluated, not matched as text */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -406,29 +419,279 @@ testRule({
 
   reject: [
     {
-      code: '@media (prefers-reduced-motion) { .a { animation: slide 1s; } }',
+      code: '@media (prefers-reduced-motion) { .a { animation: «slide 1s»; } }',
       description: 'the boolean form means reduce',
       message: messages.animation,
     },
     {
-      code: '@media (prefers-reduced-motion: no-preference), print { .a { animation: slide 1s; } }',
+      code: '@media (prefers-reduced-motion: no-preference), print { .a { animation: «slide 1s»; } }',
       description: 'a query list where one query has no guard',
       message: messages.animation,
     },
     {
-      code: '@media (prefers-reduced-motion: no-preference) or (min-width: 40em) { .a { animation: slide 1s; } }',
+      code: '@media (prefers-reduced-motion: no-preference) or (min-width: 40em) { .a { animation: «slide 1s»; } }',
       description: 'a guard that another condition can stand in for',
       message: messages.animation,
     },
     {
-      code: '@supports (animation-timeline: view()) { .a { animation: slide 1s; } }',
+      code: '@supports (animation-timeline: view()) { .a { animation: «slide 1s»; } }',
       description: 'an @supports alone is not a guard',
       message: messages.animation,
     },
     {
-      code: '@VIEW-TRANSITION { navigation: auto; }',
+      code: '@VIEW-TRANSITION { navigation: «auto»; }',
       description: '@view-transition in any letter case',
       message: messages.viewTransition,
+    },
+  ],
+});
+
+/* Values are read as CSS reads them */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.p { transition: transform 0s 1s; }',
+      description: 'a delay without a duration',
+    },
+    {
+      code: '.p { transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1); }',
+      description: 'commas inside an easing function',
+    },
+    {
+      code: '.p { transition: cubic-bezier(0.4, 0, 0.2, 1) 1s opacity; }',
+      description: 'an easing function first',
+    },
+    {
+      code: '.p { transition: opacity 1s linear(0, 0.5 20%, 1); }',
+      description: 'a linear() easing',
+    },
+    {
+      code: '.p { transition: display 1s allow-discrete, overlay 1s allow-discrete, visibility 1s, content-visibility 1s; }',
+      description: 'discrete properties, which switch without moving',
+    },
+    {
+      code: '.p { transition: none 1s; }',
+      description: 'a transition of no property',
+    },
+    {
+      code: '.p { transition: border-inline-color 1s, border-block-start-color 1s, caret-color 1s; }',
+      description: 'any color property, logical ones included',
+    },
+    {
+      code: '.p { transition: -webkit-backdrop-filter 1s; }',
+      description: 'a prefixed safe property',
+    },
+    {
+      code: '.p { transition: --angle 1s; }',
+      description: 'a custom property, which may drive anything',
+    },
+    {
+      code: '.p { transition: var(--transition); }',
+      description: 'an unknown transition',
+    },
+    {
+      code: '.p { transition: var(--property) 1s; }',
+      description: 'an unknown property',
+    },
+    {
+      code: '.p { transition: 1s var(--rest); }',
+      description: 'an unknown part, which may name a property',
+    },
+    {
+      code: '.p { transition: transform var(--duration, 1s); }',
+      description: 'an unknown duration',
+    },
+    {
+      code: '.p { transition: transform var(--duration) 1s; }',
+      description: 'a time that may be the delay after an unknown duration',
+    },
+    {
+      code: '.p { transition: transform calc(1s * 0); }',
+      description: 'a calculated duration',
+    },
+    {
+      code: '.p { transition: inherit; }',
+      description: 'a CSS-wide keyword',
+    },
+    {
+      code: '.p { animation: slide 0s 1s; }',
+      description: 'a delayed animation without a duration',
+    },
+    {
+      code: '.p { animation: slide1s; }',
+      description: 'a name that ends like a duration',
+    },
+    {
+      code: '.p { animation: fade-2s 0s; }',
+      description: 'a name with a duration in it',
+    },
+    {
+      code: '.p { animation: var(--animation); }',
+      description: 'an unknown animation',
+    },
+    {
+      code: '.p { animation-duration: var(--duration); }',
+      description: 'an unknown animation duration',
+    },
+    {
+      code: '.p { animation-duration: auto; }',
+      description: 'an automatic duration',
+    },
+    {
+      code: '.p { background: var(--fixed); }',
+      description: 'a custom property named after the keyword',
+    },
+    {
+      code: '.p { background: url("fixed.png"); }',
+      description: 'the keyword in a string',
+    },
+    {
+      code: '.p { background: image-set(url(fixed.png) 1x); }',
+      description: 'the keyword in a nested URL',
+    },
+    {
+      code: '.p { background: url(a.png) /* fixed */; }',
+      description: 'the keyword in a comment',
+    },
+    {
+      code: '.p { --transition: transform 1s; }',
+      description: 'a custom property that holds a transition',
+    },
+    {
+      code: '.p { scroll-behavior: auto; }',
+      description: 'automatic scrolling',
+    },
+    {
+      code: '.p { view-transition-name: var(--name); }',
+      description: 'an unknown view transition name',
+    },
+    {
+      code: '.p { view-transition-name: initial; }',
+      description: 'a view transition name reset to none',
+    },
+    {
+      code: '.p { navigation: auto; }',
+      description: 'navigation outside @view-transition',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { transition: «transform» 1s 0s; }',
+      description: 'a duration without a delay',
+      message: messages.transition('transform'),
+    },
+    {
+      code: '.a { transition: «transform» 1.5e3ms; }',
+      description: 'a duration in scientific notation',
+      message: messages.transition('transform'),
+    },
+    {
+      code: '.a { transition: cubic-bezier(0.4, 0, 0.2, 1) 1s «width»; }',
+      description: 'an easing function before the property',
+      message: messages.transition('width'),
+    },
+    {
+      code: '.a { transition: «1s cubic-bezier(0.4, 0, 0.2, 1)»; }',
+      description: 'every property, with an easing function',
+      message: messages.transition('all'),
+    },
+    {
+      code: '.a { transition: allow-discrete 1s «translate»; }',
+      description: 'a behavior before the property',
+      message: messages.transition('translate'),
+    },
+    {
+      code: '.a { transition: «transform» 1s var(--easing); }',
+      description: 'an unknown part after what is certain',
+      message: messages.transition('transform'),
+    },
+    {
+      code: '.a { transition: var(--transition), «left» 1s; }',
+      description: 'a known transition beside an unknown one',
+      message: messages.transition('left'),
+    },
+    {
+      code: '.a { transition: «-webkit-transform» 1s; }',
+      description: 'a prefixed property',
+      message: messages.transition('-webkit-transform'),
+    },
+    {
+      code: '.a { transition: «background-colors» 1s; }',
+      description: 'a longer name than a safe property',
+      message: messages.transition('background-colors'),
+    },
+    {
+      code: '.a { animation: fade 0s, «slide 1s ease-in-out»; }',
+      description: 'only the animation with a duration',
+      message: messages.animation,
+    },
+    {
+      code: '.a { animation-duration: 0s, «200ms»; }',
+      description: 'only the positive duration',
+      message: messages.animationDuration,
+    },
+    {
+      code: '.a { background: url(a.png) no-repeat, url(b.png) «fixed» center; }',
+      description: 'the layer that is fixed',
+      message: messages.backgroundAttachment,
+    },
+    {
+      code: '.a { background-attachment: scroll, «fixed»; }',
+      description: 'the layer that is fixed, in the longhand',
+      message: messages.backgroundAttachment,
+    },
+    {
+      code: '.a { view-transition-name: «match-element»; }',
+      description: 'a generated view transition name',
+      message: messages.viewTransition,
+    },
+  ],
+});
+
+/* Values only a preprocessor can read */
+testRule({
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.p { transition: $transition; }',
+      description: 'an SCSS variable',
+    },
+    {
+      code: '.p { transition: $property 1s; }',
+      description: 'an SCSS property',
+    },
+    {
+      code: '.p { transition: transform $duration; }',
+      description: 'an SCSS duration',
+    },
+    {
+      code: '.p { transition: transform 1s * $speed; }',
+      description: 'a duration SCSS calculates',
+    },
+    {
+      code: '.p { animation: @animation; }',
+      description: 'a Less variable',
+    },
+    {
+      code: '.p { view-transition-name: $name; }',
+      description: 'an SCSS view transition name',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { transition: «transform» 1s $easing; }',
+      description: 'an SCSS easing after what is certain',
+      message: messages.transition('transform'),
     },
   ],
 });

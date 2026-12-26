@@ -110,7 +110,7 @@ function isMissingStyle(parts: readonly ValuePart[]): boolean {
 }
 
 function isZero(part: ValuePart): boolean {
-  return part.kind === 'length' && part.value === 0;
+  return part.kind === 'number' && part.value === 0;
 }
 
 interface HasKeywordOptions {
