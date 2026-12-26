@@ -1,4 +1,4 @@
-import type { Declaration } from 'postcss';
+import type { AtRule, Declaration } from 'postcss';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
@@ -9,6 +9,16 @@ function getDecl(css: string): Declaration {
 
   if (first?.type !== 'decl') {
     throw new TypeError('Expected the CSS to start with a declaration');
+  }
+
+  return first;
+}
+
+function getAtRule(css: string): AtRule {
+  const { first } = postcss.parse(css);
+
+  if (first?.type !== 'atrule') {
+    throw new TypeError('Expected the CSS to start with an at-rule');
   }
 
   return first;
@@ -28,6 +38,16 @@ describe('getValueSource', () => {
 
     expect(getValueSource(decl)).toBe('3px');
   });
+
+  it('gives the params of an at-rule, until they change', () => {
+    const atRule = getAtRule('@media (width > 1px /* one */) {}');
+
+    expect(getValueSource(atRule)).toBe('(width > 1px /* one */)');
+
+    atRule.params = 'print';
+
+    expect(getValueSource(atRule)).toBe('print');
+  });
 });
 
 describe('getValueOffset', () => {
@@ -44,5 +64,22 @@ describe('getValueOffset', () => {
     const decl = postcss.decl({ prop: 'width', value: '1px' });
 
     expect(decl.toString().slice(getValueOffset(decl))).toBe('1px');
+  });
+
+  it.each(['@media print {}', '@media(print) {}', '@MEDIA  /* a */ print {}'])(
+    'finds where the params start in `%s`',
+    (css) => {
+      const atRule = getAtRule(css);
+
+      expect(atRule.toString().slice(getValueOffset(atRule))).toBe(
+        `${getValueSource(atRule)} {}`,
+      );
+    },
+  );
+
+  it('finds it in an at-rule another plugin created', () => {
+    const atRule = postcss.atRule({ name: 'media', params: 'print' });
+
+    expect(atRule.toString().slice(getValueOffset(atRule))).toBe('print');
   });
 });

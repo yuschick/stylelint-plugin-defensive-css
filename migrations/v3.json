@@ -454,5 +454,29 @@
     "pullRequest": 325,
     "change": "`require-prefers-reduced-motion` accepts motion that is turned off in `@media (prefers-reduced-motion: reduce)`, by a later declaration in the same rule or for the same selector in the file, or by an `!important` reset for every element. A duration of 1ms or less, as in common resets, counts as off. It used to require motion to be opt-in. When a later declaration replaces motion everywhere, only the later one is reported.",
     "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "no-fixed-sizes-severity",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` takes its severity from Stylelint, so it reports errors unless `severity`, `defaultSeverity` or a property's own `severity` says otherwise. Spacing and typography properties used to default to `warning`. The `strict` preset still reports them as warnings. The rule has one message, `rejected`, instead of one for each severity.",
+    "action": "Set `severity: 'warning'` on the rule, or on each property, to keep warnings. Replace uses of `messages.error` or `messages.warning`."
+  },
+  {
+    "id": "no-fixed-sizes-each-length",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` reports each `px` length on its own range, so `margin: 10px 20px` gives two problems. It used to report once per declaration or at-rule. It now finds a fixed length beside a flexible function, such as `margin: 10px calc(1rem + 1px)` or `repeat(2, 100px 1fr)`, properties and at-rules in any letter case, and the logical `scroll-margin` and `scroll-padding` properties.",
+    "action": "Use a relative unit for what is reported, or turn the property off."
+  },
+  {
+    "id": "no-fixed-sizes-options",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` turns on a property given as `true` or `[true, {}]`. Without a `severity`, both used to be ignored for a property that is off by default. `at-rules` accepts only `@media` and `@container`, since the other names never did anything.",
+    "action": "Remove any other name from `at-rules`. Give `at-rules` and `properties` as objects, because the array form the README showed was ignored."
+  },
+  {
+    "id": "no-fixed-sizes-false-positives",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` no longer reports a function without a fixed length, such as `repeat(2, auto)`, one with a flexible keyword, such as `minmax(100px, auto)`, one with a value the plugin can't read, such as `calc(100px - $gap)` or `max(10px, env(safe-area-inset-left))`, a flexible calculation or a zero in `@media`, or a style query such as `@container style(--gap: 10px)`.",
+    "action": "None. Remove any disable comments that are no longer needed."
   }
 ]

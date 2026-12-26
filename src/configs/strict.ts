@@ -1,6 +1,6 @@
 import type { Config } from 'stylelint';
 
-import { strictOptions as strictFixedSizesOptions } from '../rules/no-fixed-sizes/categories';
+import { strictProperties as strictFixedSizeProperties } from '../rules/no-fixed-sizes/categories';
 
 const config: Config = {
   plugins: ['stylelint-plugin-defensive-css'],
@@ -8,7 +8,7 @@ const config: Config = {
     'defensive-css/no-accidental-hover': true,
     'defensive-css/no-fixed-sizes': [
       true,
-      { properties: strictFixedSizesOptions, severity: 'error' },
+      { properties: strictFixedSizeProperties },
     ],
     'defensive-css/no-list-style-none': true,
     'defensive-css/no-mixed-vendor-prefixes': true,
