@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #306. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 2 of 21 audited: `require-flex-wrap` (#305) and `require-background-repeat` (#PR_NUMBER). 11 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 2 of 21 audited: `require-flex-wrap` (#305) and `require-background-repeat` (#306). 11 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -20,7 +20,7 @@ Measured with `npm run baseline -- --only nesting`:
 | Nested forms that match their flat equivalent | 802 of 872 | 809 of 872 |
 | Coverage cases correct, for the four pairing rules | 20 of 44 | 32 of 44 |
 
-24 of the 63 forms that still differ are duplicate reports from `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282, and `require-background-repeat` until #PR_NUMBER. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
+24 of the 63 forms that still differ are duplicate reports from `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282, and `require-background-repeat` until #306. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
 ### What remains in Milestone 3
 
@@ -575,7 +575,7 @@ Tick off as each rule's pull request merges.
 - [ ] `no-unsafe-will-change`
 - [ ] `no-user-select-none`
 - [ ] `require-at-layer`
-- [x] `require-background-repeat` (#PR_NUMBER)
+- [x] `require-background-repeat` (#306)
 - [ ] `require-custom-property-fallback`
 - [ ] `require-dynamic-viewport-height`
 - [x] `require-flex-wrap` (#305)

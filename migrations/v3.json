@@ -127,19 +127,19 @@
   },
   {
     "id": "require-background-repeat-images",
-    "pullRequest": 0,
+    "pullRequest": 306,
     "change": "`require-background-repeat` reports only images that can tile: a `url()` or `image-set()`. A gradient, such as `background-image: linear-gradient(red, blue)`, is no longer reported, because it has no size of its own and fills the box. This also makes the longhand and the shorthand agree: the shorthand never reported a gradient.",
     "action": "None. Remove any `stylelint-disable` comment that only silenced a gradient."
   },
   {
     "id": "require-background-repeat-layers",
-    "pullRequest": 0,
+    "pullRequest": 306,
     "change": "`require-background-repeat` checks each layer of a `background` or `mask` shorthand. `background: url(a.png), url(b.png) no-repeat` is now reported, because only the second layer sets a repeat and `a.png` tiles. A `background-repeat` or `mask-repeat` longhand still covers every layer, since its value repeats across the list, and a layer with `var()` may set its own repeat.",
     "action": "Give every image layer its own repeat, such as `url(a.png) no-repeat, url(b.png) no-repeat`, or add a `background-repeat` or `mask-repeat` longhand."
   },
   {
     "id": "require-background-repeat-audit",
-    "pullRequest": 0,
+    "pullRequest": 306,
     "change": "`require-background-repeat` reads properties in any letter case and values with a parser, so `url(` in a string or comment no longer counts. It judges each element on its own: a repeat in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an image outside it, while a repeat in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, keyframes and rules only a preprocessor reads are skipped, and an image from a custom property, such as `var(--image)`, is not reported. The reported range is the declaration.",
     "action": "Declare the repeat wherever the image applies: beside it, or under the same condition."
   }
