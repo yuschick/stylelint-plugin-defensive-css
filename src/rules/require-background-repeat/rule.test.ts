@@ -325,6 +325,10 @@ testStandardOptions({
     message: messages.rejectedBackground('.class'),
   },
   ruleName: name,
+  toggles: {
+    'background-repeat': '.class { background-image: url("image.jpg"); }',
+    'mask-repeat': '.class { mask-image: url("image.jpg"); }',
+  },
 });
 
 testNesting({

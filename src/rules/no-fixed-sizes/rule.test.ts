@@ -1093,6 +1093,11 @@ testStandardOptions({
     message: messages.rejected('width'),
   },
   ruleName: name,
+  toggles: {
+    'at-rules.@media': '@media (min-width: 100px) { .a { color: red; } }',
+    'properties.border-width': '.a { border-width: 10px; }',
+    'properties.width': '.a { width: 10px; }',
+  },
 });
 
 testNesting({

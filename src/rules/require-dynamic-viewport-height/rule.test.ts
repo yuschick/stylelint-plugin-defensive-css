@@ -590,6 +590,10 @@ testStandardOptions({
     message: messages.rejected('height'),
   },
   ruleName: name,
+  toggles: {
+    'properties.height': '.a { height: 100vh; }',
+    'properties.min-height': '.a { min-height: 100vh; }',
+  },
 });
 
 testNesting({

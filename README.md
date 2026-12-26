@@ -634,7 +634,7 @@ Each rule with styles outside a layer is reported on its selector, including nes
 ```ts
 interface SecondaryOptions {
   severity?: Severity;
-  supportedLayerNames?: string[];
+  supportedLayerNames?: string | string[];
 }
 ```
 
@@ -966,7 +966,7 @@ The `will-change` CSS property hints to browsers about expected changes to an el
 type Severity = 'error' | 'warning';
 
 interface SecondaryOptions {
-  ignore?: (string | RegExp)[];
+  ignore?: string | RegExp | (string | RegExp)[];
   maxProperties?: number;
   severity?: Severity;
 }
@@ -1084,7 +1084,7 @@ Disabling text selection with `user-select: none` prevents users from copying co
 
 #### No User Select None Options
 
-**`ignore`:** An array of selector patterns to exclude from this rule. A plain string must equal the selector exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+**`ignore`:** A selector pattern, or an array of them, to exclude from this rule. A plain string must equal the selector exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 Each pattern is compared with the **flat selector**, the one the compiled CSS and the browser's developer tools show, of the rule that holds the declaration. Nested CSS gives the same result as the same CSS written flat:
 
@@ -1230,7 +1230,7 @@ A `var()` in a custom property's own value, such as `--button-bg: var(--brand)`,
 
 ```ts
 interface SecondaryOptions {
-  ignore?: (string | RegExp)[];
+  ignore?: string | RegExp | (string | RegExp)[];
 }
 ```
 
@@ -1755,7 +1755,7 @@ Each pattern is compared with the flat selector of the rule that holds the decla
 
 ```ts
 interface SecondaryOptions {
-  ignore?: (string | RegExp)[];
+  ignore?: string | RegExp | (string | RegExp)[];
 }
 ```
 
@@ -2222,7 +2222,7 @@ Element selectors (e.g., `div`, `input`, `section`) couple styles directly to HT
 ```ts
 interface SecondaryOptions {
   ignoreAttributeModifiers?: boolean;
-  ignoreElements?: string[];
+  ignoreElements?: string | string[];
   severity?: Severity;
 }
 ```
@@ -2496,7 +2496,7 @@ Custom or non-standard fonts can fail to load due to network issues, font licens
 
 ```ts
 interface SecondaryOptions {
-  ignore?: (string | RegExp)[];
+  ignore?: string | RegExp | (string | RegExp)[];
 }
 ```
 

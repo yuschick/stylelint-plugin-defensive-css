@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateBasicOption } from './validation';
+import { isObject, isToggleOption } from './validation';
 
-describe('validateBasicOption', () => {
+describe('isToggleOption', () => {
   it.each([
     [true],
     [false],
-    [{}],
-    [{ severity: 'warning' }],
     [[true, {}]],
     [[true, { severity: 'error' }]],
     [[false, { severity: 'warning' }]],
   ])('accepts %j', (value) => {
-    expect(validateBasicOption(value)).toBe(true);
+    expect(isToggleOption(value)).toBe(true);
   });
 
   it.each([
@@ -20,9 +18,8 @@ describe('validateBasicOption', () => {
     [null],
     ['true'],
     [1],
-    [{ severity: 'info' }],
-    [{ severity: undefined }],
-    [{ level: 'warning' }],
+    [{}],
+    [{ severity: 'warning' }],
     [[]],
     [[true]],
     [[true, { severity: 'warning' }, true]],
@@ -32,7 +29,18 @@ describe('validateBasicOption', () => {
     [[true, [{ severity: 'warning' }]]],
     [[true, { severity: 'info' }]],
     [[true, { severity: undefined }]],
+    [[true, { sverity: 'warning' }]],
+    [[true, { level: 1, severity: 'warning' }]],
   ])('rejects %j', (value) => {
-    expect(validateBasicOption(value)).toBe(false);
+    expect(isToggleOption(value)).toBe(false);
+  });
+});
+
+describe('isObject', () => {
+  it('accepts only an object with named keys', () => {
+    expect(isObject({ height: true })).toBe(true);
+    expect(isObject([])).toBe(false);
+    expect(isObject(null)).toBe(false);
+    expect(isObject('height')).toBe(false);
   });
 });

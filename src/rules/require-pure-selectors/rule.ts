@@ -9,18 +9,20 @@ import {
 } from '@package-lib/css-selectors';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import type { SeverityProps } from '@package-utils/types';
+import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import type { PurityOptions } from './utils';
 import { findImpureElement } from './utils';
 
 const { report } = stylelint.utils;
 
-interface SecondaryOptions extends PurityOptions, SeverityProps {}
+interface SecondaryOptions extends SeverityProps {
+  ignoreAttributeModifiers?: boolean;
+  ignoreElements?: ListOption<string>;
+}
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  ignoreAttributeModifiers: [true, false],
+  ignoreAttributeModifiers: (value: unknown) => typeof value === 'boolean',
   ignoreElements: [(value: unknown) => typeof value === 'string'],
 };
 
@@ -48,8 +50,11 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const requirePureSelectors: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { ignoreAttributeModifiers, ignoreElements } = secondaryOptions;
-    const options = { ignoreAttributeModifiers, ignoreElements };
+    const { ignoreAttributeModifiers, ignoreElements = [] } = secondaryOptions;
+    const options = {
+      ignoreAttributeModifiers,
+      ignoreElements: [ignoreElements].flat(),
+    };
 
     for (const ruleNode of styleRules(root)) {
       for (const selector of getSelectors(ruleNode)) {

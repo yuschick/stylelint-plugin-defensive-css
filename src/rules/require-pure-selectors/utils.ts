@@ -1,6 +1,6 @@
 import type { Node, Selector } from 'postcss-selector-parser';
 
-export interface PurityOptions {
+interface PurityOptions {
   /** Allow an element with an attribute, such as `button[disabled]` */
   ignoreAttributeModifiers?: boolean;
   /** Element names, or `*`, to allow on their own, in any letter case */

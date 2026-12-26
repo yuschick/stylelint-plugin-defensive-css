@@ -8,6 +8,8 @@ import type {
 } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { isObject } from './validation';
+
 /**
  * Secondary options that Stylelint accepts and applies for every rule, so a
  * rule never validates them
@@ -15,14 +17,22 @@ import stylelint from 'stylelint';
 type StylelintOptionName =
   'disableFix' | 'message' | 'reportDisables' | 'severity' | 'url';
 
+/** Whether an option's whole value is one the rule can use */
+type OptionTest = (value: unknown) => boolean;
+
 /**
- * The accepted values of each of a rule's own secondary options, in the shape
- * of `validateOptions()`. Every option must be listed.
+ * The accepted values of each of a rule's own secondary options. Every option
+ * must be listed.
+ *
+ * - An array is for an option that takes one item or a list of them, such as
+ *   `ignore`. It holds the possible items, as for `validateOptions()`, and
+ *   each item is checked on its own.
+ * - A function is for any other option, and is given the whole value, so it
+ *   can reject a list, or judge one such as `[true, { severity: 'warning' }]`.
  */
 export type PossibleOptions<SecondaryOptions> = {
-  [
-    Option in Exclude<keyof SecondaryOptions, StylelintOptionName>
-  ]-?: RuleOptionsPossible[];
+  [Option in Exclude<keyof SecondaryOptions, StylelintOptionName>]-?:
+    OptionTest | RuleOptionsPossible[];
 };
 
 /** What a rule receives once its options are valid */
@@ -72,6 +82,18 @@ export function createRule<
   SecondaryOptions | undefined,
   Messages
 > {
+  const possibleEntries = Object.entries<OptionTest | RuleOptionsPossible[]>(
+    possibleOptions ?? {},
+  );
+  const possible = Object.fromEntries(
+    possibleEntries.map(([option, accepted]) => [option, [accepted].flat()]),
+  );
+  const wholeValueOptions = new Set(
+    possibleEntries
+      .filter(([, accepted]) => typeof accepted === 'function')
+      .map(([option]) => option),
+  );
+
   // The primary option comes straight from the config, until validated
   const rule: Rule<unknown, SecondaryOptions | undefined, Messages> = (
     primaryOption,
@@ -87,9 +109,9 @@ export function createRule<
         ...(possibleOptions
           ? [
               {
-                actual: secondaryOptions,
+                actual: toWholeValues({ secondaryOptions, wholeValueOptions }),
                 optional: true,
-                possible: possibleOptions,
+                possible,
               },
             ]
           : []),
@@ -108,4 +130,33 @@ export function createRule<
   rule.meta = meta;
 
   return rule;
+}
+
+interface ToWholeValuesOptions {
+  /** As written in the config, so it may not be an object */
+  secondaryOptions: unknown;
+  wholeValueOptions: ReadonlySet<string>;
+}
+
+// `validateOptions()` flattens each option by one level and checks the items
+// one by one, so an option's own array is wrapped in another to stay whole
+function toWholeValues({
+  secondaryOptions,
+  wholeValueOptions,
+}: ToWholeValuesOptions): unknown {
+  if (!isObject(secondaryOptions)) {
+    return secondaryOptions;
+  }
+
+  const entries = Object.entries<unknown>({ ...secondaryOptions });
+
+  // Without one, what isn't a plain object, such as a `RegExp`, is still rejected
+  return entries.some(([option]) => wholeValueOptions.has(option))
+    ? Object.fromEntries(
+        entries.map(([option, value]) => [
+          option,
+          wholeValueOptions.has(option) ? [value] : value,
+        ]),
+      )
+    : secondaryOptions;
 }

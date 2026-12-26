@@ -10,7 +10,7 @@ import {
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
-import { validateBasicOption } from '@package-utils/validation';
+import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 import { findClampProblem } from './utils';
@@ -23,8 +23,8 @@ interface SecondaryOptions extends SeverityProps {
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  maxRatio: [(value: unknown) => typeof value === 'number' && value > 0],
-  reportUnresolvable: [(value: unknown) => validateBasicOption(value)],
+  maxRatio: (value: unknown) => typeof value === 'number' && value > 0,
+  reportUnresolvable: isToggleOption,
 };
 
 /**

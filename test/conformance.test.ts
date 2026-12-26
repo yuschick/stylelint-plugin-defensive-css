@@ -324,7 +324,8 @@ const ignoreOptionPattern = /^\s+ignore\?:/m;
 /** The options of a `testStandardOptions()` call, up to its closing `});` */
 const standardOptionsCallPattern = /\btestStandardOptions\(\{([\s\S]*?)^\}\);/m;
 
-// The generated cases, with `ignore` cases for a rule that has the option
+// The generated cases, with those for `ignore` and on/off options for a rule
+// that has them
 function getStandardOptionsProblems(folder: string): string[] {
   const testSource = readFileSync(
     join(RULES_DIR, folder, 'rule.test.ts'),
@@ -338,11 +339,18 @@ function getStandardOptionsProblems(folder: string): string[] {
 
   const ruleSource = readFileSync(join(RULES_DIR, folder, 'rule.ts'), 'utf8');
 
-  return ignoreOptionPattern.test(ruleSource) && !/^\s+ignore:/m.test(call)
-    ? [
-        'testStandardOptions() must give `ignore`, because the rule has the option',
-      ]
-    : [];
+  return [
+    ...(ignoreOptionPattern.test(ruleSource) && !/^\s+ignore:/m.test(call)
+      ? [
+          'testStandardOptions() must give `ignore`, because the rule has the option',
+        ]
+      : []),
+    ...(/\bisToggleOption\b/.test(ruleSource) && !/^\s+toggles:/m.test(call)
+      ? [
+          'testStandardOptions() must give `toggles`, because the rule uses isToggleOption()',
+        ]
+      : []),
+  ];
 }
 
 function hasDefaultConfig(module: unknown): module is { default: Config } {

@@ -600,11 +600,15 @@ testRule({
 });
 
 testStandardOptions({
+  invalidOptions: [{ maxRatio: 0 }, { maxRatio: [1, 9] }, { maxRatio: [] }],
   reject: {
     code: '.title { font-size: clamp(10px, 5vw, 50px); }',
     message: messages.exceedsRatio('10px', '50px', 2.5),
   },
   ruleName: name,
+  toggles: {
+    reportUnresolvable: '.title { font-size: clamp(1rem, 5vw, 50px); }',
+  },
 });
 
 testNesting({

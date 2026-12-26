@@ -478,5 +478,17 @@
     "pullRequest": 326,
     "change": "`no-fixed-sizes` no longer reports a function without a fixed length, such as `repeat(2, auto)`, one with a flexible keyword, such as `minmax(100px, auto)`, one with a value the plugin can't read, such as `calc(100px - $gap)` or `max(10px, env(safe-area-inset-left))`, a flexible calculation or a zero in `@media`, or a style query such as `@container style(--gap: 10px)`.",
     "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "option-validation",
+    "pullRequest": 330,
+    "change": "An option with a value the plugin can't use is reported as a misconfiguration. Before, `{ severity: 'warning' }`, `[true]` or `[]` for an on/off option, such as `columns` or `properties.width`, was ignored or crashed Stylelint, as was a misspelled `severity`. A list was ignored or misread for `properties`, `at-rules`, `maxRatio`, `maxProperties` and `ignoreAttributeModifiers`. An `ignore` string that isn't a valid regular expression, such as `\"/(/\"`, is reported too.",
+    "action": "Write an on/off option as `true`, `false` or `[true, { severity: 'warning' }]`. Replace `{ severity: 'warning' }` with `[true, { severity: 'warning' }]`, and `[true]` with `true`. Give `properties` and `at-rules` as one object, and the others as a single value. Correct any regular expression that is reported."
+  },
+  {
+    "id": "single-item-options",
+    "pullRequest": 330,
+    "change": "`ignore`, `ignoreElements` and `supportedLayerNames` accept a single value, such as `ignore: '.icon'`, as Stylelint's built-in rules do. It used to crash Stylelint.",
+    "action": "None."
   }
 ]

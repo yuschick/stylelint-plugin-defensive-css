@@ -1,8 +1,8 @@
 /**
  * `testStandardOptions()`: generates the cases for the secondary options
  * Stylelint gives every rule, `severity`, `message` and `disableFix`, and for
- * an `ignore` option, from one reject case. The conformance test requires
- * every rule to call it.
+ * an `ignore` option, from one reject case, and for a rule's own on/off
+ * options. The conformance test requires every rule to call it.
  */
 
 import type { LintResult, Plugin, RuleMessage } from 'stylelint';
@@ -25,9 +25,20 @@ interface TestStandardOptionsSchema {
    * option that follows Stylelint's string and `/regex/` conventions.
    */
   ignore?: string;
+  /**
+   * Secondary options with a value the rule can't use, besides the forms of a
+   * toggle, such as `{ maxRatio: [1, 9] }`
+   */
+  invalidOptions?: Record<string, unknown>[];
   /** A case with exactly one problem */
   reject: { code: string; message: string };
   ruleName: string;
+  /**
+   * Each option that takes `boolean | [boolean, { severity }]`, by its name,
+   * or by its path for one inside another, such as `properties.width`. Each
+   * has code with exactly one problem, which the option turns on and off.
+   */
+  toggles?: Record<string, string>;
 }
 
 export type TestStandardOptions = (schema: TestStandardOptionsSchema) => void;
@@ -36,6 +47,37 @@ interface LintOptions {
   code: string;
   fix?: boolean;
   secondaryOptions?: Record<string, unknown>;
+}
+
+/** Forms close to a toggle's that a rule must reject, never ignore */
+const invalidToggles: unknown[] = [
+  'true',
+  null,
+  {},
+  { severity: 'warning' },
+  [],
+  [true],
+  [false],
+  [true, true],
+  [{ severity: 'warning' }, true],
+  [true, { severity: 'info' }],
+  [true, { sverity: 'warning' }],
+  [true, { severity: 'warning' }, true],
+];
+
+interface ToSecondaryOptionsOptions {
+  /** An option's name, or its path, such as `properties.width` */
+  path: string;
+  value: unknown;
+}
+
+function toSecondaryOptions({
+  path,
+  value,
+}: ToSecondaryOptionsOptions): Record<string, unknown> {
+  const [option = '', target] = path.split('.');
+
+  return { [option]: target === undefined ? value : { [target]: value } };
 }
 
 // Stylelint 17 and later append the rule name to a custom message, and 16 doesn't
@@ -68,7 +110,7 @@ export function getTestStandardOptions({
 }): TestStandardOptions {
   const rules = plugins.map(toRegisteredRule);
 
-  return ({ ignore, reject, ruleName }) => {
+  return ({ ignore, invalidOptions = [], reject, ruleName, toggles = {} }) => {
     const rule = rules.find(
       (registered) => registered.ruleName === ruleName,
     )?.rule;
@@ -126,6 +168,19 @@ export function getTestStandardOptions({
       }
 
       return warning;
+    }
+
+    async function expectInvalid(
+      secondaryOptions: Record<string, unknown>,
+    ): Promise<void> {
+      const output = await lint({
+        code: reject.code,
+        config: { plugins, rules: { [ruleName]: [true, secondaryOptions] } },
+      });
+      const [result] = output.results;
+
+      expect(result?.invalidOptionWarnings).toHaveLength(1);
+      expect(result?.warnings).toEqual([]);
     }
 
     describe(`${ruleName} standard options`, () => {
@@ -210,13 +265,23 @@ export function getTestStandardOptions({
           ['the exact string', value],
           ['a `/regex/` string', toRegexString(value)],
           ['a `RegExp`', new RegExp(toRegexString(value).slice(1, -1))],
-        ])('skips the problem with %s', async (_description, pattern) => {
-          const { warnings } = await lintCode({
-            code: reject.code,
-            secondaryOptions: { ignore: [pattern] },
-          });
+        ])(
+          'skips the problem with %s, in a list or on its own',
+          async (_description, pattern) => {
+            for (const patterns of [[pattern], pattern]) {
+              const { warnings } = await lintCode({
+                code: reject.code,
+                secondaryOptions: { ignore: patterns },
+              });
 
-          expect(warnings).toEqual([]);
+              expect(warnings).toEqual([]);
+            }
+          },
+        );
+
+        it('rejects a `/regex/` string that is not a valid expression', async () => {
+          await expectInvalid({ ignore: ['/(/'] });
+          await expectInvalid({ ignore: '/(/i' });
         });
 
         it('still reports with a string that only partly matches', async () => {
@@ -225,6 +290,40 @@ export function getTestStandardOptions({
           });
 
           expect(warning.text).toBe(reject.message);
+        });
+      });
+
+      it.each(invalidOptions)('rejects %j', async (secondaryOptions) => {
+        await expectInvalid(secondaryOptions);
+      });
+
+      describe.each(Object.entries(toggles))('%s', (path, code) => {
+        it.each([
+          { severities: ['error'], value: true },
+          { severities: [], value: false },
+          { severities: ['error'], value: [true, {}] },
+          { severities: ['warning'], value: [true, { severity: 'warning' }] },
+        ])('applies $value', async ({ severities, value }) => {
+          const { warnings } = await lintCode({
+            code,
+            secondaryOptions: toSecondaryOptions({ path, value }),
+          });
+
+          expect(warnings.map(({ severity }) => severity)).toEqual(severities);
+        });
+
+        // Wrapped, because `it.each()` spreads a value that is an array
+        it.each(invalidToggles.map((value) => ({ value })))(
+          'rejects $value',
+          async ({ value }) => {
+            await expectInvalid(toSecondaryOptions({ path, value }));
+          },
+        );
+
+        it.runIf(path.includes('.'))('rejects a list', async () => {
+          const [option = '', target = ''] = path.split('.');
+
+          await expectInvalid({ [option]: [{ [target]: true }] });
         });
       });
     });
