@@ -53,9 +53,9 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
           continue;
         }
 
-        // A parent list gives one flat selector for each parent, as Stylelint's
-        // selector rules report them. A parent only a preprocessor can resolve
-        // leaves the selector as written, because its `:hover` is still certain
+        // One flat selector for each parent, as Stylelint's selector rules
+        // report them, or as written when only a preprocessor can resolve it,
+        // because its `:hover` is still certain
         const flatSelectors = resolveSelector({ ruleNode, selector }) ?? [
           selector,
         ];

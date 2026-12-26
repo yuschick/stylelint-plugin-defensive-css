@@ -232,5 +232,17 @@
     "pullRequest": 312,
     "change": "`require-focus-visible` judges a nested selector by the flat selectors it gives, as Stylelint's own selector rules do, and its message names the flat selector. `.p, .q { & .b:focus {} }` is now reported twice, as `.p .b:focus` and `.q .b:focus`, as its flat form is, where it used to be reported once, and `.a { &:focus {} }` is reported as `.a:focus` rather than `&:focus`. The `:focus:not(:focus-visible)` fallback is now allowed when nesting splits it, as in `.btn:not(:focus-visible) { &:focus {} }`, which used to be reported. A selector whose parent only a preprocessor can resolve, such as `&__link:focus`, is still reported once, as written.",
     "action": "None beyond fixing what is reported. Update any tooling that matches the message text of nested selectors."
+  },
+  {
+    "id": "no-user-select-none-ignore",
+    "pullRequest": 313,
+    "change": "`no-user-select-none` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, so nested CSS gives the same result as its flat form. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.list { .drag-handle { user-select: none } }` is compared as `.list .drag-handle`, so `ignore: ['.drag-handle']` no longer matches it, and `.drag-handle { .icon {} }` and `.drag-handle { &:active {} }` are compared as `.drag-handle .icon` and `.drag-handle:active`. In a selector list, the declaration is ignored only when every selector matches, where the whole list used to be compared as one string. A condition inside the rule, such as `.drag-handle { @media (pointer: coarse) {} }`, is still compared as `.drag-handle`. A declaration with no selector to compare, in a keyframe or in a rule only a preprocessor reads, such as a Less mixin `.no-select()` or an SCSS `%placeholder`, is no longer ignored. A parent only a preprocessor can resolve, such as `.card { &__handle {} }`, is compared as written, `&__handle`.",
+    "action": "Write patterns that match the flat selector, using the recipes in the rule's README: `\"/\\\\.drag-handle$/\"` for the element wherever it's nested, `\"/\\\\.drag-handle(?![\\\\w-])[^\\\\s>+~]*$/\"` to add its states, or `\"/\\\\.drag-handle(?![\\\\w-])/\"` for everything inside it. List each selector of a selector list that should be ignored, and use a `stylelint-disable` comment for a declaration in a keyframe or a mixin."
+  },
+  {
+    "id": "no-user-select-none-audit",
+    "pullRequest": 313,
+    "change": "`no-user-select-none` reads `user-select` in any letter case and with any vendor prefix, so `USER-SELECT: none` and `-ms-user-select: none` are now reported. It reads the value as keywords, and reports the value rather than the whole declaration.",
+    "action": "None beyond fixing what is reported."
   }
 ]

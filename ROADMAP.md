@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #312. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #313. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 8 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311) and `require-focus-visible` (#312). 5 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 9 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312) and `no-user-select-none` (#313). 7 of the 12 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -559,7 +559,7 @@ Tick off as each rule's pull request merges.
 - [ ] `no-mixed-vendor-prefixes`
 - [ ] `no-unsafe-clamp-font-size`
 - [ ] `no-unsafe-will-change`
-- [ ] `no-user-select-none`
+- [x] `no-user-select-none` (#313)
 - [ ] `require-at-layer`
 - [x] `require-background-repeat` (#306)
 - [ ] `require-custom-property-fallback`
@@ -760,6 +760,8 @@ Tasks:
 | `require-pure-selectors` matches `ignoreElements` in any letter case, and types it `string[]` | No change needed |
 | `no-accidental-hover` reports a nested selector once for each flat selector it gives, and names the flat selector, so `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover` | None beyond fixing what is reported |
 | `require-focus-visible` reports a nested selector once for each flat selector it gives, and names the flat selector, and allows the `:focus:not(:focus-visible)` fallback when nesting splits it | None beyond fixing what is reported |
+| `no-user-select-none` compares `ignore` with the flat selectors of the rule that holds the declaration, rather than with every ancestor's selector as written, so `.list { .drag-handle {} }` is compared as `.list .drag-handle`, and a list is ignored only when every selector matches | Match nested selectors by their flat form, with the recipes in the rule's README, such as `"/\\.drag-handle$/"`. A keyframe or mixin can't be ignored, so use a disable comment |
+| `no-user-select-none` reports `user-select` in any letter case and with any vendor prefix, such as `-ms-user-select`, on its value | None beyond fixing what is reported |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
