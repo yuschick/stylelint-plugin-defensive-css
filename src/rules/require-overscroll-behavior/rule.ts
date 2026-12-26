@@ -1,24 +1,30 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require overscroll-behavior property when using scrollable overflow to prevent accidental scroll chaining.
- * @license MIT
- */
-
 import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import {
+  getCondition,
+  getOwnDeclarations,
+  getParentDeclarations,
+  isCoveredOrUnknown,
+  isOwnedByParent,
+  isStandardSyntaxDeclaration,
+  styleRules,
+} from '@package-lib/css-context';
+import {
+  findKeywords,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
-import {
-  getOverflowAxis,
-  getOverscrollBehaviorAxis,
-  isScrollableOverflow,
-} from './utils';
+import type { Axis } from './utils';
+import { getOverscrollAxes, getScrollableAxes } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -32,113 +38,117 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
   y: [(value: unknown) => validateBasicOption(value)],
 };
 
+/**
+ * Requires `overscroll-behavior` wherever a box can scroll, so reaching the
+ * end of its scroll doesn't scroll the page behind it by accident.
+ *
+ * Reports:
+ * - an `overflow`, `overflow-x`, `overflow-y`, `overflow-inline` or
+ *   `overflow-block` of `auto`, `scroll` or `overlay` on an axis where an
+ *   `overscroll-behavior` for that axis doesn't apply everywhere the overflow
+ *   does, among the declarations that style the same element. The
+ *   shorthand's first value is the x axis and its second the y axis.
+ * - each such declaration once, with the severity of its first uncovered axis
+ *
+ * Allows:
+ * - any `overscroll-behavior` value, including `auto`, which is an explicit
+ *   choice
+ * - an axis turned off with the `x` or `y` option
+ * - `overscroll-behavior` from a rule that styles the same element: a nested
+ *   `& {}`, or the parent of a rule that narrows it, such as `&.b` or
+ *   `&:hover`
+ * - `overscroll-behavior` under a condition the plugin can't compare with the
+ *   overflow's
+ * - an overflow the plugin can't read, such as `var(--overflow)`
+ * - a rule with content the plugin can't read, such as `@include`
+ * - a rule only a preprocessor reads, such as an SCSS `%placeholder` or a Less
+ *   mixin such as `.mixin()`, and a keyframe, which isn't an element
+ *
+ * A logical property is read in a horizontal writing mode, so inline is x
+ * and block is y.
+ */
 export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    // Default both to true
-    const shouldCheckX = secondaryOptions.x !== false;
-    const shouldCheckY = secondaryOptions.y !== false;
+    const checkedAxes = (['x', 'y'] satisfies Axis[]).filter(
+      (axis) => secondaryOptions[axis] !== false,
+    );
 
-    // If both are disabled, nothing to check
-    if (!shouldCheckX && !shouldCheckY) {
+    if (checkedAxes.length === 0) {
       return;
     }
 
-    // Without a severity of its own, an option takes the rule's severity
-    const xSeverity = Array.isArray(secondaryOptions.x)
-      ? secondaryOptions.x[1].severity
-      : undefined;
-    const ySeverity = Array.isArray(secondaryOptions.y)
-      ? secondaryOptions.y[1].severity
-      : undefined;
-
-    root.walkRules((ruleNode) => {
-      const state: {
-        hasOverscrollBehaviorX: boolean;
-        hasOverscrollBehaviorY: boolean;
-        hasScrollableOverflowX: boolean;
-        hasScrollableOverflowY: boolean;
-        overflowNode?: Declaration;
-      } = {
-        hasOverscrollBehaviorX: false,
-        hasOverscrollBehaviorY: false,
-        hasScrollableOverflowX: false,
-        hasScrollableOverflowY: false,
-      };
-
-      // Collect all declarations in this rule
-      ruleNode.walkDecls((decl) => {
-        const { prop, value } = decl;
-
-        const overflowAxis = getOverflowAxis(prop);
-
-        // Check for scrollable overflow properties
-        if (overflowAxis && isScrollableOverflow(value)) {
-          state.overflowNode = decl;
-
-          if (overflowAxis === 'x') {
-            state.hasScrollableOverflowX = true;
-          } else if (overflowAxis === 'y') {
-            state.hasScrollableOverflowY = true;
-          } else {
-            state.hasScrollableOverflowX = true;
-            state.hasScrollableOverflowY = true;
-          }
-        }
-
-        // Check for overscroll-behavior properties
-        const overscrollAxis = getOverscrollBehaviorAxis(prop);
-
-        if (overscrollAxis) {
-          if (overscrollAxis === 'x') {
-            state.hasOverscrollBehaviorX = true;
-          } else if (overscrollAxis === 'y') {
-            state.hasOverscrollBehaviorY = true;
-          } else {
-            state.hasOverscrollBehaviorX = true;
-            state.hasOverscrollBehaviorY = true;
-          }
-        }
-      });
-
-      if (
-        shouldCheckX &&
-        state.hasScrollableOverflowX &&
-        !state.hasOverscrollBehaviorX &&
-        state.overflowNode
-      ) {
-        report({
-          message: messages.rejected,
-          messageArgs: [ruleNode.selector],
-          node: state.overflowNode,
-          result,
-          ruleName: name,
-          severity: xSeverity,
-          word: ruleNode.selector,
-        });
-
-        return;
+    for (const ruleNode of styleRules(root)) {
+      // Its declarations are judged with its parent's, as the same element
+      if (isOwnedByParent(ruleNode)) {
+        continue;
       }
 
-      if (
-        shouldCheckY &&
-        state.hasScrollableOverflowY &&
-        !state.hasOverscrollBehaviorY &&
-        state.overflowNode
-      ) {
+      const own = getOwnDeclarations(ruleNode);
+      const fromParents = getParentDeclarations(ruleNode);
+
+      // Content the plugin can't read, such as an `@include`, may set it
+      if (own.unresolved.length > 0 || fromParents.unresolved.length > 0) {
+        continue;
+      }
+
+      const requirements = [...fromParents.decls, ...own.decls].flatMap(
+        (decl) =>
+          getOverscrollAxes(normalizeProperty(decl.prop)).map((axis) => ({
+            axis,
+            condition: getCondition(decl),
+          })),
+      );
+
+      for (const trigger of own.decls) {
+        const uncoveredAxis = getScrollableAxes({
+          keywords: findTriggerKeywords(trigger),
+          prop: normalizeProperty(trigger.prop),
+        }).find(
+          (axis) =>
+            checkedAxes.includes(axis) &&
+            !isCoveredOrUnknown({
+              condition: getCondition(trigger),
+              requirements: requirements
+                .filter((requirement) => requirement.axis === axis)
+                .map(({ condition }) => condition),
+            }),
+        );
+
+        if (uncoveredAxis === undefined) {
+          continue;
+        }
+
+        const option = secondaryOptions[uncoveredAxis];
+
+        // The declaration without its `!important` or `;`
         report({
+          endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
+          index: 0,
           message: messages.rejected,
           messageArgs: [ruleNode.selector],
-          node: state.overflowNode,
+          node: trigger,
           result,
           ruleName: name,
-          severity: ySeverity,
-          word: ruleNode.selector,
+          // Without a severity of its own, an axis takes the rule's
+          severity: Array.isArray(option) ? option[1].severity : undefined,
         });
       }
-    });
+    }
   },
   messages,
   meta,
   name,
   possibleOptions,
 });
+
+// Only an overflow can be a trigger, so other values aren't parsed
+function findTriggerKeywords(decl: Declaration): string[] {
+  if (
+    !normalizeProperty(decl.prop).startsWith('overflow') ||
+    !isStandardSyntaxDeclaration(decl)
+  ) {
+    return [];
+  }
+
+  return findKeywords(decl) ?? [];
+}

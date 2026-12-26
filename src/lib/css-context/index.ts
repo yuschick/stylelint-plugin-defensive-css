@@ -23,4 +23,4 @@ export { styleRules } from './style-rules';
 export type { Condition } from './condition';
 export { getCondition } from './condition';
 export type { Coverage, Guard } from './coverage';
-export { getCoverage } from './coverage';
+export { getCoverage, isCoveredOrUnknown } from './coverage';

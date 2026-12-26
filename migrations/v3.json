@@ -142,5 +142,23 @@
     "pullRequest": 306,
     "change": "`require-background-repeat` reads properties in any letter case and values with a parser, so `url(` in a string or comment no longer counts. It judges each element on its own: a repeat in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an image outside it, while a repeat in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, keyframes and rules only a preprocessor reads are skipped, and an image from a custom property, such as `var(--image)`, is not reported. The reported range is the declaration.",
     "action": "Declare the repeat wherever the image applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-overscroll-behavior-axes",
+    "pullRequest": 0,
+    "change": "`require-overscroll-behavior` reads the two-value `overflow` shorthand per axis: the first value is the x axis and the second the y axis. `overflow: hidden auto` scrolls only y, so `overscroll-behavior-y` is enough, and `overflow: hidden auto; overscroll-behavior-x: contain` is now reported. `overflow: overlay`, a legacy alias of `auto`, is now reported too.",
+    "action": "Set `overscroll-behavior` for each axis that scrolls, or use the `overscroll-behavior` shorthand."
+  },
+  {
+    "id": "require-overscroll-behavior-each-declaration",
+    "pullRequest": 0,
+    "change": "`require-overscroll-behavior` reports each scrollable `overflow` declaration, on that declaration. It used to report at most once per rule, on its last `overflow` declaration even when that one didn't scroll, so `.a { overflow-x: auto; overflow-y: scroll }` now gives two problems.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-overscroll-behavior-audit",
+    "pullRequest": 0,
+    "change": "`require-overscroll-behavior` reads properties in any letter case and values as keywords, so `var(--overflow)` is no longer reported. It judges each element on its own, as `require-flex-wrap` does: `overscroll-behavior` in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an overflow outside it, while one in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, and keyframes and rules only a preprocessor reads are skipped. The reported range is the declaration.",
+    "action": "Declare `overscroll-behavior` wherever the overflow applies: beside it, or under the same condition."
   }
 ]

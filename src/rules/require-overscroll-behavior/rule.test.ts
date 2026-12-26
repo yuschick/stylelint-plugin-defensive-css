@@ -2,7 +2,9 @@ import { messages, name } from './meta';
 
 /* Test when both x and y are enabled (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -72,7 +74,7 @@ testRule({
 
   reject: [
     {
-      code: '.class { overflow: auto; }',
+      code: '.class { «overflow: auto»; }',
       description: 'overflow auto without overscroll-behavior',
       message: messages.rejected('.class'),
     },
@@ -277,6 +279,135 @@ testRule({
   ],
 });
 
+/* Values are read as keywords, per axis */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { overflow: hidden auto; overscroll-behavior-y: contain; }',
+      description: 'the two-value syntax scrolls only the y axis',
+    },
+    {
+      code: '.a { overflow: auto hidden; overscroll-behavior-x: contain; }',
+      description: 'the two-value syntax scrolls only the x axis',
+    },
+    {
+      code: '.a { overflow: var(--overflow); }',
+      description: 'an overflow from a custom property, which is unknown',
+    },
+    {
+      code: '.a { overflow: hidden /* auto */; }',
+      description: 'auto only in a comment',
+    },
+    {
+      code: '.a { overflow-x: autoscroll; }',
+      description: 'a longer identifier that contains auto',
+    },
+    {
+      code: '.a { overflow: auto; overscroll-behavior: var(--overscroll); }',
+      description: 'any overscroll-behavior value is an explicit choice',
+    },
+    {
+      code: '.a { --overflow: auto; }',
+      description: 'a custom property is never overflow',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { «overflow: hidden auto»; overscroll-behavior-x: contain; }',
+      description: 'the y axis scrolls, but only x has overscroll-behavior',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: overlay»; }',
+      description: 'overlay, a legacy alias of auto',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow-x: auto»; «overflow-y: scroll»; }',
+      description: 'each scrollable declaration is reported in one run',
+      warnings: [
+        { message: messages.rejected('.a') },
+        { message: messages.rejected('.a') },
+      ],
+    },
+    {
+      code: '.a { overflow: hidden; «overflow-y: auto»; }',
+      description: 'the scrollable declaration is reported, not the last one',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto» !important; }',
+      description: 'the range leaves out `!important`',
+      message: messages.rejected('.a'),
+    },
+  ],
+});
+
+/* Pairing: overscroll-behavior must apply wherever the overflow does, on the same element */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { overflow: auto; & { overscroll-behavior: contain; } }',
+      description: 'overscroll-behavior in `& {}`, the same element',
+    },
+    {
+      code: '.a { overscroll-behavior: contain; &.b { overflow: auto; } }',
+      description: 'overflow in `&.b`, which is also `.a`',
+    },
+    {
+      code: '.a { @media (min-width: 40em) { overflow: auto; overscroll-behavior: contain; } }',
+      description: 'both share one condition',
+    },
+    {
+      code: '.a { overflow: auto; @include contain; }',
+      description: 'an @include the plugin cannot read may set it',
+    },
+    {
+      code: '@keyframes k { from { overflow: auto; } }',
+      description: 'a keyframe is not an element',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { «overflow: auto»; .b { overscroll-behavior: contain; } }',
+      description: 'overscroll-behavior on a nested descendant',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto»; &:hover { overscroll-behavior: contain; } }',
+      description: 'overscroll-behavior only on hover',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto»; @media (min-width: 40em) { overscroll-behavior: contain; } }',
+      description: 'overscroll-behavior only from 40em',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.a { «overflow: auto»; @media (min-width: 40em) { overscroll-behavior-x: contain; } overscroll-behavior-y: contain; }',
+      description: 'the y axis is covered everywhere, but x only from 40em',
+      message: messages.rejected('.a'),
+    },
+    {
+      code: '.p { & .a { «overflow: auto»; } }',
+      description: 'a nested rule is reported once, not once per ancestor',
+      message: messages.rejected('& .a'),
+    },
+  ],
+});
+
 testStandardOptions({
   reject: {
     code: '.class { overflow: auto; }',
@@ -286,49 +417,6 @@ testStandardOptions({
 });
 
 testNesting({
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    coverage: {
-      'Requirement in a nested `.b`':
-        "It counts a nested rule's declarations as its own",
-      'Requirement in `&:hover`':
-        "It counts a nested rule's declarations as its own",
-      'Requirement in a nested `@media`':
-        'It ignores the condition the requirement is under',
-      'Trigger in `& {}`, requirement in the parent':
-        'It judges `& {}` as a separate element',
-      'Trigger in `&.b`, requirement in the parent':
-        'It judges `&.b` without the requirement its parent gives it',
-      'Trigger in the parent, requirement in `&.b`':
-        "It counts a nested rule's declarations as its own",
-    },
-    reject: {
-      'Explicit `& .b`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Compound `&.b`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Implicit `.a { .b {} }`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Parent after `.b &`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Parent list `.p, .q { & .b {} }`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      '`&` inside `:is()`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Two levels deep':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Rule, `@supports`, then `&`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS `&__element`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS `#{&}`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS variable before nesting':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Less `&-suffix`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-    },
-  },
   pair: ['overflow: auto', 'overscroll-behavior: contain'],
   ruleName: name,
 });

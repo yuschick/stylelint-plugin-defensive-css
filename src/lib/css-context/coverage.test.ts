@@ -5,7 +5,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { getCondition } from './condition';
 import type { Coverage, Guard } from './coverage';
-import { getCoverage } from './coverage';
+import { getCoverage, isCoveredOrUnknown } from './coverage';
 
 const HOVER_GUARDS = [
   { feature: 'hover', value: 'hover' },
@@ -544,5 +544,60 @@ describe('getCoverage within the conditions of other declarations', () => {
         ),
       }),
     ).toBe('not-covered');
+  });
+});
+
+describe('isCoveredOrUnknown', () => {
+  function getRequirements(css: string) {
+    const decls: Declaration[] = [];
+
+    postcss.parse(css).walkDecls((decl) => {
+      decls.push(decl);
+    });
+
+    const [trigger, ...requirements] = decls;
+
+    if (!trigger) {
+      throw new Error('Expected a trigger first');
+    }
+
+    return {
+      condition: getCondition(trigger),
+      requirements: requirements.map(getCondition),
+    };
+  }
+
+  it('is false without requirements', () => {
+    expect(isCoveredOrUnknown(getRequirements('.a { display: flex }'))).toBe(
+      false,
+    );
+  });
+
+  it('is true when a requirement covers the trigger', () => {
+    expect(
+      isCoveredOrUnknown(
+        getRequirements('.a { display: flex; flex-wrap: wrap }'),
+      ),
+    ).toBe(true);
+  });
+
+  it('is true when coverage is unknown', () => {
+    expect(
+      isCoveredOrUnknown(
+        getRequirements(
+          '.a { display: flex; @media (--wide) { flex-wrap: wrap } }',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('is false when no requirement covers the trigger', () => {
+    expect(
+      isCoveredOrUnknown(
+        getRequirements(
+          '.a { display: flex; @media print { flex-wrap: wrap } }',
+        ),
+      ),
+    ).toBe(false);
   });
 });
