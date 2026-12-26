@@ -80,7 +80,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
     'no-fixed-sizes',
-    'require-at-layer',
     'require-dynamic-viewport-height',
     'require-forced-colors-focus',
     'require-prefers-reduced-motion',

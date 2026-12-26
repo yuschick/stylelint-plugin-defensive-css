@@ -28,7 +28,7 @@ const cachedSelectors = new WeakMap<Rule, CachedSelectors>();
  * }
  */
 export function getSelectors(ruleNode: Rule): readonly Selector[] {
-  const source = getSource(ruleNode);
+  const source = getSelectorSource(ruleNode);
   const cached = cachedSelectors.get(ruleNode);
 
   if (cached?.source === source) {
@@ -42,9 +42,14 @@ export function getSelectors(ruleNode: Rule): readonly Selector[] {
   return selectors;
 }
 
-// `selector` has its comments removed, which would shift every index. PostCSS
-// keeps the original in `raws`, which is stale once a fix changes `selector`.
-function getSource({ raws, selector }: Rule): string {
+/**
+ * The selector list of `ruleNode` as written, comments included, which is the
+ * text a node's `sourceIndex` counts from.
+ *
+ * PostCSS keeps the original in `raws`, which is stale once a fix changes
+ * `selector`, so the original is used only while the two agree.
+ */
+export function getSelectorSource({ raws, selector }: Rule): string {
   return raws.selector?.value === selector ? raws.selector.raw : selector;
 }
 

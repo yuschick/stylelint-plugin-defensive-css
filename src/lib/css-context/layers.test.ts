@@ -103,6 +103,24 @@ describe('findLayer', () => {
     ).toEqual({ kind: 'unknown' });
   });
 
+  it.each([
+    '@include a { .a { color: red } }',
+    '@mixin a { .a { color: red } }',
+    '.a() { .a { color: red } }',
+    '@layer a { @include b { .a { color: red } } }',
+  ])('is unknown when a preprocessor may add a layer in `%s`', (css) => {
+    expect(findDeclLayer(css)).toEqual({ kind: 'unknown' });
+  });
+
+  it('looks through `@scope`, whose layer is known', () => {
+    expect(
+      findDeclLayer('@scope (.card) { .a { color: red } }'),
+    ).toBeUndefined();
+    expect(
+      findDeclLayer('@layer a { @scope (.card) { .a { color: red } } }'),
+    ).toEqual({ kind: 'named', name: 'a' });
+  });
+
   it('accepts any node, such as a rule', () => {
     const ruleNode = postcss.parse('@layer a { .a {} }').first;
 
