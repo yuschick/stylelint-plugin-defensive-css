@@ -51,7 +51,7 @@ Remove each entry from the rule's `testNesting()` `differences` and see which fo
 | `walkRules`                                       | `styleRules()`, which skips keyframes and non-standard rules                        |
 | `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                      |
 | Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                       |
-| Comparing conditions                              | `getCoverage()`                                                                     |
+| Comparing conditions                              | `getCoverage()`, or `isCoveredOrUnknown()` for a trigger and its requirements       |
 | Regular expressions on values                     | `getFunctions()`, `getDimensions()` or component values from `css-values`           |
 | Regular expressions on selectors                  | `getSelectors()`, `resolveSelector()`, `getCompound()` and `getUsedPseudoClasses()` |
 | `prop.toLowerCase()` or comparing `prop` directly | `normalizeProperty()`                                                               |

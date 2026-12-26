@@ -312,3 +312,35 @@ function getTruth({ assignment, condition }: GetTruthOptions): Truth {
     }
   }
 }
+
+interface IsCoveredOrUnknownOptions {
+  /** The trigger's condition, from `getCondition()` */
+  condition: Condition;
+  /** The conditions of the requirements, from `getCondition()` */
+  requirements: readonly Condition[];
+}
+
+/**
+ * Whether a rule that pairs declarations must leave the trigger alone: one of
+ * `requirements` applies wherever `condition` does, or the plugin can't tell,
+ * which is never reported (`RULE-04`). Without requirements, it's false.
+ *
+ * @example
+ * if (isCoveredOrUnknown({ condition: getCondition(trigger), requirements })) {
+ *   continue;
+ * }
+ */
+export function isCoveredOrUnknown({
+  condition,
+  requirements,
+}: IsCoveredOrUnknownOptions): boolean {
+  const [firstRequirement, ...otherRequirements] = requirements;
+
+  return (
+    firstRequirement !== undefined &&
+    getCoverage({
+      condition,
+      within: [firstRequirement, ...otherRequirements],
+    }) !== 'not-covered'
+  );
+}

@@ -2,12 +2,11 @@ import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import type { Condition } from '@package-lib/css-context';
 import {
   getCondition,
-  getCoverage,
   getOwnDeclarations,
   getParentDeclarations,
+  isCoveredOrUnknown,
   isOwnedByParent,
   isStandardSyntaxDeclaration,
   styleRules,
@@ -125,7 +124,12 @@ export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
         const option = secondaryOptions[family.option];
 
         for (const trigger of triggers) {
-          if (isCovered({ requirements, trigger: getCondition(trigger) })) {
+          if (
+            isCoveredOrUnknown({
+              condition: getCondition(trigger),
+              requirements,
+            })
+          ) {
             continue;
           }
 
@@ -189,23 +193,5 @@ function isRequirement({ decl, family }: FamilyDeclOptions): boolean {
   return (
     !isStandardSyntaxDeclaration(decl) ||
     getShorthandRepeat(getListItems(decl)) === 'set'
-  );
-}
-
-interface IsCoveredOptions {
-  requirements: Condition[];
-  trigger: Condition;
-}
-
-// A requirement may apply wherever the trigger does, or the plugin can't tell
-function isCovered({ requirements, trigger }: IsCoveredOptions): boolean {
-  const [firstRequirement, ...otherRequirements] = requirements;
-
-  return (
-    firstRequirement !== undefined &&
-    getCoverage({
-      condition: trigger,
-      within: [firstRequirement, ...otherRequirements],
-    }) !== 'not-covered'
   );
 }
