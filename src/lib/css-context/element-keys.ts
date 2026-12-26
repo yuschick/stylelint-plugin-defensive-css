@@ -1,0 +1,69 @@
+import type { Declaration, Rule } from 'postcss';
+import type { Selector } from 'postcss-selector-parser';
+
+import {
+  getSelectors,
+  resolveSelector,
+  toSelectorText,
+} from '@package-lib/css-selectors';
+
+import { ancestors } from './ancestors';
+import type { ContextNode } from './ancestors';
+import { getAtRuleOwnership, isAtRule } from './at-rules';
+import { isOwnedByParent } from './owner';
+
+/** What `getElementKeys()` compares: a flat selector, or a block */
+export type ElementKey = ContextNode | string;
+
+/**
+ * What `decl` styles, to compare with another declaration: the flat selectors
+ * of its rule, or the block itself when it has none the plugin can read, such
+ * as a keyframe, a mixin or SCSS `&__icon`. Two declarations that share a key
+ * style the same element, and with the same specificity, so the later one wins.
+ *
+ * @example
+ * const isSameElement = getElementKeys(decl).some((key) =>
+ *   getElementKeys(otherDecl).includes(key),
+ * );
+ */
+export function getElementKeys(decl: Declaration): ElementKey[] {
+  const block = findBlock(decl);
+
+  if (block?.type !== 'rule' || ancestors(block).some(isAtRule('keyframes'))) {
+    return block ? [block] : [];
+  }
+
+  return getSelectors(block).flatMap((selector): ElementKey[] => {
+    const flatSelectors = resolveSelector({ ruleNode: block, selector });
+
+    return flatSelectors?.map(toComparableText) ?? [block];
+  });
+}
+
+// The closest rule, or without one, the at-rule or root that holds the styles,
+// such as an SCSS `@mixin`
+function findBlock(decl: Declaration): ContextNode | undefined {
+  const ruleNode = ancestors(decl).find((node) => node.type === 'rule');
+
+  return ruleNode
+    ? getElementRule(ruleNode)
+    : ancestors(decl).find(
+        (node) =>
+          node.type === 'root' ||
+          (node.type === 'atrule' &&
+            getAtRuleOwnership(node) !== 'passes-through'),
+      );
+}
+
+// A `& {}` styles the same element as the rule it's in
+function getElementRule(ruleNode: Rule): Rule {
+  const parentRule = isOwnedByParent(ruleNode)
+    ? ancestors(ruleNode).find((node) => node.type === 'rule')
+    : undefined;
+
+  return parentRule ? getElementRule(parentRule) : ruleNode;
+}
+
+function toComparableText(selector: Selector): string {
+  return toSelectorText(selector).replaceAll(/\s+/g, ' ');
+}

@@ -2054,7 +2054,10 @@ div {
 
 Some users experience motion sickness or vestibular disorders that make animations uncomfortable or even nauseating. The `prefers-reduced-motion` media query allows users to request minimal animation. Respecting this preference is crucial for accessibility.
 
-**Enable this rule to:** Require all animations and transitions to be wrapped in a `@media (prefers-reduced-motion: no-preference)` or `@media not (prefers-reduced-motion: reduce)` query.
+**Enable this rule to:** Require motion to respect the preference, in either direction:
+
+- **Opt in:** set motion only in `@media (prefers-reduced-motion: no-preference)`, or an equivalent such as `not (prefers-reduced-motion: reduce)`. This is the safer choice, because nothing moves unless it's allowed to.
+- **Opt out:** turn motion off in `@media (prefers-reduced-motion: reduce)`.
 
 ```json
 {
@@ -2063,6 +2066,22 @@ Some users experience motion sickness or vestibular disorders that make animatio
   }
 }
 ```
+
+#### Require Prefers Reduced Motion Detection Logic
+
+Motion is reported wherever it can apply for someone who prefers reduced motion:
+
+- Each animation with a duration in `animation` or `animation-duration`
+- Each property a `transition` with a duration can move, such as `transform`, or every property when it names none. `transition-property` and `transition-duration` for the same selector are judged together.
+- `fixed` in `background` or `background-attachment`
+- `scroll-behavior: smooth`
+- `view-transition-name`, and `navigation: auto` in `@view-transition`
+
+Motion counts as turned off when a later declaration in the same rule, or in another rule in the same file for the same selector, replaces it, such as `transition: none`, or gives it a duration of 1ms or less. An `!important` reset for every element, such as `* {}`, counts too. It must cover everywhere the motion applies, so one limited to `(min-width: 40em)` isn't enough.
+
+A transition of a color, `opacity` or `filter` moves nothing, so it needs no guard. Neither does a property that switches at once, such as `visibility` or `display`.
+
+The rule never reports a value it can't read, such as `transition: var(--transition)`, or a transition of a custom property, which may drive anything. What is certain beside it is still reported, such as `transform` in `transition: transform 1s var(--easing)`.
 
 #### Require Prefers Reduced Motion Examples
 
@@ -2082,9 +2101,25 @@ Some users experience motion sickness or vestibular disorders that make animatio
   }
 }
 
+/* Turning motion off is allowed */
+.box {
+  transition: transform 0.3s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 /* Instant transitions are allowed */
 .box {
   transition: transform 0s;
+}
+
+/* Transitions that move nothing are allowed */
+.box {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
 }
 
 /* No animation is allowed */
@@ -2124,6 +2159,20 @@ Some users experience motion sickness or vestibular disorders that make animatio
 
 .box {
   animation-duration: 0.5s;
+}
+
+.box {
+  transition-property: transform;
+  transition-duration: 0.3s;
+}
+
+/* A shorter transition still moves */
+.box {
+  transition: transform 0.3s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: transform 0.1s;
+  }
 }
 
 /* Media query without prefers-reduced-motion */

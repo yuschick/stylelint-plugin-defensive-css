@@ -5,7 +5,11 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { getCondition } from './condition';
 import type { Coverage, Guard } from './coverage';
-import { getCoverage, isCoveredOrUnknown } from './coverage';
+import {
+  findSharedCondition,
+  getCoverage,
+  isCoveredOrUnknown,
+} from './coverage';
 
 const HOVER_GUARDS = [
   { feature: 'hover', value: 'hover' },
@@ -599,5 +603,53 @@ describe('isCoveredOrUnknown', () => {
         ),
       ),
     ).toBe(false);
+  });
+});
+
+describe('findSharedCondition', () => {
+  const under = { feature: 'forced-colors', value: 'active' } satisfies Guard;
+
+  function findCondition(css: string) {
+    const decls: Declaration[] = [];
+
+    postcss.parse(css).walkDecls((decl) => {
+      decls.push(decl);
+    });
+
+    const [first, second] = decls;
+
+    if (!first || !second) {
+      throw new Error('Expected two declarations');
+    }
+
+    return {
+      narrower: getCondition(second),
+      shared: findSharedCondition({
+        conditions: [getCondition(first), getCondition(second)],
+        under,
+      }),
+    };
+  }
+
+  it('gives the narrower condition, limited to `under`', () => {
+    const { narrower, shared } = findCondition(
+      '.a { top: 0; @media (min-width: 40em) { left: 0 } }',
+    );
+
+    expect(shared).toEqual({
+      kind: 'and',
+      operands: [
+        narrower,
+        { feature: 'forced-colors', kind: 'feature', value: 'active' },
+      ],
+    });
+  });
+
+  it('gives nothing for conditions that may never apply together', () => {
+    const { shared } = findCondition(
+      '.a { @media (width < 30em) { top: 0 } @media (width > 60em) { left: 0 } }',
+    );
+
+    expect(shared).toBeUndefined();
   });
 });

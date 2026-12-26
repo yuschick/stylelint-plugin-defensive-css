@@ -1,6 +1,11 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
-import { isFunctionNode, isTokenNode } from '@csstools/css-parser-algorithms';
 import {
+  isFunctionNode,
+  isTokenNode,
+  sourceIndices,
+} from '@csstools/css-parser-algorithms';
+import {
+  isTokenComma,
   isTokenDelim,
   isTokenDimension,
   isTokenHash,
@@ -13,21 +18,28 @@ import type { PlacedComponentValue } from './component-values';
 import { getComponentValues } from './component-values';
 
 /**
- * A top-level part of a value.
+ * What a part of a value is.
  *
  * - `keyword`: a keyword in lowercase, such as `solid` or `blue`
- * - `length`: a number, with or without a unit, such as `0` or `2px`
+ * - `number`: a number, with its unit in lowercase, which is empty for `0`
  * - `hash`: a color such as `#00f`
  * - `function`: a function by its name in lowercase, such as `rgb` or `var`
- * - `unknown`: anything else, such as a string, a preprocessor
- *   variable, or a number or keyword a preprocessor calculates with
+ * - `unknown`: anything else, such as a string, a preprocessor variable, or a
+ *   number or keyword a preprocessor calculates with
  */
-export type ValuePart =
+type ValuePartContent =
   | { keyword: string; kind: 'keyword' }
   | { kind: 'function'; name: string }
   | { kind: 'hash' }
-  | { kind: 'length'; value: number }
+  | { kind: 'number'; unit: string; value: number }
   | { kind: 'unknown' };
+
+/** A top-level part of a value, with its range in `getValueSource()` */
+export type ValuePart = ValuePartContent & {
+  /** Exclusive */
+  end: number;
+  start: number;
+};
 
 /**
  * The top-level parts of the value of `decl`, in source order, without
@@ -38,7 +50,7 @@ export type ValuePart =
  * A value that can't be parsed gives nothing.
  *
  * @example
- * getValueParts(decl).some((part) => part.kind === 'length' && part.value === 0);
+ * getValueParts(decl).some((part) => part.kind === 'number' && part.value === 0);
  */
 export function getValueParts(decl: Declaration): ValuePart[] {
   return getComponentValues(decl)
@@ -46,11 +58,55 @@ export function getValueParts(decl: Declaration): ValuePart[] {
     .map(toValuePart);
 }
 
-function toValuePart({
+/**
+ * The parts of each item of the value of `decl`, split at its top-level commas,
+ * such as each transition in `opacity 1s, color 2s ease`. A comma inside a
+ * function, such as `cubic-bezier()`, doesn't split.
+ *
+ * A value that can't be parsed gives nothing.
+ *
+ * @example
+ * getListedParts(decl).map((parts) => parts.length);
+ */
+export function getListedParts(decl: Declaration): ValuePart[][] {
+  const items: ValuePart[][] = [];
+  let item: ValuePart[] = [];
+
+  for (const placed of getComponentValues(decl)) {
+    if (placed.containers.length > 0) {
+      continue;
+    }
+
+    if (isComma(placed.componentValue)) {
+      item = [];
+      continue;
+    }
+
+    if (item.length === 0) {
+      items.push(item);
+    }
+
+    item.push(toValuePart(placed));
+  }
+
+  return items;
+}
+
+function isComma(componentValue: ComponentValue): boolean {
+  return isTokenNode(componentValue) && isTokenComma(componentValue.value);
+}
+
+function toValuePart(placed: PlacedComponentValue): ValuePart {
+  const [start, lastIndex] = sourceIndices(placed.componentValue);
+
+  return { ...toContent(placed), end: lastIndex + 1, start };
+}
+
+function toContent({
   componentValue,
   next,
   previous,
-}: PlacedComponentValue): ValuePart {
+}: PlacedComponentValue): ValuePartContent {
   // SCSS `$none` is a `$` and a keyword, and `0 + $width` isn't zero. A `$`
   // after a part only starts the next one, as in `0 $color`
   if (
@@ -74,8 +130,14 @@ function toValuePart({
     return { keyword: token[4].value.toLowerCase(), kind: 'keyword' };
   }
 
-  if (isTokenNumber(token) || isTokenDimension(token)) {
-    return { kind: 'length', value: token[4].value };
+  if (isTokenNumber(token)) {
+    return { kind: 'number', unit: '', value: token[4].value };
+  }
+
+  if (isTokenDimension(token)) {
+    const { unit, value } = token[4];
+
+    return { kind: 'number', unit: unit.toLowerCase(), value };
   }
 
   return { kind: isTokenHash(token) ? 'hash' : 'unknown' };

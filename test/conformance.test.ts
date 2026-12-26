@@ -78,7 +78,7 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   messageArgs: [],
   nesting: [],
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
-  scope: ['no-fixed-sizes', 'require-prefers-reduced-motion'],
+  scope: ['no-fixed-sizes'],
   // Milestone 4 decides each case in the rule's audit
   standardOptions: [
     // Its message changes with its severity, which Stylelint's rules never do
@@ -170,19 +170,42 @@ function getReportCalls(folder: string): ts.ObjectLiteralExpression[] {
   return calls;
 }
 
+interface FindMessageKeysOptions {
+  expression: ts.Expression;
+  rule: Rule;
+}
+
 // The keys of `messages.<key>`, or of both branches of a condition choosing
-// between two, such as one message per severity
-function findMessageKeys(expression: ts.Expression): string[] | undefined {
+// between two, such as one message per severity. `messages[kind]` may be any
+// of the rule's messages, since TypeScript already checks that `kind` is a key
+function findMessageKeys({
+  expression,
+  rule,
+}: FindMessageKeysOptions): string[] | undefined {
   if (ts.isPropertyAccessExpression(expression)) {
     return [expression.name.text];
+  }
+
+  if (
+    ts.isElementAccessExpression(expression) &&
+    ts.isIdentifier(expression.expression) &&
+    expression.expression.text === 'messages'
+  ) {
+    return Object.keys(rule.messages);
   }
 
   if (!ts.isConditionalExpression(expression)) {
     return undefined;
   }
 
-  const whenTrue = findMessageKeys(expression.whenTrue);
-  const whenFalse = findMessageKeys(expression.whenFalse);
+  const whenTrue = findMessageKeys({
+    expression: expression.whenTrue,
+    rule,
+  });
+  const whenFalse = findMessageKeys({
+    expression: expression.whenFalse,
+    rule,
+  });
 
   return whenTrue && whenFalse ? [...whenTrue, ...whenFalse] : undefined;
 }
@@ -199,11 +222,11 @@ function getMessageProblems({
   const message = getProperty({ call, name: 'message' });
   const messageKeys =
     message !== undefined && ts.isPropertyAssignment(message)
-      ? findMessageKeys(message.initializer)
+      ? findMessageKeys({ expression: message.initializer, rule })
       : undefined;
 
   if (messageKeys === undefined) {
-    return ['report() must pass `message: messages.<key>`'];
+    return ['report() must pass `message: messages.<key>` or `messages[key]`'];
   }
 
   const hasMessageArgs =

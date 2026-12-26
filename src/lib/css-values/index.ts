@@ -22,4 +22,4 @@ export type { ListedName } from './listed-names';
 export { getListedNames } from './listed-names';
 export { getValueOffset, getValueSource } from './source';
 export type { ValuePart } from './value-parts';
-export { getValueParts } from './value-parts';
+export { getListedParts, getValueParts } from './value-parts';
