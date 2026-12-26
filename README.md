@@ -1599,15 +1599,16 @@ In [Forced Colors Mode](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/
 
 #### Require Forced Colors Focus Detection Logic
 
-This rule reports when **all** of the following are true:
+This rule reports a `box-shadow` when **all** of the following are true:
 
-1. The selector targets a focused element (`:focus`, `:focus-visible`)
-2. The `outline` has been removed (`none`, `0`, `0px`, etc.)
-3. A `box-shadow` is present as the apparent focus indicator
-4. No visible `border` is present as a fallback (borders survive Forced Colors Mode)
-5. The rule is **not** wrapped in `@media (forced-colors: none)` or `@media not (forced-colors: active)`
+1. The selector styles a focused element with `:focus` or `:focus-visible`, including inside `:is()` and `:where()`. `.btn:focus > .icon` and `.btn:focus::before` style something else.
+2. The outline has no style or no width where the `box-shadow` applies, such as with `outline: none`, `outline: 0` or `outline: 2px blue`. The outline can be removed in the same rule, or by the parent of a nested rule such as `&:focus-visible`.
+3. No `border` is set in the same rule, on any side. A `transparent` border counts as one, because Forced Colors Mode makes it visible. A color alone, such as `border-color: blue`, doesn't, because Forced Colors Mode replaces it, unless it's a system color such as `Highlight`.
+4. The `box-shadow` can apply in Forced Colors Mode. One in `@media (forced-colors: none)` or `@media not (forced-colors: active)`, or on an element with `forced-color-adjust: none`, doesn't.
 
-The rule gives the benefit of the doubt to `var()`, `inherit`, `revert`, and other values it cannot resolve statically.
+Each declaration is judged where it applies, so an outline or border set in `@media (forced-colors: active)` is enough, while one set only in `@media (min-width: 40em)` isn't.
+
+The rule never reports an outline, border or condition it can't read, such as `outline: var(--outline)`, `inherit` or `revert`, or a rule with an SCSS `@include`, which may set the outline.
 
 #### Require Forced Colors Focus Examples
 
@@ -1637,6 +1638,16 @@ The rule gives the benefit of the doubt to `var()`, `inherit`, `revert`, and oth
   outline: none;
   border: 2px solid blue;
   box-shadow: 0 0 0 2px blue;
+}
+
+/* The outline is restored in Forced Colors Mode */
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px blue;
+
+  @media (forced-colors: active) {
+    outline: 2px solid;
+  }
 }
 
 /* Inside forced-colors: none — outside FCM context */
