@@ -6,7 +6,7 @@ import {
   parseListOfComponentValues,
 } from '@csstools/css-parser-algorithms';
 import { tokenize } from '@csstools/css-tokenizer';
-import type { Declaration } from 'postcss';
+import type { AtRule, Declaration } from 'postcss';
 
 import { getValueSource } from './source';
 
@@ -25,14 +25,16 @@ export interface PlacedComponentValue {
 }
 
 /**
- * Every part of the value of `decl`, at any depth, in source order, without
- * whitespace and comments. A function or block comes before its contents.
+ * Every part of the value of a declaration, or of the params of an at-rule, at
+ * any depth, in source order, without whitespace and comments. A function or block comes before its contents.
  *
  * A value that can't be parsed gives nothing, so it is never reported.
  */
-export function getComponentValues(decl: Declaration): PlacedComponentValue[] {
+export function getComponentValues(
+  node: AtRule | Declaration,
+): PlacedComponentValue[] {
   return placeComponentValues({
-    componentValues: parseValue(getValueSource(decl)),
+    componentValues: parseValue(getValueSource(node)),
     containers: [],
   });
 }

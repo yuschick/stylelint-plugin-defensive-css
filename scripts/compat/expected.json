@@ -21,7 +21,7 @@
     "severity": "error"
   },
   {
-    "column": 5,
+    "column": 14,
     "file": "fixture.css",
     "line": 15,
     "rule": "defensive-css/no-fixed-sizes",
@@ -42,13 +42,6 @@
     "severity": "error"
   },
   {
-    "column": 5,
-    "file": "fixture.css",
-    "line": 31,
-    "rule": "defensive-css/no-fixed-sizes",
-    "severity": "error"
-  },
-  {
     "column": 28,
     "file": "fixture.css",
     "line": 31,
@@ -60,6 +53,13 @@
     "file": "fixture.css",
     "line": 31,
     "rule": "defensive-css/require-named-grid-lines",
+    "severity": "error"
+  },
+  {
+    "column": 32,
+    "file": "fixture.css",
+    "line": 31,
+    "rule": "defensive-css/no-fixed-sizes",
     "severity": "error"
   },
   {
@@ -84,7 +84,7 @@
     "severity": "error"
   },
   {
-    "column": 7,
+    "column": 16,
     "file": "fixture.less",
     "line": 17,
     "rule": "defensive-css/no-fixed-sizes",
@@ -112,7 +112,7 @@
     "severity": "error"
   },
   {
-    "column": 7,
+    "column": 16,
     "file": "fixture.scss",
     "line": 12,
     "rule": "defensive-css/no-fixed-sizes",

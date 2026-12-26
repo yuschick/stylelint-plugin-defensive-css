@@ -301,18 +301,20 @@ Fixed pixel (px) values prevent layouts from adapting to different screen sizes,
 
 #### No Fixed Sizes Options
 
-**Configuration:** By default, this rule validates critical sizing properties (width, height, font-size), spacing properties (margin, padding, gap), typography properties (line-height, letter-spacing), and responsive at-rules (@media, @container). Use the `at-rules` and `properties` options to customize which are checked or adjust their severity levels.
+**Configuration:** By default, this rule checks sizes (such as `width`, `height` and `font-size`), spacing (`margin`, `padding`, `gap`, `scroll-margin` and `scroll-padding`), typography (`line-height`, `letter-spacing` and `word-spacing`), and `@media` and `@container`. Use `at-rules` and `properties` to turn each on or off, or to give it a severity of its own. Without one, it takes the rule's `severity`.
+
+These properties are off until you turn them on:
+
+- **Decorative:** `border`, `border-radius`, `outline`, `box-shadow` and `text-shadow`, with the longhands for their widths, radii and offsets, `column-rule-width`, `text-decoration-thickness` and `text-underline-offset`
+- **Positioning:** `top`, `right`, `bottom`, `left`, `inset` and its logical longhands, `transform` and `translate`
 
 ```ts
 type Severity = 'error' | 'warning';
+type Option = boolean | [boolean, { severity?: Severity }];
 
 interface SecondaryOptions {
-  'at-rules'?: Partial<
-    Record<CSSType.AtRules, boolean | [boolean, { severity?: Severity }]>
-  >;
-  properties?: Partial<
-    Record<keyof CSSType.PropertiesHyphen, boolean | [boolean, { severity?: Severity }]>
-  >;
+  'at-rules'?: { '@container'?: Option; '@media'?: Option };
+  properties?: { [property: string]: Option };
   severity?: Severity;
 }
 ```
@@ -323,16 +325,25 @@ interface SecondaryOptions {
     "defensive-css/no-fixed-sizes": [
       true,
       {
-        "at-rules": [{ "@container": false }],
-        "properties": [
-          { "transform": true, "scroll-margin": [true, { "severity": "warning" }] }
-        ],
-        "severity": "error"
+        "at-rules": { "@container": false },
+        "properties": {
+          "scroll-margin": [true, { "severity": "warning" }],
+          "transform": true
+        }
       }
     ]
   }
 }
 ```
+
+> [!NOTE]
+> The `strict` preset turns on every property, and reports all but the sizes as warnings.
+
+#### No Fixed Sizes Detection Logic
+
+Each length in `px` is reported on its own, except zero. A function such as `calc()`, `clamp()`, `min()`, `max()` or `minmax()` counts as one length, and is reported only when everything in it is fixed, so `clamp(200px, 50%, 800px)` and `minmax(200px, auto)` pass. A fixed length beside a flexible function is still reported, such as the first `10px` in `margin: 10px calc(1rem + 1px)`.
+
+A function with something the rule can't read, such as `calc(100px - var(--gap))`, is never reported.
 
 #### No Fixed Sizes Examples
 

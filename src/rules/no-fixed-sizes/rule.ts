@@ -1,177 +1,130 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to prevent fixed sizes in at-rules and properties
- * @license MIT
- */
-import type * as CSS from 'csstype';
+import type { AtRule, Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import {
+  getAtRuleName,
+  isStandardSyntaxDeclaration,
+} from '@package-lib/css-context';
+import { getFixedLengths, getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
-import type { AtRules, Properties } from './categories';
-import {
-  defaultAtRules,
-  nonDimensionalAtRules,
-  recommendedOptions,
-  strictOptions,
-} from './categories';
+import { defaultAtRules, defaultProperties } from './categories';
 import { messages, meta, name } from './meta';
-import { isValidAtRule, isValidValue } from './utils';
 
 const { report } = stylelint.utils;
 
+type Targets = Record<string, boolean | [boolean, SeverityProps]>;
+
 interface SecondaryOptions extends SeverityProps {
-  ['at-rules']?: AtRules;
-  properties?: Properties;
+  'at-rules'?: Targets;
+  properties?: Targets;
+}
+
+// Whether an option only turns on or off what the rule can check
+function isTargetsOption(
+  defaults: Readonly<Record<string, boolean>>,
+): (value: unknown) => boolean {
+  return (value) =>
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(
+      ([target, option]) =>
+        Object.hasOwn(defaults, target) && validateBasicOption(option),
+    );
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
-  'at-rules': [
-    (value: unknown) => {
-      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-        return false;
-      }
-
-      const props = value as Record<string, unknown>;
-      const completeAtRules = [
-        ...Object.keys(defaultAtRules),
-        ...nonDimensionalAtRules,
-      ];
-
-      return Object.entries(props).every(([key, val]) => {
-        if (!completeAtRules.includes(key)) {
-          return false;
-        }
-
-        return validateBasicOption(val);
-      });
-    },
-  ],
-  properties: [
-    (value: unknown) => {
-      if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-        return false;
-      }
-
-      const props = value as Record<string, unknown>;
-
-      return Object.entries(props).every(([key, val]) => {
-        if (!(key in strictOptions)) {
-          return false;
-        }
-
-        return validateBasicOption(val);
-      });
-    },
-  ],
+  'at-rules': [isTargetsOption(defaultAtRules)],
+  properties: [isTargetsOption(defaultProperties)],
 };
 
+/**
+ * Disallows sizes in `px`, which stay the same whatever the size of the screen
+ * or the reader's font.
+ *
+ * Reports:
+ * - each length in `px` in a property that sizes or spaces a box or its text,
+ *   and in the others that `properties` turns on, such as `border-width`
+ * - each length in `px` in `@media` and `@container`
+ * - a function such as `calc()`, `clamp()` or `minmax()` as one length, when
+ *   everything in it is fixed, such as `calc(10px + 5px)`
+ *
+ * Allows:
+ * - a function with anything flexible in it, such as `clamp(200px, 50%, 800px)`
+ *   or `minmax(200px, auto)`. A fixed length beside it is still reported, as in
+ *   `10px calc(1rem + 1px)`.
+ * - zero, such as `0px`
+ * - `min-width`, `min-height` and their logical equivalents, which let content
+ *   grow
+ * - a function with something the plugin can't read, such as `var(--gap)` or
+ *   SCSS `$gap`, which may be flexible, and any other function, such as SCSS
+ *   `rem(16px)`
+ * - a style query, such as `@container style(--gap: 10px)`, which compares a
+ *   custom property instead of a size
+ */
 export const noFixedSizes: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { severity } = secondaryOptions;
-
-    const completeAtRulesOptions: AtRules = {
+    const atRules: Targets = {
       ...defaultAtRules,
       ...secondaryOptions['at-rules'],
     };
-
-    const completePropertyOptions: Properties = {
-      ...recommendedOptions,
+    const properties: Targets = {
+      ...defaultProperties,
       ...secondaryOptions.properties,
     };
 
-    /* Check at-rules */
-    root.walkAtRules((atRule) => {
-      const atRuleName = `@${atRule.name}` as CSS.AtRules;
+    function checkNode({ node, option, target }: CheckNodeOptions): void {
+      // Without a severity of its own, a property or at-rule takes the rule's
+      const [isEnabled, { severity }] = Array.isArray(option)
+        ? option
+        : [option, {}];
 
-      const customRuleOption = secondaryOptions['at-rules']?.[atRuleName];
-      const defaultRuleOption = defaultAtRules[atRuleName];
-      const resolvedRuleOption = completeAtRulesOptions[atRuleName];
-
-      const isRuleEnabled = Array.isArray(resolvedRuleOption)
-        ? resolvedRuleOption[0]
-        : resolvedRuleOption;
-
-      const resolvedSeverity = Array.isArray(customRuleOption)
-        ? customRuleOption[1].severity
-        : (severity ??
-          (Array.isArray(defaultRuleOption)
-            ? defaultRuleOption[1].severity
-            : undefined));
-
-      const isNonDimensionalAtRule = nonDimensionalAtRules.includes(atRuleName);
-
-      if (
-        !(atRuleName in completeAtRulesOptions) ||
-        !isRuleEnabled ||
-        !resolvedSeverity ||
-        isNonDimensionalAtRule
-      ) {
+      if (!isEnabled) {
         return;
       }
 
-      const isValid = isValidAtRule(atRule.params);
+      const valueOffset = getValueOffset(node);
 
-      if (!isValid) {
+      for (const { end, start } of getFixedLengths(node)) {
         report({
-          message:
-            resolvedSeverity === 'warning' ? messages.warning : messages.error,
-          messageArgs: [atRuleName],
-          node: atRule,
+          endIndex: valueOffset + end,
+          index: valueOffset + start,
+          message: messages.rejected,
+          messageArgs: [target],
+          node,
           result,
           ruleName: name,
-          severity: resolvedSeverity,
-          word: atRuleName,
+          severity,
+        });
+      }
+    }
+
+    root.walkAtRules(/^(?:container|media)$/i, (atRule) => {
+      // Most conditions have no `px`, so skip them before parsing
+      if (/px/i.test(atRule.params)) {
+        checkNode({
+          node: atRule,
+          option: atRules[`@${getAtRuleName(atRule)}`],
+          target: `@${atRule.name}`,
         });
       }
     });
 
-    /* Check declarations */
     root.walkDecls((decl) => {
-      const { prop } = decl;
-
-      const customRuleOption =
-        secondaryOptions.properties?.[prop as keyof Properties];
-      const defaultRuleOption = recommendedOptions[prop as keyof Properties];
-      const resolvedRuleOption =
-        completePropertyOptions[prop as keyof Properties];
-
-      const isRuleEnabled = Array.isArray(resolvedRuleOption)
-        ? resolvedRuleOption[0]
-        : resolvedRuleOption;
-
-      const resolvedSeverity = Array.isArray(customRuleOption)
-        ? customRuleOption[1].severity
-        : (severity ??
-          (Array.isArray(defaultRuleOption)
-            ? defaultRuleOption[1].severity
-            : undefined));
+      const prop = normalizeProperty(decl.prop);
 
       if (
-        !(prop in completePropertyOptions) ||
-        !isRuleEnabled ||
-        !resolvedSeverity
+        /px/i.test(decl.value) &&
+        Object.hasOwn(properties, prop) &&
+        isStandardSyntaxDeclaration(decl)
       ) {
-        return;
-      }
-
-      const isValid = isValidValue(decl.value);
-
-      if (!isValid) {
-        report({
-          message:
-            resolvedSeverity === 'warning' ? messages.warning : messages.error,
-          messageArgs: [prop],
-          node: decl,
-          result,
-          ruleName: name,
-          severity: resolvedSeverity,
-          word: prop,
-        });
+        checkNode({ node: decl, option: properties[prop], target: decl.prop });
       }
     });
   },
@@ -180,3 +133,10 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
   name,
   possibleOptions,
 });
+
+interface CheckNodeOptions {
+  node: AtRule | Declaration;
+  option?: Targets[string];
+  /** The property or at-rule as written, for the message */
+  target: string;
+}

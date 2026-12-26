@@ -20,6 +20,8 @@ export type { ListStyleType } from './list-style';
 export { findListStyleType } from './list-style';
 export type { ListedName } from './listed-names';
 export { getListedNames } from './listed-names';
+export type { FixedLength } from './fixed-lengths';
+export { getFixedLengths } from './fixed-lengths';
 export { getValueOffset, getValueSource } from './source';
 export type { ValuePart } from './value-parts';
 export { getListedParts, getValueParts } from './value-parts';
