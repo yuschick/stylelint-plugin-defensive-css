@@ -490,5 +490,11 @@
     "pullRequest": 330,
     "change": "`ignore`, `ignoreElements` and `supportedLayerNames` accept a single value, such as `ignore: '.icon'`, as Stylelint's built-in rules do. It used to crash Stylelint.",
     "action": "None."
+  },
+  {
+    "id": "disabled-option-severity",
+    "pullRequest": 331,
+    "change": "`[false, { severity: 'warning' }]` turns off `background-repeat` and `mask-repeat` in `require-background-repeat`, `x` and `y` in `require-overscroll-behavior`, and `y` in `require-scrollbar-gutter`, as it does for every other on/off option. It used to be checked, with that severity.",
+    "action": "To keep the check, change `false` to `true`."
   }
 ]

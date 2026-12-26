@@ -303,6 +303,8 @@ export function getTestStandardOptions({
           { severities: [], value: false },
           { severities: ['error'], value: [true, {}] },
           { severities: ['warning'], value: [true, { severity: 'warning' }] },
+          { severities: [], value: [false, {}] },
+          { severities: [], value: [false, { severity: 'warning' }] },
         ])('applies $value', async ({ severities, value }) => {
           const { warnings } = await lintCode({
             code,

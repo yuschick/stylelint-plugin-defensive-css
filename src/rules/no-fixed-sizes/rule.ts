@@ -9,16 +9,18 @@ import {
 import { getFixedLengths, getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import { isObject } from '@package-utils/is-object';
 import { normalizeProperty } from '@package-utils/property';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isObject, isToggleOption } from '@package-utils/validation';
 
 import { defaultAtRules, defaultProperties } from './categories';
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
 
-type Targets = Record<string, boolean | [boolean, SeverityProps]>;
+type Targets = Record<string, ToggleOption>;
 
 interface SecondaryOptions extends SeverityProps {
   'at-rules'?: Targets;
@@ -78,10 +80,7 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
     };
 
     function checkNode({ node, option, target }: CheckNodeOptions): void {
-      // Without a severity of its own, a property or at-rule takes the rule's
-      const [isEnabled, { severity }] = Array.isArray(option)
-        ? option
-        : [option, {}];
+      const { isEnabled, severity } = toToggle(option);
 
       if (!isEnabled) {
         return;

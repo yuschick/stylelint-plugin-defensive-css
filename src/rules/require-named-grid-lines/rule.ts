@@ -9,16 +9,17 @@ import {
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
 import type { SeverityProps } from '@package-utils/types';
-import { isToggleOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  columns?: boolean | [boolean, SeverityProps];
-  rows?: boolean | [boolean, SeverityProps];
+  columns?: ToggleOption;
+  rows?: ToggleOption;
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
@@ -50,12 +51,12 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const axisOptions = {
-      columns: toAxisOption(secondaryOptions.columns),
-      rows: toAxisOption(secondaryOptions.rows),
+    const axisToggles = {
+      columns: toToggle(secondaryOptions.columns),
+      rows: toToggle(secondaryOptions.rows),
     };
 
-    if (!axisOptions.columns.isEnabled && !axisOptions.rows.isEnabled) {
+    if (!axisToggles.columns.isEnabled && !axisToggles.rows.isEnabled) {
       return;
     }
 
@@ -68,7 +69,7 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
       const valueSource = getValueSource(decl);
 
       for (const { axis, end, start, startLine } of getGridTracks(decl)) {
-        const { isEnabled, severity } = axisOptions[axis];
+        const { isEnabled, severity } = axisToggles[axis];
 
         if (!isEnabled || startLine !== 'unnamed') {
           continue;
@@ -92,18 +93,3 @@ export const requireNamedGridLines: Rule = createRule<SecondaryOptions>({
   name,
   possibleOptions,
 });
-
-interface AxisOption extends SeverityProps {
-  isEnabled: boolean;
-}
-
-// Without a severity of its own, an axis takes the rule's
-function toAxisOption(
-  option: boolean | [boolean, SeverityProps] = true,
-): AxisOption {
-  const [isEnabled, { severity }] = Array.isArray(option)
-    ? option
-    : [option, {}];
-
-  return { isEnabled, severity };
-}

@@ -8,7 +8,7 @@ import type {
 } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { isObject } from './validation';
+import { isObject } from './is-object';
 
 /**
  * Secondary options that Stylelint accepts and applies for every rule, so a

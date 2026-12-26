@@ -2,7 +2,7 @@ import type { Declaration } from 'postcss';
 
 import type { Dimension } from '@package-lib/css-values';
 import { getDimensions, getValueSource } from '@package-lib/css-values';
-import type { SeverityProps } from '@package-utils/types';
+import type { ToggleOption } from '@package-utils/toggle-option';
 
 /** Whether each property is checked by default */
 export const defaultProperties = {
@@ -17,9 +17,7 @@ export const defaultProperties = {
 
 export type SizeProperty = keyof typeof defaultProperties;
 
-export type Properties = Partial<
-  Record<SizeProperty, boolean | [boolean, SeverityProps]>
->;
+export type Properties = Partial<Record<SizeProperty, ToggleOption>>;
 
 export function isSizeProperty(prop: string): prop is SizeProperty {
   return Object.hasOwn(defaultProperties, prop);
