@@ -1603,7 +1603,7 @@ This rule reports a `box-shadow` when **all** of the following are true:
 
 1. The selector styles a focused element with `:focus` or `:focus-visible`, including inside `:is()` and `:where()`. `.btn:focus > .icon` and `.btn:focus::before` style something else.
 2. The outline has no style or no width where the `box-shadow` applies, such as with `outline: none`, `outline: 0` or `outline: 2px blue`. The outline can be removed in the same rule, or by the parent of a nested rule such as `&:focus-visible`.
-3. No visible `border` is set in the same rule, on any side.
+3. No `border` is set in the same rule, on any side. A `transparent` border counts as one, because Forced Colors Mode makes it visible. A color alone, such as `border-color: blue`, doesn't, because Forced Colors Mode replaces it, unless it's a system color such as `Highlight`.
 4. The `box-shadow` can apply in Forced Colors Mode. One in `@media (forced-colors: none)` or `@media not (forced-colors: active)`, or on an element with `forced-color-adjust: none`, doesn't.
 
 Each declaration is judged where it applies, so an outline or border set in `@media (forced-colors: active)` is enough, while one set only in `@media (min-width: 40em)` isn't.

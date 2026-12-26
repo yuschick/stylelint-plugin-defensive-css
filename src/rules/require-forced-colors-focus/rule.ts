@@ -38,6 +38,8 @@ const { report } = stylelint.utils;
  *   `.a { outline: none; &:focus { box-shadow: 0 0 0 2px } }`.
  * - an outline without a style or a width, such as `outline: 0`, `outline:
  *   2px blue`, or `outline: none` with only `outline-width` set again
+ * - a `box-shadow` with only a `border-color` such as `blue`, because Forced
+ *   Colors Mode replaces the color
  * - each `box-shadow` that isn't safe, so a rule that changes it in a condition
  *   can be reported more than once
  * - a `box-shadow` the plugin can't read, such as `var(--ring)`, because Forced
@@ -45,7 +47,9 @@ const { report } = stylelint.utils;
  *
  * Allows:
  * - `outline: 2px solid transparent`, which Forced Colors Mode makes visible
- * - a border in the focus rule, on any side, that isn't `transparent`
+ * - a border in the focus rule, on any side, which may be `transparent` for the
+ *   same reason, or a `border-color` that is or may be a system color, such as
+ *   `Highlight` or `var(--color)`
  * - an outline or a border set only in `@media (forced-colors: active)`
  * - a `box-shadow` that only applies outside Forced Colors Mode, such as in
  *   `@media (forced-colors: none)`, or with `forced-color-adjust: none`

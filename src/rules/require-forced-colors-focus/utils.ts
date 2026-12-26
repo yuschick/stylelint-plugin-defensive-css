@@ -101,7 +101,10 @@ function isMissingStyle(parts: readonly ValuePart[]): boolean {
     parts.length > 0 &&
     parts.every(
       (part) =>
-        part.kind !== 'unknown' && !hasKeyword({ keywords: shownStyles, part }),
+        isAuthorColorFunction(part) ||
+        (part.kind !== 'function' &&
+          part.kind !== 'unknown' &&
+          !hasKeyword({ keywords: shownStyles, part })),
     )
   );
 }
@@ -120,21 +123,109 @@ function hasKeyword({ keywords, part }: HasKeywordOptions): boolean {
 }
 
 /**
+ * Functions that give a color of the author's own, never a system color
+ * https://drafts.csswg.org/css-color/#color-functions
+ */
+const authorColorFunctions = new Set([
+  'color',
+  'color-mix',
+  'hsl',
+  'hsla',
+  'hwb',
+  'lab',
+  'lch',
+  'oklab',
+  'oklch',
+  'rgb',
+  'rgba',
+]);
+
+function isAuthorColorFunction(part: ValuePart): boolean {
+  return part.kind === 'function' && authorColorFunctions.has(part.name);
+}
+
+/**
+ * Keywords that are, or may be, a system color, which forced colors keep. The
+ * deprecated names are system colors too.
+ * https://drafts.csswg.org/css-color/#css-system-colors
+ */
+const possibleSystemColors = new Set([
+  ...globalKeywords,
+  'accentcolor',
+  'accentcolortext',
+  'activeborder',
+  'activecaption',
+  'activetext',
+  'appworkspace',
+  'background',
+  'buttonborder',
+  'buttonface',
+  'buttonhighlight',
+  'buttonshadow',
+  'buttontext',
+  'canvas',
+  'canvastext',
+  'captiontext',
+  'currentcolor',
+  'field',
+  'fieldtext',
+  'graytext',
+  'highlight',
+  'highlighttext',
+  'inactiveborder',
+  'inactivecaption',
+  'inactivecaptiontext',
+  'infobackground',
+  'infotext',
+  'linktext',
+  'mark',
+  'marktext',
+  'menu',
+  'menutext',
+  'scrollbar',
+  'selecteditem',
+  'selecteditemtext',
+  'threeddarkshadow',
+  'threedface',
+  'threedhighlight',
+  'threedlightshadow',
+  'threedshadow',
+  'visitedtext',
+  'window',
+  'windowframe',
+  'windowtext',
+]);
+
+// Such as `blue`, `#00f` or `transparent`, which forced colors replace
+function isAuthorColor(part: ValuePart): boolean {
+  return (
+    part.kind === 'hash' ||
+    isAuthorColorFunction(part) ||
+    (part.kind === 'keyword' && !possibleSystemColors.has(part.keyword))
+  );
+}
+
+/**
  * A property that sets the width, style or color of a border, such as
  * `border`, `border-top` or `border-inline-end-width`, but not
  * `border-radius` or `border-image`, which Forced Colors Mode may not show
  */
 const borderPattern =
-  /^border(?:-(?:top|right|bottom|left|(?:block|inline)(?:-(?:start|end))?))?(?<longhand>-(?:width|style|color))?$/;
+  /^border(?:-(?:top|right|bottom|left|(?:block|inline)(?:-(?:start|end))?))?(?:-(?<longhand>width|style|color))?$/;
 
 const noShadowKeywords = new Set(['none', ...globalKeywords]);
 
-const invisibleBorderKeywords = new Set(['hidden', 'none', 'transparent']);
+const invisibleBorderKeywords = new Set(['hidden', 'none']);
 
 /**
- * Whether `decl` gives an element a border, on any side, or may. A longhand
- * such as `border-width: 0 0 2px` has a value for each side, so one visible
- * part is enough, while every part of a shorthand is needed.
+ * Whether `decl` gives an element a border that shows in Forced Colors Mode, on
+ * any side, or may. A `transparent` border shows, because forced colors
+ * replace its color. A color on its own, such as `border-color: blue`, is
+ * replaced too, so it marks nothing unless it's a system color.
+ *
+ * A longhand such as `border-width: 0 0 2px` has a value for each side, so one
+ * visible part is enough, while every part of a shorthand is needed.
+ * https://drafts.csswg.org/css-color-adjust/#forced-colors-properties
  */
 export function isVisibleBorder(decl: Declaration): boolean {
   const match = borderPattern.exec(normalizeProperty(decl.prop));
@@ -144,10 +235,15 @@ export function isVisibleBorder(decl: Declaration): boolean {
   }
 
   const parts = getValueParts(decl);
+  const longhand = match.groups?.longhand;
 
-  return match.groups?.longhand === undefined
-    ? !parts.some(isInvisibleBorderPart)
-    : !parts.every(isInvisibleBorderPart);
+  if (longhand === undefined) {
+    return !parts.some(isInvisibleBorderPart);
+  }
+
+  return !parts.every(
+    longhand === 'color' ? isAuthorColor : isInvisibleBorderPart,
+  );
 }
 
 function isInvisibleBorderPart(part: ValuePart): boolean {

@@ -338,24 +338,6 @@ testRule({
         '.a is flagged — .b has safe outline and should not be flagged',
       message: messages.rejected('.a:focus-visible'),
     },
-    {
-      code: '.btn:focus-visible { outline: none; border: 2px solid transparent; «box-shadow: 0 0 0 2px blue»; }',
-      description:
-        'outline removed with transparent border — border not visible in FCM',
-      message: messages.rejected('.btn:focus-visible'),
-    },
-    {
-      code: '.btn:focus-visible { outline: none; border-color: transparent; «box-shadow: 0 0 0 2px blue»; }',
-      description:
-        'outline removed with border-color: transparent — not visible in FCM',
-      message: messages.rejected('.btn:focus-visible'),
-    },
-    {
-      code: '.btn:focus-visible { outline: none; border-bottom: 2px solid transparent; «box-shadow: 0 0 0 2px blue»; }',
-      description:
-        'outline removed with transparent border-bottom — not visible in FCM',
-      message: messages.rejected('.btn:focus-visible'),
-    },
 
     {
       code: '.btn:focus-visible { outline: none; border-radius: 4px; «box-shadow: 0 0 0 2px blue»; }',
@@ -711,6 +693,38 @@ testRule({
       description: 'a border visible on one side',
     },
     {
+      code: '.p:focus { outline: none; border: 2px solid transparent; box-shadow: 0 0 0 2px blue; }',
+      description: 'a transparent border, which forced colors make visible',
+    },
+    {
+      code: '.p:focus { outline: none; border-bottom: 2px solid transparent; box-shadow: 0 0 0 2px blue; }',
+      description: 'a transparent border on one side',
+    },
+    {
+      code: '.p:focus { outline: none; border-color: Highlight; box-shadow: 0 0 0 2px blue; }',
+      description: 'a system color, which forced colors keep',
+    },
+    {
+      code: '.p:focus { outline: none; border-color: blue blue Highlight; box-shadow: 0 0 0 2px blue; }',
+      description: 'a system color on one side',
+    },
+    {
+      code: '.p:focus { outline: none; border-color: blue; box-shadow: 0 0 0 2px blue; @media (forced-colors: active) { border-color: Highlight; } }',
+      description: 'a system color set in Forced Colors Mode',
+    },
+    {
+      code: '.p:focus { outline: none; border-color: var(--color); box-shadow: 0 0 0 2px blue; }',
+      description: 'an unknown color, which may be a system color',
+    },
+    {
+      code: '.p:focus { outline: none; border-color: $color; box-shadow: 0 0 0 2px blue; }',
+      description: 'an SCSS variable, which may be a system color',
+    },
+    {
+      code: '.p:focus { outline: none; border-color: currentColor; box-shadow: 0 0 0 2px blue; }',
+      description: '`currentColor`, which may be a system color',
+    },
+    {
       code: '.p:focus { outline: none; border: var(--border); box-shadow: 0 0 0 2px blue; }',
       description: 'an unknown border',
     },
@@ -751,6 +765,31 @@ testRule({
       code: '.f:focus { outline: none; border: 0 solid blue; «box-shadow: 0 0 0 2px blue»; }',
       description: 'a border without a width',
       message: messages.rejected('.f:focus'),
+    },
+    {
+      code: '.j:focus { outline: none; border-color: blue; «box-shadow: 0 0 0 2px blue»; }',
+      description: 'a border color, which forced colors replace',
+      message: messages.rejected('.j:focus'),
+    },
+    {
+      code: '.k:focus { outline: none; border-color: transparent; «box-shadow: 0 0 0 2px blue»; }',
+      description: 'a transparent border color, which draws no border',
+      message: messages.rejected('.k:focus'),
+    },
+    {
+      code: '.l:focus { outline: none; border-inline-end-color: #00f; «box-shadow: 0 0 0 2px blue»; }',
+      description: 'a color on one logical side',
+      message: messages.rejected('.l:focus'),
+    },
+    {
+      code: '.m:focus { outline: none; border-color: rgb(0 0 var(--blue)); «box-shadow: 0 0 0 2px blue»; }',
+      description: 'a color function, which never gives a system color',
+      message: messages.rejected('.m:focus'),
+    },
+    {
+      code: '.n:focus { outline: 2px rgb(0 0 255); «box-shadow: 0 0 0 2px blue»; }',
+      description: 'an outline with a color function and no style',
+      message: messages.rejected('.n:focus'),
     },
     {
       code: '.g:focus { outline: none /* solid */; «box-shadow: 0 0 0 2px blue»; }',

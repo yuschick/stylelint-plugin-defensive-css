@@ -20,14 +20,14 @@ describe('getValueParts', () => {
     ]);
   });
 
-  it('gives a function as one unknown part, without its contents', () => {
-    expect(getParts('0 var(--style, none)')).toEqual([
+  it('gives a function by its name, without its contents', () => {
+    expect(getParts('0 VAR(--style, none)')).toEqual([
       { kind: 'length', value: 0 },
-      unknown,
+      { kind: 'function', name: 'var' },
     ]);
   });
 
-  it.each([['"none"'], ['url(none)'], ['@none'], ['10%']])(
+  it.each([['"none"'], ['url(none)'], ['@none'], ['10%'], ['[none]']])(
     'gives `%s` as unknown',
     (value) => {
       expect(getParts(value)).toEqual([unknown]);

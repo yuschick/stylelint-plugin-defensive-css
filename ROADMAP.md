@@ -529,7 +529,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
 | `require-prefers-reduced-motion` | `@media (prefers-reduced-motion: no-preference) and (…), print` | Treated as guarded | Reported, because the `print` query is unguarded |
 | `require-prefers-reduced-motion` | `(no-preference)` nested inside `(reduce)` | Reported | Not reported, because it never applies |
-| `require-forced-colors-focus` | `outline: none; box-shadow: …` with `border: 2px solid transparent`, or with only `border-color: blue` | The transparent border is reported, and the color isn't | To be decided. Forced Colors Mode [forces `border-color`](https://drafts.csswg.org/css-color-adjust/#forced-colors-properties), so a transparent border shows and a color alone changes nothing. Its audit kept the current result (#324). |
 
 Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` used until its audit, which highlights the first match of the selector's text, such as the "a" in `display`. The audit should check each one. The checklist is expected to uncover more defects.
 
@@ -845,7 +844,8 @@ Tasks:
 | `require-dynamic-viewport-height` reports each `100vh` or `100vb` on its own, in any letter case | None beyond fixing what is reported |
 | `require-dynamic-viewport-height` compares the order, importance and condition of a fallback pair, so `height: 100vh !important; height: 100dvh` is reported, and a pair in two rules or in nested CSS is not | Declare the dynamic value after the static one, with the same importance |
 | `require-forced-colors-focus` reports each unsafe `box-shadow` declaration instead of the whole rule | Move disable comments to the line above the `box-shadow` |
-| `require-forced-colors-focus` judges each declaration where it applies, tracks an outline's style and width separately, and finds `:focus` anywhere it tests the styled element, so `outline: 0; outline-style: solid` and a `box-shadow` in a nested `@media` are reported | Add `outline: 2px solid transparent` where the `box-shadow` applies |
+| `require-forced-colors-focus` judges each declaration where it applies, tracks an outline's style and width separately, and finds `:focus` anywhere it tests the styled element, so `outline: 0; outline-style: solid` and a `box-shadow` in a nested `@media` are reported |
+| `require-forced-colors-focus` no longer counts a border color alone, such as `border-color: blue`, as a focus style, and counts a `transparent` border, because Forced Colors Mode replaces border colors | Add `outline: 2px solid transparent`, or use a system color such as `Highlight` | Add `outline: 2px solid transparent` where the `box-shadow` applies |
 | `require-at-layer` reports each rule with styles outside a layer, on its selector, so a nested rule is reported on its own, as its flat form is | Move the outermost rule into a layer, which fixes the rules nested in it too |
 | `require-at-layer` no longer reports a rule without styles, a rule whose styles are in a `@layer` inside it, or what a mixin outputs | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |

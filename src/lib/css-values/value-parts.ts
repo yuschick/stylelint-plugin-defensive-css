@@ -1,5 +1,5 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
-import { isTokenNode } from '@csstools/css-parser-algorithms';
+import { isFunctionNode, isTokenNode } from '@csstools/css-parser-algorithms';
 import {
   isTokenDelim,
   isTokenDimension,
@@ -18,11 +18,13 @@ import { getComponentValues } from './component-values';
  * - `keyword`: a keyword in lowercase, such as `solid` or `blue`
  * - `length`: a number, with or without a unit, such as `0` or `2px`
  * - `hash`: a color such as `#00f`
- * - `unknown`: anything else, such as a function, a string, a preprocessor
+ * - `function`: a function by its name in lowercase, such as `rgb` or `var`
+ * - `unknown`: anything else, such as a string, a preprocessor
  *   variable, or a number or keyword a preprocessor calculates with
  */
 export type ValuePart =
   | { keyword: string; kind: 'keyword' }
+  | { kind: 'function'; name: string }
   | { kind: 'hash' }
   | { kind: 'length'; value: number }
   | { kind: 'unknown' };
@@ -52,10 +54,17 @@ function toValuePart({
   // SCSS `$none` is a `$` and a keyword, and `0 + $width` isn't zero. A `$`
   // after a part only starts the next one, as in `0 $color`
   if (
-    !isTokenNode(componentValue) ||
     findDelimiter(previous) !== undefined ||
     (findDelimiter(next) ?? '$') !== '$'
   ) {
+    return { kind: 'unknown' };
+  }
+
+  if (isFunctionNode(componentValue)) {
+    return { kind: 'function', name: componentValue.getName().toLowerCase() };
+  }
+
+  if (!isTokenNode(componentValue)) {
     return { kind: 'unknown' };
   }
 
