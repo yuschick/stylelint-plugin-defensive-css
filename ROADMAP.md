@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #311. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 7 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310) and `no-accidental-hover` (#PR_NUMBER). 6 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 7 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310) and `no-accidental-hover` (#311). 6 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -534,7 +534,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-custom-property-fallback` | `somevar(--a)` | Reported | Not reported |
 | `require-focus-visible` | `a:focus, b:focus-visible` | Missed | Reports `a:focus` |
 | `require-focus-visible` | `a:not(:focus) b:focus` | Missed | Reports `b:focus` |
-| `require-focus-visible` | `.p, .q { & .b:focus {} }` | Reported once, as `& .b:focus` | Reported for each flat selector, `.p .b:focus` and `.q .b:focus`, as `no-accidental-hover` does since #PR_NUMBER |
+| `require-focus-visible` | `.p, .q { & .b:focus {} }` | Reported once, as `& .b:focus` | Reported for each flat selector, `.p .b:focus` and `.q .b:focus`, as `no-accidental-hover` does since #311 |
 | `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
 | `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
@@ -556,7 +556,7 @@ Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` use
 
 Tick off as each rule's pull request merges.
 
-- [x] `no-accidental-hover` (#PR_NUMBER)
+- [x] `no-accidental-hover` (#311)
 - [ ] `no-fixed-sizes`
 - [ ] `no-list-style-none`
 - [ ] `no-mixed-vendor-prefixes`
