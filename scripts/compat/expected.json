@@ -1,0 +1,128 @@
+[
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 5,
+    "rule": "defensive-css/require-flex-wrap",
+    "severity": "error"
+  },
+  {
+    "column": 8,
+    "file": "fixture.css",
+    "line": 9,
+    "rule": "defensive-css/no-accidental-hover",
+    "severity": "error"
+  },
+  {
+    "column": 10,
+    "file": "fixture.css",
+    "line": 14,
+    "rule": "defensive-css/require-focus-visible",
+    "severity": "error"
+  },
+  {
+    "column": 14,
+    "file": "fixture.css",
+    "line": 15,
+    "rule": "defensive-css/no-fixed-sizes",
+    "severity": "warning"
+  },
+  {
+    "column": 13,
+    "file": "fixture.css",
+    "line": 20,
+    "rule": "defensive-css/require-dynamic-viewport-height",
+    "severity": "error"
+  },
+  {
+    "column": 12,
+    "file": "fixture.css",
+    "line": 25,
+    "rule": "defensive-css/require-custom-property-fallback",
+    "severity": "error"
+  },
+  {
+    "column": 28,
+    "file": "fixture.css",
+    "line": 31,
+    "rule": "defensive-css/require-grid-minmax",
+    "severity": "error"
+  },
+  {
+    "column": 28,
+    "file": "fixture.css",
+    "line": 31,
+    "rule": "defensive-css/require-named-grid-lines",
+    "severity": "error"
+  },
+  {
+    "column": 32,
+    "file": "fixture.css",
+    "line": 31,
+    "rule": "defensive-css/no-fixed-sizes",
+    "severity": "error"
+  },
+  {
+    "column": 32,
+    "file": "fixture.css",
+    "line": 31,
+    "rule": "defensive-css/require-named-grid-lines",
+    "severity": "error"
+  },
+  {
+    "column": 1,
+    "file": "fixture.css",
+    "line": 44,
+    "rule": "defensive-css/require-at-layer",
+    "severity": "error"
+  },
+  {
+    "column": 6,
+    "file": "fixture.less",
+    "line": 16,
+    "rule": "defensive-css/require-focus-visible",
+    "severity": "error"
+  },
+  {
+    "column": 16,
+    "file": "fixture.less",
+    "line": 17,
+    "rule": "defensive-css/no-fixed-sizes",
+    "severity": "warning"
+  },
+  {
+    "column": 5,
+    "file": "fixture.less",
+    "line": 23,
+    "rule": "defensive-css/require-flex-wrap",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.scss",
+    "line": 7,
+    "rule": "defensive-css/require-flex-wrap",
+    "severity": "error"
+  },
+  {
+    "column": 6,
+    "file": "fixture.scss",
+    "line": 11,
+    "rule": "defensive-css/require-focus-visible",
+    "severity": "error"
+  },
+  {
+    "column": 16,
+    "file": "fixture.scss",
+    "line": 12,
+    "rule": "defensive-css/no-fixed-sizes",
+    "severity": "warning"
+  },
+  {
+    "column": 13,
+    "file": "fixture.scss",
+    "line": 16,
+    "rule": "defensive-css/no-accidental-hover",
+    "severity": "error"
+  }
+]

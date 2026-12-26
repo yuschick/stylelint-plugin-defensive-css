@@ -1,0 +1,46 @@
+/* Each block names the rule it should trigger, or why it should pass */
+@layer components {
+  /* require-flex-wrap */
+  .row {
+    display: flex;
+  }
+
+  /* no-accidental-hover */
+  .link:hover {
+    color: red;
+  }
+
+  /* require-focus-visible */
+  .button:focus {
+    outline: 2px solid blue;
+  }
+
+  /* require-dynamic-viewport-height */
+  .hero {
+    height: 100vh;
+  }
+
+  /* require-custom-property-fallback */
+  .title {
+    color: var(--brand);
+  }
+
+  /* require-grid-minmax and require-named-grid-lines */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 250px;
+  }
+
+  /* Passes: nested, with wrapping under the same condition */
+  .stack {
+    @media (min-width: 40em) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+/* require-at-layer */
+.outside {
+  color: red;
+}

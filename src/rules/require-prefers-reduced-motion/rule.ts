@@ -1,131 +1,112 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require animations and transitions to respect prefers-reduced-motion.
- * @license MIT
- */
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
-import { messages, meta, name } from './meta';
 import {
-  isInstantValue,
-  isInsidePrefersReducedMotion,
-  motionProperties,
-  hasMotionBackgroundAttachment,
-  getInvalidTransitionProperties,
-  isInsidePrefersReducedMotionReduce,
-} from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { PropertiesHyphen } from 'csstype';
+  getAtRuleName,
+  getOwner,
+  isStandardSyntaxDeclaration,
+} from '@package-lib/css-context';
+import { getValueOffset } from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
 
-const { report, validateOptions } = stylelint.utils;
+import type { MotionDeclarations } from './cascade';
+import { canPlay, groupByElement } from './cascade';
+import { messages, meta, name } from './meta';
+import { getMotionParts } from './utils';
 
-export const requirePrefersReducedMotion: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
+const { report } = stylelint.utils;
 
-    if (!validOptions) return;
+/** `transition` or `ANIMATION-NAME`, but not `transition-delay` or `--animation` */
+const motionPropertyPattern =
+  /^(?:animation(?:-(?:duration|name|play-state))?|background(?:-attachment)?|navigation|scroll-behavior|transition(?:-(?:duration|property))?|view-transition-name)$/i;
 
-    const { severity } = secondaryOptions;
+/**
+ * Requires motion to respect `prefers-reduced-motion`, so people who ask their
+ * device for less motion get none. Motion can be turned on only in
+ * `@media (prefers-reduced-motion: no-preference)`, or turned off in
+ * `@media (prefers-reduced-motion: reduce)`.
+ *
+ * Reports:
+ * - each animation in `animation` or `animation-duration` that has a duration
+ * - each property a `transition`, or `transition-property` with a duration
+ *   beside it, can move, such as `transform`, or every property when the
+ *   shorthand names none
+ * - each `fixed` in `background` or `background-attachment`
+ * - `scroll-behavior: smooth`
+ * - a `view-transition-name`, and `navigation: auto` in `@view-transition`
+ *
+ * Allows:
+ * - any equivalent guard, such as `not (prefers-reduced-motion: reduce)`, and a
+ *   condition the plugin can't read, such as `@include`, which may be one
+ * - motion turned off for `reduce`, by a later declaration in the same rule or
+ *   for the same selector, or by an `!important` reset such as `* {}`. One that
+ *   covers only some widths or some selectors of a list isn't enough.
+ * - a duration of 1ms or less, even with a delay, as in `transform 0s 1s`
+ * - a transition that moves nothing: a color, `opacity`, `filter`, or a
+ *   property that switches at once, such as `visibility` or `display`
+ * - a value the plugin can't read, such as `var(--transition)`, SCSS
+ *   `$duration` or `calc()`, and a transition of a custom property, which may
+ *   drive anything. What is certain beside it is still reported, such as
+ *   `transform` in `transform 1s var(--easing)`.
+ * - `transition-duration` or `transition-property` on its own, because the
+ *   other is set elsewhere
+ */
+export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
+    const decls: Declaration[] = [];
+    let motionDecls: MotionDeclarations | undefined;
 
-    root.walkDecls((decl) => {
-      // Check if already inside prefers-reduced-motion media query
-      if (
-        isInsidePrefersReducedMotion(decl) &&
-        !isInsidePrefersReducedMotionReduce(decl)
-      ) {
-        return;
+    root.walkDecls(motionPropertyPattern, (decl) => {
+      if (!isUnrelatedNavigation(decl)) {
+        decls.push(decl);
       }
-
-      const { prop, value } = decl;
-      let message;
-
-      /* Check against @view-transitions */
-      if (decl.parent?.type === 'atrule' && decl.parent.name === 'view-transition') {
-        if (prop === 'navigation' && value !== 'none') {
-          report({
-            message: messages.viewTransition(),
-            node: decl,
-            result,
-            ruleName: name,
-            severity,
-          });
-          return;
-        }
-      }
-
-      if (!motionProperties.includes(prop as keyof PropertiesHyphen)) {
-        return;
-      }
-
-      switch (prop) {
-        case 'animation': {
-          if (value !== 'none' && !isInstantValue(value)) {
-            message = messages.animation();
-          }
-          break;
-        }
-        case 'animation-duration': {
-          if (!isInstantValue(value)) {
-            message = messages.animationDuration();
-          }
-          break;
-        }
-        case 'background':
-        case 'background-attachment': {
-          if (hasMotionBackgroundAttachment(value)) {
-            message = messages.backgroundAttachment();
-          }
-          break;
-        }
-        case 'scroll-behavior': {
-          if (value === 'smooth') {
-            message = messages.scrollBehavior();
-          }
-          break;
-        }
-        case 'transition': {
-          const invalidTransitionProperties = getInvalidTransitionProperties(value);
-
-          if (invalidTransitionProperties.length > 0) {
-            message = messages.transition(invalidTransitionProperties.join(', '));
-          }
-          break;
-        }
-        case 'view-transition-name':
-          if (value !== 'none') {
-            message = messages.viewTransition();
-          }
-          break;
-      }
-
-      if (!message) return;
-
-      report({
-        message,
-        node: decl,
-        result,
-        ruleName: name,
-        severity,
-      });
     });
-  };
-};
 
-requirePrefersReducedMotion.ruleName = name;
-requirePrefersReducedMotion.messages = messages;
-requirePrefersReducedMotion.meta = meta;
+    for (const decl of decls) {
+      const motionParts = isStandardSyntaxDeclaration(decl)
+        ? getMotionParts(decl)
+        : [];
+
+      if (motionParts.length === 0) {
+        continue;
+      }
+
+      // Most files have no motion, so nothing is grouped until one does
+      motionDecls ??= groupByElement(decls);
+
+      const valueOffset = getValueOffset(decl);
+
+      for (const part of motionParts) {
+        if (!canPlay({ decl, motionDecls, part })) {
+          continue;
+        }
+
+        report({
+          endIndex: valueOffset + part.end,
+          index: valueOffset + part.start,
+          message: messages[part.kind],
+          messageArgs: part.messageArgs,
+          node: decl,
+          result,
+          ruleName: name,
+        });
+      }
+    }
+  },
+  messages,
+  meta,
+  name,
+});
+
+// `navigation` causes motion only as the `@view-transition` descriptor
+function isUnrelatedNavigation(decl: Declaration): boolean {
+  const owner = getOwner(decl);
+
+  return (
+    /^navigation$/i.test(decl.prop) &&
+    (owner.kind !== 'descriptors' ||
+      getAtRuleName(owner.atRule) !== 'view-transition')
+  );
+}

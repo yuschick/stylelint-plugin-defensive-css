@@ -1,149 +1,80 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to help prevent grid content blowouts by enforcing the use of minmax() for '1fr' values.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import { getValueOffset } from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { isIgnorePattern, matchesIgnoredSelector } from '@package-utils/ignore';
+import type { IgnorePattern } from '@package-utils/ignore';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { fixOption, FixProps, severityOption, SeverityProps } from '../../utils/types';
-import { matchesIgnorePattern } from '../../utils/ignore';
-import { hasMatchingAncestor } from '../../utils/traversal';
+import { getFixedValue, getRawFrTracks } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-interface SecondaryOptions extends SeverityProps, FixProps {
-  ignore?: (string | RegExp)[];
+interface SecondaryOptions extends SeverityProps {
+  ignore?: IgnorePattern[];
 }
 
-/* Matches a standalone '1fr' token, but not '11fr' or '2.1fr' */
-const rawFrPattern = /(?<![\w.-])1fr\b/gi;
-
-/* Matches the opening of a function whose contents protect '1fr' values */
-const protectedFunctionStart = /(?<![\w-])(?:minmax|fit-content)\(/gi;
-
-/**
- * Split a value into alternating unprotected and protected segments, where a protected
- * segment is a complete minmax() or fit-content() call. Parentheses are balanced to any
- * depth, so nested functions such as minmax(min(100%, var(--x)), 1fr) stay intact.
- */
-function splitProtectedSegments(value: string): { protected: boolean; text: string }[] {
-  const segments: { protected: boolean; text: string }[] = [];
-  let cursor = 0;
-
-  protectedFunctionStart.lastIndex = 0;
-
-  let match: RegExpExecArray | null;
-
-  while ((match = protectedFunctionStart.exec(value))) {
-    const start = match.index;
-    let depth = 0;
-    let end = start + match[0].length - 1;
-
-    for (; end < value.length; end++) {
-      if (value[end] === '(') depth++;
-      if (value[end] === ')' && --depth === 0) break;
-    }
-
-    segments.push({ protected: false, text: value.slice(cursor, start) });
-    segments.push({ protected: true, text: value.slice(start, end + 1) });
-
-    cursor = end + 1;
-    protectedFunctionStart.lastIndex = cursor;
-  }
-
-  segments.push({ protected: false, text: value.slice(cursor) });
-
-  return segments;
-}
-
-function hasUnprotectedFr(value: string): boolean {
-  return splitProtectedSegments(value).some(
-    (segment) =>
-      !segment.protected && new RegExp(rawFrPattern.source, 'i').test(segment.text),
-  );
-}
-
-function replaceUnprotectedFr(value: string): string {
-  return splitProtectedSegments(value)
-    .map((segment) =>
-      segment.protected
-        ? segment.text
-        : segment.text.replace(rawFrPattern, 'minmax(0, 1fr)'),
-    )
-    .join('');
-}
-
-export const requireGridMinmax: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          ...severityOption,
-          ...fixOption,
-        },
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { ignore = [], severity } = secondaryOptions;
-
-    root.walkDecls(/grid-template-columns|grid-auto-columns/, (decl) => {
-      /* Skip the declaration if any ancestor selector should be ignored */
-      if (
-        hasMatchingAncestor(decl, (ancestor) => {
-          return (
-            ancestor.type === 'rule' && matchesIgnorePattern(ancestor.selector, ignore)
-          );
-        })
-      ) {
-        return;
-      }
-
-      /* Skip is the value is 'subgrid' */
-      if (decl.value === 'subgrid') {
-        return;
-      }
-
-      /* If no raw '1fr' values exist outside of minmax() or fit-content(), return early */
-      if (!hasUnprotectedFr(decl.value)) {
-        return;
-      }
-
-      /* A raw '1fr' value has been found, report and fix only the unprotected values */
-      const fix = () => {
-        decl.value = replaceUnprotectedFr(decl.value);
-      };
-
-      report({
-        fix,
-        message: messages.rejected(),
-        node: decl,
-        result,
-        ruleName: name,
-        severity,
-      });
-    });
-  };
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [isIgnorePattern],
 };
 
-requireGridMinmax.ruleName = name;
-requireGridMinmax.messages = messages;
-requireGridMinmax.meta = meta;
+/**
+ * Requires `minmax(0, 1fr)` instead of `1fr` for grid columns, so a long word
+ * or a wide image can't force a column to grow past its share.
+ *
+ * Reports:
+ * - each `1fr` column in `grid-template-columns` or `grid-auto-columns`, in
+ *   any letter case, on its own, in `repeat()` or as a fallback such as
+ *   `var(--size, 1fr)`
+ *
+ * Allows:
+ * - a `1fr` in `minmax()` or `fit-content()`
+ * - other sizes in `fr`, such as `2fr`
+ * - rows, and the `grid` and `grid-template` shorthands
+ * - a `1fr` the plugin can't judge, such as in Sass arithmetic or an argument
+ *   to a Sass function
+ * - a style rule whose flat selectors all match `ignore`, so
+ *   `.list { .grid {} }` is compared as `.list .grid`
+ */
+export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { ignore = [] } = secondaryOptions;
+
+    root.walkDecls(/^grid-(?:auto|template)-columns$/i, (decl) => {
+      const tracks = getRawFrTracks(decl);
+
+      if (tracks.length === 0) {
+        return;
+      }
+
+      if (matchesIgnoredSelector({ decl, patterns: ignore })) {
+        return;
+      }
+
+      const valueOffset = getValueOffset(decl);
+
+      for (const { end, start } of tracks) {
+        report({
+          endIndex: valueOffset + end,
+          // Each fix replaces every `1fr`, so the ones after the first find
+          // nothing left to change
+          fix: () => {
+            decl.value = getFixedValue(decl);
+          },
+          index: valueOffset + start,
+          message: messages.rejected,
+          node: decl,
+          result,
+          ruleName: name,
+        });
+      }
+    });
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

@@ -1,89 +1,88 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to prevent list-style: none which removes list semantics in Safari.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import { getOwner } from '@package-lib/css-context';
+import { getSelectors, resolveSelector } from '@package-lib/css-selectors';
+import {
+  findListStyleType,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { findListStyleTypeNone, isNavSelector } from './utils';
-import { fixOption, FixProps, severityOption, SeverityProps } from '../../utils/types';
-import { hasMatchingAncestor } from '../../utils/traversal';
+import { isInsideNav } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const noListStyleNone: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps & FixProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: { ...severityOption, ...fixOption },
-      },
-    );
+/**
+ * Disallows `list-style: none`, because Safari then drops the list's
+ * semantics, so VoiceOver no longer announces it as a list. An empty marker,
+ * `list-style-type: ""`, looks the same and keeps them.
+ *
+ * Reports:
+ * - `list-style-type: none`, and the `none` that sets the type in the
+ *   `list-style` shorthand, such as in `list-style: none` or
+ *   `list-style: none url(a.png)`, in any letter case, on that `none`
+ * - a declaration inside a condition, such as `ul { @media … {} }`
+ *
+ * Allows:
+ * - a `none` that sets the image in the shorthand, as in `list-style: none disc`
+ * - a list inside a `nav` element, or the `nav` itself, which keeps its
+ *   semantics, when every flat selector of its rule is inside one
+ * - a value the plugin can't read, such as `var(--type)`
+ * - a keyframe, and a rule only a preprocessor reads, which style no list
+ *   themselves
+ */
+export const noListStyleNone: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
+    root.walkDecls(/^list-style(?:-type)?$/i, (decl) => {
+      const type = findListStyleType(decl);
 
-    if (!validOptions) return;
+      if (type?.keyword !== 'none') {
+        return;
+      }
 
-    const { severity } = secondaryOptions;
+      const owner = getOwner(decl);
 
-    root.walkRules((ruleNode) => {
-      const { selector } = ruleNode;
+      if (owner.kind !== 'style-rule') {
+        return;
+      }
 
-      const isWrappedInNavSelector =
-        isNavSelector(selector) ||
-        hasMatchingAncestor(
-          ruleNode,
-          (ancestor) => ancestor.type === 'rule' && isNavSelector(ancestor.selector),
-        );
+      const { ruleNode } = owner;
 
-      ruleNode.walkDecls(/^list-style(?:-type)?$/, (decl) => {
-        if (isWrappedInNavSelector) {
-          return;
-        }
+      // Compared as flat selectors, or as written when only a preprocessor
+      // can resolve a parent
+      const isNavList = getSelectors(ruleNode)
+        .flatMap(
+          (selector) => resolveSelector({ ruleNode, selector }) ?? [selector],
+        )
+        .every(isInsideNav);
 
-        if (decl.parent !== ruleNode) {
-          return;
-        }
+      if (isNavList) {
+        return;
+      }
 
-        const prop = decl.prop.toLowerCase();
-        const noneIndex = findListStyleTypeNone(prop, decl.value);
+      const offset = getValueOffset(decl);
 
-        // Skip if list-style-type doesn't resolve to 'none'
-        if (noneIndex === -1) {
-          return;
-        }
+      report({
+        endIndex: offset + type.end,
+        fix: () => {
+          const source = getValueSource(decl);
 
-        // Replace only the 'none' that sets list-style-type, keeping any list-style-image
-        const fix = () => {
-          decl.value =
-            decl.value.slice(0, noneIndex) +
-            '""' +
-            decl.value.slice(noneIndex + 'none'.length);
-        };
-
-        report({
-          fix,
-          message: messages.rejected(selector),
-          node: decl,
-          result,
-          ruleName: name,
-          severity,
-          word: selector,
-        });
+          decl.value = `${source.slice(0, type.start)}""${source.slice(type.end)}`;
+        },
+        index: offset + type.start,
+        message: messages.rejected,
+        messageArgs: [ruleNode.selector],
+        node: decl,
+        result,
+        ruleName: name,
       });
     });
-  };
-};
-
-noListStyleNone.ruleName = name;
-noListStyleNone.messages = messages;
-noListStyleNone.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+});

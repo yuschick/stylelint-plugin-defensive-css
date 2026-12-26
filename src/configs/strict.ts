@@ -1,38 +1,38 @@
-import { strictOptions as strictFixedSizesOptions } from '../rules/no-fixed-sizes/categories';
-import { strictOptions as strictDynamicViewportHeightOptions } from '../rules/require-dynamic-viewport-height/utils';
+import type { Config } from 'stylelint';
 
-export default {
+import { strictProperties as strictFixedSizeProperties } from '../rules/no-fixed-sizes/categories';
+
+const config: Config = {
   plugins: ['stylelint-plugin-defensive-css'],
   rules: {
-    'defensive-css/no-accidental-hover': [true, { severity: 'error' }],
+    'defensive-css/no-accidental-hover': true,
     'defensive-css/no-fixed-sizes': [
       true,
-      { properties: strictFixedSizesOptions, severity: 'error' },
+      { properties: strictFixedSizeProperties },
     ],
-    'defensive-css/no-list-style-none': [true, { fix: true, severity: 'error' }],
-    'defensive-css/no-mixed-vendor-prefixes': [true, { severity: 'error' }],
-    'defensive-css/no-unsafe-clamp-font-size': [true, { severity: 'error' }],
-    'defensive-css/no-unsafe-will-change': [true, { severity: 'error' }],
-    'defensive-css/no-user-select-none': [true, { severity: 'error' }],
-    'defensive-css/require-at-layer': [true, { severity: 'error' }],
-    'defensive-css/require-background-repeat': [true, { severity: 'error' }],
-    'defensive-css/require-custom-property-fallback': [true, { severity: 'error' }],
+    'defensive-css/no-list-style-none': true,
+    'defensive-css/no-mixed-vendor-prefixes': true,
+    'defensive-css/no-unsafe-clamp-font-size': true,
+    'defensive-css/no-unsafe-will-change': true,
+    'defensive-css/no-user-select-none': true,
+    'defensive-css/require-at-layer': true,
+    'defensive-css/require-background-repeat': true,
+    'defensive-css/require-custom-property-fallback': true,
     'defensive-css/require-dynamic-viewport-height': [
       true,
-      { properties: strictDynamicViewportHeightOptions, severity: 'error' },
+      { properties: { 'min-block-size': true, 'min-height': true } },
     ],
-    'defensive-css/require-flex-wrap': [true, { severity: 'error' }],
-    'defensive-css/require-focus-visible': [true, { severity: 'error' }],
-    'defensive-css/require-forced-colors-focus': [true, { severity: 'error' }],
-    'defensive-css/require-grid-minmax': [true, { fix: true, severity: 'error' }],
-    'defensive-css/require-named-grid-lines': [true, { severity: 'error' }],
-    'defensive-css/require-overscroll-behavior': [true, { severity: 'error' }],
-    'defensive-css/require-prefers-reduced-motion': [true, { severity: 'error' }],
-    'defensive-css/require-pure-selectors': [true, { severity: 'error', strict: true }],
-    'defensive-css/require-scrollbar-gutter': [true, { severity: 'error' }],
-    'defensive-css/require-system-font-fallback': [
-      true,
-      { severity: 'error', strict: true },
-    ],
+    'defensive-css/require-flex-wrap': true,
+    'defensive-css/require-focus-visible': true,
+    'defensive-css/require-forced-colors-focus': true,
+    'defensive-css/require-grid-minmax': true,
+    'defensive-css/require-named-grid-lines': true,
+    'defensive-css/require-overscroll-behavior': true,
+    'defensive-css/require-prefers-reduced-motion': true,
+    'defensive-css/require-pure-selectors': true,
+    'defensive-css/require-scrollbar-gutter': true,
+    'defensive-css/require-system-font-fallback': true,
   },
 };
+
+export default config;

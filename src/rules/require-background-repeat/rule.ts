@@ -1,161 +1,197 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require explicit background-repeat and/or mask-repeat property when using background and mask shorthands.
- * @license MIT
- */
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule, Severity } from 'stylelint';
+import {
+  getCondition,
+  getOwnDeclarations,
+  getParentDeclarations,
+  isCoveredOrUnknown,
+  isOwnedByParent,
+  isStandardSyntaxDeclaration,
+  styleRules,
+} from '@package-lib/css-context';
+import {
+  getListItems,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { normalizeProperty } from '@package-utils/property';
+import type { SeverityProps } from '@package-utils/types';
+import { validateBasicOption } from '@package-utils/validation';
+
 import { messages, meta, name } from './meta';
-import { findShorthandRepeat, hasUrlValue } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { validateBasicOption } from '../../utils/validation';
+import { getShorthandRepeat, hasImage } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   'background-repeat'?: boolean | [boolean, SeverityProps];
   'mask-repeat'?: boolean | [boolean, SeverityProps];
 }
 
-export const requireBackgroundRepeat: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          'background-repeat': [(value: unknown) => validateBasicOption(value)],
-          'mask-repeat': [(value: unknown) => validateBasicOption(value)],
-        },
-      },
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  'background-repeat': [(value: unknown) => validateBasicOption(value)],
+  'mask-repeat': [(value: unknown) => validateBasicOption(value)],
+};
+
+/** The properties of one kind of layered image */
+interface Family {
+  image: string;
+  message: typeof messages.rejectedBackground;
+  option: 'background-repeat' | 'mask-repeat';
+  shorthand: string;
+}
+
+const families: Family[] = [
+  {
+    image: 'background-image',
+    message: messages.rejectedBackground,
+    option: 'background-repeat',
+    shorthand: 'background',
+  },
+  {
+    image: 'mask-image',
+    message: messages.rejectedMask,
+    option: 'mask-repeat',
+    shorthand: 'mask',
+  },
+];
+
+/**
+ * Requires a repeat wherever a background or mask image applies, so an image
+ * smaller than its box is tiled only by choice.
+ *
+ * Reports:
+ * - `background-image` or `mask-image` with a `url()` or `image-set()` that
+ *   applies anywhere a `background-repeat` or `mask-repeat` doesn't, among the
+ *   declarations that style the same element
+ * - a `background` or `mask` shorthand with an image layer that sets no
+ *   repeat, such as the first layer of `url(a.png), url(b.png) no-repeat`,
+ *   unless a longhand repeat covers it
+ *
+ * Allows:
+ * - a gradient, which has no size of its own and fills the box
+ * - a repeat from a rule that styles the same element: a nested `& {}`, or
+ *   the parent of a rule that narrows it, such as `&.b` or `&:hover`
+ * - a repeat under a condition the plugin can't compare with the image's
+ * - a value the plugin can't read, such as `background-image: var(--image)`,
+ *   or a layer with `var()` or a preprocessor variable, which may set its own
+ *   repeat
+ * - a rule with content the plugin can't read, such as `@include`
+ * - a rule only a preprocessor reads, such as an SCSS `%placeholder` or a Less
+ *   mixin such as `.mixin()`, and a keyframe, which isn't an element
+ * - a prefixed property, such as `-webkit-mask-image`
+ */
+export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const checkedFamilies = families.filter(
+      ({ option }) => secondaryOptions[option] !== false,
     );
 
-    if (!validOptions) return;
-
-    // Default both to true
-    const checkBackgroundRepeat = secondaryOptions['background-repeat'] !== false;
-    const checkMaskRepeat = secondaryOptions['mask-repeat'] !== false;
-
-    if (!checkBackgroundRepeat && !checkMaskRepeat) {
+    if (checkedFamilies.length === 0) {
       return;
     }
 
-    const { severity } = secondaryOptions;
-    const backgroundRepeatSeverity: Severity | undefined = checkBackgroundRepeat
-      ? Array.isArray(secondaryOptions['background-repeat'])
-        ? secondaryOptions['background-repeat'][1].severity
-        : severity
-      : 'error';
-    const maskRepeatSeverity: Severity | undefined = checkMaskRepeat
-      ? Array.isArray(secondaryOptions['mask-repeat'])
-        ? secondaryOptions['mask-repeat'][1].severity
-        : severity
-      : 'error';
+    for (const ruleNode of styleRules(root)) {
+      // Its declarations are judged with its parent's, as the same element
+      if (isOwnedByParent(ruleNode)) {
+        continue;
+      }
 
-    root.walkRules((ruleNode) => {
-      const { selector } = ruleNode;
-      const declMap = {
-        backgroundImageNode: null,
-        hasBackgroundImage: false,
-        hasBackgroundRepeat: false,
-        hasMaskImage: false,
-        hasMaskRepeat: false,
-        maskImageNode: null,
-      };
+      const own = getOwnDeclarations(ruleNode);
+      const fromParents = getParentDeclarations(ruleNode);
 
-      // FIRST: Walk through ALL declarations to collect state
-      ruleNode.walkDecls((decl) => {
-        const { prop, value } = decl;
+      // Content the plugin can't read, such as an `@include`, may set the repeat
+      if (own.unresolved.length > 0 || fromParents.unresolved.length > 0) {
+        continue;
+      }
 
-        if (checkBackgroundRepeat) {
-          // Check for background-image or background shorthand
+      for (const family of checkedFamilies) {
+        const triggers = own.decls.filter((decl) =>
+          isTrigger({ decl, family }),
+        );
+
+        if (triggers.length === 0) {
+          continue;
+        }
+
+        const requirements = [...fromParents.decls, ...own.decls]
+          .filter((decl) => isRequirement({ decl, family }))
+          .map(getCondition);
+        const option = secondaryOptions[family.option];
+
+        for (const trigger of triggers) {
           if (
-            prop === 'background-image' ||
-            (prop === 'background' && hasUrlValue(value))
+            isCoveredOrUnknown({
+              condition: getCondition(trigger),
+              requirements,
+            })
           ) {
-            declMap.hasBackgroundImage = true;
-
-            // Check if shorthand includes repeat
-            if (prop === 'background' && findShorthandRepeat(value)) {
-              declMap.hasBackgroundRepeat = true;
-            } else {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              declMap.backgroundImageNode = decl as any;
-            }
+            continue;
           }
 
-          // Explicit repeat property
-          if (prop === 'background-repeat') {
-            declMap.hasBackgroundRepeat = true;
-          }
+          // The declaration without its `!important` or `;`
+          report({
+            endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
+            index: 0,
+            message: family.message,
+            messageArgs: [ruleNode.selector],
+            node: trigger,
+            result,
+            ruleName: name,
+            // Without a severity of its own, an option takes the rule's
+            severity: Array.isArray(option) ? option[1].severity : undefined,
+          });
         }
-
-        if (checkMaskRepeat) {
-          // Check for mask-image or mask shorthand
-          if (prop === 'mask-image' || (prop === 'mask' && hasUrlValue(value))) {
-            declMap.hasMaskImage = true;
-
-            // Check if shorthand includes repeat
-            if (prop === 'mask' && findShorthandRepeat(value)) {
-              declMap.hasMaskRepeat = true;
-            } else {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              declMap.maskImageNode = decl as any;
-            }
-          }
-
-          // Explicit repeat property
-          if (prop === 'mask-repeat') {
-            declMap.hasMaskRepeat = true;
-          }
-        }
-      });
-
-      if (
-        checkBackgroundRepeat &&
-        declMap.hasBackgroundImage &&
-        !declMap.hasBackgroundRepeat &&
-        declMap.backgroundImageNode
-      ) {
-        report({
-          message: messages.rejectedBackground(selector),
-          node: declMap.backgroundImageNode,
-          result,
-          ruleName: name,
-          severity: backgroundRepeatSeverity,
-          word: selector,
-        });
       }
+    }
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});
 
-      if (
-        checkMaskRepeat &&
-        declMap.hasMaskImage &&
-        !declMap.hasMaskRepeat &&
-        declMap.maskImageNode
-      ) {
-        report({
-          message: messages.rejectedMask(selector),
-          node: declMap.maskImageNode,
-          result,
-          ruleName: name,
-          severity: maskRepeatSeverity,
-          word: selector,
-        });
-      }
-    });
-  };
-};
+interface FamilyDeclOptions {
+  decl: Declaration;
+  family: Family;
+}
 
-requireBackgroundRepeat.ruleName = name;
-requireBackgroundRepeat.messages = messages;
-requireBackgroundRepeat.meta = meta;
+function isTrigger({ decl, family }: FamilyDeclOptions): boolean {
+  if (!isStandardSyntaxDeclaration(decl)) {
+    return false;
+  }
+
+  const prop = normalizeProperty(decl.prop);
+
+  if (prop === family.image) {
+    return getListItems(decl).some(hasImage);
+  }
+
+  return (
+    prop === family.shorthand &&
+    getShorthandRepeat(getListItems(decl)) === 'missing'
+  );
+}
+
+// A value only a preprocessor reads, such as `background: $background`, may
+// set the repeat
+function isRequirement({ decl, family }: FamilyDeclOptions): boolean {
+  const prop = normalizeProperty(decl.prop);
+
+  if (prop === `${family.shorthand}-repeat`) {
+    return true;
+  }
+
+  if (prop !== family.shorthand) {
+    return false;
+  }
+
+  return (
+    !isStandardSyntaxDeclaration(decl) ||
+    getShorthandRepeat(getListItems(decl)) === 'set'
+  );
+}

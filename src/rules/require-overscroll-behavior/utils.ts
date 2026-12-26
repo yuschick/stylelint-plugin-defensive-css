@@ -1,21 +1,12 @@
-import { overflowPropertiesByAxis } from '../../utils/overflow';
+import type { Axis } from '@package-utils/overflow';
+import { findLonghandAxis } from '@package-utils/overflow';
 
-export function isScrollableOverflow(value: string): boolean {
-  return value.includes('auto') || value.includes('scroll');
-}
+export function getOverscrollAxes(prop: string): Axis[] {
+  if (prop === 'overscroll-behavior') {
+    return ['x', 'y'];
+  }
 
-export function getOverflowAxis(prop: string): 'x' | 'y' | 'both' | null {
-  if (overflowPropertiesByAxis.x.includes(prop)) return 'x';
-  if (overflowPropertiesByAxis.y.includes(prop)) return 'y';
-  if (overflowPropertiesByAxis.both.includes(prop)) return 'both';
-  return null;
-}
+  const axis = findLonghandAxis({ prefix: 'overscroll-behavior', prop });
 
-export function getOverscrollBehaviorAxis(prop: string): 'x' | 'y' | 'both' | null {
-  if (prop === 'overscroll-behavior-x' || prop === 'overscroll-behavior-inline')
-    return 'x';
-  if (prop === 'overscroll-behavior-y' || prop === 'overscroll-behavior-block')
-    return 'y';
-  if (prop === 'overscroll-behavior') return 'both';
-  return null;
+  return axis ? [axis] : [];
 }

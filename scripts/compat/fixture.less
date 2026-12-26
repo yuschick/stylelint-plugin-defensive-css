@@ -1,0 +1,25 @@
+// Each block names the rule it should trigger, or why it should pass
+@gap: 1rem;
+
+@layer components {
+  // Passes: a mixin styles whatever includes it
+  .stack() {
+    display: flex;
+  }
+
+  // Passes: the mixin may set `flex-wrap`
+  .panel {
+    gap: @gap;
+    .stack();
+
+    // require-focus-visible
+    &:focus {
+      outline: 2px solid blue;
+    }
+  }
+
+  // require-flex-wrap
+  .row {
+    display: flex;
+  }
+}

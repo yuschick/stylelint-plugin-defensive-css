@@ -1,5 +1,9 @@
-![Stylelint Plugin - Defensive CSS Logo](./assets/logo--dark.webp#gh-dark-mode-only)
-![Stylelint Plugin - Defensive CSS Logo](./assets/logo--light.webp#gh-light-mode-only)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.avif" type="image/avif">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.webp" type="image/webp">
+  <source srcset="./assets/banner--light.avif" type="image/avif">
+  <img src="./assets/banner--light.webp" width="1920" height="1080" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
+</picture>
 
 ![Stylelint Plugin Defensive CSS License](https://img.shields.io/github/license/yuschick/stylelint-plugin-defensive-css?style=for-the-badge)
 ![Stylelint Plugin Defensive CSS Latest NPM Version](https://img.shields.io/npm/v/stylelint-plugin-defensive-css?style=for-the-badge)
@@ -9,7 +13,7 @@
 A Stylelint plugin to help you write more defensive, accessible, and maintainable CSS. Catch layout and accessibility bugs before they ship, enforce team-wide best practices, and guard against the subtle CSS pitfalls that break real-world experiences.
 
 > [!TIP]
-> [V1 documentation can be found here](./V1-DOCUMENTATION.md)
+> [V1 documentation can be found here](./docs/archive/v1.md)
 
 ## Table of Contents
 
@@ -73,33 +77,34 @@ The `recommended` preset enables core defensive CSS rules with sensible defaults
 {
   "plugins": ["stylelint-plugin-defensive-css"],
   "rules": {
-    "defensive-css/no-accidental-hover": [true, { "severity": "error" }],
-    "defensive-css/no-list-style-none": [true, { "fix": true, "severity": "error" }],
-    "defensive-css/no-mixed-vendor-prefixes": [true, { "severity": "error" }],
+    "defensive-css/no-accidental-hover": true,
+    "defensive-css/no-list-style-none": true,
+    "defensive-css/no-mixed-vendor-prefixes": true,
     "defensive-css/no-unsafe-clamp-font-size": [
       true,
-      { "reportUnresolvable": [true, { "severity": "warning" }], "severity": "error" }
+      { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
-    "defensive-css/no-unsafe-will-change": [true, { "severity": "error" }],
-    "defensive-css/no-user-select-none": [true, { "severity": "error" }],
-    "defensive-css/require-background-repeat": [true, { "severity": "error" }],
+    "defensive-css/no-unsafe-will-change": true,
+    "defensive-css/no-user-select-none": true,
+    "defensive-css/require-background-repeat": true,
     "defensive-css/require-dynamic-viewport-height": [true, { "severity": "warning" }],
-    "defensive-css/require-flex-wrap": [true, { "severity": "error" }],
-    "defensive-css/require-focus-visible": [true, { "severity": "error" }],
-    "defensive-css/require-forced-colors-focus": [true, { "severity": "error" }],
+    "defensive-css/require-flex-wrap": true,
+    "defensive-css/require-focus-visible": true,
+    "defensive-css/require-forced-colors-focus": true,
+    "defensive-css/require-grid-minmax": true,
     "defensive-css/require-named-grid-lines": [
       true,
       {
-        "columns": [true, { "severity": "error" }],
+        "columns": true,
         "rows": [true, { "severity": "warning" }]
       }
     ],
-    "defensive-css/require-prefers-reduced-motion": [true, { "severity": "error" }],
+    "defensive-css/require-prefers-reduced-motion": true,
     "defensive-css/require-pure-selectors": [
       true,
-      { "ignoreElements": ["*"], "severity": "error" }
+      { "ignoreElements": ["*"] }
     ],
-    "defensive-css/require-system-font-fallback": [true, { "severity": "error" }]
+    "defensive-css/require-system-font-fallback": true
   }
 }
 ```
@@ -122,16 +127,16 @@ The `accessibility` preset enables accessibility-focused rules to catch common i
 {
   "plugins": ["stylelint-plugin-defensive-css"],
   "rules": {
-    "defensive-css/no-accidental-hover": [true, { "severity": "error" }],
-    "defensive-css/no-list-style-none": [true, { "fix": true, "severity": "error" }],
+    "defensive-css/no-accidental-hover": true,
+    "defensive-css/no-list-style-none": true,
     "defensive-css/no-unsafe-clamp-font-size": [
       true,
-      { "reportUnresolvable": [true, { "severity": "warning" }], "severity": "error" }
+      { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
-    "defensive-css/no-user-select-none": [true, { "severity": "error" }],
-    "defensive-css/require-focus-visible": [true, { "severity": "error" }],
-    "defensive-css/require-forced-colors-focus": [true, { "severity": "error" }],
-    "defensive-css/require-prefers-reduced-motion": [true, { "severity": "error" }]
+    "defensive-css/no-user-select-none": true,
+    "defensive-css/require-focus-visible": true,
+    "defensive-css/require-forced-colors-focus": true,
+    "defensive-css/require-prefers-reduced-motion": true
   }
 }
 ```
@@ -185,6 +190,8 @@ Hover effects indicate interactivity on devices with mouse or trackpad input. Ho
 
 **Enable this rule to:** Require all `:hover` selectors to be wrapped in `@media (hover: hover)` queries, ensuring hover effects only apply in supported contexts.
 
+**Configuration:** `(hover: hover)`, `(any-hover: hover)` and equivalents such as `not (hover: none)` count as the guard, around the rule, inside it or inside a nested rule. Every query in a list must hover, so `@media (hover: hover), print` is reported. A nested selector is reported for each flat selector it gives, as Stylelint's own selector rules report it, so `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover`.
+
 ```json
 {
   "rules": {
@@ -211,6 +218,20 @@ Hover effects indicate interactivity on devices with mouse or trackpad input. Ho
     .btn:hover {
       color: black;
     }
+  }
+}
+
+/* A guard inside the rule */
+.btn:hover {
+  @media (hover: hover) {
+    color: black;
+  }
+}
+
+/* Any input that can hover */
+@media (any-hover: hover) {
+  .btn:hover {
+    color: black;
   }
 }
 
@@ -241,6 +262,20 @@ Hover effects indicate interactivity on devices with mouse or trackpad input. Ho
     color: black;
   }
 }
+
+/* The print query doesn't require hover */
+@media (hover: hover), print {
+  .fail-btn:hover {
+    color: black;
+  }
+}
+
+/* Excludes hover */
+@media not all and (hover: hover) {
+  .fail-btn:hover {
+    color: black;
+  }
+}
 ```
 
 </details>
@@ -266,18 +301,20 @@ Fixed pixel (px) values prevent layouts from adapting to different screen sizes,
 
 #### No Fixed Sizes Options
 
-**Configuration:** By default, this rule validates critical sizing properties (width, height, font-size), spacing properties (margin, padding, gap), typography properties (line-height, letter-spacing), and responsive at-rules (@media, @container). Use the `at-rules` and `properties` options to customize which are checked or adjust their severity levels.
+**Configuration:** By default, this rule checks sizes (such as `width`, `height` and `font-size`), spacing (`margin`, `padding`, `gap`, `scroll-margin` and `scroll-padding`), typography (`line-height`, `letter-spacing` and `word-spacing`), and `@media` and `@container`. Use `at-rules` and `properties` to turn each on or off, or to give it a severity of its own. Without one, it takes the rule's `severity`.
+
+These properties are off until you turn them on:
+
+- **Decorative:** `border`, `border-radius`, `outline`, `box-shadow` and `text-shadow`, with the longhands for their widths, radii and offsets, `column-rule-width`, `text-decoration-thickness` and `text-underline-offset`
+- **Positioning:** `top`, `right`, `bottom`, `left`, `inset` and its logical longhands, `transform` and `translate`
 
 ```ts
 type Severity = 'error' | 'warning';
+type Option = boolean | [boolean, { severity?: Severity }];
 
 interface SecondaryOptions {
-  'at-rules'?: Partial<
-    Record<CSSType.AtRules, boolean | [boolean, { severity?: Severity }]>
-  >;
-  properties?: Partial<
-    Record<keyof CSSType.PropertiesHyphen, boolean | [boolean, { severity?: Severity }]>
-  >;
+  'at-rules'?: { '@container'?: Option; '@media'?: Option };
+  properties?: { [property: string]: Option };
   severity?: Severity;
 }
 ```
@@ -288,16 +325,25 @@ interface SecondaryOptions {
     "defensive-css/no-fixed-sizes": [
       true,
       {
-        "at-rules": [{ "@container": false }],
-        "properties": [
-          { "transform": true, "scroll-margin": [true, { "severity": "warning" }] }
-        ],
-        "severity": "error"
+        "at-rules": { "@container": false },
+        "properties": {
+          "scroll-margin": [true, { "severity": "warning" }],
+          "transform": true
+        }
       }
     ]
   }
 }
 ```
+
+> [!NOTE]
+> The `strict` preset turns on every property, and reports all but the sizes as warnings.
+
+#### No Fixed Sizes Detection Logic
+
+Each length in `px` is reported on its own, except zero. A function such as `calc()`, `clamp()`, `min()`, `max()` or `minmax()` counts as one length, and is reported only when everything in it is fixed, so `clamp(200px, 50%, 800px)` and `minmax(200px, auto)` pass. A fixed length beside a flexible function is still reported, such as the first `10px` in `margin: 10px calc(1rem + 1px)`.
+
+A function with something the rule can't read, such as `calc(100px - var(--gap))`, is never reported.
 
 #### No Fixed Sizes Examples
 
@@ -405,18 +451,20 @@ interface SecondaryOptions {
 ### No List Style None
 
 > [!TIP]
-> This rule is fixable by passing the `{ fix: true }` option.
+> Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
 In Safari, using `list-style: none` on `<ul>`, `<ol>`, or `<li>` elements removes list semantics from the accessibility tree, making the list invisible to VoiceOver users. Using `list-style-type: ""` (empty string) achieves the same visual result while preserving accessibility.
 
-**Exception:** Lists inside `<nav>` elements maintain their semantics even with `list-style: none`, so this rule allows that pattern.
+**Exception:** Lists inside `<nav>` elements maintain their semantics even with `list-style: none`, so this rule allows that pattern. Only the `nav` element counts, on the list or on an ancestor: `nav ul`, `nav > ul`, `nav div + ul`, and `nav { ul {} }`, which is `nav ul` once flat. A class or id such as `.nav` or `#main-nav` may be on any element, so it doesn't count, nor does a list beside a nav (`nav + ul`), one that contains a nav (`ul:has(nav)`), or one that may be elsewhere (`:is(nav, aside) ul`). In a selector list, every selector must be inside a nav.
+
+In the `list-style` shorthand, `none` sets whichever of the marker type and image nothing else sets. So `list-style: none` and `list-style: none url(a.png)` remove the marker type and are reported, while `list-style: none disc` only removes the image and is allowed. The fix replaces just the `none` that sets the type.
 
 **Enable this rule to:** Prevent `list-style: none` on lists outside of navigation, requiring the accessible `list-style-type: ""` approach instead.
 
 ```json
 {
   "rules": {
-    "defensive-css/no-list-style-none": [true, { "fix": true }]
+    "defensive-css/no-list-style-none": true
   }
 }
 ```
@@ -441,6 +489,18 @@ nav ul {
 ul {
   list-style: disc;
 }
+
+/* Here none sets the image, and disc the type */
+ul {
+  list-style: none disc;
+}
+
+/* Nested in a nav, as `nav ul` */
+nav {
+  ul {
+    list-style: none;
+  }
+}
 ```
 
 </details>
@@ -464,6 +524,23 @@ ol.items {
 :not(nav) ul {
   list-style: none;
 }
+
+/* A class may be on any element, not only a nav */
+.nav ul {
+  list-style: none;
+}
+
+/* Beside the nav, not inside it */
+nav + ul {
+  list-style: none;
+}
+
+/* Inside a condition */
+ul {
+  @media (min-width: 40em) {
+    list-style: none;
+  }
+}
 ```
 
 </details>
@@ -478,6 +555,8 @@ ol.items {
 Grouping vendor-prefixed selectors in a single rule can cause the entire rule to be invalid according to the [W3C selector specification](https://www.w3.org/TR/selectors/#grouping). For example, combining `-webkit-` and `-moz-` placeholder selectors will prevent either from working correctly.
 
 **Enable this rule to:** Require vendor-prefixed selectors to be separated into individual rules, ensuring browser-specific styles apply correctly.
+
+**Configuration:** The prefixes `-moz-`, `-ms-`, `-o-` and `-webkit-` are read from pseudo-classes and pseudo-elements only, so a class such as `.icon-ms-word` is never reported. A nested rule counts the prefixes of the rules it is in, because a browser that drops the parent drops the nested rule with it. Prefixes inside `:is()` and `:where()` are allowed, because those drop only the selectors a browser doesn't know. One prefix beside the standard selector, as in `::-moz-placeholder, ::placeholder`, is not reported. To disallow every prefix, use Stylelint's [`selector-no-vendor-prefix`](https://stylelint.io/user-guide/rules/selector-no-vendor-prefix/).
 
 ```json
 {
@@ -500,6 +579,10 @@ input::-webkit-input-placeholder {
 input::-moz-placeholder {
   color: #222;
 }
+
+input:is(:-webkit-autofill, :-moz-autofill) {
+  color: #222;
+}
 ```
 
 </details>
@@ -512,6 +595,16 @@ input::-webkit-input-placeholder,
 input::-moz-placeholder {
   color: #222;
 }
+
+input:not(:-webkit-autofill, :-moz-autofill) {
+  color: #222;
+}
+
+input:-webkit-autofill {
+  &:-moz-autofill {
+    color: #222;
+  }
+}
 ```
 
 </details>
@@ -520,9 +613,9 @@ input::-moz-placeholder {
 
 ### Require At Layer
 
-CSS cascade layers (`@layer`) provide explicit control over specificity ordering, preventing unexpected style overrides in large codebases or design systems. Without layers, the cascade relies solely on source order and specificity, making it fragile and difficult to manage as styles scale. Scoping component styles to a top-level `@layer` ensures predictable cascade behavior and clearer style boundaries.
+CSS cascade layers (`@layer`) provide explicit control over specificity ordering, preventing unexpected style overrides in large codebases or design systems. Without layers, the cascade relies solely on source order and specificity, making it fragile and difficult to manage as styles scale. Putting component styles in a `@layer` ensures predictable cascade behavior and clearer style boundaries.
 
-**Enable this rule to:** Require all style rules to be wrapped in a top-level `@layer` rule, optionally restricting to a set of supported layer names.
+**Enable this rule to:** Require all styles to be in a `@layer` rule, optionally restricting to a set of supported layer names.
 
 ```json
 {
@@ -534,7 +627,9 @@ CSS cascade layers (`@layer`) provide explicit control over specificity ordering
 
 #### Require At Layer Options
 
-**Configuration:** By default, this rule requires all styles to be inside any `@layer`. Use the `supportedLayerNames` option to restrict which layer names are allowed.
+**Configuration:** By default, this rule requires all styles to be inside any `@layer`. Use the `supportedLayerNames` option to restrict which layer names are allowed. Names are compared in full, so `@layer ds { @layer components {} }` is `ds.components`.
+
+Each rule with styles outside a layer is reported on its selector, including nested rules. A `@layer` may be around the rule or inside it. An `@keyframes` needs a layer too, because layers also decide which keyframes of the same name win. A layer the rule can't know, such as `@layer #{$name}` or inside an SCSS mixin, is never reported.
 
 ```ts
 interface SecondaryOptions {
@@ -570,6 +665,13 @@ interface SecondaryOptions {
   }
 }
 
+/* A layer inside the rule */
+div {
+  @layer components {
+    color: red;
+  }
+}
+
 /* Supported layer name (with supportedLayerNames: ['ds.components']) */
 @layer ds.components {
   div {
@@ -587,6 +689,13 @@ interface SecondaryOptions {
 /* Not wrapped in any @layer */
 div {
   color: red;
+}
+
+/* Keyframes outside every layer */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Unsupported layer name (with supportedLayerNames: ['ds.components']) */
@@ -706,6 +815,8 @@ This rule enforces that the ratio between the min and max values in a `clamp()` 
 
 **Enable this rule to:** Guard against the most common WCAG 1.4.4 failure when using viewport-based fluid type.
 
+**Configuration:** Each `clamp()` that sets the size in `font-size` or `font` is checked, including a `var()` fallback and one scaled in `calc()`, such as `calc(clamp(1rem, 5vw, 2rem) * 1.2)`. One that is only a part of the size, such as `calc(1rem + clamp(…))`, and the line height in `font` are not, because their ratio isn't the ratio of the font size.
+
 ```json
 {
   "rules": {
@@ -719,7 +830,7 @@ This rule enforces that the ratio between the min and max values in a `clamp()` 
 | Option               | Type                                  | Default | Description                                                                                                  |
 | -------------------- | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
 | `maxRatio`           | `number`                              | `2.5`   | The maximum allowed ratio between clamp max and min values.                                                  |
-| `reportUnresolvable` | `boolean \| [boolean, SeverityProps]` | `true`  | Report when the min/max ratio cannot be determined due to mixed units. `var()` functions are given the benefit of the doubt. Can specify custom severity. |
+| `reportUnresolvable` | `boolean \| [boolean, SeverityProps]` | `true`  | Report when the min/max ratio cannot be determined as written, because the units differ or a value needs calculating, such as `calc(1rem + 2px)`. A value that can't be known, such as `var()`, `env()`, a Sass variable or a custom function, is never reported. Can specify custom severity. |
 
 ```json
 {
@@ -769,6 +880,11 @@ This rule enforces that the ratio between the min and max values in a `clamp()` 
 /* var() functions — cannot verify ratio, benefit of the doubt */
 .title {
   font-size: clamp(var(--min), 5vw, 25px);
+}
+
+/* Added to another size, so this ratio is not the font size's */
+.title {
+  font-size: calc(1rem + clamp(0rem, 2vw, 1rem));
 }
 
 /* No viewport unit in preferred — no risk */
@@ -841,13 +957,16 @@ The `will-change` CSS property hints to browsers about expected changes to an el
 
 #### No Unsafe Will-Change Options
 
-**Configuration:** By default, this rule allows up to 2 properties and errors on violations. Use the options below to customize validation.
+**Configuration:** By default, this rule allows up to 2 properties. Each property the browser can't composite is reported on its own. A value the rule can't know, such as `var(--property)`, is never reported.
+
+- `maxProperties` sets how many properties one declaration may list.
+- `ignore` allows properties that aren't composited, as an exact name such as `"width"`, a regular expression such as `"/^margin/"`, or a `RegExp`. Names are compared in lowercase. An ignored property still counts toward `maxProperties`.
 
 ```ts
 type Severity = 'error' | 'warning';
 
 interface SecondaryOptions {
-  ignore?: (keyof PropertiesHyphen)[];
+  ignore?: (string | RegExp)[];
   maxProperties?: number;
   severity?: Severity;
 }
@@ -860,7 +979,7 @@ interface SecondaryOptions {
       true,
       {
         "maxProperties": 3,
-        "ignore": ["width"],
+        "ignore": ["width", "/^margin/"],
         "severity": "error"
       }
     ]
@@ -889,10 +1008,14 @@ interface SecondaryOptions {
   will-change: opacity;
 }
 
-/* With ignore option for filter */
+/* With the ignore option set to ['width'] */
 .element {
-  will-change: transform, opacity, filter;
-  /* Passes if maxProperties: 3 and ignore: ['filter'] */
+  will-change: transform, width;
+}
+
+/* The universal selector is not the element that is styled */
+* > .card {
+  will-change: transform;
 }
 ```
 
@@ -934,6 +1057,11 @@ interface SecondaryOptions {
 .container > * {
   will-change: opacity;
 }
+
+/* Pseudo-elements of every element */
+*::before {
+  will-change: opacity;
+}
 ```
 
 </details>
@@ -944,7 +1072,7 @@ interface SecondaryOptions {
 
 Disabling text selection with `user-select: none` prevents users from copying content, interferes with screen reader text navigation, and breaks expected browser behavior. While there are legitimate use cases (e.g., drag handles, icon-only buttons), applying it broadly to text content harms usability and accessibility.
 
-**Enable this rule to:** Disallow `user-select: none` usage
+**Enable this rule to:** Disallow `user-select: none` usage, in any letter case and with any vendor prefix, such as `-webkit-user-select`. A value the plugin can't read, such as `var(--select)`, isn't reported.
 
 ```json
 {
@@ -956,7 +1084,28 @@ Disabling text selection with `user-select: none` prevents users from copying co
 
 #### No User Select None Options
 
-**`ignore`:** An array of string or regex patterns for selectors that should be excluded from this rule. The rule checks all ancestor selectors, so nested children of ignored selectors are also excluded.
+**`ignore`:** An array of selector patterns to exclude from this rule. A plain string must equal the selector exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+
+Each pattern is compared with the **flat selector**, the one the compiled CSS and the browser's developer tools show, of the rule that holds the declaration. Nested CSS gives the same result as the same CSS written flat:
+
+| You write | Compared as |
+| :-- | :-- |
+| `.drag-handle { user-select: none }` | `.drag-handle` |
+| `.list { .drag-handle { user-select: none } }` | `.list .drag-handle` |
+| `.drag-handle { &:active { user-select: none } }` | `.drag-handle:active` |
+| `.drag-handle { .icon { user-select: none } }` | `.drag-handle .icon` |
+| `.drag-handle { @media (pointer: coarse) { user-select: none } }` | `.drag-handle` |
+
+So a plain string only fits a selector that is never nested and never has a state. Most configs want a regular expression. These recipes match the class `.drag-handle`:
+
+| To ignore | Pattern | Matches | Doesn't match |
+| :-- | :-- | :-- | :-- |
+| Only that exact selector | `".drag-handle"` | `.drag-handle` | `.list .drag-handle`, `.drag-handle:active` |
+| The element, wherever it's nested | `"/\\.drag-handle$/"` | `.drag-handle`, `.list .drag-handle` | `.drag-handle:active`, `.drag-handle .icon` |
+| The element and its states | `"/\\.drag-handle(?![\\w-])[^\\s>+~]*$/"` | `.drag-handle:active`, `.drag-handle::before`, `.drag-handle.is-dragging` | `.drag-handle .icon` |
+| The element and everything inside it | `"/\\.drag-handle(?![\\w-])/"` | `.drag-handle .icon`, `.list .drag-handle:active` | `.drag-handle-icon` |
+
+The last recipe matches any selector that names the class, including `.item:not(.drag-handle)`, so check what it covers. Each recipe leaves out longer class names, such as `.drag-handle-icon`.
 
 ```json
 {
@@ -964,12 +1113,18 @@ Disabling text selection with `user-select: none` prevents users from copying co
     "defensive-css/no-user-select-none": [
       true,
       {
-        "ignore": [".drag-handle", "/^\\.icon-/"]
+        "ignore": ["/\\.drag-handle(?![\\w-])[^\\s>+~]*$/", "/^\\.icon-/"]
       }
     ]
   }
 }
 ```
+
+The fallbacks, where a flat selector isn't available:
+
+- **A selector list** is ignored only when every selector in it matches, so `.a, .drag-handle` is still reported unless `.a` matches too.
+- **A parent only a preprocessor can resolve**, such as the SCSS BEM suffix in `.card { &__handle {} }`, is compared as written: `&__handle`. A pattern such as `"/__handle$/"` matches both that and the compiled `.card__handle`.
+- **A declaration with no selector to compare** is never ignored: one in a keyframe, such as `@keyframes drag { from {} }`, or in a rule only a preprocessor reads, such as a Less mixin `.no-select()` or an SCSS `%placeholder`. Use a `/* stylelint-disable-next-line defensive-css/no-user-select-none */` comment there.
 
 #### No User Select None Examples
 
@@ -998,9 +1153,18 @@ Disabling text selection with `user-select: none` prevents users from copying co
   user-select: none;
 }
 
-/* Nested child of ignored selector is also excluded */
-.drag-handle .icon {
-  user-select: none;
+/* With ignore option: [".drag-handle"], a condition inside the rule */
+.drag-handle {
+  @media (pointer: coarse) {
+    user-select: none;
+  }
+}
+
+/* With ignore option: ["/\\.drag-handle$/"], compared as `.list .drag-handle` */
+.list {
+  .drag-handle {
+    user-select: none;
+  }
 }
 ```
 
@@ -1028,6 +1192,13 @@ Disabling text selection with `user-select: none` prevents users from copying co
     user-select: none;
   }
 }
+
+/* With ignore option: [".drag-handle"], compared as `.drag-handle .icon` */
+.drag-handle {
+  .icon {
+    user-select: none;
+  }
+}
 ```
 
 </details>
@@ -1041,7 +1212,9 @@ Disabling text selection with `user-select: none` prevents users from copying co
 
 CSS custom properties (variables) can fail silently if undefined, potentially breaking layouts or causing visual issues. Providing fallback values ensures graceful degradation when variables are missing or invalid.
 
-**Enable this rule to:** Require all `var()` functions to include a fallback value (e.g., `var(--color, #000)`).
+**Enable this rule to:** Require all `var()` functions to include a fallback value (e.g., `var(--color, #000)`), at any depth, such as `--b` in `var(--a, var(--b))`.
+
+A `var()` in a custom property's own value, such as `--button-bg: var(--brand)`, isn't reported. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it wherever `$bg` is used, where this rule can't see it.
 
 ```json
 {
@@ -1053,7 +1226,7 @@ CSS custom properties (variables) can fail silently if undefined, potentially br
 
 #### Require Custom Property Fallback Options
 
-**Configuration:** By default, this rule validates all custom properties. Use the `ignore` option to exclude specific patterns, such as global design tokens or component-scoped variables.
+**Configuration:** By default, this rule validates all custom properties. Use the `ignore` option to exclude specific patterns, such as global design tokens or component-scoped variables. Each pattern is compared with the `var()` as `var(--name)`. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```ts
 interface SecondaryOptions {
@@ -1065,7 +1238,7 @@ interface SecondaryOptions {
 {
   "rules": {
     "defensive-css/require-custom-property-fallback": [true, {
-        "ignore": ["var\\(--exact-match\\)", /var\(--ds-color-.*\)/],
+        "ignore": ["var(--exact-match)", "/^var\\(--ds-color-/"],
         "severity": "warning"
     }],
   }
@@ -1081,6 +1254,15 @@ interface SecondaryOptions {
 div {
   color: var(--color-primary, #000);
 }
+
+/* A token defined from another, checked where it's used */
+:root {
+  --button-bg: var(--brand);
+}
+
+button {
+  background: var(--button-bg, blue);
+}
 ```
 
 </details>
@@ -1091,6 +1273,11 @@ div {
 ```css
 div {
   color: var(--color-primary);
+}
+
+/* The inner var() needs its own fallback */
+div {
+  color: var(--color-primary, var(--color-brand));
 }
 ```
 
@@ -1117,13 +1304,14 @@ Dynamic viewport units (`100dvh`, `100dvb`) automatically adjust to the current 
 #### Require Dynamic Viewport Height Options
 
 > [!TIP]
-> This rule is fixable by passing the `{ fix: true }` option.
+> Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
-**Configuration:** By default, this rule validates `height`, `block-size`, `max-height`, and `max-block-size` properties. Use the `properties` option to customize which properties are checked and their severity level.
+**Configuration:** By default, this rule validates `height`, `block-size`, `max-height`, and `max-block-size` properties. Use the `properties` option to customize which properties are checked and their severity level. A property without a severity of its own takes the rule's.
+
+A static unit is allowed as a fallback when a later dynamic value overrides it wherever the unit is supported: in the same rule, or in another rule for the same selector, with or without `@supports`.
 
 ```ts
 interface SecondaryOptions {
-  fix?: boolean;
   properties?: {
     'block-size'?: boolean | [boolean, SeverityProps];
     height?: boolean | [boolean, SeverityProps];
@@ -1141,10 +1329,9 @@ interface SecondaryOptions {
     "defensive-css/require-dynamic-viewport-height": [
       true,
       {
-        "fix": true,
         "properties": {
           "height": [true, { "severity": "error" }],
-          "min-block-size": false
+          "min-height": true
         },
         "severity": "warning"
       }
@@ -1183,7 +1370,7 @@ interface SecondaryOptions {
   max-height: 75vb;
 }
 
-/* min-height is not validated */
+/* min-height is not validated by default */
 .flexible {
   min-height: 100vh;
 }
@@ -1231,6 +1418,21 @@ interface SecondaryOptions {
 
 .overlay {
   max-block-size: 100vb;
+}
+
+/* The static value comes last, so it always applies */
+.late {
+  height: 100dvh;
+  height: 100vh;
+}
+
+/* The dynamic value applies only on wide screens */
+.partly-covered {
+  height: 100vh;
+
+  @media (min-width: 40em) {
+    height: 100dvh;
+  }
 }
 
 /* Also flags usage in functions */
@@ -1328,6 +1530,8 @@ The `:focus` pseudo-class shows focus indicators for both mouse clicks and keybo
 
 **Enable this rule to:** Require `:focus-visible` instead of `:focus` for better keyboard navigation UX.
 
+**Configuration:** `:focus:not(:focus-visible)` is allowed, because it removes a focus style only where the browser wouldn't show one, including when nesting splits it, as in `.btn:not(:focus-visible) { &:focus {} }`. A nested selector is reported for each flat selector it gives, as Stylelint's own selector rules report it, so `.p, .q { & .b:focus {} }` is reported as `.p .b:focus` and `.q .b:focus`.
+
 ```json
 {
   "rules": {
@@ -1354,6 +1558,11 @@ The `:focus` pseudo-class shows focus indicators for both mouse clicks and keybo
 .input:not(:focus) {
   border: 1px solid gray;
 }
+
+/* The fallback for a focus style the browser wouldn't show */
+.btn:focus:not(:focus-visible) {
+  outline: none;
+}
 ```
 
 </details>
@@ -1372,6 +1581,12 @@ button:focus {
 
 .input:focus:hover {
   border-color: blue;
+}
+
+/* :focus-visible in another selector doesn't pair with :focus */
+a:focus,
+b:focus-visible {
+  color: red;
 }
 ```
 
@@ -1395,15 +1610,16 @@ In [Forced Colors Mode](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/
 
 #### Require Forced Colors Focus Detection Logic
 
-This rule reports when **all** of the following are true:
+This rule reports a `box-shadow` when **all** of the following are true:
 
-1. The selector targets a focused element (`:focus`, `:focus-visible`)
-2. The `outline` has been removed (`none`, `0`, `0px`, etc.)
-3. A `box-shadow` is present as the apparent focus indicator
-4. No visible `border` is present as a fallback (borders survive Forced Colors Mode)
-5. The rule is **not** wrapped in `@media (forced-colors: none)` or `@media not (forced-colors: active)`
+1. The selector styles a focused element with `:focus` or `:focus-visible`, including inside `:is()` and `:where()`. `.btn:focus > .icon` and `.btn:focus::before` style something else.
+2. The outline has no style or no width where the `box-shadow` applies, such as with `outline: none`, `outline: 0` or `outline: 2px blue`. The outline can be removed in the same rule, or by the parent of a nested rule such as `&:focus-visible`.
+3. No `border` is set in the same rule, on any side. A `transparent` border counts as one, because Forced Colors Mode makes it visible. A color alone, such as `border-color: blue`, doesn't, because Forced Colors Mode replaces it, unless it's a system color such as `Highlight`.
+4. The `box-shadow` can apply in Forced Colors Mode. One in `@media (forced-colors: none)` or `@media not (forced-colors: active)`, or on an element with `forced-color-adjust: none`, doesn't.
 
-The rule gives the benefit of the doubt to `var()`, `inherit`, `revert`, and other values it cannot resolve statically.
+Each declaration is judged where it applies, so an outline or border set in `@media (forced-colors: active)` is enough, while one set only in `@media (min-width: 40em)` isn't.
+
+The rule never reports an outline, border or condition it can't read, such as `outline: var(--outline)`, `inherit` or `revert`, or a rule with an SCSS `@include`, which may set the outline.
 
 #### Require Forced Colors Focus Examples
 
@@ -1433,6 +1649,16 @@ The rule gives the benefit of the doubt to `var()`, `inherit`, `revert`, and oth
   outline: none;
   border: 2px solid blue;
   box-shadow: 0 0 0 2px blue;
+}
+
+/* The outline is restored in Forced Colors Mode */
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px blue;
+
+  @media (forced-colors: active) {
+    outline: 2px solid;
+  }
 }
 
 /* Inside forced-colors: none — outside FCM context */
@@ -1519,11 +1745,13 @@ A grid column defined with a raw `1fr` will size to its content's intrinsic mini
 #### Require Grid Minmax Options
 
 > [!TIP]
-> This rule is fixable by passing the `{ fix: true }` option.
+> Problems reported by this rule can be fixed automatically with `--fix`. Set Stylelint's `disableFix: true` on the rule to turn fixing off.
 
-A `1fr` value already wrapped in `minmax()` or `fit-content()` is considered safe and is left untouched, even when it appears alongside a raw `1fr` in the same declaration.
+A `1fr` value already wrapped in `minmax()` or `fit-content()` is considered safe and is left untouched, even when it appears alongside a raw `1fr` in the same declaration. Each raw `1fr` is reported on its own, and the fix replaces them all.
 
-**Configuration:** By default, this rule checks all selectors. Use the `ignore` option to exclude specific selectors by exact string or regular expression. Nested declarations are skipped when any ancestor selector matches an ignore pattern.
+**Configuration:** By default, this rule checks all selectors. Use the `ignore` option to exclude specific selectors. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+
+Each pattern is compared with the flat selector of the rule that holds the declaration, as in [`no-user-select-none`](#no-user-select-none-options): `.page { .grid {} }` is compared as `.page .grid`, and `.grid { .child {} }` as `.grid .child`. A condition inside the rule, such as `.grid { @media … {} }`, is still compared as `.grid`. In a selector list, every selector must match. That section's recipes and fallbacks apply here too, such as `"/\\.grid$/"` for the element wherever it's nested.
 
 ```ts
 interface SecondaryOptions {
@@ -1535,8 +1763,7 @@ interface SecondaryOptions {
 {
   "rules": {
     "defensive-css/require-grid-minmax": [true, {
-        "fix": true,
-        "ignore": [".legacy-layout", /^\.grid-/],
+        "ignore": [".legacy-layout", "/^\\.grid-/"],
         "severity": "warning"
     }]
   }
@@ -1602,7 +1829,15 @@ div {
 
 ### Require Named Grid Lines
 
-**Enable this rule to:** Require all grid tracks to be associated with named lines using the `[name]` syntax in `grid-template-columns`, `grid-template-rows`, and the `grid` shorthand.
+**Enable this rule to:** Require a named line, such as `[main]`, before every grid track in `grid-template-columns`, `grid-template-rows`, and the `grid` and `grid-template` shorthands.
+
+Each track without a name is reported on its own. Tracks in `repeat()` are judged as if they were written out, so every copy needs its names.
+
+The rule doesn't report:
+
+- `none`, `subgrid` and implicit tracks, such as `grid-auto-rows` or the sizes beside `auto-flow`, which can't have names of this kind.
+- A row that follows an area in a shorthand, such as `"header" 40px`, because the area names its lines. The columns still need names.
+- A value it can't read, such as `var(--columns)`, or a track right after one.
 
 ```json
 {
@@ -1670,6 +1905,13 @@ div {
 div {
   grid-template-columns: repeat(auto-fit, [a]300px);
 }
+
+div {
+  grid-template:
+    "header header" 40px
+    "main aside" 1fr
+    / [main] 1fr [aside] 200px;
+}
 ```
 
 </details>
@@ -1706,13 +1948,18 @@ div {
   grid-template-columns: 1fr [after] 1fr;
 }
 
-/* Reserved identifiers cannot be used as line names */
+/* The second track of each copy has no name */
 div {
-  grid-template-columns: [auto] 1fr;
+  grid-template-columns: repeat(2, [a] 1fr 2fr);
+}
+
+/* The first copy has no name before its track */
+div {
+  grid-template-columns: repeat(2, 1fr [a]);
 }
 
 div {
-  grid-template-rows: [span] 1fr;
+  grid-template: 1fr / [a] 1fr;
 }
 ```
 
@@ -1818,7 +2065,10 @@ div {
 
 Some users experience motion sickness or vestibular disorders that make animations uncomfortable or even nauseating. The `prefers-reduced-motion` media query allows users to request minimal animation. Respecting this preference is crucial for accessibility.
 
-**Enable this rule to:** Require all animations and transitions to be wrapped in a `@media (prefers-reduced-motion: no-preference)` or `@media not (prefers-reduced-motion: reduce)` query.
+**Enable this rule to:** Require motion to respect the preference, in either direction:
+
+- **Opt in:** set motion only in `@media (prefers-reduced-motion: no-preference)`, or an equivalent such as `not (prefers-reduced-motion: reduce)`. This is the safer choice, because nothing moves unless it's allowed to.
+- **Opt out:** turn motion off in `@media (prefers-reduced-motion: reduce)`.
 
 ```json
 {
@@ -1827,6 +2077,22 @@ Some users experience motion sickness or vestibular disorders that make animatio
   }
 }
 ```
+
+#### Require Prefers Reduced Motion Detection Logic
+
+Motion is reported wherever it can apply for someone who prefers reduced motion:
+
+- Each animation with a duration in `animation` or `animation-duration`
+- Each property a `transition` with a duration can move, such as `transform`, or every property when it names none. `transition-property` and `transition-duration` for the same selector are judged together.
+- `fixed` in `background` or `background-attachment`
+- `scroll-behavior: smooth`
+- `view-transition-name`, and `navigation: auto` in `@view-transition`
+
+Motion counts as turned off when a later declaration in the same rule, or in another rule in the same file for the same selector, replaces it, such as `transition: none`, or gives it a duration of 1ms or less. An `!important` reset for every element, such as `* {}`, counts too. It must cover everywhere the motion applies, so one limited to `(min-width: 40em)` isn't enough.
+
+A transition of a color, `opacity` or `filter` moves nothing, so it needs no guard. Neither does a property that switches at once, such as `visibility` or `display`.
+
+The rule never reports a value it can't read, such as `transition: var(--transition)`, or a transition of a custom property, which may drive anything. What is certain beside it is still reported, such as `transform` in `transition: transform 1s var(--easing)`.
 
 #### Require Prefers Reduced Motion Examples
 
@@ -1846,9 +2112,25 @@ Some users experience motion sickness or vestibular disorders that make animatio
   }
 }
 
+/* Turning motion off is allowed */
+.box {
+  transition: transform 0.3s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 /* Instant transitions are allowed */
 .box {
   transition: transform 0s;
+}
+
+/* Transitions that move nothing are allowed */
+.box {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
 }
 
 /* No animation is allowed */
@@ -1890,6 +2172,20 @@ Some users experience motion sickness or vestibular disorders that make animatio
   animation-duration: 0.5s;
 }
 
+.box {
+  transition-property: transform;
+  transition-duration: 0.3s;
+}
+
+/* A shorter transition still moves */
+.box {
+  transition: transform 0.3s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: transform 0.1s;
+  }
+}
+
 /* Media query without prefers-reduced-motion */
 @media (min-width: 768px) {
   .box {
@@ -1918,15 +2214,16 @@ Element selectors (e.g., `div`, `input`, `section`) couple styles directly to HT
 
 #### Require Pure Selectors Options
 
-**Configuration:** By default (`strict: false`), this rule rejects selectors that are entirely element-based and requires at least one class or ID when element tags are present. Set `strict: true` to reject any non-ignored element tag in a selector (even when a class or ID is also present, e.g., `.card button`). Use `ignoreElements` to allowlist specific tags (e.g., `*`, `html`, `body`) and `ignoreAttributeModifiers` (_or deprecated `ignoreAttributeSelectors`_) to permit element tags that have an attached attribute selector (e.g., `input[type="text"]`).
+**Configuration:** This rule rejects selectors that are entirely element-based, and requires at least one class or ID when element tags are present. Use `ignoreElements` to allowlist specific tags (e.g., `*`, `html`, `body`), matched in any letter case, and `ignoreAttributeModifiers` to permit element tags that have an attached attribute selector (e.g., `input[type="text"]`). An element on its own is still reported, nested or not, so `button` in `button { &[disabled] {} }` is reported, as it is in `button {} button[disabled] {}`.
+
+> [!NOTE]
+> To reject any element tag, even beside a class or ID (e.g., `.card button`), use Stylelint's built-in [`selector-max-type`](https://stylelint.io/user-guide/rules/selector-max-type/) set to `0`, with its `ignoreTypes` option to allowlist tags. This rule's former `strict` option did the same, and was removed in v3, along with the deprecated `ignoreAttributeSelectors`, which `ignoreAttributeModifiers` replaced.
 
 ```ts
 interface SecondaryOptions {
   ignoreAttributeModifiers?: boolean;
-  ignoreAttributeSelectors?: boolean;
-  ignoreElements?: (keyof HTMLElementTagNameMap)[];
+  ignoreElements?: string[];
   severity?: Severity;
-  strict?: boolean;
 }
 ```
 
@@ -1938,8 +2235,7 @@ interface SecondaryOptions {
       {
         "ignoreElements": ["html", "*"],
         "ignoreAttributeModifiers": true,
-        "severity": "error",
-        "strict": true
+        "severity": "error"
       }
     ]
   }
@@ -1962,7 +2258,7 @@ interface SecondaryOptions {
   color: red;
 }
 
-/* Default mode (strict: false): mixed class + tag selector is allowed */
+/* A class beside an element tag is allowed */
 .card button {
   color: red;
 }
@@ -2001,6 +2297,13 @@ interface SecondaryOptions {
 .card {
   .btn {
     background: yellow;
+  }
+}
+
+/* A nested tag inside a class, like .card span */
+.card {
+  span {
+    color: red;
   }
 }
 
@@ -2063,16 +2366,11 @@ header nav ul li a {
   text-decoration: none;
 }
 
-/* Nested tag inside class */
-.card {
+/* Nested tag inside a tag */
+div {
   span {
     color: red;
   }
-}
-
-/* With strict: true, mixed class + tag selectors are also rejected */
-.table td {
-  display: none;
 }
 ```
 
@@ -2099,11 +2397,10 @@ When content grows and triggers a scrollbar, the sudden appearance of the scroll
 
 #### Require Scrollbar Gutter Options
 
-**Configuration:** By default, this rule validates both horizontal and vertical overflow. Use the `x` and `y` options to control which axes are checked.
+**Configuration:** This rule checks vertical overflow, because `scrollbar-gutter` only reserves space for the vertical scrollbar. Horizontal overflow, such as `overflow-x: auto`, isn't reported. Use the `y` option to turn the check off or give it its own severity.
 
 ```ts
 interface SecondaryOptions {
-  x?: boolean | [boolean, { severity?: Severity }];
   y?: boolean | [boolean, { severity?: Severity }];
 }
 ```
@@ -2114,8 +2411,7 @@ interface SecondaryOptions {
     "defensive-css/require-scrollbar-gutter": [
       true,
       {
-        "x": [true, { "severity": "warning" }],
-        "y": [true, { "severity": "error" }]
+        "y": [true, { "severity": "warning" }]
       }
     ]
   }
@@ -2129,7 +2425,7 @@ interface SecondaryOptions {
 
 ```css
 div {
-  overflow-x: auto;
+  overflow-y: auto;
   scrollbar-gutter: auto;
 }
 
@@ -2140,6 +2436,10 @@ div {
 
 div {
   overflow: hidden; /* No scrollbar-gutter is needed in the case of hidden */
+}
+
+div {
+  overflow-x: auto; /* scrollbar-gutter doesn't affect a horizontal scrollbar */
 }
 
 div {
@@ -2155,7 +2455,7 @@ div {
 
 ```css
 div {
-  overflow-x: auto;
+  overflow-y: auto;
 }
 
 div {
@@ -2175,7 +2475,7 @@ div {
 
 Custom or non-standard fonts can fail to load due to network issues, font licensing, or missing system installations. Without a proper fallback, users may see invisible text (FOIT) or a jarring font swap (FOUT). Including a web-safe or CSS system font fallback ensures text remains readable under all conditions.
 
-**Enable this rule to:** Require `font` and `font-family` declarations to include a web-safe and/or CSS system font fallback.
+**Enable this rule to:** Require `font` and `font-family` declarations to include a web-safe font or a generic font family as a fallback.
 
 ```json
 {
@@ -2187,23 +2487,20 @@ Custom or non-standard fonts can fail to load due to network issues, font licens
 
 #### Require System Font Fallback Options
 
-**Configuration:** By default (loose mode), this rule accepts either a web-safe font (e.g., `Arial`, `Georgia`) or a CSS system font generic (e.g., `sans-serif`, `monospace`) as a valid fallback. Enable `strict` mode to require a CSS system font generic specifically. Use the `ignore` option to exclude patterns such as CSS variables or design tokens.
+**Configuration:** This rule accepts either a web-safe font (e.g., `Arial`, `Georgia`) or a generic font family (e.g., `sans-serif`, `monospace`) as a valid fallback, in any letter case. Use the `ignore` option to exclude font families such as design tokens.
 
 > [!NOTE]
-> **Web-safe fonts** (e.g., `Arial`, `Georgia`, `Verdana`) are pre-installed on most operating systems and are accepted in **loose mode only**.
+> To require a generic font family specifically, where a web-safe font alone isn't enough, use Stylelint's built-in [`font-family-no-missing-generic-family-keyword`](https://stylelint.io/user-guide/rules/font-family-no-missing-generic-family-keyword/). This rule's former `strict` option did the same, and was removed in v3.
 >
-> **CSS system font generics** (e.g., `sans-serif`, `serif`, `monospace`, `system-ui`) are resolved by the browser itself and are accepted in **both loose and strict modes**.
->
-> CSS global keywords (`inherit`, `initial`, `unset`, `revert`, `revert-layer`) are always accepted since they delegate font resolution to the cascade.
+> CSS global keywords (`inherit`, `initial`, `unset`, `revert`, `revert-layer`) are always accepted since they delegate font resolution to the cascade. A family from `var()` or a preprocessor variable is never reported, since it may hold the fallback.
 
 ```ts
 interface SecondaryOptions {
   ignore?: (string | RegExp)[];
-  strict?: boolean;
 }
 ```
 
-**Loose mode (default):** Accepts web-safe fonts or CSS system font generics as fallbacks.
+**Ignore patterns:** Exclude specific font families from being flagged. Each pattern is compared with the family name without its quotes, so `"Exact Font"` matches both `"Exact Font"` and `'Exact Font'`. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```json
 {
@@ -2211,38 +2508,7 @@ interface SecondaryOptions {
     "defensive-css/require-system-font-fallback": [
       true,
       {
-        "severity": "warning"
-      }
-    ]
-  }
-}
-```
-
-**Strict mode:** Requires a CSS system font generic — web-safe fonts alone are not enough.
-
-```json
-{
-  "rules": {
-    "defensive-css/require-system-font-fallback": [
-      true,
-      {
-        "strict": true,
-        "severity": "error"
-      }
-    ]
-  }
-}
-```
-
-**Ignore patterns:** Exclude specific fonts or CSS variable patterns from being flagged.
-
-```json
-{
-  "rules": {
-    "defensive-css/require-system-font-fallback": [
-      true,
-      {
-        "ignore": ["var\\(--ds-font-family.*\\)", "Exact Font"]
+        "ignore": ["Exact Font", "/^Brand /"]
       }
     ]
   }
@@ -2252,15 +2518,15 @@ interface SecondaryOptions {
 #### Require System Font Fallback Examples
 
 <details>
-<summary>✅ Passing Examples (Loose Mode)</summary>
+<summary>✅ Passing Examples</summary>
 
 ```css
-/* Web-safe font alone — accepted in loose mode */
+/* Web-safe font alone */
 .heading {
   font-family: Arial;
 }
 
-/* CSS system font generic as fallback */
+/* Generic font family as fallback */
 .heading {
   font-family: 'Fira Sans', sans-serif;
 }
@@ -2284,7 +2550,7 @@ interface SecondaryOptions {
 </details>
 
 <details>
-<summary>❌ Failing Examples (Loose Mode)</summary>
+<summary>❌ Failing Examples</summary>
 
 ```css
 /* No fallback at all */
@@ -2300,55 +2566,6 @@ interface SecondaryOptions {
 /* Multiple custom fonts with no fallback */
 .heading {
   font-family: 'Custom Font', 'Another Font';
-}
-```
-
-</details>
-
-<details>
-<summary>✅ Passing Examples (Strict Mode)</summary>
-
-```css
-/* CSS system font generic as fallback */
-.heading {
-  font-family: 'Fira Sans', sans-serif;
-}
-
-/* Web-safe font with a system font generic */
-.heading {
-  font-family: Arial, sans-serif;
-}
-
-/* Standalone system font generic */
-.heading {
-  font-family: system-ui;
-}
-
-/* Newer CSS system font generics */
-.heading {
-  font-family: 'Custom Font', ui-serif;
-}
-```
-
-</details>
-
-<details>
-<summary>❌ Failing Examples (Strict Mode)</summary>
-
-```css
-/* Web-safe font alone — not enough in strict mode */
-.heading {
-  font-family: Arial;
-}
-
-/* Web-safe fallback without a system font generic */
-.heading {
-  font-family: 'Custom Font', Helvetica;
-}
-
-/* Two web-safe fonts, no system font generic */
-.heading {
-  font-family: Verdana, Georgia;
 }
 ```
 

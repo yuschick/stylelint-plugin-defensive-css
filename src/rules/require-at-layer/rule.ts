@@ -1,79 +1,116 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require all styles to be wrapped in a top-level @layer rule.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import type { ContextNode } from '@package-lib/css-context';
+import { ancestors, findLayer } from '@package-lib/css-context';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { findRootLevelLayer } from './utils';
+import type { StyledBlock } from './utils';
+import { findLayerProblem, findStyledBlock, getPreludeLength } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
   supportedLayerNames?: string[];
 }
 
-export const requireAtLayer: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          supportedLayerNames: [(value: unknown) => typeof value === 'string'],
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  supportedLayerNames: [(value: unknown) => typeof value === 'string'],
+};
 
-    if (!validOptions) return;
+/**
+ * Requires styles to be in a cascade layer, so which style wins is decided by
+ * the order of the layers rather than by specificity and source order.
+ *
+ * Reports:
+ * - each rule with a declaration outside every `@layer`, on its selector,
+ *   including a nested rule such as `& div` in `.p { & div { color: red } }`
+ * - an `@keyframes` outside every `@layer`, once, because a layer also decides
+ *   which keyframes of the same name win
+ * - with `supportedLayerNames`, each rule or `@keyframes` for each layer it's
+ *   in that isn't listed, by the layer's full name, such as `a.b` for
+ *   `@layer a { @layer b {} }`
+ *
+ * Allows:
+ * - a declaration in a layer inside its rule, as in
+ *   `div { @layer base { color: red } }`
+ * - a rule without declarations of its own, such as `.p` above
+ * - `@font-face`, `@page` and other at-rules that hold descriptors
+ * - a layer that can't be known, such as `@layer #{$name}` or inside an SCSS
+ *   `@mixin` or `@include` or a Less mixin, and a selector only a preprocessor
+ *   can resolve
+ */
+export const requireAtLayer: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { supportedLayerNames = [] } = secondaryOptions;
+    // Every declaration directly in the same block is in the same layer
+    const checkedParents = new Set<ContextNode>();
+    const reportedProblems = new Map<StyledBlock, Set<string | undefined>>();
 
-    const { severity, supportedLayerNames = [] } = secondaryOptions;
+    root.walkDecls((decl) => {
+      const parent = ancestors(decl).next().value;
 
-    root.walkRules((ruleNode) => {
-      // Skip rules nested inside another rule (only check top-level style rules)
-      if (ruleNode.parent?.type === 'rule') {
+      if (!parent || checkedParents.has(parent)) {
         return;
       }
 
-      const rootLayer = findRootLevelLayer(ruleNode);
+      const block = findStyledBlock(decl);
 
-      if (!rootLayer) {
+      if (!block) {
+        return;
+      }
+
+      checkedParents.add(parent);
+
+      const problem = findLayerProblem({
+        layer: findLayer(decl),
+        supportedLayerNames,
+      });
+
+      if (!problem) {
+        return;
+      }
+
+      // A rule's styles may be in several blocks, such as beside an `@media`
+      const problemKey =
+        problem.kind === 'not-wrapped' ? undefined : problem.layerName;
+      const reportedKeys =
+        reportedProblems.get(block) ?? new Set<string | undefined>();
+
+      if (reportedKeys.has(problemKey)) {
+        return;
+      }
+
+      reportedProblems.set(block, reportedKeys.add(problemKey));
+
+      const position = {
+        endIndex: getPreludeLength(block),
+        index: 0,
+        node: block,
+        result,
+        ruleName: name,
+      };
+
+      if (problem.kind === 'not-wrapped') {
         report({
-          message: messages.notWrapped(supportedLayerNames),
-          node: ruleNode,
-          result,
-          ruleName: name,
-          severity,
+          ...position,
+          message: messages.notWrapped,
+          messageArgs: [supportedLayerNames.join(', ')],
         });
-
-        return;
-      }
-
-      if (supportedLayerNames?.length && !supportedLayerNames.includes(rootLayer.name)) {
+      } else {
         report({
-          message: messages.unsupportedName(rootLayer.name, supportedLayerNames),
-          node: ruleNode,
-          result,
-          ruleName: name,
-          severity,
+          ...position,
+          message: messages.unsupportedName,
+          messageArgs: [problem.layerName, supportedLayerNames.join(', ')],
         });
       }
     });
-  };
-};
-
-requireAtLayer.ruleName = name;
-requireAtLayer.messages = messages;
-requireAtLayer.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

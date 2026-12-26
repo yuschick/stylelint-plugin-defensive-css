@@ -1,0 +1,12 @@
+coverage/
+dist/
+package-lock.json
+
+# Generated, or rewritten in the v3 documentation milestone
+CHANGELOG.md
+README.md
+ROADMAP.md
+docs/archive/
+
+# Third-party stylesheets, kept exactly as published
+scripts/baseline/fixtures/

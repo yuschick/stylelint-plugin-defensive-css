@@ -1,0 +1,482 @@
+[
+  {
+    "id": "stylelint-16.7",
+    "pullRequest": 244,
+    "change": "Stylelint 14, 15 and 16.0 to 16.6 are no longer supported. The peer range is `^16.7.0 || ^17.0.0 || ^18.0.0`.",
+    "action": "Upgrade Stylelint to 16.7 or newer."
+  },
+  {
+    "id": "node-22.12",
+    "pullRequest": 245,
+    "change": "Node 22.12 or newer is required.",
+    "action": "Upgrade Node to 22.12 or newer."
+  },
+  {
+    "id": "esm-only",
+    "pullRequest": 245,
+    "change": "The package ships as ES modules only. Stylelint loads it by name as before. A CommonJS file can still `require()` it on Node 22.12 or newer, but gets the module namespace, so the plugins and each preset are under `.default`.",
+    "action": "None when the config refers to the plugin and presets by name. A CommonJS config that calls `require()` on them must read `.default`."
+  },
+  {
+    "id": "default-severity",
+    "pullRequest": 270,
+    "change": "Severity follows Stylelint's `defaultSeverity`. The presets no longer set `severity: 'error'`, and `no-unsafe-clamp-font-size` and `no-unsafe-will-change` no longer default to it.",
+    "action": "If your config sets `defaultSeverity: 'warning'` and you want these rules to stay errors, set `severity: 'error'` on them."
+  },
+  {
+    "id": "fix-option",
+    "pullRequest": 271,
+    "change": "The `fix` option is removed from `no-list-style-none`, `require-dynamic-viewport-height` and `require-grid-minmax`. It had no effect: problems were always fixed under `--fix`. `require-dynamic-viewport-height` and `require-grid-minmax` now report `fix` as an invalid option.",
+    "action": "Remove `fix: true`. Replace `fix: false` with Stylelint's `disableFix: true`."
+  },
+  {
+    "id": "no-accidental-hover-conditions",
+    "pullRequest": 277,
+    "change": "`no-accidental-hover` evaluates `@media` conditions instead of matching the text `hover`. A `:hover` rule inside `@media (hover: none)`, or inside a query list where any query doesn't require hover, such as `(hover: hover), print`, is now reported.",
+    "action": "Guard the rule with `(hover: hover)` or `(any-hover: hover)` in every query of the list."
+  },
+  {
+    "id": "require-prefers-reduced-motion-conditions",
+    "pullRequest": 278,
+    "change": "`require-prefers-reduced-motion` evaluates `@media` conditions instead of matching the text `prefers-reduced-motion`. Motion inside a query list where any query lacks the guard, such as `(prefers-reduced-motion: no-preference), print`, is now reported. Equivalent guards such as `not all and (prefers-reduced-motion: reduce)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
+    "action": "Guard motion with `(prefers-reduced-motion: no-preference)` in every query of the list."
+  },
+  {
+    "id": "require-forced-colors-focus-conditions",
+    "pullRequest": 280,
+    "change": "`require-forced-colors-focus` evaluates `@media` conditions instead of matching the text `forced-colors`. A focus style inside a query list where any query can match in Forced Colors Mode, such as `(forced-colors: none), print`, is now reported. Equivalent guards such as `not all and (forced-colors: active)` and `not (forced-colors)`, any letter case, and conditions the plugin can't read, such as `@include` or a custom media query, are no longer reported.",
+    "action": "Guard the focus style with `(forced-colors: none)` in every query of the list, or give it an outline that stays visible in Forced Colors Mode."
+  },
+  {
+    "id": "require-at-layer-full-names",
+    "pullRequest": 282,
+    "change": "`require-at-layer` compares the full name of nested layers with `supportedLayerNames`, so `@layer ds { @layer utilities {} }` is `ds.utilities` and no longer matches `ds`. Before, only the outermost name was compared. `@LAYER` in any letter case is now recognized, and a layer name the plugin can't read, such as `#{$layer}`, is no longer reported.",
+    "action": "Add each full nested layer name to `supportedLayerNames`, such as `'ds.utilities'`."
+  },
+  {
+    "id": "require-flex-wrap-own-declarations",
+    "pullRequest": 282,
+    "change": "`require-flex-wrap` reads only a rule's own declarations, including those inside a nested `@media`, `@supports`, `@container` or `@layer`. A `flex-wrap` in a nested rule, such as `.a { display: flex; .b { flex-wrap: wrap } }` or `&:hover`, styles a different element, so `.a` is now reported. A nested flex container is reported once instead of once per ancestor rule, and a rule with content the plugin can't read, such as `@include` or `@apply`, is no longer reported.",
+    "action": "Declare `flex-wrap` on the flex container itself, or in a condition nested directly in it."
+  },
+  {
+    "id": "require-dynamic-viewport-height-supports",
+    "pullRequest": 282,
+    "change": "`require-dynamic-viewport-height` evaluates `@supports` conditions instead of reading any `not` in them as negated. A static unit inside a condition that still requires dynamic viewport units, such as `@supports (height: 100dvh) and (not (display: grid))`, is now reported. Every dynamic, small and large viewport unit counts as the same test, so `@supports not (width: 100dvw)` is a fallback guard, and a pair whose `@supports` also tests something else, such as `(min-height: 100dvh) and (not (display: grid))`, is no longer reported. A condition the plugin can't read, such as `@include`, may be the guard, so it is no longer reported.",
+    "action": "Put a static fallback only where dynamic viewport units are unsupported, such as inside `@supports not (height: 100dvh)`, or declare it before the dynamic value in the same block."
+  },
+  {
+    "id": "require-focus-visible-selectors",
+    "pullRequest": 283,
+    "change": "`require-focus-visible` reads each selector in a list on its own instead of matching the text `:focus`. A `:focus` is now reported beside a `:focus-visible` or `:focus-within` in another selector or on another element, such as `a:focus, b:focus-visible` and `.form:focus-within .input:focus`. It is also reported inside `:is()`, `:where()` and `:has()`, directly before a combinator, and in any letter case. Each `:focus` is reported separately, and the message names its own selector instead of the whole list. `:focus:not(:focus-visible)` is still allowed.",
+    "action": "Replace each reported `:focus` with `:focus-visible`."
+  },
+  {
+    "id": "require-pure-selectors-resolved-nesting",
+    "pullRequest": 284,
+    "change": "`require-pure-selectors` judges a nested selector by its flat equivalent. `.card { button {} }` is no longer reported, like `.card button`, and with `strict: true`, `.card { & button {} }` now is. An element inside `@scope (.card)`, `@include` or another at-rule that may change the parent, or under a selector only a preprocessor can resolve, such as `&__title`, is no longer reported. Each impure selector in a list is reported separately, and the message names that selector instead of the whole list.",
+    "action": "With `strict: true`, replace nested element selectors such as `& button` with a class. Otherwise none."
+  },
+  {
+    "id": "no-accidental-hover-nested-guards",
+    "pullRequest": 285,
+    "change": "`no-accidental-hover` judges every declaration a `:hover` applies to, including those in nested rules, so `.a:hover { @media (hover: hover) { color: red } .b { color: red } }` is now reported for `.b`, on `.a:hover`. A guard inside a nested rule, such as `.a:hover { .b { @media (hover: hover) { … } } }`, now counts. A `:not(:hover)` no longer hides a `:hover` on another element, `:HOVER` is recognized in any letter case, and each selector in a list is reported separately, with a message that names only that selector. A `:hover` rule with no declarations is no longer reported.",
+    "action": "Put every declaration that depends on `:hover` inside `@media (hover: hover)` or `(any-hover: hover)`."
+  },
+  {
+    "id": "require-grid-minmax-values",
+    "pullRequest": 286,
+    "change": "`require-grid-minmax` parses the value instead of matching the text `1fr`. The properties in any letter case, and other ways to write `1fr`, such as `1.0fr`, are now reported. A custom property whose name contains `grid-template-columns` or `grid-auto-columns`, a `1fr` in a string, and a `1fr` the plugin can't judge, such as in `1fr * 2` or an argument to a Sass function, are no longer reported or fixed.",
+    "action": "Run `--fix`, or replace each reported `1fr` with `minmax(0, 1fr)`."
+  },
+  {
+    "id": "require-custom-property-fallback-nested",
+    "pullRequest": 287,
+    "change": "`require-custom-property-fallback` parses the value instead of matching text. A `var()` without a fallback is now reported at any depth, such as `--b` in `var(--a, var(--b))`, and in any letter case. A `var()` in a string, a function whose name only ends in `var`, such as `somevar(--a)`, and a name only a preprocessor can resolve, such as `var(--#{$prefix}-size)`, are no longer reported. The message and `ignore` use the plain form `var(--a)`, without extra whitespace or comments.",
+    "action": "Give each reported `var()` a fallback, such as `var(--a, var(--b, 1rem))`, or add it to `ignore`. Write `ignore` patterns against the form `var(--name)`."
+  },
+  {
+    "id": "require-flex-wrap-letter-case",
+    "pullRequest": 289,
+    "change": "`require-flex-wrap` reads properties and values in any letter case. `DISPLAY: FLEX` without a `flex-wrap` is now reported, and a requirement written as `FLEX-WRAP: wrap`, `FLEX-FLOW: ROW WRAP` or `flex-direction: COLUMN` now counts.",
+    "action": "Declare `flex-wrap` on each reported flex container."
+  },
+  {
+    "id": "ignore-pattern-conventions",
+    "pullRequest": 291,
+    "change": "`ignore` patterns in `no-user-select-none`, `require-custom-property-fallback`, `require-grid-minmax` and `require-system-font-fallback` follow the conventions of Stylelint's built-in rules. A plain string must now match the whole value exactly instead of being read as a regular expression, so `\".icon\"` no longer matches `.icon-close`. A string written as `\"/^\\\\.icon-/\"` or `\"/^\\\\.icon-/i\"` is a regular expression, where before it never matched. A `RegExp` with the `g` or `y` flag gives the same result every time. `require-system-font-fallback` compares the family name without its quotes.",
+    "action": "Rewrite each `ignore` string meant as a regular expression between slashes, such as `\"var\\\\(--ds-.*\\\\)\"` as `\"/var\\\\(--ds-/\"`. Leave strings meant as exact names as they are, and remove the quotes from family names in `require-system-font-fallback`."
+  },
+  {
+    "id": "non-standard-syntax",
+    "pullRequest": 292,
+    "change": "Rules skip syntax only a preprocessor reads, following Stylelint's own utilities. `no-accidental-hover`, `require-flex-wrap`, `require-focus-visible` and `require-pure-selectors` no longer report a rule that only a preprocessor outputs, or that it may not output: an SCSS `%placeholder`, a Less mixin such as `.mixin()`, a Less guard such as `.a when (@dark)`, or a selector with interpolation such as `#{&} .a`. A rule nested inside one, such as `.a` in `.mixin() { .a {} }`, is still checked. `require-flex-wrap` also no longer reports a keyframe such as `from`. `require-system-font-fallback` no longer reports a value only a preprocessor can read, such as `$font-stack` or `@font-stack`.",
+    "action": "None."
+  },
+  {
+    "id": "require-flex-wrap-coverage",
+    "pullRequest": 296,
+    "change": "`require-flex-wrap` checks that wrapping applies everywhere the flex `display` does. A `flex-wrap`, a `flex-flow` that sets wrapping, or a column direction under a narrower condition, such as `.a { display: flex; @media (min-width: 40em) { flex-wrap: wrap } }` or `@media (hover: hover)`, no longer satisfies a `display` outside it, so the `display` is reported. Each flex `display` is judged on its own, so a container that sets `display: flex` and, under a condition, `display: inline-flex` can be reported twice. Wrapping under conditions the plugin can't compare with the `display`'s, such as `(width < 40em)` and `(width >= 40em)` together, or a custom media query, is not reported.",
+    "action": "Declare `flex-wrap` wherever the flex `display` applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-flex-wrap-audit",
+    "pullRequest": 305,
+    "change": "`require-flex-wrap` reads values as keywords and knows which nested rules style the same element. A `display` that isn't a keyword, such as `var(--flex-display)`, and a prefixed `display`, such as `-webkit-flex` or `-ms-flexbox`, are no longer reported: the standard `display: flex` beside them is checked instead. A `flex-flow` or `flex-direction` the plugin can't read, such as `var(--flow)` or `inherit`, counts as setting wrapping. Wrapping in a nested `& {}`, or in the parent of a rule that narrows it, such as `.a { flex-wrap: wrap; &.b { display: flex } }`, now counts, while `& .b` is still a different element. A `display` inside `& {}` is reported once, naming the parent's selector. The reported range is the declaration, without its `!important`.",
+    "action": "None."
+  },
+  {
+    "id": "require-background-repeat-images",
+    "pullRequest": 306,
+    "change": "`require-background-repeat` reports only images that can tile: a `url()` or `image-set()`. A gradient, such as `background-image: linear-gradient(red, blue)`, is no longer reported, because it has no size of its own and fills the box. This also makes the longhand and the shorthand agree: the shorthand never reported a gradient.",
+    "action": "None. Remove any `stylelint-disable` comment that only silenced a gradient."
+  },
+  {
+    "id": "require-background-repeat-layers",
+    "pullRequest": 306,
+    "change": "`require-background-repeat` checks each layer of a `background` or `mask` shorthand. `background: url(a.png), url(b.png) no-repeat` is now reported, because only the second layer sets a repeat and `a.png` tiles. A `background-repeat` or `mask-repeat` longhand still covers every layer, since its value repeats across the list, and a layer with `var()` may set its own repeat.",
+    "action": "Give every image layer its own repeat, such as `url(a.png) no-repeat, url(b.png) no-repeat`, or add a `background-repeat` or `mask-repeat` longhand."
+  },
+  {
+    "id": "require-background-repeat-audit",
+    "pullRequest": 306,
+    "change": "`require-background-repeat` reads properties in any letter case and values with a parser, so `url(` in a string or comment no longer counts. It judges each element on its own: a repeat in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an image outside it, while a repeat in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, keyframes and rules only a preprocessor reads are skipped, and an image from a custom property, such as `var(--image)`, is not reported. The reported range is the declaration.",
+    "action": "Declare the repeat wherever the image applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-overscroll-behavior-axes",
+    "pullRequest": 307,
+    "change": "`require-overscroll-behavior` reads the two-value `overflow` shorthand per axis: the first value is the x axis and the second the y axis. `overflow: hidden auto` scrolls only y, so `overscroll-behavior-y` is enough, and `overflow: hidden auto; overscroll-behavior-x: contain` is now reported. `overflow: overlay`, a legacy alias of `auto`, is now reported too.",
+    "action": "Set `overscroll-behavior` for each axis that scrolls, or use the `overscroll-behavior` shorthand."
+  },
+  {
+    "id": "require-overscroll-behavior-each-declaration",
+    "pullRequest": 307,
+    "change": "`require-overscroll-behavior` reports each scrollable `overflow` declaration, on that declaration. It used to report at most once per rule, on its last `overflow` declaration even when that one didn't scroll, so `.a { overflow-x: auto; overflow-y: scroll }` now gives two problems.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-overscroll-behavior-audit",
+    "pullRequest": 307,
+    "change": "`require-overscroll-behavior` reads properties in any letter case and values as keywords, so `var(--overflow)` is no longer reported. It judges each element on its own, as `require-flex-wrap` does: `overscroll-behavior` in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an overflow outside it, while one in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, and keyframes and rules only a preprocessor reads are skipped. The reported range is the declaration.",
+    "action": "Declare `overscroll-behavior` wherever the overflow applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-scrollbar-gutter-x-option",
+    "pullRequest": 308,
+    "change": "`require-scrollbar-gutter` checks only vertical overflow, and its `x` option is removed. `scrollbar-gutter` reserves space only for the scrollbar at the inline edges, which in a horizontal writing mode is the vertical one, so it does nothing for horizontal overflow. `overflow-x: auto`, `overflow-inline: scroll` and `overflow: auto hidden` are no longer reported, and `x` is reported as an invalid option.",
+    "action": "Remove the `x` option from the rule's config. The `y` option still turns the check off or gives it its own severity."
+  },
+  {
+    "id": "require-scrollbar-gutter-axes",
+    "pullRequest": 308,
+    "change": "`require-scrollbar-gutter` reads the two-value `overflow` shorthand per axis, so only its second value decides: `overflow: hidden scroll` is reported, and `overflow: scroll hidden` isn't. `overflow: overlay`, a legacy alias of `auto`, is now reported.",
+    "action": "Set `scrollbar-gutter` wherever the y axis scrolls."
+  },
+  {
+    "id": "require-scrollbar-gutter-each-declaration",
+    "pullRequest": 308,
+    "change": "`require-scrollbar-gutter` reports each scrollable `overflow` declaration, on that declaration. It used to report at most once per rule, on its last `overflow` declaration even when that one didn't scroll.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-scrollbar-gutter-audit",
+    "pullRequest": 308,
+    "change": "`require-scrollbar-gutter` reads properties in any letter case and values as keywords, so `var(--overflow)` is no longer reported. It judges each element on its own, as `require-flex-wrap` does: `scrollbar-gutter` in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an overflow outside it, while one in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, and keyframes and rules only a preprocessor reads are skipped. The reported range is the declaration.",
+    "action": "Declare `scrollbar-gutter` wherever the overflow applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-system-font-fallback-strict",
+    "pullRequest": 309,
+    "change": "`require-system-font-fallback` no longer has a `strict` option, which required a generic family exactly as Stylelint's built-in `font-family-no-missing-generic-family-keyword` does. The rule keeps its only mode, where a web-safe font such as Arial or a generic family such as `sans-serif` counts as a fallback. The `strict` preset now uses that mode, so it no longer reports a list whose only fallback is a web-safe font, such as `font-family: Verdana, Georgia`. The plugin's presets don't enable Stylelint's own rules.",
+    "action": "Remove `strict` from the rule's config. To require a generic family, enable `font-family-no-missing-generic-family-keyword`, and use its `ignoreFontFamilies` in place of this rule's `ignore`."
+  },
+  {
+    "id": "require-system-font-fallback-families",
+    "pullRequest": 309,
+    "change": "`require-system-font-fallback` reads each family from the parsed value. A web-safe name of several words now counts, whether unquoted, such as `Times New Roman`, or quoted, such as `\"Times New Roman\"`: both used to be reported. Generic families and web-safe fonts count in any letter case, such as `Sans-Serif` or `ARIAL`. `caption`, `icon`, `menu`, `message-box`, `small-caption` and `status-bar` are system fonts only as a whole `font` value, such as `font: caption`, so `font-family: caption` is now reported as a family with no fallback. Uppercase properties, such as `FONT-FAMILY`, are now checked. The reported range is the last family, as Stylelint's built-in rule reports it.",
+    "action": "Add a fallback to each newly reported list."
+  },
+  {
+    "id": "require-pure-selectors-strict",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` no longer has a `strict` option, which reported any element, even beside a class or ID, as Stylelint's built-in `selector-max-type: 0` does. The rule keeps its only mode, which requires at least one class or ID. The `strict` preset now uses that mode, so it no longer reports a selector such as `.table td`. The plugin's presets don't enable Stylelint's own rules.",
+    "action": "Remove `strict` from the rule's config. To reject any element, enable `selector-max-type: [0, { ignoreTypes }]`, with `ignoreTypes` in place of this rule's `ignoreElements`."
+  },
+  {
+    "id": "require-pure-selectors-ignore-attribute-selectors",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` no longer accepts `ignoreAttributeSelectors`, deprecated in favor of `ignoreAttributeModifiers`, and reports it as an invalid option.",
+    "action": "Rename `ignoreAttributeSelectors` to `ignoreAttributeModifiers`."
+  },
+  {
+    "id": "require-pure-selectors-nested-modifiers",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` gives a nested selector the result of its flat form. An element with a nested attribute modifier, such as `button { &[disabled] {} }`, used to be allowed under `ignoreAttributeModifiers`, and now `button` is reported, as it is in `button {} button[disabled] {}`. The nested `&[disabled]` itself is still allowed.",
+    "action": "Give the element a class, or add it to `ignoreElements`."
+  },
+  {
+    "id": "require-pure-selectors-ignore-elements",
+    "pullRequest": 310,
+    "change": "`require-pure-selectors` matches `ignoreElements` in any letter case, as HTML matches element names, so `ignoreElements: ['button']` also allows `BUTTON`. The option is typed `string[]` rather than a list of HTML tag names, so custom elements such as `my-card` can be listed without a type error.",
+    "action": "None."
+  },
+  {
+    "id": "no-accidental-hover-flat-selectors",
+    "pullRequest": 311,
+    "change": "`no-accidental-hover` reports a nested selector once for each flat selector it gives, as Stylelint's own selector rules do, and its message names the flat selector. `.p, .q { & .b:hover {} }` is now reported twice, as `.p .b:hover` and `.q .b:hover`, as its flat form `.p .b:hover, .q .b:hover` is, where it used to be reported once. `.a { &:hover {} }` is reported as `.a:hover` rather than `&:hover`. A selector whose parent only a preprocessor can resolve, such as `&__link:hover`, is still reported once, as written.",
+    "action": "None beyond fixing what is reported. Update any tooling that matches the message text of nested selectors."
+  },
+  {
+    "id": "require-focus-visible-flat-selectors",
+    "pullRequest": 312,
+    "change": "`require-focus-visible` judges a nested selector by the flat selectors it gives, as Stylelint's own selector rules do, and its message names the flat selector. `.p, .q { & .b:focus {} }` is now reported twice, as `.p .b:focus` and `.q .b:focus`, as its flat form is, where it used to be reported once, and `.a { &:focus {} }` is reported as `.a:focus` rather than `&:focus`. The `:focus:not(:focus-visible)` fallback is now allowed when nesting splits it, as in `.btn:not(:focus-visible) { &:focus {} }`, which used to be reported. A selector whose parent only a preprocessor can resolve, such as `&__link:focus`, is still reported once, as written.",
+    "action": "None beyond fixing what is reported. Update any tooling that matches the message text of nested selectors."
+  },
+  {
+    "id": "no-user-select-none-ignore",
+    "pullRequest": 313,
+    "change": "`no-user-select-none` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, so nested CSS gives the same result as its flat form. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.list { .drag-handle { user-select: none } }` is compared as `.list .drag-handle`, so `ignore: ['.drag-handle']` no longer matches it, and `.drag-handle { .icon {} }` and `.drag-handle { &:active {} }` are compared as `.drag-handle .icon` and `.drag-handle:active`. In a selector list, the declaration is ignored only when every selector matches, where the whole list used to be compared as one string. A condition inside the rule, such as `.drag-handle { @media (pointer: coarse) {} }`, is still compared as `.drag-handle`. A declaration with no selector to compare, in a keyframe or in a rule only a preprocessor reads, such as a Less mixin `.no-select()` or an SCSS `%placeholder`, is no longer ignored. A parent only a preprocessor can resolve, such as `.card { &__handle {} }`, is compared as written, `&__handle`.",
+    "action": "Write patterns that match the flat selector, using the recipes in the rule's README: `\"/\\\\.drag-handle$/\"` for the element wherever it's nested, `\"/\\\\.drag-handle(?![\\\\w-])[^\\\\s>+~]*$/\"` to add its states, or `\"/\\\\.drag-handle(?![\\\\w-])/\"` for everything inside it. List each selector of a selector list that should be ignored, and use a `stylelint-disable` comment for a declaration in a keyframe or a mixin."
+  },
+  {
+    "id": "no-user-select-none-audit",
+    "pullRequest": 313,
+    "change": "`no-user-select-none` reads `user-select` in any letter case and with any vendor prefix, so `USER-SELECT: none` and `-ms-user-select: none` are now reported. It reads the value as keywords, and reports the value rather than the whole declaration.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "no-list-style-none-nav",
+    "pullRequest": 314,
+    "change": "`no-list-style-none` exempts only lists inside the `nav` element, whose lists keep their semantics in Safari. It used to match the text `nav` anywhere in the selector. A `nav` type selector in any letter case counts on the list or on an ancestor, as in `nav ul`, `nav > ul`, `nav div + ul` and `nav { ul {} }`. These are now reported: a class, id or attribute such as `.nav ul`, `.main-nav ul`, `#nav ul` or `[data-nav] ul`; a list beside a nav, `nav + ul`; one that contains a nav, `ul:has(nav)`; one that may be elsewhere, `:is(nav, aside) ul`; and a selector list where any selector is outside a nav, such as `nav ul, .menu ul`. `NAV ul` is no longer reported.",
+    "action": "Use `list-style-type: \"\"`, which `--fix` writes, or move the list inside a `nav` element. Where a class always sits on a `nav`, disable the rule for that declaration."
+  },
+  {
+    "id": "no-list-style-none-audit",
+    "pullRequest": 314,
+    "change": "`no-list-style-none` reads every declaration a rule owns, so one inside a condition, such as `ul { @media (min-width: 40em) { list-style: none } }`, or inside `@container` or `@layer`, is now reported. Properties are read in any letter case, so `LIST-STYLE: none` is reported, and the value is parsed rather than split on spaces. The reported range is the `none` that sets the marker type, rather than the selector's text. A keyframe, and a rule only a preprocessor reads, such as a Less mixin or guard or SCSS `#{&}`, are no longer reported.",
+    "action": "Run `--fix` to replace each reported `none` with `\"\"`."
+  },
+  {
+    "id": "require-custom-property-fallback-definitions",
+    "pullRequest": 316,
+    "change": "`require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is still checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it where the variable is used. The message now reads `Expected a fallback in \"var(--name)\", …`, and its argument is the `var()` it always was, rather than being described as a selector.",
+    "action": "None. Fallbacks in custom property definitions can stay or go. Update any custom message or tooling that matches the old message text."
+  },
+  {
+    "id": "require-grid-minmax-ignore",
+    "pullRequest": 317,
+    "change": "`require-grid-minmax` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, as `no-user-select-none` does since #313. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.page { .legacy-layout {} }` is compared as `.page .legacy-layout`, so `ignore: ['.legacy-layout']` no longer matches it, and `.legacy-layout { .child {} }` is compared as `.legacy-layout .child`. In a selector list, the declaration is ignored only when every selector matches. A condition inside the rule, such as `.legacy-layout { @media … {} }`, is still compared as `.legacy-layout`. A declaration in a keyframe or a rule only a preprocessor reads is never ignored, and a parent only a preprocessor can resolve is compared as written.",
+    "action": "Write patterns that match the flat selector, using the recipes in the `no-user-select-none` docs, such as `\"/\\\\.legacy-layout$/\"` for the element wherever it's nested."
+  },
+  {
+    "id": "require-grid-minmax-each-track",
+    "pullRequest": 317,
+    "change": "`require-grid-minmax` reports each raw `1fr` on its own range, so `1fr 250px 1fr` gives two problems. It used to report once per declaration, with a range from the first `1fr` to the last that covered the tracks between them. `--fix` still replaces every `1fr`.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-named-grid-lines-each-track",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` reports each track without a named line on its own range, so `1fr 2fr` gives two problems. It used to report once per declaration, on the whole value. In `grid`, each track takes the severity of its own axis's option, which `grid` used to ignore. The message now reads `Expected a named line before \"1fr\" in \"grid-template-columns\"`, and its arguments are the track and the property, rather than the whole declaration.",
+    "action": "None beyond fixing what is reported. Update any custom message or tooling that uses the old message text or argument."
+  },
+  {
+    "id": "require-named-grid-lines-shorthands",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` checks the `grid-template` shorthand, and reports a single unnamed row in a shorthand, such as `grid: 1fr / [a] 1fr`, as it does in `grid-template-rows`. It no longer reports a row that follows an area, such as `\"head\" 40px`, because the area names its lines, or the sizes beside `auto-flow`, which can't have names.",
+    "action": "Name each newly reported track, as in `grid: [row] 1fr / [a] 1fr`."
+  },
+  {
+    "id": "require-named-grid-lines-repeat",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` judges the tracks in `repeat()` as if they were written out. It used to accept any name inside, so `repeat(2, [a] 1fr 2fr)` is now reported for `2fr`, and `repeat(2, 1fr [a])` for `1fr`, because nothing names the first copy's line. `[start] repeat(2, 1fr [a])` passes.",
+    "action": "Put a name before each track in `repeat()`, or before the `repeat()` itself when each copy ends with a name."
+  },
+  {
+    "id": "require-named-grid-lines-values",
+    "pullRequest": 318,
+    "change": "`require-named-grid-lines` reads properties in any letter case, so `GRID-TEMPLATE-COLUMNS: 1fr` is reported. It no longer reports `none`, CSS-wide keywords such as `inherit`, a value it can't read, such as `var(--columns)`, or a name without a space after it, as in `[a]1fr`. An axis set to `[false, { severity }]` is now turned off.",
+    "action": "None beyond fixing what is reported. Change `[false, …]` to `true` for an axis that should be checked."
+  },
+  {
+    "id": "no-mixed-vendor-prefixes-prefixes",
+    "pullRequest": 319,
+    "change": "`no-mixed-vendor-prefixes` reads prefixes in any letter case, so `::-WEBKIT-a, ::-MOZ-b` is reported. It also counts the prefixes of the rules a nested rule is in, so `a:-webkit-b { &:-moz-c {} }` is reported, because a browser that drops the parent drops the nested rule with it.",
+    "action": "Put each vendor prefix in its own top-level rule."
+  },
+  {
+    "id": "no-mixed-vendor-prefixes-range",
+    "pullRequest": 319,
+    "change": "`no-mixed-vendor-prefixes` reports the first pseudo-class or pseudo-element whose prefix differs from the one before it, rather than the whole selector list. The message now lists the prefixes, as in `Multiple vendor prefixes (-webkit-, -moz-) found in selector`, and they are a second message argument after the selector.",
+    "action": "None beyond fixing what is reported. In a list across several lines, move a `stylelint-disable-next-line` comment to the line before the reported one, and update tooling that uses the old message text."
+  },
+  {
+    "id": "no-mixed-vendor-prefixes-false-positives",
+    "pullRequest": 319,
+    "change": "`no-mixed-vendor-prefixes` reads prefixes from pseudo-classes and pseudo-elements only, so `.icon-ms-word, .icon-o-ring` is no longer reported. Nor are prefixes inside `:is()` and `:where()`, which drop only the selectors a browser doesn't know, or a selector only a preprocessor can resolve, such as `%placeholder`.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "no-unsafe-clamp-font-size-each-clamp",
+    "pullRequest": 320,
+    "change": "`no-unsafe-clamp-font-size` reports each `clamp()` that sets the font size on its own, with the function as the range. It used to read only the first `clamp()` in a value, and to report the whole declaration. In `font`, the message about a ratio that can't be verified now names the `clamp()`, rather than the whole value.",
+    "action": "None beyond fixing what is reported. Update any tooling that uses the old message text or range."
+  },
+  {
+    "id": "no-unsafe-clamp-font-size-missed-values",
+    "pullRequest": 320,
+    "change": "`no-unsafe-clamp-font-size` reads properties in any letter case, so `FONT-SIZE: clamp(10px, 5vw, 50px)` is reported. It also compares numbers with a sign or an exponent, such as `+10px`, which it used to report as unverifiable.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "no-unsafe-clamp-font-size-false-positives",
+    "pullRequest": 320,
+    "change": "`no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, such as `calc(1rem + clamp(…))` or `min(2rem, clamp(…))`, the line height in `font`, a function whose name only ends in `clamp`, or a ratio that equals `maxRatio` but was rounded up, such as `clamp(0.94rem, 5vw, 2.35rem)`. With `reportUnresolvable`, it no longer reports a min or max that can't be known, such as `env()`, `none`, `$min` or a custom function.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "no-unsafe-will-change-each-property",
+    "pullRequest": 321,
+    "change": "`no-unsafe-will-change` reports each property the browser can't composite on its own range, so `will-change: width, height` gives two problems, each naming one property as written. It used to report once per declaration, with a list in lowercase. Too many properties are now reported on the value, rather than the whole declaration.",
+    "action": "None beyond fixing what is reported. Update any tooling that uses the old message text or range."
+  },
+  {
+    "id": "no-unsafe-will-change-universal-selectors",
+    "pullRequest": 321,
+    "change": "`no-unsafe-will-change` finds a universal selector inside a condition or a nested rule, such as `* { @media print { will-change: transform } }` and `.card { > * { will-change: transform } }`, and in a pseudo-element of it, such as `*::before`. The message names only the universal selectors of a list, in their flat form. It no longer reports one that isn't the subject or is narrowed, such as `* > .card` or `*.card`, or an asterisk in a string.",
+    "action": "Move `will-change` to the elements that need it."
+  },
+  {
+    "id": "no-unsafe-will-change-values",
+    "pullRequest": 321,
+    "change": "`no-unsafe-will-change` reads `will-change` in any letter case. It no longer reports a value it can't know, such as `var(--property)`, `$property` or `@property`, or a prefixed form of a property that is composited, such as `-webkit-opacity`.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "no-unsafe-will-change-ignore",
+    "pullRequest": 321,
+    "change": "The `ignore` option of `no-unsafe-will-change` accepts a `/regex/` string and a `RegExp`, as Stylelint's rules do. A string such as `/^margin/` used to be compared as plain text.",
+    "action": "None."
+  },
+  {
+    "id": "require-at-layer-each-rule",
+    "pullRequest": 322,
+    "change": "`require-at-layer` reports each rule that has declarations outside a layer, with its selector as the range. It used to report only the outermost rule, with its whole block. So `.card { color: red; &:hover { color: blue } }` gives two problems, as its flat form does, and `.p { & div { color: red } }` is reported for `& div`, because `.p` has no styles. The message no longer says the `@layer` must be top-level.",
+    "action": "Move the outermost rule into a layer, which fixes the rules nested in it too. Update any tooling that uses the old message text or range, and move a disable comment to the reported rule."
+  },
+  {
+    "id": "require-at-layer-inner-layers",
+    "pullRequest": 322,
+    "change": "`require-at-layer` checks the layer of each declaration, so a `@layer` inside a rule counts, as in `div { @layer base { color: red } }`. With `supportedLayerNames`, that inner layer must be a supported one.",
+    "action": "None, or use a supported name for the inner layer."
+  },
+  {
+    "id": "require-at-layer-keyframes",
+    "pullRequest": 322,
+    "change": "`require-at-layer` reports an `@keyframes` outside every layer, or in an unsupported one, once. It used to report each keyframe selector inside it, such as `from`.",
+    "action": "Move the `@keyframes` into a layer."
+  },
+  {
+    "id": "require-at-layer-false-positives",
+    "pullRequest": 322,
+    "change": "`require-at-layer` no longer reports a rule without declarations, or what a preprocessor may output in a layer: an SCSS `@mixin`, `@include` or `%placeholder`, and a Less mixin. A selector only a preprocessor can resolve, such as `.#{$name}`, is no longer reported either.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "require-dynamic-viewport-height-severity",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` takes its severity from Stylelint, so it reports errors unless `severity` or `defaultSeverity` says otherwise. Each property used to default to `warning`. The `recommended` preset still sets `severity: 'warning'`, and the `strict` preset still reports errors.",
+    "action": "Set `severity: 'warning'` on the rule to keep warnings."
+  },
+  {
+    "id": "require-dynamic-viewport-height-each-unit",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` reports each `100vh` and `100vb` on its own range, so `clamp(100vb, 50vb, 100vb)` gives two problems. It used to report once per declaration, on the whole declaration. It reads properties in any letter case, and numbers in any form, such as `100.0vh`.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "require-dynamic-viewport-height-overrides",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` checks that a fallback's dynamic value really overrides it. It is now reported when the static value is `!important` and the dynamic one isn't, and when the `@supports` rule comes before the static one.",
+    "action": "Declare the dynamic value after the static one, with the same importance."
+  },
+  {
+    "id": "require-dynamic-viewport-height-false-positives",
+    "pullRequest": 323,
+    "change": "`require-dynamic-viewport-height` no longer reports a fallback paired in nested CSS, in a list whose selectors are paired in different rules, or in a later rule for the same selector without an `@supports`. It also no longer reports `100vh` in a string, a URL, a comment or a longer number such as `0.100vh`, and `--fix` leaves them unchanged.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "require-forced-colors-focus-range",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` reports the `box-shadow` declaration instead of the whole rule, once for each `box-shadow` that isn't safe. In a selector list, the message names only the selectors that target focus.",
+    "action": "Move a `stylelint-disable-next-line` comment from above the rule to above the `box-shadow`."
+  },
+  {
+    "id": "require-forced-colors-focus-nested",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` judges each declaration where it applies. It now reports a `box-shadow` or a removed outline inside a nested `@media`, a nested rule such as `&.active` under a `:focus` parent, an outline restored only under a narrower condition, and `:focus` inside `:is()` or `:where()`, before a class or in any letter case.",
+    "action": "Add `outline: 2px solid transparent` where the `box-shadow` applies."
+  },
+  {
+    "id": "require-forced-colors-focus-values",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` tracks an outline's style and width separately. It now reports an outline without a style, such as `outline: 2px blue`, and one only half restored, such as `outline: 0` followed by `outline-style: solid`. A border without a width, such as `border: 0 solid`, or a color alone, such as `border-color: blue`, no longer counts as a focus style, because Forced Colors Mode replaces border colors. System colors such as `Highlight` still count.",
+    "action": "Give the outline both a style and a width, such as `outline: 2px solid transparent`."
+  },
+  {
+    "id": "require-forced-colors-focus-false-positives",
+    "pullRequest": 324,
+    "change": "`require-forced-colors-focus` no longer reports a rule because a sibling nested rule removes the outline, an outline or border set in `@media (forced-colors: active)`, a `transparent` border, which Forced Colors Mode makes visible, `forced-color-adjust: none`, an `!important` outline, a pseudo-element such as `.a:focus::before`, a `box-shadow` that a later one removes, or a rule with content the plugin can't read, such as `@include`.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "require-prefers-reduced-motion-ranges",
+    "pullRequest": 325,
+    "change": "`require-prefers-reduced-motion` reports each part of a value that causes motion on its own range, so `transition: transform 1s, width 1s` gives two problems, one for each property. It used to report once per declaration, on the whole declaration. It also finds motion in any letter case, such as `scroll-behavior: Smooth`.",
+    "action": "None beyond fixing what is reported. A custom `message` for `transition` now gets one property at a time."
+  },
+  {
+    "id": "require-prefers-reduced-motion-false-positives",
+    "pullRequest": 325,
+    "change": "`require-prefers-reduced-motion` no longer reports a value it can't read, such as `transition: var(--property) 1s` or `transform calc(1s * 0)`, a transition of a custom property, a delay without a duration, such as `transform 0s 1s`, a transition that moves nothing, such as `visibility`, `display`, `none` or any color property, or a name that only looks like a duration, such as `slide1s`.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "require-prefers-reduced-motion-longhands",
+    "pullRequest": 325,
+    "change": "`require-prefers-reduced-motion` judges `transition-property` and `transition-duration` for the same selector together, so `transition-property: transform; transition-duration: 0.3s` is now reported, as the `transition` shorthand is.",
+    "action": "Guard the longhands with `@media (prefers-reduced-motion: no-preference)`, or turn them off in `@media (prefers-reduced-motion: reduce)`."
+  },
+  {
+    "id": "require-prefers-reduced-motion-opt-out",
+    "pullRequest": 325,
+    "change": "`require-prefers-reduced-motion` accepts motion that is turned off in `@media (prefers-reduced-motion: reduce)`, by a later declaration in the same rule or for the same selector in the file, or by an `!important` reset for every element. A duration of 1ms or less, as in common resets, counts as off. It used to require motion to be opt-in. When a later declaration replaces motion everywhere, only the later one is reported.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "no-fixed-sizes-severity",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` takes its severity from Stylelint, so it reports errors unless `severity`, `defaultSeverity` or a property's own `severity` says otherwise. Spacing and typography properties used to default to `warning`. The `strict` preset still reports them as warnings. The rule has one message, `rejected`, instead of one for each severity.",
+    "action": "Set `severity: 'warning'` on the rule, or on each property, to keep warnings. Replace uses of `messages.error` or `messages.warning`."
+  },
+  {
+    "id": "no-fixed-sizes-each-length",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` reports each `px` length on its own range, so `margin: 10px 20px` gives two problems. It used to report once per declaration or at-rule. It now finds a fixed length beside a flexible function, such as `margin: 10px calc(1rem + 1px)` or `repeat(2, 100px 1fr)`, properties and at-rules in any letter case, and the logical `scroll-margin` and `scroll-padding` properties.",
+    "action": "Use a relative unit for what is reported, or turn the property off."
+  },
+  {
+    "id": "no-fixed-sizes-options",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` turns on a property given as `true` or `[true, {}]`. Without a `severity`, both used to be ignored for a property that is off by default. `at-rules` accepts only `@media` and `@container`, since the other names never did anything.",
+    "action": "Remove any other name from `at-rules`. Give `at-rules` and `properties` as objects, because the array form the README showed was ignored."
+  },
+  {
+    "id": "no-fixed-sizes-false-positives",
+    "pullRequest": 326,
+    "change": "`no-fixed-sizes` no longer reports a function without a fixed length, such as `repeat(2, auto)`, one with a flexible keyword, such as `minmax(100px, auto)`, one with a value the plugin can't read, such as `calc(100px - $gap)` or `max(10px, env(safe-area-inset-left))`, a flexible calculation or a zero in `@media`, or a style query such as `@container style(--gap: 10px)`.",
+    "action": "None. Remove any disable comments that are no longer needed."
+  }
+]

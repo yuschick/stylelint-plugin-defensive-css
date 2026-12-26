@@ -1,10 +1,16 @@
+import stylelint from 'stylelint';
+import { describe, expect, it } from 'vitest';
+
+import { noFixedSizesPlugin } from '.';
 import { messages, name } from './meta';
 
 /* Test recommended at-rules behavior (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '@media (min-width: 125rem) { .class { width: 10rem; } }',
@@ -42,94 +48,97 @@ testRule({
 
   reject: [
     {
-      code: '@media (min-width: 125px) and (max-width: 500px) { .class { width: 10px; } }',
+      code: '@media (min-width: «125px») and (max-width: «500px») { .class { width: «10px»; } }',
       description: 'media query with width px value',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (min-width: 125px) and (max-width: 120rem) { .class { width: 10px; } }',
+      code: '@media (min-width: «125px») and (max-width: 120rem) { .class { width: «10px»; } }',
       description: 'media query with mixed width values',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (min-width: 125rem) and (max-width: 120px) { .class { width: 10px; } }',
+      code: '@media (min-width: 125rem) and (max-width: «120px») { .class { width: «10px»; } }',
       description: 'media query with mixed width values',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@container (min-width: 125px) { .class { width: 10px; } }',
+      code: '@container (min-width: «125px») { .class { width: «10px»; } }',
       description: 'container query with mixed width values',
       warnings: [
-        { message: messages.error('@container') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@container') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@container (min-width: 125rem) and (max-width: 120px) { .class { width: 10px; } }',
+      code: '@container (min-width: 125rem) and (max-width: «120px») { .class { width: «10px»; } }',
       description: 'container query with mixed width values',
       warnings: [
-        { message: messages.error('@container') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@container') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (width >= 768px) { .class { width: 10px; } }',
+      code: '@media (width >= «768px») { .class { width: «10px»; } }',
       description: 'range syntax with px (>=)',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (width < 1024px) { .class { width: 10px; } }',
+      code: '@media (width < «1024px») { .class { width: «10px»; } }',
       description: 'range syntax with px (<)',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (768px <= width <= 1024px) { .class { width: 10px; } }',
+      code: '@media («768px» <= width <= «1024px») { .class { width: «10px»; } }',
       description: 'range syntax with px (between)',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (768px <= width) { .class { width: 10px; } }',
+      code: '@media («768px» <= width) { .class { width: «10px»; } }',
       description: 'range syntax with px on left side',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
     {
-      code: '@media (width >= 48rem) and (height >= 600px) { .class { width: 10px; } }',
+      code: '@media (width >= 48rem) and (height >= «600px») { .class { width: «10px»; } }',
       description: 'mixed range syntax with one px value',
       warnings: [
-        { message: messages.error('@media') },
-        { message: messages.error('width') },
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('width') },
       ],
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test recommended property values behavior (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { width: 10rem; }',
@@ -195,64 +204,76 @@ testRule({
 
   reject: [
     {
-      code: '.class { width: 10px; }',
+      code: '.class { width: «10px»; }',
       description: 'width px value',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
     {
-      code: '.class { margin: 10px 1rem 15px 1rem; }',
+      code: '.class { margin: «10px» 1rem «15px» 1rem; }',
       description: 'margin px value',
-      message: messages.warning('margin'),
+      warnings: [
+        { message: messages.rejected('margin') },
+        { message: messages.rejected('margin') },
+      ],
     },
     {
-      code: '.box { margin: 10px 20px; }',
+      code: '.box { margin: «10px» «20px»; }',
       description: 'margin with all px values',
-      message: messages.warning('margin'),
+      warnings: [
+        { message: messages.rejected('margin') },
+        { message: messages.rejected('margin') },
+      ],
     },
     {
-      code: '.box { padding: 10px 20px 30px 40px; }',
+      code: '.box { padding: «10px» «20px» «30px» «40px»; }',
       description: 'padding with all px values (4 values)',
-      message: messages.warning('padding'),
+      warnings: [
+        { message: messages.rejected('padding') },
+        { message: messages.rejected('padding') },
+        { message: messages.rejected('padding') },
+        { message: messages.rejected('padding') },
+      ],
     },
     {
-      code: '.box { padding: 1rem 2rem 10px 1rem; }',
+      code: '.box { padding: 1rem 2rem «10px» 1rem; }',
       description: 'padding with mixed units including px',
-      message: messages.warning('padding'),
+      message: messages.rejected('padding'),
     },
     {
-      code: '.box { margin: 0 20px; }',
+      code: '.box { margin: 0 «20px»; }',
       description: 'margin with 0 and px',
-      message: messages.warning('margin'),
+      message: messages.rejected('margin'),
     },
     {
-      code: '.box { gap: 16px; }',
+      code: '.box { gap: «16px»; }',
       description: 'gap with px',
-      message: messages.warning('gap'),
+      message: messages.rejected('gap'),
     },
     {
-      code: '.box { line-height: 24px; }',
+      code: '.box { line-height: «24px»; }',
       description: 'line-height with px',
-      message: messages.warning('line-height'),
+      message: messages.rejected('line-height'),
     },
     {
-      code: '.box { grid-template-columns: 24px 1fr; }',
+      code: '.box { grid-template-columns: «24px» 1fr; }',
       description: 'grid-template-columns with px',
-      message: messages.error('grid-template-columns'),
+      message: messages.rejected('grid-template-columns'),
     },
     {
-      code: '.box { grid: 24px 1fr / 1fr 2fr; }',
+      code: '.box { grid: «24px» 1fr / 1fr 2fr; }',
       description: 'grid shorthand with px',
-      message: messages.error('grid'),
+      message: messages.rejected('grid'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test recommended property function values behavior (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { width: clamp(100px, 50vi, 500px); }',
@@ -326,54 +347,58 @@ testRule({
 
   reject: [
     {
-      code: '.class { width: calc(25px - calc(10px * 2)); }',
+      code: '.class { width: «calc(25px - calc(10px * 2))»; }',
       description: 'width with calc px values',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
     {
-      code: '.class { width: calc(25px * 2); }',
+      code: '.class { width: «calc(25px * 2)»; }',
       description: 'calc with only px',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
     {
-      code: '.class { width: min(500px, 800px); }',
+      code: '.class { width: «min(500px, 800px)»; }',
       description: 'min with only px values',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
     {
-      code: '.class { width: max(300px, 600px); }',
+      code: '.class { width: «max(300px, 600px)»; }',
       description: 'max with only px values',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
     {
-      code: '.class { width: clamp(200px, 400px, 800px); }',
+      code: '.class { width: «clamp(200px, 400px, 800px)»; }',
       description: 'clamp with only px values',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
     {
-      code: '.grid { grid-template-columns: repeat(3, 100px); }',
+      code: '.grid { grid-template-columns: repeat(3, «100px»); }',
       description: 'repeat with only px',
-      message: messages.error('grid-template-columns'),
+      message: messages.rejected('grid-template-columns'),
     },
     {
-      code: '.grid { grid-template-columns: minmax(100px, 500px); }',
+      code: '.grid { grid-template-columns: «minmax(100px, 500px)»; }',
       description: 'minmax with only px values',
-      message: messages.error('grid-template-columns'),
+      message: messages.rejected('grid-template-columns'),
     },
     {
-      code: '.box { padding: calc(10px + 5px); }',
+      code: '.box { padding: «calc(10px + 5px)»; }',
       description: 'calc with only px in padding',
-      message: messages.warning('padding'),
+      message: messages.rejected('padding'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test custom property function values behavior */
 testRule({
-  config: [true, { properties: { transform: true, translate: true }, severity: 'error' }],
+  caseVariants: true,
+  config: [
+    true,
+    { properties: { transform: true, translate: true }, severity: 'error' },
+  ],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { translate: 1rem -1rem; }',
@@ -387,24 +412,28 @@ testRule({
 
   reject: [
     {
-      code: '.class { translate: 10px 20px; }',
+      code: '.class { translate: «10px» «20px»; }',
       description: 'translate with px values',
-      message: messages.error('translate'),
+      warnings: [
+        { message: messages.rejected('translate') },
+        { message: messages.rejected('translate') },
+      ],
     },
     {
-      code: '.class { transform: translate(10px, 20px); }',
+      code: '.class { transform: «translate(10px, 20px)»; }',
       description: 'transform with px values',
-      message: messages.error('transform'),
+      message: messages.rejected('transform'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test additional critical properties */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { font-size: 1.5rem; }',
@@ -438,49 +467,53 @@ testRule({
 
   reject: [
     {
-      code: '.class { font-size: 16px; }',
+      code: '.class { font-size: «16px»; }',
       description: 'font-size with px',
-      message: messages.error('font-size'),
+      message: messages.rejected('font-size'),
     },
     {
-      code: '.class { height: 200px; }',
+      code: '.class { height: «200px»; }',
       description: 'height with px',
-      message: messages.error('height'),
+      message: messages.rejected('height'),
     },
     {
-      code: '.class { block-size: 150px; }',
+      code: '.class { block-size: «150px»; }',
       description: 'block-size with px',
-      message: messages.error('block-size'),
+      message: messages.rejected('block-size'),
     },
     {
-      code: '.class { inline-size: 300px; }',
+      code: '.class { inline-size: «300px»; }',
       description: 'inline-size with px',
-      message: messages.error('inline-size'),
+      message: messages.rejected('inline-size'),
     },
     {
-      code: '.class { max-width: 1200px; }',
+      code: '.class { max-width: «1200px»; }',
       description: 'max-width with px',
-      message: messages.error('max-width'),
+      message: messages.rejected('max-width'),
     },
     {
-      code: '.class { max-height: 600px; }',
+      code: '.class { max-height: «600px»; }',
       description: 'max-height with px',
-      message: messages.error('max-height'),
+      message: messages.rejected('max-height'),
     },
     {
-      code: '.class { grid-template-rows: 100px auto 200px; }',
+      code: '.class { grid-template-rows: «100px» auto «200px»; }',
       description: 'grid-template-rows with px',
-      message: messages.error('grid-template-rows'),
+      warnings: [
+        { message: messages.rejected('grid-template-rows') },
+        { message: messages.rejected('grid-template-rows') },
+      ],
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test spacing properties (individual sides) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { padding-top: 1rem; }',
@@ -510,44 +543,45 @@ testRule({
 
   reject: [
     {
-      code: '.class { padding-left: 20px; }',
+      code: '.class { padding-left: «20px»; }',
       description: 'padding-left with px',
-      message: messages.warning('padding-left'),
+      message: messages.rejected('padding-left'),
     },
     {
-      code: '.class { margin-top: 15px; }',
+      code: '.class { margin-top: «15px»; }',
       description: 'margin-top with px',
-      message: messages.warning('margin-top'),
+      message: messages.rejected('margin-top'),
     },
     {
-      code: '.class { padding-block-start: 10px; }',
+      code: '.class { padding-block-start: «10px»; }',
       description: 'padding-block-start with px',
-      message: messages.warning('padding-block-start'),
+      message: messages.rejected('padding-block-start'),
     },
     {
-      code: '.class { margin-inline-end: 25px; }',
+      code: '.class { margin-inline-end: «25px»; }',
       description: 'margin-inline-end with px',
-      message: messages.warning('margin-inline-end'),
+      message: messages.rejected('margin-inline-end'),
     },
     {
-      code: '.class { row-gap: 12px; }',
+      code: '.class { row-gap: «12px»; }',
       description: 'row-gap with px',
-      message: messages.warning('row-gap'),
+      message: messages.rejected('row-gap'),
     },
     {
-      code: '.class { column-gap: 16px; }',
+      code: '.class { column-gap: «16px»; }',
       description: 'column-gap with px',
-      message: messages.warning('column-gap'),
+      message: messages.rejected('column-gap'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test typography properties */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { line-height: 1.5; }',
@@ -569,29 +603,30 @@ testRule({
 
   reject: [
     {
-      code: '.class { line-height: 24px; }',
+      code: '.class { line-height: «24px»; }',
       description: 'line-height with px',
-      message: messages.warning('line-height'),
+      message: messages.rejected('line-height'),
     },
     {
-      code: '.class { letter-spacing: 2px; }',
+      code: '.class { letter-spacing: «2px»; }',
       description: 'letter-spacing with px',
-      message: messages.warning('letter-spacing'),
+      message: messages.rejected('letter-spacing'),
     },
     {
-      code: '.class { word-spacing: 4px; }',
+      code: '.class { word-spacing: «4px»; }',
       description: 'word-spacing with px',
-      message: messages.warning('word-spacing'),
+      message: messages.rejected('word-spacing'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test edge cases and special values */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { width: auto; }',
@@ -633,19 +668,20 @@ testRule({
 
   reject: [
     {
-      code: '.class { width: fit-content(200px); }',
+      code: '.class { width: «fit-content(200px)»; }',
       description: 'fit-content function with px argument',
-      message: messages.error('width'),
+      message: messages.rejected('width'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test disabling properties via config */
 testRule({
+  caseVariants: true,
   config: [true, { properties: { margin: false, width: false } }],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { width: 100px; }',
@@ -659,21 +695,21 @@ testRule({
 
   reject: [
     {
-      code: '.class { height: 100px; }',
+      code: '.class { height: «100px»; }',
       description: 'height still validated when width is disabled',
-      message: messages.error('height'),
+      message: messages.rejected('height'),
     },
     {
-      code: '.class { padding: 20px; }',
+      code: '.class { padding: «20px»; }',
       description: 'padding still validated when margin is disabled',
-      message: messages.warning('padding'),
+      message: messages.rejected('padding'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
-/* Test changing severity levels */
+/* Test per-property severity levels */
 testRule({
+  caseVariants: true,
   config: [
     true,
     {
@@ -683,8 +719,9 @@ testRule({
       },
     },
   ],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '.class { width: 50%; }',
@@ -698,24 +735,25 @@ testRule({
 
   reject: [
     {
-      code: '.class { width: 100px; }',
-      description: 'width with px (changed to warning)',
-      message: messages.warning('width'),
+      code: '.class { width: «100px»; }',
+      description: 'width with px as a warning',
+      message: messages.rejected('width'),
     },
     {
-      code: '.class { padding: 20px; }',
-      description: 'padding with px (changed to error)',
-      message: messages.error('padding'),
+      code: '.class { padding: «20px»; }',
+      description: 'padding with px as an error',
+      message: messages.rejected('padding'),
     },
   ],
-  /* eslint-enable sort-keys */
 });
 
 /* Test at-rule configuration */
 testRule({
+  caseVariants: true,
   config: [true, { 'at-rules': { '@media': false } }],
+  parsers: ['scss', 'less'],
   ruleName: name,
-  /* eslint-disable sort-keys */
+
   accept: [
     {
       code: '@media (min-width: 768px) { .class { width: 10rem; } }',
@@ -725,10 +763,348 @@ testRule({
 
   reject: [
     {
-      code: '@container (min-width: 768px) { .class { width: 10rem; } }',
+      code: '@container (min-width: «768px») { .class { width: 10rem; } }',
       description: 'container query still validated when media is disabled',
-      message: messages.error('@container'),
+      message: messages.rejected('@container'),
     },
   ],
-  /* eslint-enable sort-keys */
+});
+
+/* Values are read as CSS reads them */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { grid-template-columns: repeat(2, auto); }',
+      description: 'a function without any length',
+    },
+    {
+      code: '.a { width: calc(1 * 2); }',
+      description: 'a calculation without a unit',
+    },
+    {
+      code: '.a { grid-template-columns: minmax(100px, auto); }',
+      description: 'a minimum that can grow',
+    },
+    {
+      code: '.a { grid-template-columns: minmax(100px, max-content); }',
+      description: 'a minimum that grows with its content',
+    },
+    {
+      code: '.a { width: max(10px, env(safe-area-inset-left)); }',
+      description: 'a minimum beside an unknown value',
+    },
+    {
+      code: '.a { width: calc(100px - var(--gap)); }',
+      description: 'a calculation with an unknown value',
+    },
+    {
+      code: '.a { width: calc-size(auto, size + 10px); }',
+      description: 'a size that starts from the content',
+    },
+    {
+      code: '.a { width: calc(100% - (2 * 10px)); }',
+      description: 'parentheses in a flexible calculation',
+    },
+    {
+      code: '.a { width: var(--width, 10px); }',
+      description: 'a fallback',
+    },
+    {
+      code: '.a { width: var(--width-10px); }',
+      description: 'a custom property name that ends in px',
+    },
+    {
+      code: '.a { --width: 10px; }',
+      description: 'a custom property',
+    },
+    {
+      code: '.a { grid-template-columns: [start-10px] 1fr; }',
+      description: 'a line name',
+    },
+    {
+      code: '.a { width: 1rem /* 16px */; }',
+      description: 'a comment',
+    },
+    {
+      code: '.a { margin: 0.0px -0px; }',
+      description: 'zero in other forms',
+    },
+    {
+      code: '.a { max-width: 10rem; min-width: 10px; }',
+      description: 'a property the rule leaves out',
+    },
+    {
+      code: '@media (min-width: 0px) { .a { color: red; } }',
+      description: 'a zero breakpoint',
+    },
+    {
+      code: '@media (width < calc(10rem + 100px)) { .a { color: red; } }',
+      description: 'a flexible calculation in a condition',
+    },
+    {
+      code: '@container style(--width: 10px) { .a { color: red; } }',
+      description: 'a style query, which compares a custom property',
+    },
+    {
+      code: '@container card-10px (width > 10rem) { .a { color: red; } }',
+      description: 'a container name that ends in px',
+    },
+    {
+      code: '@supports (width: 10px) { .a { color: red; } }',
+      description: 'an at-rule that sizes nothing',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { margin: «10px» calc(1rem + 1px); }',
+      description: 'a fixed length beside a flexible function',
+      message: messages.rejected('margin'),
+    },
+    {
+      code: '.a { grid-template-columns: «100px» repeat(2, 1fr); }',
+      description: 'a fixed track beside a flexible one',
+      message: messages.rejected('grid-template-columns'),
+    },
+    {
+      code: '.a { grid-template-columns: repeat(2, «100px» 1fr); }',
+      description: 'a fixed track that repeats',
+      message: messages.rejected('grid-template-columns'),
+    },
+    {
+      code: '.a { grid-template-columns: repeat(auto-fit, «minmax(100px, 200px)»); }',
+      description: 'a fixed range that repeats',
+      message: messages.rejected('grid-template-columns'),
+    },
+    {
+      code: '.a { margin: var(--margin) «10px»; }',
+      description: 'a fixed length beside an unknown value',
+      message: messages.rejected('margin'),
+    },
+    {
+      code: '.a { margin: «-10px» «.5px» «1e1px»; }',
+      description: 'numbers in other forms',
+      warnings: [
+        { message: messages.rejected('margin') },
+        { message: messages.rejected('margin') },
+        { message: messages.rejected('margin') },
+      ],
+    },
+    {
+      code: '.a { width: «10px» /* 1rem calc() */; }',
+      description: 'flexible units in a comment',
+      message: messages.rejected('width'),
+    },
+    {
+      code: '.a { width: «calc((10px + 5px) * 2)»; }',
+      description: 'parentheses in a fixed calculation',
+      message: messages.rejected('width'),
+    },
+    {
+      code: '.a { width: «10px» !important; }',
+      description: 'an `!important` value',
+      message: messages.rejected('width'),
+    },
+    {
+      code: '.a { scroll-margin-inline: «10px»; }',
+      description: 'a logical property',
+      message: messages.rejected('scroll-margin-inline'),
+    },
+    {
+      code: '.a { scroll-padding-block-start: «10px»; }',
+      description: 'one side of a logical property',
+      message: messages.rejected('scroll-padding-block-start'),
+    },
+    {
+      code: '@media (width < «calc(100px + 20px)») { .a { color: red; } }',
+      description: 'a fixed calculation in a condition',
+      message: messages.rejected('@media'),
+    },
+    {
+      code: '@media not all and (min-width: «100px»), print and (width < «50px») { .a { color: red; } }',
+      description: 'every breakpoint of a query list',
+      warnings: [
+        { message: messages.rejected('@media') },
+        { message: messages.rejected('@media') },
+      ],
+    },
+    {
+      code: '@container card (width > «100px») { .a { color: red; } }',
+      description: 'a named container',
+      message: messages.rejected('@container'),
+    },
+    {
+      code: '.a { @media (min-width: «100px») { color: red; } }',
+      description: 'a condition nested in a rule',
+      message: messages.rejected('@media'),
+    },
+    {
+      code: '.a { @media /* 1rem */ (min-width: «100px») { color: red; } }',
+      description: 'a comment before the condition',
+      message: messages.rejected('@media'),
+    },
+    {
+      code: '@media(min-width: «100px») { .a { color: red; } }',
+      description: 'a condition without a space before it',
+      message: messages.rejected('@media'),
+    },
+  ],
+});
+
+/* Values only a preprocessor can read */
+testRule({
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { width: calc(100px - $gap); }',
+      description: 'an SCSS variable in a calculation',
+    },
+    {
+      code: '.a { width: calc(100px - @gap); }',
+      description: 'a Less variable in a calculation',
+    },
+    {
+      code: '.a { width: rem-calc(10px); }',
+      description: 'a function that ends in calc',
+    },
+    {
+      code: '.a { width: rem(10px); }',
+      description: 'a function that converts a length',
+    },
+    {
+      code: '.a { $width: 10px; }',
+      description: 'an SCSS variable',
+    },
+    {
+      code: '.a { width: clamp(10px, fluid(20px), 30px); }',
+      description: 'an unknown function inside a known one',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { margin: «10px» $gap; }',
+      description: 'a fixed length beside an SCSS variable',
+      message: messages.rejected('margin'),
+    },
+  ],
+});
+
+/* Properties and at-rules can be turned on without a severity */
+testRule({
+  caseVariants: true,
+  config: [
+    true,
+    {
+      'at-rules': { '@media': [true, {}] },
+      properties: {
+        'border-top-width': true,
+        transform: [true, {}],
+        width: true,
+      },
+    },
+  ],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.a { border-top-width: «1px»; }',
+      description: 'a property that is off by default',
+      message: messages.rejected('border-top-width'),
+    },
+    {
+      code: '.a { transform: «translate(10px, 0)» rotate(1deg); }',
+      description: 'an array without a severity',
+      message: messages.rejected('transform'),
+    },
+    {
+      code: '.a { width: «10px»; }',
+      description: 'a property that is already on',
+      message: messages.rejected('width'),
+    },
+    {
+      code: '@media (min-width: «100px») { .a { color: red; } }',
+      description: 'an at-rule with an array without a severity',
+      message: messages.rejected('@media'),
+    },
+  ],
+});
+
+describe('severity', () => {
+  async function getSeverities(secondaryOptions: Record<string, unknown>) {
+    const { results } = await stylelint.lint({
+      code: '@media (min-width: 1px) { .a { width: 1px; margin: 1px; } }',
+      config: {
+        plugins: [noFixedSizesPlugin],
+        rules: { [name]: [true, secondaryOptions] },
+      },
+    });
+
+    return results[0]?.warnings.map(({ severity }) => severity);
+  }
+
+  it('is the same for every property and at-rule by default', async () => {
+    expect(await getSeverities({})).toEqual(['error', 'error', 'error']);
+  });
+
+  it('comes from the rule unless a property or at-rule has its own', async () => {
+    expect(
+      await getSeverities({
+        'at-rules': { '@media': [true, { severity: 'error' }] },
+        properties: { margin: true, width: [true, { severity: 'error' }] },
+        severity: 'warning',
+      }),
+    ).toEqual(['error', 'error', 'warning']);
+  });
+});
+
+describe('options', () => {
+  it.each([
+    [{ properties: { constructor: true } }],
+    [{ properties: { 'min-width': true } }],
+    [{ properties: { width: 'error' } }],
+    [{ 'at-rules': { '@page': true } }],
+    [{ 'at-rules': null }],
+  ])('rejects %j', async (secondaryOptions) => {
+    const { results } = await stylelint.lint({
+      code: '',
+      config: {
+        plugins: [noFixedSizesPlugin],
+        rules: { [name]: [true, secondaryOptions] },
+      },
+    });
+
+    expect(results[0]?.invalidOptionWarnings).toHaveLength(1);
+  });
+});
+
+testStandardOptions({
+  reject: {
+    code: '.a { width: 10px; }',
+    message: messages.rejected('width'),
+  },
+  ruleName: name,
+});
+
+testNesting({
+  accept: {
+    body: 'width: 10rem',
+    selector: '.class',
+    wrap: '@media (min-width: 125rem)',
+  },
+  reject: {
+    body: 'width: 10px',
+    selector: '.class',
+    wrap: '@media (min-width: 125px) and (max-width: 500px)',
+  },
+  ruleName: name,
 });

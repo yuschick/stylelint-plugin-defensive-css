@@ -1,77 +1,70 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to prevent user-select: none which can negatively impact usability and accessibility.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import {
+  findKeywords,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { isIgnorePattern, matchesIgnoredSelector } from '@package-utils/ignore';
+import type { IgnorePattern } from '@package-utils/ignore';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { matchesIgnorePattern } from '../../utils/ignore';
-import { hasMatchingAncestor } from '../../utils/traversal';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  ignore?: (string | RegExp)[];
+  ignore?: IgnorePattern[];
 }
 
-export const noUserSelectNone: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ignore: [
-            (value: unknown) => {
-              return typeof value === 'string' || value instanceof RegExp;
-            },
-          ],
-          ...severityOption,
-        },
-      },
-    );
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  ignore: [isIgnorePattern],
+};
 
-    if (!validOptions) return;
+/**
+ * Disallows `user-select: none`, which stops people from selecting and
+ * copying text, and gets in the way of assistive tools that rely on selection.
+ *
+ * Reports:
+ * - `user-select: none`, in any letter case and with any vendor prefix, such
+ *   as `-webkit-user-select: none`, on its value
+ *
+ * Allows:
+ * - every other value, such as `auto`, `text` or `all`
+ * - a value the plugin can't read, such as `var(--select)`
+ * - a style rule whose flat selectors all match `ignore`, so
+ *   `.list { .drag-handle {} }` is compared as `.list .drag-handle`
+ */
+export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { ignore = [] } = secondaryOptions;
 
-    const { ignore = [], severity } = secondaryOptions;
-
-    root.walkDecls(/^(-(webkit|moz)-)?user-select$/, (decl) => {
-      if (decl.value.trim().toLowerCase() !== 'none') {
+    root.walkDecls(/^(?:-[a-z]+-)?user-select$/i, (decl) => {
+      if (findKeywords(decl)?.join(' ') !== 'none') {
         return;
       }
 
-      if (
-        hasMatchingAncestor(decl, (ancestor) => {
-          return (
-            ancestor.type === 'rule' && matchesIgnorePattern(ancestor.selector, ignore)
-          );
-        })
-      ) {
+      if (matchesIgnoredSelector({ decl, patterns: ignore })) {
         return;
       }
+
+      const index = getValueOffset(decl);
 
       report({
-        message: messages.rejected(),
+        endIndex: index + getValueSource(decl).length,
+        index,
+        message: messages.rejected,
         node: decl,
         result,
         ruleName: name,
-        severity,
       });
     });
-  };
-};
-
-noUserSelectNone.ruleName = name;
-noUserSelectNone.messages = messages;
-noUserSelectNone.meta = meta;
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});

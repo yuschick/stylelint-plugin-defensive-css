@@ -1,76 +1,80 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to disallow accidental use of :hover outside of appropriate media queries.
- * @license MIT
- */
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule } from 'stylelint';
+import { styleRules } from '@package-lib/css-context';
+import {
+  getSelectors,
+  resolveSelector,
+  toSelectorText,
+} from '@package-lib/css-selectors';
+import { createRule } from '@package-utils/create-rule';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { hasMatchingAncestor } from '../../utils/traversal';
+import { findHover, hasUnguardedHover } from './utils';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
-export const noAccidentalHover: Rule = (
-  primaryOption,
-  secondaryOptions: SeverityProps = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: severityOption,
-      },
-    );
-
-    if (!validOptions) return;
-
-    const { severity } = secondaryOptions;
-
-    root.walkRules((ruleNode) => {
-      const { selector } = ruleNode;
-
-      // Skip if no :hover in selector
-      if (!selector.includes(':hover')) {
-        return;
+/**
+ * Requires `:hover` styles to be guarded by a hover media query, so they don't
+ * stick after a tap on a touch screen.
+ *
+ * Reports:
+ * - each selector that requires `:hover`, in any letter case, when any
+ *   declaration it applies to can match on a device that doesn't hover,
+ *   including declarations in nested rules
+ * - a nested selector once for each flat selector it gives, so
+ *   `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover`
+ *
+ * Allows:
+ * - a guard of `(hover: hover)`, `(any-hover: hover)` or an equivalent such as
+ *   `not (hover: none)`, around the rule, inside it or inside a nested rule
+ * - `:not(:hover)`, which styles the element when it isn't hovered
+ * - a rule with no declarations, which styles nothing
+ * - declarations in a condition the plugin can't read, such as `@include`,
+ *   which may be the guard
+ */
+export const noAccidentalHover: Rule = createRule<SeverityProps>({
+  lint: ({ result, root }) => {
+    for (const ruleNode of styleRules(root)) {
+      // Most selectors never mention hover, so skip them before parsing
+      if (!/:hover/i.test(ruleNode.selector)) {
+        continue;
       }
 
-      // Skip if :hover is inside :not()
-      if (/:not\(([^)]*:hover[^)]*)\)/g.test(selector)) {
-        return;
+      if (!hasUnguardedHover(ruleNode)) {
+        continue;
       }
 
-      // Check if wrapped in @media (hover: hover) or @media (hover)
-      const isWrappedInHoverMedia = hasMatchingAncestor(
-        ruleNode,
-        (ancestor) =>
-          ancestor.type === 'atrule' &&
-          ancestor.name === 'media' &&
-          /hover(:\s*hover)?/.test(ancestor.params),
-      );
+      for (const selector of getSelectors(ruleNode)) {
+        const pseudo = findHover(selector);
 
-      // Report if :hover is not wrapped in appropriate media query
-      if (!isWrappedInHoverMedia) {
-        report({
-          message: messages.rejected(selector),
-          node: ruleNode,
-          result,
-          ruleName: name,
-          severity,
-          word: selector,
-        });
+        if (!pseudo) {
+          continue;
+        }
+
+        // One flat selector for each parent, as Stylelint's selector rules
+        // report them, or as written when only a preprocessor can resolve it,
+        // because its `:hover` is still certain
+        const flatSelectors = resolveSelector({ ruleNode, selector }) ?? [
+          selector,
+        ];
+
+        for (const flatSelector of flatSelectors) {
+          report({
+            endIndex: pseudo.sourceIndex + pseudo.value.length,
+            index: pseudo.sourceIndex,
+            message: messages.rejected,
+            messageArgs: [toSelectorText(flatSelector)],
+            node: ruleNode,
+            result,
+            ruleName: name,
+          });
+        }
       }
-    });
-  };
-};
-
-noAccidentalHover.ruleName = name;
-noAccidentalHover.messages = messages;
-noAccidentalHover.meta = meta;
+    }
+  },
+  messages,
+  meta,
+  name,
+});
