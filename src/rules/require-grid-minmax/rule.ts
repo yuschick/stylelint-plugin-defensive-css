@@ -1,11 +1,10 @@
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { ancestors } from '@package-lib/css-context';
 import { getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import { isIgnorePattern, matchesIgnorePattern } from '@package-utils/ignore';
+import { isIgnorePattern, matchesIgnoredSelector } from '@package-utils/ignore';
 import type { IgnorePattern } from '@package-utils/ignore';
 import type { SeverityProps } from '@package-utils/types';
 
@@ -27,8 +26,9 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  * or a wide image can't force a column to grow past its share.
  *
  * Reports:
- * - a `1fr` column in `grid-template-columns` or `grid-auto-columns`, on its
- *   own, in `repeat()` or as a fallback such as `var(--size, 1fr)`
+ * - each `1fr` column in `grid-template-columns` or `grid-auto-columns`, in
+ *   any letter case, on its own, in `repeat()` or as a fallback such as
+ *   `var(--size, 1fr)`
  *
  * Allows:
  * - a `1fr` in `minmax()` or `fit-content()`
@@ -36,7 +36,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  * - rows, and the `grid` and `grid-template` shorthands
  * - a `1fr` the plugin can't judge, such as in Sass arithmetic or an argument
  *   to a Sass function
- * - rules whose selector, or a parent's, matches `ignore`
+ * - a style rule whose flat selectors all match `ignore`, so
+ *   `.list { .grid {} }` is compared as `.list .grid`
  */
 export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
@@ -44,37 +45,32 @@ export const requireGridMinmax: Rule = createRule<SecondaryOptions>({
 
     root.walkDecls(/^grid-(?:auto|template)-columns$/i, (decl) => {
       const tracks = getRawFrTracks(decl);
-      const [firstTrack] = tracks;
-      const lastTrack = tracks.at(-1);
 
-      if (!firstTrack || !lastTrack) {
+      if (tracks.length === 0) {
         return;
       }
 
-      const isIgnored = ancestors(decl).some(
-        (ancestor) =>
-          ancestor.type === 'rule' &&
-          matchesIgnorePattern({ patterns: ignore, value: ancestor.selector }),
-      );
-
-      if (isIgnored) {
+      if (matchesIgnoredSelector({ decl, patterns: ignore })) {
         return;
       }
 
       const valueOffset = getValueOffset(decl);
 
-      // Reported once per declaration, because one fix replaces every `1fr`
-      report({
-        endIndex: valueOffset + lastTrack.end,
-        fix: () => {
-          decl.value = getFixedValue(decl);
-        },
-        index: valueOffset + firstTrack.start,
-        message: messages.rejected,
-        node: decl,
-        result,
-        ruleName: name,
-      });
+      for (const { end, start } of tracks) {
+        report({
+          endIndex: valueOffset + end,
+          // Each fix replaces every `1fr`, so the ones after the first find
+          // nothing left to change
+          fix: () => {
+            decl.value = getFixedValue(decl);
+          },
+          index: valueOffset + start,
+          message: messages.rejected,
+          node: decl,
+          result,
+          ruleName: name,
+        });
+      }
     });
   },
   messages,

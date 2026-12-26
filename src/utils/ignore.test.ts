@@ -1,6 +1,12 @@
+import postcss from 'postcss';
+import postcssLess from 'postcss-less';
 import { describe, expect, it } from 'vitest';
 
-import { isIgnorePattern, matchesIgnorePattern } from './ignore';
+import {
+  isIgnorePattern,
+  matchesIgnorePattern,
+  matchesIgnoredSelector,
+} from './ignore';
 
 describe('matchesIgnorePattern', () => {
   it.each([
@@ -71,5 +77,50 @@ describe('isIgnorePattern', () => {
 
   it.each([1, true, null, undefined, {}, ['.a']])('rejects %s', (value) => {
     expect(isIgnorePattern(value)).toBe(false);
+  });
+});
+
+describe('matchesIgnoredSelector', () => {
+  // Whether the first declaration in `css` is ignored
+  function isIgnored({ css, patterns }: { css: string; patterns: string[] }) {
+    let isMatch: boolean | undefined;
+
+    postcss.parse(css).walkDecls((decl) => {
+      isMatch ??= matchesIgnoredSelector({ decl, patterns });
+    });
+
+    return isMatch;
+  }
+
+  it.each([
+    ['.card { color: red }', ['.card']],
+    ['.list { .card { color: red } }', ['.list .card']],
+    ['.card { @media print { color: red } }', ['.card']],
+    ['.a, .b { color: red }', ['.a', '.b']],
+    ['.p, .q { & .card { color: red } }', ['/\\.card$/']],
+    ['.card { &__icon { color: red } }', ['&__icon']],
+  ])('matches %s with %j', (css, patterns) => {
+    expect(isIgnored({ css, patterns })).toBe(true);
+  });
+
+  it.each([
+    ['.card { color: red }', []],
+    ['.list { .card { color: red } }', ['.card']],
+    ['.card { .icon { color: red } }', ['.card']],
+    ['.a, .b { color: red }', ['.a']],
+    ['@keyframes k { from { color: red } }', ['from']],
+  ])('does not match %s with %j', (css, patterns) => {
+    expect(isIgnored({ css, patterns })).toBe(false);
+  });
+
+  it('does not match a declaration in a Less mixin', () => {
+    const root = postcssLess.parse('.mixin() { color: red }');
+    let isMatch: boolean | undefined;
+
+    root.walkDecls((decl) => {
+      isMatch = matchesIgnoredSelector({ decl, patterns: ['/mixin/'] });
+    });
+
+    expect(isMatch).toBe(false);
   });
 });

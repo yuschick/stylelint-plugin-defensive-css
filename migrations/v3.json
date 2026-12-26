@@ -262,5 +262,17 @@
     "pullRequest": 316,
     "change": "`require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is still checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it where the variable is used. The message now reads `Expected a fallback in \"var(--name)\", …`, and its argument is the `var()` it always was, rather than being described as a selector.",
     "action": "None. Fallbacks in custom property definitions can stay or go. Update any custom message or tooling that matches the old message text."
+  },
+  {
+    "id": "require-grid-minmax-ignore",
+    "pullRequest": 0,
+    "change": "`require-grid-minmax` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, as `no-user-select-none` does since #313. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.page { .legacy-layout {} }` is compared as `.page .legacy-layout`, so `ignore: ['.legacy-layout']` no longer matches it, and `.legacy-layout { .child {} }` is compared as `.legacy-layout .child`. In a selector list, the declaration is ignored only when every selector matches. A condition inside the rule, such as `.legacy-layout { @media … {} }`, is still compared as `.legacy-layout`. A declaration in a keyframe or a rule only a preprocessor reads is never ignored, and a parent only a preprocessor can resolve is compared as written.",
+    "action": "Write patterns that match the flat selector, using the recipes in the `no-user-select-none` docs, such as `\"/\\\\.legacy-layout$/\"` for the element wherever it's nested."
+  },
+  {
+    "id": "require-grid-minmax-each-track",
+    "pullRequest": 0,
+    "change": "`require-grid-minmax` reports each raw `1fr` on its own range, so `1fr 250px 1fr` gives two problems. It used to report once per declaration, with a range from the first `1fr` to the last that covered the tracks between them. `--fix` still replaces every `1fr`.",
+    "action": "None beyond fixing what is reported."
   }
 ]

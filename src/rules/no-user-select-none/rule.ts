@@ -1,13 +1,6 @@
-import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import { getOwner } from '@package-lib/css-context';
-import {
-  getSelectors,
-  resolveSelector,
-  toSelectorText,
-} from '@package-lib/css-selectors';
 import {
   findKeywords,
   getValueOffset,
@@ -15,7 +8,7 @@ import {
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import { isIgnorePattern, matchesIgnorePattern } from '@package-utils/ignore';
+import { isIgnorePattern, matchesIgnoredSelector } from '@package-utils/ignore';
 import type { IgnorePattern } from '@package-utils/ignore';
 import type { SeverityProps } from '@package-utils/types';
 
@@ -54,7 +47,7 @@ export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
         return;
       }
 
-      if (ignore.length > 0 && isIgnored({ decl, ignore })) {
+      if (matchesIgnoredSelector({ decl, patterns: ignore })) {
         return;
       }
 
@@ -75,31 +68,3 @@ export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
   name,
   possibleOptions,
 });
-
-interface IsIgnoredOptions {
-  decl: Declaration;
-  ignore: IgnorePattern[];
-}
-
-// Compared as flat selectors, so nested CSS matches its flat form, or as
-// written when only a preprocessor can resolve a parent
-function isIgnored({ decl, ignore }: IsIgnoredOptions): boolean {
-  const owner = getOwner(decl);
-
-  if (owner.kind !== 'style-rule') {
-    return false;
-  }
-
-  const { ruleNode } = owner;
-
-  return getSelectors(ruleNode)
-    .flatMap(
-      (selector) => resolveSelector({ ruleNode, selector }) ?? [selector],
-    )
-    .every((selector) =>
-      matchesIgnorePattern({
-        patterns: ignore,
-        value: toSelectorText(selector),
-      }),
-    );
-}
