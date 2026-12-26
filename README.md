@@ -979,7 +979,7 @@ interface SecondaryOptions {
 
 Disabling text selection with `user-select: none` prevents users from copying content, interferes with screen reader text navigation, and breaks expected browser behavior. While there are legitimate use cases (e.g., drag handles, icon-only buttons), applying it broadly to text content harms usability and accessibility.
 
-**Enable this rule to:** Disallow `user-select: none` usage
+**Enable this rule to:** Disallow `user-select: none` usage, in any letter case and with any vendor prefix, such as `-webkit-user-select`. A value the plugin can't read, such as `var(--select)`, isn't reported.
 
 ```json
 {
@@ -991,7 +991,7 @@ Disabling text selection with `user-select: none` prevents users from copying co
 
 #### No User Select None Options
 
-**`ignore`:** An array of patterns for selectors that should be excluded from this rule. The rule checks all ancestor selectors, so nested children of ignored selectors are also excluded. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
+**`ignore`:** An array of patterns for selectors that should be excluded from this rule. Each pattern is compared with the flat selector of the rule that holds the declaration, so nested CSS gives the same result as its flat form: `.list { .drag-handle {} }` is compared as `.list .drag-handle`, and `.drag-handle { .icon {} }` as `.drag-handle .icon`. In a list, the declaration is ignored only when every selector matches. A plain string must match exactly, a string such as `"/^\\.icon-/"` or `"/^\\.icon-/i"` is a regular expression, and a JavaScript config can also pass a `RegExp`. These are the conventions of Stylelint's built-in rules.
 
 ```json
 {
@@ -1033,9 +1033,18 @@ Disabling text selection with `user-select: none` prevents users from copying co
   user-select: none;
 }
 
-/* Nested child of ignored selector is also excluded */
-.drag-handle .icon {
-  user-select: none;
+/* With ignore option: [".drag-handle"], a condition inside the rule */
+.drag-handle {
+  @media (pointer: coarse) {
+    user-select: none;
+  }
+}
+
+/* With ignore option: ["/\\.drag-handle$/"], a nested selector compared as `.list .drag-handle` */
+.list {
+  .drag-handle {
+    user-select: none;
+  }
 }
 ```
 
@@ -1060,6 +1069,13 @@ Disabling text selection with `user-select: none` prevents users from copying co
 /* Nested CSS is also flagged */
 .parent {
   .child {
+    user-select: none;
+  }
+}
+
+/* With ignore option: [".drag-handle"], compared as `.drag-handle .icon` */
+.drag-handle {
+  .icon {
     user-select: none;
   }
 }

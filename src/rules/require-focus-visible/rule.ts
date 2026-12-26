@@ -48,9 +48,8 @@ export const requireFocusVisible: Rule = createRule<SeverityProps>({
 
       for (const selector of getSelectors(ruleNode)) {
         for (const pseudo of getFocusProblems(selector)) {
-          // A parent list gives one flat selector for each parent, as
-          // Stylelint's selector rules report them. A parent only a
-          // preprocessor can resolve leaves the selector as written.
+          // One flat selector for each parent, as Stylelint's selector rules
+          // report them, or as written when only a preprocessor can resolve it
           const marked = toMarkedSelector({ pseudo, selector });
           const flatSelectors = resolveSelector({
             ruleNode,
