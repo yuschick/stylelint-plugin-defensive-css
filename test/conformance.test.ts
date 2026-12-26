@@ -86,7 +86,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'no-unsafe-will-change',
     'no-user-select-none',
     'require-at-layer',
-    'require-background-repeat',
     'require-dynamic-viewport-height',
     'require-forced-colors-focus',
     'require-named-grid-lines',

@@ -8,4 +8,6 @@ export { getDimensions } from './dimensions';
 export type { ValueFunction } from './functions';
 export { getFunctions } from './functions';
 export { findKeywords } from './keywords';
+export type { ListItem } from './list-items';
+export { getListItems } from './list-items';
 export { getValueOffset, getValueSource } from './source';

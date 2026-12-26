@@ -6,21 +6,21 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #305. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #306. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 1 of 21 audited: `require-flex-wrap` (#305). 12 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 2 of 21 audited: `require-flex-wrap` (#305) and `require-background-repeat` (#306). 11 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
 
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
-| Nested forms that match their flat equivalent | 802 of 872 | 802 of 872 |
-| Coverage cases correct, for the four pairing rules | 20 of 44 | 26 of 44 |
+| Nested forms that match their flat equivalent | 802 of 872 | 809 of 872 |
+| Coverage cases correct, for the four pairing rules | 20 of 44 | 32 of 44 |
 
-36 of the 70 forms that still differ are duplicate reports from `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
+24 of the 63 forms that still differ are duplicate reports from `require-overscroll-behavior` and `require-scrollbar-gutter`, which still walk nested rules as their own. `require-flex-wrap` had the same problem until #282, and `require-background-repeat` until #306. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
 ### What remains in Milestone 3
 
@@ -523,9 +523,9 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-grid-minmax` | `--grid-template-columns: 1fr` | Reported | Not reported |
 | `require-grid-minmax` | `GRID-TEMPLATE-COLUMNS: 1FR` | Missed | Reported |
 | `require-grid-minmax`, `no-list-style-none`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
-| `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | `.a { display: flex; .b { flex-wrap: wrap } }`, and the requirement in `&:hover` or a nested `@media` | Missed | Reported on `.a` |
-| The same three rules | `.a { flex-wrap: wrap; &.b { display: flex } }` | Reported | Not reported, because `.a.b` is also `.a` |
-| The same three rules | `.p { & .a { display: flex } }` | Reported twice, once per ancestor rule | Reported once |
+| `require-overscroll-behavior`, `require-scrollbar-gutter` | `.a { display: flex; .b { flex-wrap: wrap } }`, and the requirement in `&:hover` or a nested `@media` | Missed | Reported on `.a` |
+| The same two rules | `.a { flex-wrap: wrap; &.b { display: flex } }` | Reported | Not reported, because `.a.b` is also `.a` |
+| The same two rules | `.p { & .a { display: flex } }` | Reported twice, once per ancestor rule | Reported once |
 | `require-scrollbar-gutter` | Parent `overflow`, gutter only in nested child | Missed | Reported on parent |
 | `no-list-style-none` | `ul { @media (min-width: 40em) { list-style: none } }`, and the same in `@container` or `@layer` | Missed | Reported |
 | `no-accidental-hover` | `.btn:hover { @media (hover: hover) { color: red } }` | Reported | Not reported |
@@ -575,7 +575,7 @@ Tick off as each rule's pull request merges.
 - [ ] `no-unsafe-will-change`
 - [ ] `no-user-select-none`
 - [ ] `require-at-layer`
-- [ ] `require-background-repeat`
+- [x] `require-background-repeat` (#306)
 - [ ] `require-custom-property-fallback`
 - [ ] `require-dynamic-viewport-height`
 - [x] `require-flex-wrap` (#305)
@@ -756,6 +756,9 @@ Tasks:
 | Conditions the plugin can't read, such as `@include mq {}`, `@media #{$q}` and `@media (--custom)`, are treated as unknown and no longer reported | No change needed |
 | `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`. A `/regex/` isn't supported yet. |
 | `require-flex-wrap` reads values as keywords, skips prefixed and unreadable values, and counts wrapping from `& {}` and from the parent of `&.b` | No change needed |
+| `require-background-repeat` no longer reports a gradient, which fills its box, so only a `url()` or `image-set()` triggers it | No change needed |
+| `require-background-repeat` checks each layer of a `background` or `mask` shorthand, so `url(a.png), url(b.png) no-repeat` is reported for the first layer | Give each image layer its own repeat, or add a `background-repeat` or `mask-repeat` longhand |
+| `require-background-repeat` judges each element and condition on its own, as `require-flex-wrap` does | Declare the repeat wherever the image applies |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
