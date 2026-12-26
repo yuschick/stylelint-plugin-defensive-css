@@ -2,7 +2,9 @@ import { messages, name } from './meta';
 
 /* Test when both background-repeat and mask-repeat are enabled (default) */
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -34,7 +36,7 @@ testRule({
 
   reject: [
     {
-      code: '.class { background-image: url("image.jpg"); }',
+      code: '.class { «background-image: url("image.jpg")»; }',
       description: 'background-image without background-repeat',
       message: messages.rejectedBackground('.class'),
     },
@@ -115,6 +117,175 @@ testRule({
   ],
 });
 
+/* An image is a `url()` or `image-set()`, read from the parsed value */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { background-image: none; }',
+      description: 'no image',
+    },
+    {
+      code: '.a { background-image: linear-gradient(red, blue); }',
+      description: 'a gradient, which has no size of its own and fills the box',
+    },
+    {
+      code: '.a { background: linear-gradient(red, blue); }',
+      description: 'a gradient in the shorthand',
+    },
+    {
+      code: '.a { background-image: var(--image); }',
+      description: 'an image from a custom property, which is unknown',
+    },
+    {
+      code: '.a { background: red; }',
+      description: 'a shorthand without an image',
+    },
+    {
+      code: '.a { background: "url(a.png)"; }',
+      description: 'url( only inside a string',
+    },
+    {
+      code: '.a { background: red /* url(a.png) */; }',
+      description: 'url( only inside a comment',
+    },
+    {
+      code: '.a { background: url(a.png), url(b.png); background-repeat: no-repeat; }',
+      description: 'one background-repeat value repeats across every layer',
+    },
+    {
+      code: '.a { background: url(a.png) no-repeat, url(b.png) repeat-x; }',
+      description: 'every image layer sets its repeat',
+    },
+    {
+      code: '.a { background: url(a.png) no-repeat, linear-gradient(red, blue); }',
+      description: 'a gradient layer needs no repeat',
+    },
+    {
+      code: '.a { background: url(a.png) var(--repeat); }',
+      description: 'a custom property may set the repeat',
+    },
+    {
+      code: '.a { background: no-repeat; background-image: url(a.png); }',
+      description: 'a shorthand without an image that sets the repeat',
+    },
+    {
+      code: '.a { background-image: url(a.png); background: var(--background); }',
+      description: 'a shorthand from a custom property may set the repeat',
+    },
+    {
+      code: '.a { --background-image: url(a.png); }',
+      description: 'a custom property is never background-image',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { «background-image: image-set("a.png" 1x, "a-2x.png" 2x)»; }',
+      description: 'image-set() is an image',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background-image: linear-gradient(red, blue), url(a.png)»; }',
+      description: 'an image among gradients',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background: url(a.png) center»; }',
+      description: 'an image in the shorthand without a repeat',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background: url(a.png), url(b.png) no-repeat»; }',
+      description: 'the first image layer has no repeat',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background: var(--layer), url(b.png)»; }',
+      description:
+        "a custom property in another layer cannot set this layer's repeat",
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «mask: url(a.svg), url(b.svg) no-repeat»; }',
+      description: 'each mask layer needs its repeat too',
+      message: messages.rejectedMask('.a'),
+    },
+    {
+      code: '.a { «background-image: url(a.png)» !important; }',
+      description: 'the range leaves out `!important`',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background-image: url(a.png)»; «mask-image: url(a.svg)»; }',
+      description: 'both are reported in one run',
+      warnings: [
+        { message: messages.rejectedBackground('.a') },
+        { message: messages.rejectedMask('.a') },
+      ],
+    },
+  ],
+});
+
+/* Pairing: the repeat must apply wherever the image does, on the same element */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.a { background-image: url(a.png); & { background-repeat: no-repeat; } }',
+      description: 'the repeat in `& {}`, the same element',
+    },
+    {
+      code: '.a { background-repeat: no-repeat; &.b { background-image: url(a.png); } }',
+      description: 'the image in `&.b`, which is also `.a`',
+    },
+    {
+      code: '.a { @media (min-width: 40em) { background-image: url(a.png); background-repeat: no-repeat; } }',
+      description: 'the image and the repeat share one condition',
+    },
+    {
+      code: '.a { background-image: url(a.png); @include no-repeat; }',
+      description: 'an @include the plugin cannot read may set the repeat',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.a { «background-image: url(a.png)»; .b { background-repeat: no-repeat; } }',
+      description: 'the repeat on a nested descendant',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background-image: url(a.png)»; &:hover { background-repeat: no-repeat; } }',
+      description: 'the repeat only on hover',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.a { «background-image: url(a.png)»; @media (min-width: 40em) { background-repeat: no-repeat; } }',
+      description: 'the repeat only from 40em',
+      message: messages.rejectedBackground('.a'),
+    },
+    {
+      code: '.p { & .a { «background-image: url(a.png)»; } }',
+      description: 'a nested rule is reported once, not once per ancestor',
+      message: messages.rejectedBackground('& .a'),
+    },
+    {
+      code: '@keyframes k { from { background-image: url(a.png); } } .a { «background-image: url(a.png)»; }',
+      description: 'a keyframe is not an element, while the rule after it is',
+      message: messages.rejectedBackground('.a'),
+    },
+  ],
+});
+
 /* An option without a severity of its own takes the rule's */
 testRule({
   config: [true, { severity: 'warning' }],
@@ -157,49 +328,6 @@ testStandardOptions({
 });
 
 testNesting({
-  // Each difference from the flat form is fixed in the rule's Milestone 4 audit
-  differences: {
-    coverage: {
-      'Requirement in a nested `.b`':
-        "It counts a nested rule's declarations as its own",
-      'Requirement in `&:hover`':
-        "It counts a nested rule's declarations as its own",
-      'Requirement in a nested `@media`':
-        'It ignores the condition the requirement is under',
-      'Trigger in `& {}`, requirement in the parent':
-        'It judges `& {}` as a separate element',
-      'Trigger in `&.b`, requirement in the parent':
-        'It judges `&.b` without the requirement its parent gives it',
-      'Trigger in the parent, requirement in `&.b`':
-        "It counts a nested rule's declarations as its own",
-    },
-    reject: {
-      'Explicit `& .b`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Compound `&.b`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Implicit `.a { .b {} }`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Parent after `.b &`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Parent list `.p, .q { & .b {} }`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      '`&` inside `:is()`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Two levels deep':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Rule, `@supports`, then `&`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS `&__element`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS `#{&}`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'SCSS variable before nesting':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-      'Less `&-suffix`':
-        'It walks nested rules as its own, so an ancestor reports the container again',
-    },
-  },
   pair: ['background-image: url("image.jpg")', 'background-repeat: no-repeat'],
   ruleName: name,
 });
