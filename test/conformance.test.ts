@@ -90,7 +90,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
     'require-forced-colors-focus',
     'require-named-grid-lines',
     'require-prefers-reduced-motion',
-    'require-system-font-fallback',
   ],
   // Milestone 4 decides each case in the rule's audit
   standardOptions: [

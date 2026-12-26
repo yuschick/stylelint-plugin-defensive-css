@@ -1,7 +1,9 @@
 import { messages, name } from './meta';
 
 testRule({
+  caseVariants: true,
   config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
@@ -109,6 +111,10 @@ testRule({
         'font shorthand with relative line height and system fallback',
     },
     {
+      code: '.heading { font-family: "Custom Font", Sans-Serif; }',
+      description: 'a generic family in any letter case',
+    },
+    {
       code: '.heading { font-family: Arial; }',
       description: 'font-family with web-safe font alone',
     },
@@ -205,192 +211,160 @@ testRule({
 
   reject: [
     {
-      code: '.heading() { font-family: "Fira Sans"; }',
+      code: '.heading() { font-family: «"Fira Sans"»; }',
       description:
         'a declaration in a Less mixin, which is output wherever the mixin is included',
-      message: messages.looseReject('"Fira Sans"'),
+      message: messages.rejected('"Fira Sans"'),
     },
     {
-      code: '.heading { font: 1.2em "Fira Sans"; }',
+      code: '.heading { font: 1.2em «"Fira Sans"»; }',
       description: 'font shorthand without system font fallback',
-      message: messages.looseReject('1.2em "Fira Sans"'),
+      message: messages.rejected('1.2em "Fira Sans"'),
     },
     {
       code: '.heading { @media print { font-family: "Fira Sans"; } }',
       description: 'nested font-family inside a condition',
-      message: messages.looseReject('"Fira Sans"'),
+      message: messages.rejected('"Fira Sans"'),
     },
     {
       code: '@keyframes swap { to { font-family: "Fira Sans"; } }',
       description: 'font-family in a keyframe styles the animated element',
-      message: messages.looseReject('"Fira Sans"'),
+      message: messages.rejected('"Fira Sans"'),
     },
     {
       code: '.heading { @unknown { font-family: "Fira Sans"; } }',
       description: 'font-family inside an unknown at-rule is still checked',
-      message: messages.looseReject('"Fira Sans"'),
+      message: messages.rejected('"Fira Sans"'),
     },
     {
       code: '.heading { font-family: "Fira Sans"; }',
       description: 'font-family without system font fallback',
-      message: messages.looseReject('"Fira Sans"'),
+      message: messages.rejected('"Fira Sans"'),
     },
     {
       code: ".heading { font: 1.2em 'Custom Font'; }",
       description: 'font shorthand with single quotes and no fallback',
-      message: messages.looseReject("1.2em 'Custom Font'"),
+      message: messages.rejected("1.2em 'Custom Font'"),
     },
     {
-      code: '.heading { font-family: "Font One", "Font Two"; }',
+      code: '.heading { font-family: "Font One", «"Font Two"»; }',
       description: 'font-family with multiple quoted fonts and no fallback',
-      message: messages.looseReject('"Font One", "Font Two"'),
+      message: messages.rejected('"Font One", "Font Two"'),
     },
     {
       code: '.heading { font: italic 1.2em "Custom Font"; }',
       description: 'font shorthand with style and no fallback',
-      message: messages.looseReject('italic 1.2em "Custom Font"'),
+      message: messages.rejected('italic 1.2em "Custom Font"'),
     },
     {
       code: '.heading { font-family: "sans-serif"; }',
       description:
         'font-family with quoted system font name treated as custom family',
-      message: messages.looseReject('"sans-serif"'),
+      message: messages.rejected('"sans-serif"'),
     },
     {
-      code: '.heading { font-family: "Custom Font", "serif"; }',
+      code: '.heading { font-family: "Custom Font", «"serif"»; }',
       description: 'font-family with quoted generic name as fallback',
-      message: messages.looseReject('"Custom Font", "serif"'),
+      message: messages.rejected('"Custom Font", "serif"'),
     },
     {
-      code: '.heading { font-family: "Custom Font", Sans-Serif; }',
-      description: 'font-family with incorrect casing on generic family',
-      message: messages.looseReject('"Custom Font", Sans-Serif'),
-    },
-    {
-      code: '.heading { font: bold "Custom Font"; }',
+      code: '.heading { font: bold «"Custom Font"»; }',
       description: 'font shorthand with weight and no fallback',
-      message: messages.looseReject('bold "Custom Font"'),
+      message: messages.rejected('bold "Custom Font"'),
     },
     {
       code: '.heading { font-family: "Custom Font", "Another Font", "Third Font"; }',
       description: 'font-family with three custom fonts and no fallback',
-      message: messages.looseReject(
-        '"Custom Font", "Another Font", "Third Font"',
-      ),
+      message: messages.rejected('"Custom Font", "Another Font", "Third Font"'),
     },
   ],
 });
 
+/* Family names are read from the parsed value */
 testRule({
-  config: [true, { strict: true }],
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
   ruleName: name,
 
   accept: [
     {
-      code: '.heading { font: 1.2em "Fira Sans", sans-serif; }',
-      description: 'font shorthand with size, font family, and system fallback',
+      code: '.a { font-family: Times New Roman; }',
+      description: 'an unquoted web-safe name of several words',
     },
     {
-      code: '.heading { font-family: "Fira Sans", sans-serif; }',
-      description: 'font-family with custom font and system fallback',
+      code: '.a { font-family: "Times New Roman"; }',
+      description: 'a quoted web-safe name',
     },
     {
-      code: '.heading { font-family: Georgia, serif; }',
-      description: 'font-family with web-safe font and system fallback',
+      code: '.a { font-family: "Custom", times new roman; }',
+      description: 'a web-safe name in any letter case',
     },
     {
-      code: '.heading { font: 1.2em/2 "Fira Sans", sans-serif; }',
-      description:
-        'font shorthand with size, line height, font family, and system fallback',
+      code: '.a { font: 700 12px Foo, Arial; }',
+      description: 'a numeric weight before the size',
     },
     {
-      code: '.heading { font: italic bold 1.2em "Fira Sans", sans-serif; }',
-      description:
-        'font shorthand with style, weight, size, font family, and system fallback',
+      code: '.a { font: 12px/normal Foo, sans-serif; }',
+      description: 'a keyword line height after the size',
     },
     {
-      code: '.heading { font: caption; }',
-      description: 'font shorthand with a system font keyword',
+      code: '.a { font: larger Foo, serif; }',
+      description: 'a keyword size',
     },
     {
-      code: '.heading { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }',
-      description: 'font-family with multiple fallbacks and system font',
+      code: '.a { font: clamp(1rem, 2vw, 2rem) Foo, serif; }',
+      description: 'a size from a function',
     },
     {
-      code: '.heading { font-family: Arial, sans-serif; }',
-      description: 'font-family with web-safe font and system font',
+      code: '.a { font-family: Foo, $fallback; }',
+      description: 'a preprocessor variable may hold the fallback',
     },
     {
-      code: '.heading { font-family: "Custom Font", ui-serif; }',
-      description: 'font-family with ui-serif CSS system font fallback',
-    },
-    {
-      code: '.heading { font-family: system-ui; }',
-      description: 'font-family with standalone system-ui',
-    },
-    {
-      code: '.heading { font-family: inherit; }',
-      description: 'font-family with CSS global keyword inherit',
-    },
-    {
-      code: '.heading { font-family: initial; }',
-      description: 'font-family with CSS global keyword initial',
-    },
-    {
-      code: '.heading { font-family: unset; }',
-      description: 'font-family with CSS global keyword unset',
-    },
-    {
-      code: '.heading { font-family: revert; }',
-      description: 'font-family with CSS global keyword revert',
-    },
-    {
-      code: '.heading { font-family: revert-layer; }',
-      description: 'font-family with CSS global keyword revert-layer',
+      code: '.a { font-family: Foo /* sans-serif */, serif; }',
+      description: 'a comment between families',
     },
   ],
 
   reject: [
     {
-      code: '.heading { font: 1.2em "Fira Sans"; }',
-      description: 'font shorthand without system font fallback',
-      message: messages.strictReject('1.2em "Fira Sans"'),
+      code: '.a { font-family: «Foo»; }',
+      description: 'an unquoted custom family',
+      message: messages.rejected('Foo'),
     },
     {
-      code: '.heading { font-family: "Fira Sans"; }',
-      description: 'font-family without system font fallback',
-      message: messages.strictReject('"Fira Sans"'),
-    },
-    {
-      code: '.heading { font-family: "Font One", "Font Two"; }',
+      code: '.a { font-family: «caption»; }',
       description:
-        'font-family with multiple quoted fonts and no system fallback',
-      message: messages.strictReject('"Font One", "Font Two"'),
+        'caption is a system font only as a whole font value, and a family name here',
+      message: messages.rejected('caption'),
     },
     {
-      code: '.heading { font: italic bold 1.2em "Custom Font"; }',
-      description: 'font shorthand with style, weight, size and no fallback',
-      message: messages.strictReject('italic bold 1.2em "Custom Font"'),
+      code: '.a { font: 700 12px «Foo»; }',
+      description: 'a numeric weight is not the family',
+      message: messages.rejected('700 12px Foo'),
     },
     {
-      code: '.heading { font-family: Arial; }',
-      description: 'font-family with web-safe font alone in strict mode',
-      message: messages.strictReject('Arial'),
+      code: '.a { font: 12px/normal «Foo»; }',
+      description: 'a keyword line height is not the family',
+      message: messages.rejected('12px/normal Foo'),
     },
     {
-      code: '.heading { font-family: Georgia; }',
-      description: 'font-family with web-safe font only in strict mode',
-      message: messages.strictReject('Georgia'),
+      code: '.a { font-family: Foo, «Arial Narrow»; }',
+      description: 'a longer name that starts with a web-safe one',
+      message: messages.rejected('Foo, Arial Narrow'),
     },
     {
-      code: '.heading { font-family: "Custom Font", Helvetica; }',
-      description: 'font-family with web-safe fallback but no CSS system font',
-      message: messages.strictReject('"Custom Font", Helvetica'),
+      code: '.a { font-family: Foo, «sans-serif-ish»; }',
+      description: 'a longer identifier that starts with a generic family',
+      message: messages.rejected('Foo, sans-serif-ish'),
     },
     {
-      code: '.heading { font-family: Verdana, Georgia; }',
-      description: 'font-family with two web-safe fonts and no CSS system font',
-      message: messages.strictReject('Verdana, Georgia'),
+      code: '.a { font-family: «Foo»; font: 12px «Bar»; }',
+      description: 'both properties are reported in one run',
+      warnings: [
+        { message: messages.rejected('Foo') },
+        { message: messages.rejected('12px Bar') },
+      ],
     },
   ],
 });
@@ -434,18 +408,18 @@ testRule({
       code: '.heading { font-family: "Custom Font"; }',
       description:
         'font-family without system font fallback and not in ignore list',
-      message: messages.looseReject('"Custom Font"'),
+      message: messages.rejected('"Custom Font"'),
     },
     {
       code: '.heading { font-family: "Exact Font Pro"; }',
       description: 'a plain string matches the whole family name, not a part',
-      message: messages.looseReject('"Exact Font Pro"'),
+      message: messages.rejected('"Exact Font Pro"'),
     },
     {
       code: '.heading { font: 1.2em "Fira Sans"; }',
       description:
         'font shorthand without system font fallback and not in ignore list',
-      message: messages.looseReject('1.2em "Fira Sans"'),
+      message: messages.rejected('1.2em "Fira Sans"'),
     },
   ],
 });
@@ -454,7 +428,7 @@ testStandardOptions({
   ignore: 'Fira Sans',
   reject: {
     code: '.heading { font-family: "Fira Sans"; }',
-    message: messages.looseReject('"Fira Sans"'),
+    message: messages.rejected('"Fira Sans"'),
   },
   ruleName: name,
 });

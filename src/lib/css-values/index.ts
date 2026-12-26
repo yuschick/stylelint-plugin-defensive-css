@@ -5,6 +5,8 @@
 
 export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
+export type { FontFamily } from './font-families';
+export { findFontFamilies } from './font-families';
 export type { ValueFunction } from './functions';
 export { getFunctions } from './functions';
 export { findKeywords } from './keywords';
