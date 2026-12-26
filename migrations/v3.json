@@ -316,5 +316,23 @@
     "pullRequest": 319,
     "change": "`no-mixed-vendor-prefixes` reads prefixes from pseudo-classes and pseudo-elements only, so `.icon-ms-word, .icon-o-ring` is no longer reported. Nor are prefixes inside `:is()` and `:where()`, which drop only the selectors a browser doesn't know, or a selector only a preprocessor can resolve, such as `%placeholder`.",
     "action": "None. Remove any disable comments that are no longer needed."
+  },
+  {
+    "id": "no-unsafe-clamp-font-size-each-clamp",
+    "pullRequest": 320,
+    "change": "`no-unsafe-clamp-font-size` reports each `clamp()` that sets the font size on its own, with the function as the range. It used to read only the first `clamp()` in a value, and to report the whole declaration. In `font`, the message about a ratio that can't be verified now names the `clamp()`, rather than the whole value.",
+    "action": "None beyond fixing what is reported. Update any tooling that uses the old message text or range."
+  },
+  {
+    "id": "no-unsafe-clamp-font-size-missed-values",
+    "pullRequest": 320,
+    "change": "`no-unsafe-clamp-font-size` reads properties in any letter case, so `FONT-SIZE: clamp(10px, 5vw, 50px)` is reported. It also compares numbers with a sign or an exponent, such as `+10px`, which it used to report as unverifiable.",
+    "action": "None beyond fixing what is reported."
+  },
+  {
+    "id": "no-unsafe-clamp-font-size-false-positives",
+    "pullRequest": 320,
+    "change": "`no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, such as `calc(1rem + clamp(…))` or `min(2rem, clamp(…))`, the line height in `font`, a function whose name only ends in `clamp`, or a ratio that equals `maxRatio` but was rounded up, such as `clamp(0.94rem, 5vw, 2.35rem)`. With `reportUnresolvable`, it no longer reports a min or max that can't be known, such as `env()`, `none`, `$min` or a custom function.",
+    "action": "None. Remove any disable comments that are no longer needed."
   }
 ]

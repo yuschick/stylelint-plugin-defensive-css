@@ -788,6 +788,8 @@ This rule enforces that the ratio between the min and max values in a `clamp()` 
 
 **Enable this rule to:** Guard against the most common WCAG 1.4.4 failure when using viewport-based fluid type.
 
+**Configuration:** Each `clamp()` that sets the size in `font-size` or `font` is checked, including a `var()` fallback and one scaled in `calc()`, such as `calc(clamp(1rem, 5vw, 2rem) * 1.2)`. One that is only a part of the size, such as `calc(1rem + clamp(…))`, and the line height in `font` are not, because their ratio isn't the ratio of the font size.
+
 ```json
 {
   "rules": {
@@ -801,7 +803,7 @@ This rule enforces that the ratio between the min and max values in a `clamp()` 
 | Option               | Type                                  | Default | Description                                                                                                  |
 | -------------------- | ------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
 | `maxRatio`           | `number`                              | `2.5`   | The maximum allowed ratio between clamp max and min values.                                                  |
-| `reportUnresolvable` | `boolean \| [boolean, SeverityProps]` | `true`  | Report when the min/max ratio cannot be determined due to mixed units. `var()` functions are given the benefit of the doubt. Can specify custom severity. |
+| `reportUnresolvable` | `boolean \| [boolean, SeverityProps]` | `true`  | Report when the min/max ratio cannot be determined as written, because the units differ or a value needs calculating, such as `calc(1rem + 2px)`. A value that can't be known, such as `var()`, `env()`, a Sass variable or a custom function, is never reported. Can specify custom severity. |
 
 ```json
 {
@@ -851,6 +853,11 @@ This rule enforces that the ratio between the min and max values in a `clamp()` 
 /* var() functions — cannot verify ratio, benefit of the doubt */
 .title {
   font-size: clamp(var(--min), 5vw, 25px);
+}
+
+/* Added to another size, so this ratio is not the font size's */
+.title {
+  font-size: calc(1rem + clamp(0rem, 2vw, 1rem));
 }
 
 /* No viewport unit in preferred — no risk */

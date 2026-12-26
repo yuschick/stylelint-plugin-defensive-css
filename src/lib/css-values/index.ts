@@ -7,6 +7,8 @@ export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
 export type { FontFamily } from './font-families';
 export { findFontFamilies } from './font-families';
+export type { ClampBound, FontSizeClamp } from './font-size-clamps';
+export { getFontSizeClamps } from './font-size-clamps';
 export type { ValueFunction } from './functions';
 export { getFunctions } from './functions';
 export type { GridTrack } from './grid-tracks';
