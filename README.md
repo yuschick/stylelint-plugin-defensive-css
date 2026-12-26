@@ -190,6 +190,8 @@ Hover effects indicate interactivity on devices with mouse or trackpad input. Ho
 
 **Enable this rule to:** Require all `:hover` selectors to be wrapped in `@media (hover: hover)` queries, ensuring hover effects only apply in supported contexts.
 
+**Configuration:** `(hover: hover)`, `(any-hover: hover)` and equivalents such as `not (hover: none)` count as the guard, around the rule, inside it or inside a nested rule. Every query in a list must hover, so `@media (hover: hover), print` is reported. A nested selector is reported for each flat selector it gives, as Stylelint's own selector rules report it, so `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover`.
+
 ```json
 {
   "rules": {
@@ -219,6 +221,20 @@ Hover effects indicate interactivity on devices with mouse or trackpad input. Ho
   }
 }
 
+/* A guard inside the rule */
+.btn:hover {
+  @media (hover: hover) {
+    color: black;
+  }
+}
+
+/* Any input that can hover */
+@media (any-hover: hover) {
+  .btn:hover {
+    color: black;
+  }
+}
+
 /* Will traverse nested media queries */
 @media (min-width: 1px) {
   @media (hover: hover) {
@@ -242,6 +258,20 @@ Hover effects indicate interactivity on devices with mouse or trackpad input. Ho
 }
 
 @media (min-width: 1px) {
+  .fail-btn:hover {
+    color: black;
+  }
+}
+
+/* The print query doesn't require hover */
+@media (hover: hover), print {
+  .fail-btn:hover {
+    color: black;
+  }
+}
+
+/* Excludes hover */
+@media not all and (hover: hover) {
   .fail-btn:hover {
     color: black;
   }

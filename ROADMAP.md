@@ -6,21 +6,21 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #310. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #PR_NUMBER. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 6 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309) and `require-pure-selectors` (#310). 7 more already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 7 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310) and `no-accidental-hover` (#PR_NUMBER). 6 more already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 9.
 
 Measured with `npm run baseline -- --only nesting`:
 
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
-| Nested forms that match their flat equivalent | 802 of 872 | 823 of 872 |
+| Nested forms that match their flat equivalent | 802 of 872 | 824 of 872 |
 | Coverage cases correct, for the four pairing rules | 20 of 44 | 44 of 44 |
 
-No nested form gives a duplicate report any more. The pairing rules walked nested rules as their own until their audits: `require-flex-wrap` until #282, `require-background-repeat` until #306, `require-overscroll-behavior` until #307 and `require-scrollbar-gutter` until #308. 20 of the 49 forms that still differ are the five preprocessor-only forms in each pairing rule, and the rest belong to rules not yet audited. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
+No nested form gives a duplicate report any more. The pairing rules walked nested rules as their own until their audits: `require-flex-wrap` until #282, `require-background-repeat` until #306, `require-overscroll-behavior` until #307 and `require-scrollbar-gutter` until #308. 20 of the 48 forms that still differ are the five preprocessor-only forms in each pairing rule, 4 are the preprocessor-only forms in `no-accidental-hover`, and the rest belong to rules not yet audited. Some of the rest are deliberate: syntax only a preprocessor can resolve, such as `@at-root`, is not reported. Since #292 that includes SCSS `#{&}` and Less guards in `no-accidental-hover`, `require-flex-wrap` and `require-focus-visible`. Their flat form is reported, so each counts as a difference, but a guard may be false and `#{&}` is interpolation the plugin can't read.
 
 ### What remains in Milestone 3
 
@@ -525,7 +525,6 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-grid-minmax` | `GRID-TEMPLATE-COLUMNS: 1FR` | Missed | Reported |
 | `require-grid-minmax`, `no-list-style-none`, `require-dynamic-viewport-height` | `{ fix: false }` | Still fixes | Replaced by `disableFix` |
 | `no-list-style-none` | `ul { @media (min-width: 40em) { list-style: none } }`, and the same in `@container` or `@layer` | Missed | Reported |
-| `no-accidental-hover` | `.btn:hover { @media (hover: hover) { color: red } }` | Reported | Not reported |
 | `require-at-layer` | `div { @layer components { color: red } }` | Reported | Not reported |
 | `require-at-layer` | `.p { & div { color: red } }` | Reports `.p`, which has no declarations of its own | Reports `& div` only |
 | `require-at-layer` | A Less mixin definition | Reported | Not reported |
@@ -535,15 +534,12 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-custom-property-fallback` | `somevar(--a)` | Reported | Not reported |
 | `require-focus-visible` | `a:focus, b:focus-visible` | Missed | Reports `a:focus` |
 | `require-focus-visible` | `a:not(:focus) b:focus` | Missed | Reports `b:focus` |
-| `no-accidental-hover` | `@media (hover: none) { a:hover {} }` | Treated as guarded | Reported |
-| `no-accidental-hover` | `@media not all and (hover: hover) { a:hover {} }` | Treated as guarded | Reported |
-| `no-accidental-hover` | `@media (hover: hover), (pointer: coarse) { a:hover {} }` | Treated as guarded | Reported, because the second query is unguarded |
+| `require-focus-visible` | `.p, .q { & .b:focus {} }` | Reported once, as `& .b:focus` | Reported for each flat selector, `.p .b:focus` and `.q .b:focus`, as `no-accidental-hover` does since #PR_NUMBER |
 | `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
 | `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
-| `no-accidental-hover` | `@MEDIA (hover: hover) { a:hover {} }` | Reported | Not reported |
 | `no-fixed-sizes` | `@MEDIA (min-width: 768px)` | Missed | Reported |
 | `require-prefers-reduced-motion` | `@media (prefers-reduced-motion: no-preference) and (…), print` | Treated as guarded | Reported, because the `print` query is unguarded |
 | `require-prefers-reduced-motion` | `(no-preference)` nested inside `(reduce)` | Reported | Not reported, because it never applies |
@@ -560,7 +556,7 @@ Up to 8 rules use the `word: selector` reporting pattern `require-flex-wrap` use
 
 Tick off as each rule's pull request merges.
 
-- [ ] `no-accidental-hover`
+- [x] `no-accidental-hover` (#PR_NUMBER)
 - [ ] `no-fixed-sizes`
 - [ ] `no-list-style-none`
 - [ ] `no-mixed-vendor-prefixes`
@@ -765,6 +761,7 @@ Tasks:
 | `require-pure-selectors` no longer accepts the deprecated `ignoreAttributeSelectors` | Rename it to `ignoreAttributeModifiers` |
 | `require-pure-selectors` gives a nested selector the result of its flat form, so `button` in `button { &[disabled] {} }` is reported under `ignoreAttributeModifiers` | Give the element a class, or add it to `ignoreElements` |
 | `require-pure-selectors` matches `ignoreElements` in any letter case, and types it `string[]` | No change needed |
+| `no-accidental-hover` reports a nested selector once for each flat selector it gives, and names the flat selector, so `.p, .q { & .b:hover {} }` is reported as `.p .b:hover` and `.q .b:hover` | None beyond fixing what is reported |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References
