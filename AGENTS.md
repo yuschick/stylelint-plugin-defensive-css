@@ -172,4 +172,5 @@ Run `npm run changelog:preview` to see the notes the next release will generate.
 
 Repository skills live in `.claude/skills/`:
 
+- `audit-rule`: audit an existing rule against the Milestone 4 checklist.
 - `create-rule`: plan, scaffold, implement and test a new rule.
