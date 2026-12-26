@@ -6,11 +6,11 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 26, 2026, after #319. Update this section when a pull request finishes one of the items below.
+Last updated December 26, 2026, after #320. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
-- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 14 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318) and `no-mixed-vendor-prefixes` (#319). 4 of the 7 left already use the shared modules for part of their work.
+- **In progress:** Milestone 4, the audit of every rule, which the `audit-rule` skill walks through. 15 of 21 audited: the four rules that pair declarations, `require-flex-wrap` (#305), `require-background-repeat` (#306), `require-overscroll-behavior` (#307) and `require-scrollbar-gutter` (#308), `require-system-font-fallback` (#309), `require-pure-selectors` (#310), `no-accidental-hover` (#311), `require-focus-visible` (#312), `no-user-select-none` (#313), `no-list-style-none` (#314), `require-custom-property-fallback` (#316), `require-grid-minmax` (#317), `require-named-grid-lines` (#318), `no-mixed-vendor-prefixes` (#319) and `no-unsafe-clamp-font-size` (#320). 4 of the 6 left already use the shared modules for part of their work.
 - **Not started:** Milestones 5 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -526,6 +526,7 @@ Every rule was reviewed against Stylelint's built-in rules before the audits, so
 | `require-prefers-reduced-motion` | `@media not all and (prefers-reduced-motion: reduce)` | Reported | Not reported, because it equals `no-preference` |
 | `require-prefers-reduced-motion` | `@media (PREFERS-REDUCED-MOTION: NO-PREFERENCE)` | Reported | Not reported |
 | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | An axis option of `[false, { severity: 'warning' }]` | Still checked | Turned off, as in `require-named-grid-lines` (#318) |
+| Rules with an option of `[boolean, { severity }]` | The option as `{ severity: 'warning' }`, without the array | Accepted, but the severity is ignored | Rejected as a misconfiguration, or applied |
 | All rules with `ignore` | `"/^\\.foo/"` as a string | Never matches | Treated as regex |
 | All rules with `ignore` | Regex with the `g` flag | Matches inconsistently | Consistent |
 | All rules | Custom `message` with `%s` | Prints a literal `%s` | Substitutes arguments |
@@ -549,7 +550,7 @@ Tick off as each rule's pull request merges.
 - [ ] `no-fixed-sizes`
 - [x] `no-list-style-none` (#314)
 - [x] `no-mixed-vendor-prefixes` (#319)
-- [ ] `no-unsafe-clamp-font-size`
+- [x] `no-unsafe-clamp-font-size` (#320)
 - [ ] `no-unsafe-will-change`
 - [x] `no-user-select-none` (#313)
 - [ ] `require-at-layer`
@@ -835,6 +836,8 @@ Tasks:
 | `no-mixed-vendor-prefixes` reads prefixes in any letter case, and reports a nested rule whose prefix differs from its parent's, such as `a:-webkit-b { &:-moz-c {} }` | Put each prefix in its own top-level rule |
 | `no-mixed-vendor-prefixes` reports the first pseudo-class or pseudo-element whose prefix differs, rather than the whole selector, and its message lists the prefixes | Move any disable comment to the reported line |
 | `no-mixed-vendor-prefixes` no longer reports a prefix in a class, ID, element, attribute or string, or inside `:is()` and `:where()` | No change needed |
+| `no-unsafe-clamp-font-size` reports each `clamp()` that sets the font size on its own, with the function as the range, in any letter case, and in a `var()` fallback | None beyond fixing what is reported |
+| `no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, a line height, or a min or max that can't be known, such as `env()`, `$min` or a custom function | No change needed |
 | `require-at-layer` checks where an `@keyframes` is, so an unlayered one is reported, and a layered one passes | Move it into a layer |
 
 ## References

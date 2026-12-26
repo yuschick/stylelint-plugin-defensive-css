@@ -1,20 +1,19 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to enforce safe use of the clamp() function for font sizes
- * @license MIT
- */
-
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import { isStandardSyntaxDeclaration } from '@package-lib/css-context';
+import {
+  getFontSizeClamps,
+  getValueOffset,
+  getValueSource,
+} from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import { checkForCustomProperty } from '@package-utils/css';
 import type { SeverityProps } from '@package-utils/types';
 import { validateBasicOption } from '@package-utils/validation';
 
 import { messages, meta, name } from './meta';
-import { parseClampArguments } from './utils';
+import { findClampProblem } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -28,118 +27,71 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
   reportUnresolvable: [(value: unknown) => validateBasicOption(value)],
 };
 
+/**
+ * Limits how far apart the min and max of a fluid font size are, because text
+ * sized with viewport units may not reach 200% of its size when a user zooms
+ * in, which WCAG SC 1.4.4 requires.
+ *
+ * Reports:
+ * - each `clamp()` with a viewport unit in its middle argument, in `font-size`
+ *   or `font`, whose max is more than `maxRatio` times its min, also when
+ *   it's scaled in `calc()` or is a `var()` fallback
+ * - with `reportUnresolvable`, which is on by default, one whose min and max
+ *   can't be compared as written, because their units differ or they need
+ *   calculating, such as `calc(1rem + 2px)` or `0`
+ *
+ * Allows:
+ * - a `clamp()` without a viewport unit, which scales with zoom
+ * - a min or max that can't be known, such as `var(--min)`, `env()`, `none`,
+ *   SCSS `$min` or a custom function, whatever `reportUnresolvable` is
+ * - a `clamp()` that is only a part of the size, such as
+ *   `calc(1rem + clamp(…))` or `min(2rem, clamp(…))`, because its ratio isn't
+ *   the size's
+ * - the line height in `font`, and custom properties, which may not be sizes
+ */
 export const noUnsafeClampFontSize: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const { maxRatio = 2.5 } = secondaryOptions;
+    const { maxRatio = 2.5, reportUnresolvable = true } = secondaryOptions;
+    // Without a severity of its own, the option takes the rule's
+    const [shouldReportUnresolvable, unresolvableProps] = Array.isArray(
+      reportUnresolvable,
+    )
+      ? reportUnresolvable
+      : [reportUnresolvable, {}];
 
-    const reportUnresolvableOption =
-      secondaryOptions.reportUnresolvable ?? true;
-    const shouldReportUnresolvable = Array.isArray(reportUnresolvableOption)
-      ? reportUnresolvableOption[0]
-      : reportUnresolvableOption;
-    // Without a severity of its own, the option takes the rule's severity
-    const unresolvableSeverity = Array.isArray(reportUnresolvableOption)
-      ? reportUnresolvableOption[1].severity
-      : undefined;
-
-    const dimensionPattern = /^\s*(\d*\.?\d+)\s*([a-z%]+)\s*$/i;
-    const viewportUnitPattern = /(^|[^a-z-])[dsl]?v(?:w|h|min|max|i|b)\b/i;
-
-    root.walkDecls(/^font(-size)?$/, (decl) => {
-      /**
-       * 1. Check if the font size is defined using the clamp() function.
-       * If not, return early.
-       */
-      const clampArgs = parseClampArguments(decl.value);
-
-      if (!clampArgs) {
+    root.walkDecls(/^font(?:-size)?$/i, (decl) => {
+      if (!/clamp\(/i.test(decl.value) || !isStandardSyntaxDeclaration(decl)) {
         return;
       }
 
-      /**
-       * 2. Extract min, preferred and max values from the clamp() function.
-       * If the preferred value isn't sized with a viewport unit, return early.
-       */
-      const [min, preferred, max] = clampArgs;
-      const hasPreferredViewportUnit = viewportUnitPattern.test(preferred);
+      const valueOffset = getValueOffset(decl);
 
-      if (!hasPreferredViewportUnit) {
-        return;
-      }
-
-      /**
-       * 3. Check if min or max contains var() — if so, skip entirely.
-       */
-      if (checkForCustomProperty(min)[0] || checkForCustomProperty(max)[0]) {
-        return;
-      }
-
-      /**
-       * 4. Parse numeric value and unit from min and max.
-       * If they cannot be parsed, report as unresolvable.
-       */
-      const minMatch = min.match(dimensionPattern);
-      const maxMatch = max.match(dimensionPattern);
-
-      if (!minMatch || !maxMatch) {
-        if (shouldReportUnresolvable) {
-          report({
-            message: messages.unresolvable,
-            messageArgs: [decl.value],
-            node: decl,
-            result,
-            ruleName: name,
-            severity: unresolvableSeverity,
-          });
-        }
-
-        return;
-      }
-
-      const [, minNumber = '', rawMinUnit = ''] = minMatch;
-      const [, maxNumber = '', rawMaxUnit = ''] = maxMatch;
-      const minValue = parseFloat(minNumber);
-      const minUnit = rawMinUnit.trim().toLowerCase();
-      const maxValue = parseFloat(maxNumber);
-      const maxUnit = rawMaxUnit.trim().toLowerCase();
-
-      /**
-       * 5. Check if the min and max values have the same units.
-       * If they don't, the ratio can't be determined — report as unresolvable.
-       */
-      if (minUnit !== maxUnit) {
-        if (shouldReportUnresolvable) {
-          report({
-            message: messages.unresolvable,
-            messageArgs: [decl.value],
-            node: decl,
-            result,
-            ruleName: name,
-            severity: unresolvableSeverity,
-          });
-        }
-
-        return;
-      }
-
-      /**
-       * 6. Since min and max share the same unit, compare their ratio to maxRatio.
-       * If it exceeds maxRatio, report.
-       */
-      const ratio = minValue > 0 ? maxValue / minValue : Infinity;
-
-      if (ratio > maxRatio) {
-        report({
-          message: messages.exceedsRatio,
-          messageArgs: [
-            `${minValue}${minUnit}`,
-            `${maxValue}${maxUnit}`,
-            maxRatio,
-          ],
+      for (const clamp of getFontSizeClamps(decl)) {
+        const problem = findClampProblem({ clamp, maxRatio });
+        const position = {
+          endIndex: valueOffset + clamp.end,
+          index: valueOffset + clamp.start,
           node: decl,
           result,
           ruleName: name,
-        });
+        };
+
+        if (problem?.kind === 'exceeds-ratio') {
+          report({
+            ...position,
+            message: messages.exceedsRatio,
+            messageArgs: [problem.min, problem.max, maxRatio],
+          });
+        }
+
+        if (problem?.kind === 'unresolvable' && shouldReportUnresolvable) {
+          report({
+            ...position,
+            message: messages.unresolvable,
+            messageArgs: [getValueSource(decl).slice(clamp.start, clamp.end)],
+            severity: unresolvableProps.severity,
+          });
+        }
       }
     });
   },

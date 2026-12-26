@@ -80,7 +80,6 @@ const EXEMPTIONS: Record<CheckName, string[]> = {
   // Milestone 4 states each rule's scope as it is audited (RULE-01)
   scope: [
     'no-fixed-sizes',
-    'no-unsafe-clamp-font-size',
     'no-unsafe-will-change',
     'require-at-layer',
     'require-dynamic-viewport-height',
