@@ -184,5 +184,17 @@
     "pullRequest": 308,
     "change": "`require-scrollbar-gutter` reads properties in any letter case and values as keywords, so `var(--overflow)` is no longer reported. It judges each element on its own, as `require-flex-wrap` does: `scrollbar-gutter` in a nested rule such as `.b` or `&:hover`, or under a narrower condition such as `@media (min-width: 40em)`, no longer covers an overflow outside it, while one in `& {}` or in the parent of `&.b` now does. A nested rule is reported once rather than once per ancestor, and keyframes and rules only a preprocessor reads are skipped. The reported range is the declaration.",
     "action": "Declare `scrollbar-gutter` wherever the overflow applies: beside it, or under the same condition."
+  },
+  {
+    "id": "require-system-font-fallback-strict",
+    "pullRequest": 0,
+    "change": "`require-system-font-fallback` no longer has a `strict` option, which required a generic family exactly as Stylelint's built-in `font-family-no-missing-generic-family-keyword` does. The rule keeps its only mode, where a web-safe font such as Arial or a generic family such as `sans-serif` counts as a fallback. The `strict` preset now uses that mode, so it no longer reports a list whose only fallback is a web-safe font, such as `font-family: Verdana, Georgia`. The plugin's presets don't enable Stylelint's own rules.",
+    "action": "Remove `strict` from the rule's config. To require a generic family, enable `font-family-no-missing-generic-family-keyword`, and use its `ignoreFontFamilies` in place of this rule's `ignore`."
+  },
+  {
+    "id": "require-system-font-fallback-families",
+    "pullRequest": 0,
+    "change": "`require-system-font-fallback` reads each family from the parsed value. A web-safe name of several words now counts, whether unquoted, such as `Times New Roman`, or quoted, such as `\"Times New Roman\"`: both used to be reported. Generic families and web-safe fonts count in any letter case, such as `Sans-Serif` or `ARIAL`. `caption`, `icon`, `menu`, `message-box`, `small-caption` and `status-bar` are system fonts only as a whole `font` value, such as `font: caption`, so `font-family: caption` is now reported as a family with no fallback. Uppercase properties, such as `FONT-FAMILY`, are now checked. The reported range is the last family, as Stylelint's built-in rule reports it.",
+    "action": "Add a fallback to each newly reported list."
   }
 ]

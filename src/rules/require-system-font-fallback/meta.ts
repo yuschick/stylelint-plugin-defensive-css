@@ -5,10 +5,8 @@ const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-system-font-fallback';
 export const messages = ruleMessages(name, {
-  looseReject: (value: string) =>
-    `Expected font family definition to include a web safe and/or CSS system font fallback. Found ${value}`,
-  strictReject: (value: string) =>
-    `Expected font family definition to include a CSS system font fallback. Found ${value}`,
+  rejected: (value: string) =>
+    `Expected font family definition to include a web safe font or a generic font family fallback. Found ${value}`,
 });
 
 export const meta: RuleMeta = {

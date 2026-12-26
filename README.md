@@ -2179,7 +2179,7 @@ div {
 
 Custom or non-standard fonts can fail to load due to network issues, font licensing, or missing system installations. Without a proper fallback, users may see invisible text (FOIT) or a jarring font swap (FOUT). Including a web-safe or CSS system font fallback ensures text remains readable under all conditions.
 
-**Enable this rule to:** Require `font` and `font-family` declarations to include a web-safe and/or CSS system font fallback.
+**Enable this rule to:** Require `font` and `font-family` declarations to include a web-safe font or a generic font family as a fallback.
 
 ```json
 {
@@ -2191,50 +2191,16 @@ Custom or non-standard fonts can fail to load due to network issues, font licens
 
 #### Require System Font Fallback Options
 
-**Configuration:** By default (loose mode), this rule accepts either a web-safe font (e.g., `Arial`, `Georgia`) or a CSS system font generic (e.g., `sans-serif`, `monospace`) as a valid fallback. Enable `strict` mode to require a CSS system font generic specifically. Use the `ignore` option to exclude patterns such as CSS variables or design tokens.
+**Configuration:** This rule accepts either a web-safe font (e.g., `Arial`, `Georgia`) or a generic font family (e.g., `sans-serif`, `monospace`) as a valid fallback, in any letter case. Use the `ignore` option to exclude font families such as design tokens.
 
 > [!NOTE]
-> **Web-safe fonts** (e.g., `Arial`, `Georgia`, `Verdana`) are pre-installed on most operating systems and are accepted in **loose mode only**.
+> To require a generic font family specifically, where a web-safe font alone isn't enough, use Stylelint's built-in [`font-family-no-missing-generic-family-keyword`](https://stylelint.io/user-guide/rules/font-family-no-missing-generic-family-keyword/). This rule's former `strict` option did the same, and was removed in v3.
 >
-> **CSS system font generics** (e.g., `sans-serif`, `serif`, `monospace`, `system-ui`) are resolved by the browser itself and are accepted in **both loose and strict modes**.
->
-> CSS global keywords (`inherit`, `initial`, `unset`, `revert`, `revert-layer`) are always accepted since they delegate font resolution to the cascade.
+> CSS global keywords (`inherit`, `initial`, `unset`, `revert`, `revert-layer`) are always accepted since they delegate font resolution to the cascade. A family from `var()` or a preprocessor variable is never reported, since it may hold the fallback.
 
 ```ts
 interface SecondaryOptions {
   ignore?: (string | RegExp)[];
-  strict?: boolean;
-}
-```
-
-**Loose mode (default):** Accepts web-safe fonts or CSS system font generics as fallbacks.
-
-```json
-{
-  "rules": {
-    "defensive-css/require-system-font-fallback": [
-      true,
-      {
-        "severity": "warning"
-      }
-    ]
-  }
-}
-```
-
-**Strict mode:** Requires a CSS system font generic — web-safe fonts alone are not enough.
-
-```json
-{
-  "rules": {
-    "defensive-css/require-system-font-fallback": [
-      true,
-      {
-        "strict": true,
-        "severity": "error"
-      }
-    ]
-  }
 }
 ```
 
@@ -2256,15 +2222,15 @@ interface SecondaryOptions {
 #### Require System Font Fallback Examples
 
 <details>
-<summary>✅ Passing Examples (Loose Mode)</summary>
+<summary>✅ Passing Examples</summary>
 
 ```css
-/* Web-safe font alone — accepted in loose mode */
+/* Web-safe font alone */
 .heading {
   font-family: Arial;
 }
 
-/* CSS system font generic as fallback */
+/* Generic font family as fallback */
 .heading {
   font-family: 'Fira Sans', sans-serif;
 }
@@ -2288,7 +2254,7 @@ interface SecondaryOptions {
 </details>
 
 <details>
-<summary>❌ Failing Examples (Loose Mode)</summary>
+<summary>❌ Failing Examples</summary>
 
 ```css
 /* No fallback at all */
@@ -2304,55 +2270,6 @@ interface SecondaryOptions {
 /* Multiple custom fonts with no fallback */
 .heading {
   font-family: 'Custom Font', 'Another Font';
-}
-```
-
-</details>
-
-<details>
-<summary>✅ Passing Examples (Strict Mode)</summary>
-
-```css
-/* CSS system font generic as fallback */
-.heading {
-  font-family: 'Fira Sans', sans-serif;
-}
-
-/* Web-safe font with a system font generic */
-.heading {
-  font-family: Arial, sans-serif;
-}
-
-/* Standalone system font generic */
-.heading {
-  font-family: system-ui;
-}
-
-/* Newer CSS system font generics */
-.heading {
-  font-family: 'Custom Font', ui-serif;
-}
-```
-
-</details>
-
-<details>
-<summary>❌ Failing Examples (Strict Mode)</summary>
-
-```css
-/* Web-safe font alone — not enough in strict mode */
-.heading {
-  font-family: Arial;
-}
-
-/* Web-safe fallback without a system font generic */
-.heading {
-  font-family: 'Custom Font', Helvetica;
-}
-
-/* Two web-safe fonts, no system font generic */
-.heading {
-  font-family: Verdana, Georgia;
 }
 ```
 

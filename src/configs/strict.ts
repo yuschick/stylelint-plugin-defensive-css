@@ -32,7 +32,7 @@ const config: Config = {
     'defensive-css/require-prefers-reduced-motion': true,
     'defensive-css/require-pure-selectors': [true, { strict: true }],
     'defensive-css/require-scrollbar-gutter': true,
-    'defensive-css/require-system-font-fallback': [true, { strict: true }],
+    'defensive-css/require-system-font-fallback': true,
   },
 };
 
