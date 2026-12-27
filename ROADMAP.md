@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 27, 2026, after finding 10 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
+Last updated December 27, 2026, after finding 12 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -613,8 +613,8 @@ Each row is one pull request, in this order. Options come first, because the sha
 | 8 | The values module repeats its own basics: top-level parts are filtered in 7 files, a value is split at commas by 5 functions, and `unknownFunctions` and `isVariable()` are copied in 3 files. | `font-families.ts`, `font-size-clamps.ts`, `grid-tracks.ts`, `keywords.ts`, `list-items.ts`, `list-style.ts`, `value-parts.ts` | Shared helpers inside `css-values`. This also simplifies `addPart()` in `list-items.ts`. Done in #337, in `parts.ts`. |
 | 9 | Small repeats: `require-flex-wrap` has its own copy of `globalKeywords`, two rules share a vendor prefix pattern, and 4 rules test for `:is()` or `:where()`, two of them to ask whether a pseudo-class tests the subject. | `css.ts` and those rules | One definition each, in the module that matches it. Done in #338. The two rules that ask about the subject only look alike, so they share the test for `:is()` and `:where()`, not the question. |
 | 10 | The longest and deepest functions: `getCoverage()`, and the loops in `require-focus-visible` and `require-system-font-fallback`. | Those files | Split where a name explains a step. Done in #339. |
-| 11 | Leftovers: a comment in `overflow.ts` about a function that moved, one in `component-values.ts` over the line length, and one in `require-background-repeat/utils.ts` on a type instead of its function. `MAX_RESOLVED_SELECTORS` breaks `NAME-04`. | Those files, `resolve.ts` | Correct them |
-| 12 | Three rules have a second logic file, such as `cascade.ts`, which `FS-04` doesn't mention. | `structure.md` | Allow a file named after what it holds |
+| 11 | Leftovers: a comment in `overflow.ts` about a function that moved, one in `component-values.ts` over the line length, and one in `require-background-repeat/utils.ts` on a type instead of its function. `MAX_RESOLVED_SELECTORS` breaks `NAME-04`. | Those files, `resolve.ts` | Correct them. Done in #340. |
+| 12 | Three rules have a second logic file, such as `cascade.ts`, which `FS-04` doesn't mention. | `structure.md` | Allow a file named after what it holds. Done in #340. |
 | 13 | Messages follow no one pattern: some open with `Expected` or `Unexpected`, others with `Avoid`, `Use` or `The`, and only some link to a page. | Every `meta.ts` | One pattern for all. The link belongs in `meta.url`. **Breaking** for anyone who matches message text. |
 | 14 | The scaffold, `create-rule` and `AGENTS.md` describe the shape from before this milestone. | Those files | Update them last |
 

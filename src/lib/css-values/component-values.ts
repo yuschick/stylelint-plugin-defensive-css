@@ -26,7 +26,8 @@ export interface PlacedComponentValue {
 
 /**
  * Every part of the value of a declaration, or of the params of an at-rule, at
- * any depth, in source order, without whitespace and comments. A function or block comes before its contents.
+ * any depth, in source order, without whitespace and comments. A function or
+ * block comes before its contents.
  *
  * A value that can't be parsed gives nothing, so it is never reported.
  */

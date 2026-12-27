@@ -66,10 +66,6 @@ function getValuesByAxis({
   return axis && second === undefined ? [[axis, first]] : [];
 }
 
-/**
- * The axes an `overscroll-behavior` property sets. Any value is an explicit
- * choice, including `auto`.
- */
 interface FindLonghandAxisOptions {
   /** The shorthand, such as `overflow` */
   prefix: string;

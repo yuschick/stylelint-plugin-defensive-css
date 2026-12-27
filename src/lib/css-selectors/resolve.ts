@@ -8,7 +8,7 @@ import { ancestors, getAtRuleOwnership } from '@package-lib/css-context';
 import { getSelectors, toSelectorText } from './selectors';
 
 // Lists multiply at each level of nesting, so this bounds the work
-const MAX_RESOLVED_SELECTORS = 1000;
+const maxResolvedSelectors = 1000;
 
 /**
  * An escaped character or a quoted string, such as `\%` or `"a&b"`, whose
@@ -184,7 +184,7 @@ function nestListInParents({
   }
 
   const isReadable =
-    resolvedList.length > 0 && resolvedList.length <= MAX_RESOLVED_SELECTORS;
+    resolvedList.length > 0 && resolvedList.length <= maxResolvedSelectors;
 
   return isReadable ? resolvedList : undefined;
 }

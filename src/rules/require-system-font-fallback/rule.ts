@@ -53,12 +53,14 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
     const { ignore = [] } = secondaryOptions;
 
     root.walkDecls(/^font(?:-family)?$/i, (decl) => {
-      // A value only a preprocessor can read, such as `$font-stack`, may hold the fallback
+      // A value only a preprocessor can read, such as `$font-stack`, may hold
+      // the fallback
       if (!isStandardSyntaxDeclaration(decl)) {
         return;
       }
 
-      // `font-family` in `@font-face` or `@font-palette-values` names a font, so it needs no fallback
+      // `font-family` in `@font-face` or `@font-palette-values` names a font,
+      // so it needs no fallback
       if (getOwner(decl).kind === 'descriptors') {
         return;
       }
