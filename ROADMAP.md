@@ -600,7 +600,7 @@ A selector is parsed once and cached, so in a run of every rule, the first rule 
 
 #### Result
 
-Recorded on December 27, 2026 at `617c25e`, on the same machine with the same versions.
+Recorded on December 27, 2026 at `617c25e`, on the same machine and Node version, with Stylelint 18.3.0.
 
 | Measure | Start | Result |
 | --- | --- | --- |
@@ -612,7 +612,7 @@ Recorded on December 27, 2026 at `617c25e`, on the same machine with the same ve
 | Full test run | 7.2 s for 9,964 tests | 8.5 s for 10,364 tests |
 | Problems on the real-world fixtures | 6,249, with no errors | 6,249, with no errors |
 
-Speed changes from one session to the next, so both versions were built and timed again in one session. These are medians, of 7 runs for all rules together and 3 for each rule on its own:
+Speed changes from one session to the next, so both versions were built and timed again in one session, with Stylelint 18.3.0. These are medians, of 7 runs for all rules together and 3 for each rule on its own:
 
 | Measure | Start | Result |
 | --- | --- | --- |
