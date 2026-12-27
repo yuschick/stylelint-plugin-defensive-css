@@ -2,7 +2,7 @@ import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { getOwner } from '@package-lib/css-context';
-import { getSelectors, resolveSelector } from '@package-lib/css-selectors';
+import { getFlatSelectors } from '@package-lib/css-selectors';
 import {
   findListStyleType,
   getValueOffset,
@@ -54,11 +54,7 @@ export const noListStyleNone: Rule = createRule<SeverityProps>({
 
       // Compared as flat selectors, or as written when only a preprocessor
       // can resolve a parent
-      const isNavList = getSelectors(ruleNode)
-        .flatMap(
-          (selector) => resolveSelector({ ruleNode, selector }) ?? [selector],
-        )
-        .every(isInsideNav);
+      const isNavList = getFlatSelectors({ ruleNode }).every(isInsideNav);
 
       if (isNavList) {
         return;

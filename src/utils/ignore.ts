@@ -1,11 +1,7 @@
 import type { Declaration } from 'postcss';
 
 import { getOwner } from '@package-lib/css-context';
-import {
-  getSelectors,
-  resolveSelector,
-  toSelectorText,
-} from '@package-lib/css-selectors';
+import { getFlatSelectors, toSelectorText } from '@package-lib/css-selectors';
 
 import type { ListOption } from './types';
 
@@ -109,11 +105,7 @@ export function matchesIgnoredSelector({
 
   const { ruleNode } = owner;
 
-  return getSelectors(ruleNode)
-    .flatMap(
-      (selector) => resolveSelector({ ruleNode, selector }) ?? [selector],
-    )
-    .every((selector) =>
-      matchesIgnorePattern({ patterns, value: toSelectorText(selector) }),
-    );
+  return getFlatSelectors({ ruleNode }).every((selector) =>
+    matchesIgnorePattern({ patterns, value: toSelectorText(selector) }),
+  );
 }

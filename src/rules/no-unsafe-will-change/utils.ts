@@ -2,11 +2,7 @@ import type { Declaration } from 'postcss';
 import type { Node, Selector } from 'postcss-selector-parser';
 
 import { getOwner } from '@package-lib/css-context';
-import {
-  getSelectors,
-  resolveSelector,
-  toSelectorText,
-} from '@package-lib/css-selectors';
+import { getFlatSelectors, toSelectorText } from '@package-lib/css-selectors';
 import { globalKeywords } from '@package-utils/css';
 
 /** A vendor prefix, such as `-webkit-` in `-webkit-filter`, but not `--moz-a` */
@@ -57,10 +53,7 @@ export function getUniversalSelectors(decl: Declaration): string[] {
   }
 
   const { ruleNode } = owner;
-  const universalSelectors = getSelectors(ruleNode)
-    .flatMap(
-      (selector) => resolveSelector({ ruleNode, selector }) ?? [selector],
-    )
+  const universalSelectors = getFlatSelectors({ ruleNode })
     .filter(isUniversal)
     .map(toSelectorText);
 

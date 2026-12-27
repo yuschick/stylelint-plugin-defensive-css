@@ -8,9 +8,9 @@ import {
   styleRules,
 } from '@package-lib/css-context';
 import {
+  getFlatSelectors,
   getSelectors,
   toSelectorText,
-  resolveSelector,
 } from '@package-lib/css-selectors';
 import { getValueEnd } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
@@ -78,10 +78,7 @@ export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
       }
 
       const focusSelectors = getSelectors(ruleNode).filter((selector) =>
-        // As written when only a preprocessor can resolve it
-        (resolveSelector({ ruleNode, selector }) ?? [selector]).some(
-          isFocusSelector,
-        ),
+        getFlatSelectors({ ruleNode, selector }).some(isFocusSelector),
       );
 
       if (focusSelectors.length === 0) {

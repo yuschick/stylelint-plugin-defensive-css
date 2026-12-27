@@ -3,8 +3,8 @@ import postcss from 'postcss';
 import scss from 'postcss-scss';
 import { describe, expect, it } from 'vitest';
 
-import { resolveSelector } from './resolve';
-import { getSelectors } from './selectors';
+import { getFlatSelectors, resolveSelector } from './resolve';
+import { getSelectors, toSelectorText } from './selectors';
 
 function getInnermostRule(css: string): Rule {
   const ruleNodes: Rule[] = [];
@@ -189,5 +189,35 @@ describe('resolveSelector', () => {
     expect(resolveInnermost(`${'.a'.repeat(3000)} { & & & & {} }`)).toEqual([
       undefined,
     ]);
+  });
+});
+
+describe('getFlatSelectors', () => {
+  it.each([
+    ['.a, .b { &:hover {} }', ['.a:hover', '.b:hover']],
+    ['.a { &:hover, .c {} }', ['.a:hover', '.a .c']],
+    ['.a { &:hover, &__icon {} }', ['.a:hover', '&__icon']],
+    ['.a { @include b { &:hover {} } }', ['&:hover']],
+  ])('gives every flat selector of the rule in `%s`', (css, flatSelectors) => {
+    const ruleNode = getInnermostRule(css);
+
+    expect(getFlatSelectors({ ruleNode }).map(toSelectorText)).toEqual(
+      flatSelectors,
+    );
+  });
+
+  it('gives the flat selectors of only the selector given', () => {
+    const ruleNode = getInnermostRule('.a, .b { &:hover, .c {} }');
+    const [selector] = getSelectors(ruleNode);
+
+    expect(
+      getFlatSelectors({ ruleNode, selector }).map(toSelectorText),
+    ).toEqual(['.a:hover', '.b:hover']);
+  });
+
+  it('gives nothing for a list that cannot be parsed', () => {
+    const ruleNode = postcss.rule({ selector: '.a:not(' });
+
+    expect(getFlatSelectors({ ruleNode })).toEqual([]);
   });
 });
