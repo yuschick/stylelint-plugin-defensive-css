@@ -34,23 +34,25 @@ Fill in `rule.test.ts` before the implementation, and cover:
 - The basic accept and reject cases, each with a `description` explaining why.
 - Nested CSS that must give the same result as its flat equivalent, such as `.a { &:hover {} }` and `.a { @media (width > 40em) { … } }`.
 - Mixed-case properties and values. The scaffold's `caseVariants: true` already reruns every case uppercased.
-- Values inside `var()`, `calc()` and other functions.
+- Values inside `var()`, `calc()` and other functions, including a `var()` that must not be reported because its value is unknown (`RULE-04`).
 - Look-alikes that must not report: matches inside strings, comments, URLs, custom property names and longer identifiers.
 - Selector lists, handled one selector at a time, when the rule reads selectors.
 - The exact range, with `«` and `»` around the reported text in `code`, when it matters.
 - With `fix: true`, a `fixed` result for every reject case.
 - The `testStandardOptions()` call the scaffold adds, with one reject case that has exactly one problem. If the rule has an `ignore` option, give `ignore` too: the text the rule compares, such as the selector or the value. If it has on/off options, give `toggles`, and use `invalidOptions` for values that other options must reject.
-- The `testNesting()` call the scaffold adds, with the same examples as a selector and its declarations, or `pair` for a rule that pairs declarations. Fix any nested form that differs from its flat form rather than listing it in `differences`, which is only for rules that predate the suite.
+- The `testNesting()` call the scaffold adds, with the same examples as a selector and its declarations, or `pair` for a rule that pairs declarations. Fix any nested form that differs from its flat form rather than listing it in `differences`, which a new rule never uses.
 
-Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.
+Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail. The scaffolded rule reports only the placeholder `color: todo`.
 
 ## 4. Implement
 
 - Replace the scaffold's scope comment on the exported rule with the summary, **Reports:** and **Allows:** agreed in step 1 (`RULE-01`).
-- Decide in functions that take values, and keep walking and reporting in `rule.ts` (`RULE-02`).
-- Keep the scaffold's `report()` shape: pass `message: messages.<key>` and its arguments as `messageArgs`. Word it as `Expected …` or `Disallowed …` (`RULE-06`).
+- Read the tree, selectors and values through the [shared modules](../../../AGENTS.md#shared-modules). A rule where one declaration needs another, such as `display: flex` and `flex-wrap`, starts from `uncoveredTriggers()`, as `require-flex-wrap` does, instead of the scaffold's walk.
+- Otherwise, keep the scaffold's property filter, such as `root.walkDecls(/^display$/i, …)`, and make cheap checks before parsing.
+- Decide in functions that take values, and keep walking and reporting in `rule.ts` (`RULE-02`). A function only `rule.ts` calls goes after the exported rule.
+- Keep the scaffold's `report()` shape: pass `message: messages.<key>` and its arguments as `messageArgs`, and give the range as `index` and `endIndex`, never `word`. Word the message as `Expected …` or `Disallowed …` (`RULE-06`).
 - Leave severity, custom messages and fixes to Stylelint, and check how its built-in rules solve a problem before writing handling of our own (`RULE-05`).
-- Prefer a parser to regular expressions on raw values, and use the helpers in `src/utils/` before writing new ones.
+- Declare a rule's own options in a `SecondaryOptions` interface, and what each accepts in `possibleOptions`. An on/off option is a `ToggleOption`, and `ignore` takes `ListOption<IgnorePattern>`.
 - Change nodes only inside the `fix` callback.
 - Logic used only by this rule goes in the rule's `utils.ts`, or in a file named after what it holds when one part stands on its own (`FS-04`).
 

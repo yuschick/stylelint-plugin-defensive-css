@@ -51,9 +51,10 @@ import stylelint from 'stylelint';
 const { ruleMessages } = stylelint.utils;
 
 export const name = '${names.fullName}';
+
 export const messages = ruleMessages(name, {
   // TODO: say what is expected or disallowed (RULE-06)
-  rejected: (property: string) => \`Disallowed "\${property}"\`,
+  rejected: (prop: string) => \`Disallowed value for "\${prop}"\`,
 });
 
 export const meta: RuleMeta = {
@@ -75,17 +76,17 @@ function getRuleTemplate({ isFixable, names }: TemplateOptions): string {
   return `import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
+import {
+  findKeywords,
+  getValueEnd,
+  getValueOffset,
+} from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
-
-// TODO: return true when the value breaks the rule
-function isRejected(_value: string): boolean {
-  return false;
-}
 
 /**
  * TODO: one sentence on what this rule enforces, and why.
@@ -98,18 +99,21 @@ function isRejected(_value: string): boolean {
  */
 export const ${names.camelName}: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
-    root.walkDecls((decl) => {
-      if (!isRejected(decl.value)) {
+    // TODO: walk only the properties the rule reads
+    root.walkDecls(/^color$/i, (decl) => {
+      // TODO: skip each value the rule allows, or can't read (RULE-04)
+      if (findKeywords(decl)?.join(' ') !== 'todo') {
         return;
       }
 
-      report({${fix}
+      report({
+        endIndex: getValueEnd(decl),${fix}
+        index: getValueOffset(decl),
         message: messages.rejected,
         messageArgs: [decl.prop],
         node: decl,
         result,
         ruleName: name,
-        word: decl.prop,
       });
     });
   },
@@ -122,6 +126,7 @@ export const ${names.camelName}: Rule = createRule<SeverityProps>({
 
 function getTestTemplate({ isFixable }: TemplateOptions): string {
   const fix = isFixable ? '\n  fix: true,' : '';
+  const fixed = isFixable ? "\n    //   fixed: 'a { color: blue; }'," : '';
 
   return `import { messages, name } from './meta';
 
@@ -141,15 +146,16 @@ testRule({
   reject: [
     // TODO: add failing cases:
     // {
-    //   code: 'a { «color: red»; }',
-    //   description: 'why this fails',
+    //   code: 'a { color: «red»; }',
+    //   description: 'why this fails',${fixed}
     //   message: messages.rejected('color'),
     // },
   ],
 });
 
 // TODO: one reject case with exactly one problem. A rule with an \`ignore\`
-// option also gives \`ignore\`: the text it compares, such as the selector.
+// option also gives \`ignore\`: the text it compares, such as the selector. A
+// rule with on/off options gives \`toggles\`: code with one problem for each.
 testStandardOptions({
   reject: {
     code: 'a { color: red; }',
