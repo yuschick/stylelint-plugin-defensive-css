@@ -7,7 +7,7 @@ export const name = 'defensive-css/require-focus-visible';
 
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
-    `Expected ":focus-visible" instead of ":focus" in selector "${selector}" for better keyboard navigation UX`,
+    `Expected ":focus-visible" instead of ":focus" in "${selector}"`,
 });
 
 export const meta: RuleMeta = {

@@ -7,17 +7,17 @@ export const name = 'defensive-css/require-prefers-reduced-motion';
 
 export const messages = ruleMessages(name, {
   animation:
-    'The `animation` property should be wrapped in @media (prefers-reduced-motion: no-preference) for accessibility.',
+    'Expected "animation" to be in a "(prefers-reduced-motion: no-preference)" media query',
   animationDuration:
-    'An animation with a positive duration should be wrapped in @media (prefers-reduced-motion: no-preference) for accessibility.',
+    'Expected "animation-duration" to be in a "(prefers-reduced-motion: no-preference)" media query',
   backgroundAttachment:
-    'Background attachment "fixed" should be wrapped in @media (prefers-reduced-motion: no-preference) for accessibility.',
+    'Expected "fixed" background to be in a "(prefers-reduced-motion: no-preference)" media query',
   scrollBehavior:
-    'Scroll behavior "smooth" should be wrapped in @media (prefers-reduced-motion: no-preference) for accessibility.',
+    'Expected "smooth" scroll behavior to be in a "(prefers-reduced-motion: no-preference)" media query',
   transition: (property: string) =>
-    `Transition property "${property}" should be wrapped in @media (prefers-reduced-motion: no-preference) for accessibility.`,
+    `Expected transition of "${property}" to be in a "(prefers-reduced-motion: no-preference)" media query`,
   viewTransition:
-    'View transitions should be wrapped in @media (prefers-reduced-motion: no-preference) for accessibility.',
+    'Expected view transition to be in a "(prefers-reduced-motion: no-preference)" media query',
 });
 
 export const meta: RuleMeta = {

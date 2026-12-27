@@ -141,6 +141,22 @@ report({
 });
 ```
 
+### RULE-06 · One Form for Messages
+
+- A message **MUST** start with `Expected` when something is missing or should be different, or `Disallowed` when it shouldn't be there, as Stylelint's own messages do.
+- It **MUST** be one phrase, without a closing period, that names what was found or needed in double quotes. A short hint **MAY** follow a comma when the fix isn't obvious.
+- It **MUST NOT** hold a link or a long explanation. Those belong on the rule's page, which `meta.url` points to.
+- `test/conformance.test.ts` checks the first word, the closing period and links.
+
+```ts
+/* ✅ Correct */
+rejected: (prop: string) => `Expected a dynamic viewport unit for "${prop}"`,
+
+/* ❌ Incorrect: no common form, and a link the rule's page should hold */
+rejected: (prop: string) =>
+  `Avoid static units on ${prop}. Learn more: https://example.com`,
+```
+
 ---
 
 ## Pre-Submission Checklist
@@ -150,3 +166,4 @@ report({
 - [ ] Every problem is reported in one run, once, on its own node (RULE-03)
 - [ ] Unknown values, conditions and selectors are never reported, and a test proves it (RULE-04)
 - [ ] Nothing Stylelint already provides is rebuilt, and handling of our own says why Stylelint has no equivalent (RULE-05)
+- [ ] Messages start with `Expected` or `Disallowed`, in one phrase without a link or a closing period (RULE-06)

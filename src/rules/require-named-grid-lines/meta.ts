@@ -7,7 +7,7 @@ export const name = 'defensive-css/require-named-grid-lines';
 
 export const messages = ruleMessages(name, {
   rejected: (track: string, prop: string) =>
-    `Expected a named line before "${track}" in "${prop}". Learn more: https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template`,
+    `Expected a named line before "${track}" in "${prop}"`,
 });
 
 export const meta: RuleMeta = {

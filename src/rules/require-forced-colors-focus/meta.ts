@@ -6,7 +6,7 @@ const { ruleMessages } = stylelint.utils;
 export const name = 'defensive-css/require-forced-colors-focus';
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
-    `Expected "${selector}" to include a Forced Colors Mode-safe focus indicator. Box-shadow is removed in Forced Colors Mode. Consider using "outline: 2px solid transparent".`,
+    `Expected a focus indicator visible in forced colors mode in "${selector}"`,
 });
 
 export const meta: RuleMeta = {

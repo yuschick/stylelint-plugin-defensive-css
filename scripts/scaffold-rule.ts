@@ -52,8 +52,8 @@ const { ruleMessages } = stylelint.utils;
 
 export const name = '${names.fullName}';
 export const messages = ruleMessages(name, {
-  // TODO: describe the problem and how to fix it
-  rejected: (property: string) => \`Unexpected "\${property}"\`,
+  // TODO: say what is expected or disallowed (RULE-06)
+  rejected: (property: string) => \`Disallowed "\${property}"\`,
 });
 
 export const meta: RuleMeta = {
