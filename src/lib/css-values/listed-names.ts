@@ -1,9 +1,10 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import { isTokenNode } from '@csstools/css-parser-algorithms';
-import { isTokenComma, isTokenIdent } from '@csstools/css-tokenizer';
+import { isTokenIdent } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getComponentValues } from './component-values';
+import { getTopLevelParts } from './component-values';
+import { isComma } from './parts';
 
 /** A name in a comma-separated value, such as `opacity` in `will-change` */
 interface ListedName {
@@ -27,10 +28,9 @@ interface ListedName {
  * getListedNames(decl).map(({ name }) => name);
  */
 export function getListedNames(decl: Declaration): ListedName[] {
-  return getComponentValues(decl).flatMap(
-    ({ componentValue, containers, next, previous }) => {
+  return getTopLevelParts(decl).flatMap(
+    ({ componentValue, next, previous }) => {
       if (
-        containers.length > 0 ||
         !isTokenNode(componentValue) ||
         !isTokenIdent(componentValue.value) ||
         !isItemEdge(previous) ||
@@ -47,5 +47,5 @@ export function getListedNames(decl: Declaration): ListedName[] {
 }
 
 function isItemEdge(part: ComponentValue | undefined): boolean {
-  return !part || (isTokenNode(part) && isTokenComma(part.value));
+  return !part || isComma(part);
 }

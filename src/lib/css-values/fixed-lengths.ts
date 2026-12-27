@@ -3,11 +3,8 @@ import {
   isFunctionNode,
   isSimpleBlockNode,
   isTokenNode,
-  sourceIndices,
 } from '@csstools/css-parser-algorithms';
 import {
-  isTokenAtKeyword,
-  isTokenDelim,
   isTokenDimension,
   isTokenIdent,
   isTokenPercentage,
@@ -16,6 +13,7 @@ import {
 import type { AtRule, Declaration } from 'postcss';
 
 import { getComponentValues } from './component-values';
+import { getRange, isVariable } from './parts';
 
 /** A length that is always the same size, with its range in the value */
 interface FixedLength {
@@ -77,8 +75,7 @@ export function getFixedLengths(node: AtRule | Declaration): FixedLength[] {
       return [];
     }
 
-    const [start, lastIndex] = sourceIndices(componentValue);
-    const range = { end: lastIndex + 1, start };
+    const range = getRange(componentValue);
 
     if (!isSizingFunction(componentValue)) {
       return isPixelLength(componentValue) ? [range] : [];
@@ -87,9 +84,9 @@ export function getFixedLengths(node: AtRule | Declaration): FixedLength[] {
     const contents = placedValues
       .map((placed) => placed.componentValue)
       .filter((content) => {
-        const [contentStart] = sourceIndices(content);
+        const { start } = getRange(content);
 
-        return contentStart > start && contentStart < range.end;
+        return start > range.start && start < range.end;
       });
 
     return contents.some(isPixelLength) && !contents.some(isMaybeFlexible)
@@ -139,11 +136,10 @@ function isMaybeFlexible(componentValue: ComponentValue): boolean {
     return flexibleKeywords.has(token[4].value.toLowerCase());
   }
 
-  // SCSS `$gap` starts with a `$`, and Less `~"…"` is a string
+  // Less `~"…"` is a string
   return (
     isTokenPercentage(token) ||
-    isTokenAtKeyword(token) ||
     isTokenString(token) ||
-    (isTokenDelim(token) && token[4].value === '$')
+    isVariable(componentValue)
   );
 }

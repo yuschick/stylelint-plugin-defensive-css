@@ -7,19 +7,22 @@ import {
   isSimpleBlockNode,
   isTokenNode,
   isWhiteSpaceOrCommentNode,
-  sourceIndices,
 } from '@csstools/css-parser-algorithms';
 import {
-  isTokenComma,
-  isTokenDelim,
-  isTokenIdent,
   isTokenNumber,
   isTokenNumeric,
   isTokenString,
 } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getComponentValues } from './component-values';
+import { getTopLevelValues } from './component-values';
+import {
+  findDelimiter,
+  findKeyword,
+  getRange,
+  isComma,
+  withoutWhitespace,
+} from './parts';
 
 /**
  * Whether a track starts at a named line. It's `unknown` after something that
@@ -82,9 +85,7 @@ const autoRepeatKeywords = new Set(['auto-fill', 'auto-fit']);
  * getGridTracks(decl).some(({ startLine }) => startLine === 'unnamed');
  */
 export function getGridTracks(decl: Declaration): GridTrack[] {
-  const parts = getComponentValues(decl)
-    .filter(({ containers }) => containers.length === 0)
-    .map(({ componentValue }) => componentValue);
+  const parts = getTopLevelValues(decl);
 
   switch (decl.prop.toLowerCase()) {
     case 'grid-template-columns':
@@ -148,11 +149,7 @@ function readTracks({ parts, startLine }: ReadTracksOptions): TrackList {
   let endLine = startLine;
   let previousPart: ComponentValue | undefined;
 
-  for (const part of parts) {
-    if (isWhiteSpaceOrCommentNode(part)) {
-      continue;
-    }
-
+  for (const part of withoutWhitespace(parts)) {
     if (isLineNames(part) || isAreaString(part)) {
       endLine = 'named';
     } else if (isRepeat(part)) {
@@ -160,10 +157,12 @@ function readTracks({ parts, startLine }: ReadTracksOptions): TrackList {
 
       tracks.push(...repeated.tracks);
       ({ endLine } = repeated);
-    } else if (isTrackSize(part) && !isDelimiter(previousPart)) {
-      const [start, lastIndex] = sourceIndices(part);
-
-      tracks.push({ end: lastIndex + 1, start, startLine: endLine });
+    } else if (
+      isTrackSize(part) &&
+      // Part of arithmetic, such as `*`, or of an SCSS variable, such as `$`
+      findDelimiter(previousPart) === undefined
+    ) {
+      tracks.push({ ...getRange(part), startLine: endLine });
       endLine = 'unnamed';
     } else {
       endLine = 'unknown';
@@ -180,9 +179,7 @@ function isRepeat(part: ComponentValue): part is FunctionNode {
 }
 
 function readRepeat({ parts, startLine }: ReadTracksOptions): TrackList {
-  const commaIndex = parts.findIndex(
-    (part) => isTokenNode(part) && isTokenComma(part.value),
-  );
+  const commaIndex = parts.findIndex(isComma);
 
   if (commaIndex === -1) {
     return { endLine: 'unknown', tracks: [] };
@@ -238,15 +235,8 @@ function isTrackSize(part: ComponentValue): boolean {
   );
 }
 
-// Part of arithmetic, such as `*`, or of an SCSS variable, such as `$`
-function isDelimiter(part: ComponentValue | undefined): boolean {
-  return isTokenNode(part) && isTokenDelim(part.value);
-}
-
 function isSlash(part: ComponentValue): boolean {
-  return (
-    isTokenNode(part) && isTokenDelim(part.value) && part.value[4].value === '/'
-  );
+  return findDelimiter(part) === '/';
 }
 
 interface HasKeywordOptions {
@@ -255,9 +245,7 @@ interface HasKeywordOptions {
 }
 
 function hasKeyword({ keywords, part }: HasKeywordOptions): boolean {
-  return (
-    isTokenNode(part) &&
-    isTokenIdent(part.value) &&
-    keywords.has(part.value[4].value.toLowerCase())
-  );
+  const keyword = findKeyword(part);
+
+  return keyword !== undefined && keywords.has(keyword);
 }

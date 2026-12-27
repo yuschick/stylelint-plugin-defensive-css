@@ -4,21 +4,12 @@ import {
   isSimpleBlockNode,
   isTokenNode,
 } from '@csstools/css-parser-algorithms';
-import type { CSSToken } from '@csstools/css-tokenizer';
-import {
-  isTokenAtKeyword,
-  isTokenComma,
-  isTokenDelim,
-  isTokenIdent,
-  isTokenURL,
-} from '@csstools/css-tokenizer';
+import { isTokenURL } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
 import type { PlacedComponentValue } from './component-values';
 import { getComponentValues } from './component-values';
-
-/** Functions whose result the plugin can't know */
-const unknownFunctions = new Set(['attr', 'env', 'var']);
+import { findKeyword, isComma, isUnknown, splitAt } from './parts';
 
 /** One item of a comma-separated value, such as one layer of `background` */
 export interface ListItem {
@@ -55,80 +46,38 @@ export function getListItems(decl: Declaration): ListItem[] {
     return [];
   }
 
-  let item = toEmptyItem();
-  const items = [item];
-
-  for (const { componentValue, containers } of parts) {
-    const isTopLevel = containers.length === 0;
-
-    if (isTopLevel && isComma(componentValue)) {
-      item = toEmptyItem();
-      items.push(item);
-      continue;
-    }
-
-    addPart({ componentValue, isTopLevel, item });
-  }
-
-  return items;
+  return splitAt({
+    isSeparator: ({ componentValue, containers }) =>
+      containers.length === 0 && isComma(componentValue),
+    parts,
+  }).map(toListItem);
 }
 
-function toEmptyItem(): ListItem {
-  return { functions: [], isUnknown: false, keywords: [] };
+function toListItem(parts: PlacedComponentValue[]): ListItem {
+  const topLevelValues = parts
+    .filter(({ containers }) => containers.length === 0)
+    .map(({ componentValue }) => componentValue);
+
+  return {
+    functions: parts.flatMap(
+      ({ componentValue }) => findFunctionName(componentValue) ?? [],
+    ),
+    isUnknown: topLevelValues.some(
+      (part) => isUnknown(part) || isInterpolation(part),
+    ),
+    keywords: topLevelValues.flatMap((part) => findKeyword(part) ?? []),
+  };
 }
 
-interface AddPartOptions {
-  componentValue: PlacedComponentValue['componentValue'];
-  isTopLevel: boolean;
-  item: ListItem;
+function findFunctionName(part: ComponentValue): string | undefined {
+  if (isFunctionNode(part)) {
+    return part.getName().toLowerCase();
+  }
+
+  return isTokenNode(part) && isTokenURL(part.value) ? 'url' : undefined;
 }
 
-function addPart({ componentValue, isTopLevel, item }: AddPartOptions): void {
-  if (isFunctionNode(componentValue)) {
-    const functionName = componentValue.getName().toLowerCase();
-
-    item.functions.push(functionName);
-    item.isUnknown ||= isTopLevel && unknownFunctions.has(functionName);
-
-    return;
-  }
-
-  if (!isTopLevel) {
-    if (isTokenNode(componentValue) && isTokenURL(componentValue.value)) {
-      item.functions.push('url');
-    }
-
-    return;
-  }
-
-  if (isSimpleBlockNode(componentValue)) {
-    // `#{…}` interpolation, which the tokenizer reads as a hash and a block
-    item.isUnknown ||= componentValue.startToken[1] === '{';
-
-    return;
-  }
-
-  // Whitespace and comments are already left out, so only tokens remain
-  if (isTokenNode(componentValue) && isTokenURL(componentValue.value)) {
-    item.functions.push('url');
-  } else if (
-    isTokenNode(componentValue) &&
-    isTokenIdent(componentValue.value)
-  ) {
-    item.keywords.push(componentValue.value[4].value.toLowerCase());
-  } else if (isTokenNode(componentValue) && isVariable(componentValue.value)) {
-    item.isUnknown = true;
-  }
-}
-
-// A Less `@repeat`, or an SCSS `$repeat`, which the tokenizer reads as `$`
-// and a keyword
-function isVariable(token: CSSToken): boolean {
-  return (
-    isTokenAtKeyword(token) || (isTokenDelim(token) && token[4].value === '$')
-  );
-}
-
-function isComma(componentValue: ComponentValue): boolean {
-  return isTokenNode(componentValue) && isTokenComma(componentValue.value);
+// `#{…}`, which the tokenizer reads as a hash and a block
+function isInterpolation(part: ComponentValue): boolean {
+  return isSimpleBlockNode(part) && part.startToken[1] === '{';
 }

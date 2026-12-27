@@ -1,8 +1,7 @@
-import { isTokenNode } from '@csstools/css-parser-algorithms';
-import { isTokenIdent } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getComponentValues } from './component-values';
+import { getTopLevelValues } from './component-values';
+import { findKeyword } from './parts';
 
 /**
  * The keywords of the value of `decl`, in lowercase and source order, such as
@@ -18,16 +17,15 @@ import { getComponentValues } from './component-values';
  */
 export function findKeywords(decl: Declaration): string[] | undefined {
   const keywords: string[] = [];
-  const topLevelParts = getComponentValues(decl).filter(
-    ({ containers }) => containers.length === 0,
-  );
 
-  for (const { componentValue } of topLevelParts) {
-    if (!isTokenNode(componentValue) || !isTokenIdent(componentValue.value)) {
+  for (const part of getTopLevelValues(decl)) {
+    const keyword = findKeyword(part);
+
+    if (keyword === undefined) {
       return undefined;
     }
 
-    keywords.push(componentValue.value[4].value.toLowerCase());
+    keywords.push(keyword);
   }
 
   return keywords.length > 0 ? keywords : undefined;

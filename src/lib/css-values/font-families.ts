@@ -1,10 +1,6 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import { isFunctionNode, isTokenNode } from '@csstools/css-parser-algorithms';
-import type { CSSToken } from '@csstools/css-tokenizer';
 import {
-  isTokenAtKeyword,
-  isTokenComma,
-  isTokenDelim,
   isTokenDimension,
   isTokenIdent,
   isTokenPercentage,
@@ -12,7 +8,8 @@ import {
 } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getComponentValues } from './component-values';
+import { getTopLevelValues } from './component-values';
+import { findDelimiter, isComma, isUnknown, splitAt } from './parts';
 
 /**
  * The keywords that can give the size in the `font` shorthand
@@ -31,9 +28,6 @@ const fontSizeKeywords = new Set([
   'xx-small',
   'xxx-large',
 ]);
-
-/** Functions whose result the plugin can't know */
-const unknownFunctions = new Set(['attr', 'env', 'var']);
 
 /** One family in a font family list */
 export interface FontFamily {
@@ -68,15 +62,16 @@ export interface FontFamily {
  * findFontFamilies(decl)?.some(({ isKeyword, name }) => isKeyword && name === 'serif');
  */
 export function findFontFamilies(decl: Declaration): FontFamily[] | undefined {
-  const parts = getComponentValues(decl)
-    .filter(({ containers }) => containers.length === 0)
-    .map(({ componentValue }) => componentValue);
+  const parts = getTopLevelValues(decl);
 
   if (parts.length === 0 || parts.some(isUnknown)) {
     return undefined;
   }
 
-  const [first = [], ...rest] = splitAtCommas(parts);
+  const [first = [], ...rest] = splitAt({
+    isSeparator: isComma,
+    parts,
+  });
   const firstFamily =
     decl.prop.toLowerCase() === 'font' ? findAfterSize(first) : first;
 
@@ -89,36 +84,6 @@ export function findFontFamilies(decl: Declaration): FontFamily[] | undefined {
   return families.every((family) => family !== undefined)
     ? families
     : undefined;
-}
-
-function isUnknown(componentValue: ComponentValue): boolean {
-  if (isFunctionNode(componentValue)) {
-    return unknownFunctions.has(componentValue.getName().toLowerCase());
-  }
-
-  return isTokenNode(componentValue) && isVariable(componentValue.value);
-}
-
-// A Less `@stack`, or an SCSS `$stack`, which the tokenizer reads as `$` and
-// a keyword
-function isVariable(token: CSSToken): boolean {
-  return (
-    isTokenAtKeyword(token) || (isTokenDelim(token) && token[4].value === '$')
-  );
-}
-
-function splitAtCommas(parts: ComponentValue[]): ComponentValue[][] {
-  const items: ComponentValue[][] = [[]];
-
-  for (const part of parts) {
-    if (isTokenNode(part) && isTokenComma(part.value)) {
-      items.push([]);
-    } else {
-      items.at(-1)?.push(part);
-    }
-  }
-
-  return items;
 }
 
 /**
@@ -137,12 +102,7 @@ function findAfterSize(item: ComponentValue[]): ComponentValue[] | undefined {
       : undefined;
   }
 
-  const next = item[sizeIndex + 1];
-  const hasLineHeight =
-    next !== undefined &&
-    isTokenNode(next) &&
-    isTokenDelim(next.value) &&
-    next.value[4].value === '/';
+  const hasLineHeight = findDelimiter(item[sizeIndex + 1]) === '/';
 
   return item.slice(sizeIndex + (hasLineHeight ? 3 : 1));
 }
