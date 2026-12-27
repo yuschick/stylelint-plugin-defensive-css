@@ -77,7 +77,7 @@ A rule must:
 - State its scope in a TSDoc comment on the exported rule, with a summary and **Reports:** and **Allows:** lists (`RULE-01`).
 - Be registered in `src/index.ts`. The scaffold does this.
 
-`test/conformance.test.ts` enforces these. It keeps a temporary exemption list for each check, covering rules that predate the check. Only `docs` still has entries, until Milestone 6. The lists may only shrink: a new rule never goes on one, and the test fails when an exempted rule starts passing, so remove it from the list.
+`test/conformance.test.ts` enforces these. The only exception is `UNDOCUMENTED_RULES`, the rules without a `README.md` until Milestone 6. It may only shrink: a new rule never goes on it, and the test fails until a rule that has gained its `README.md` is removed.
 
 ## Writing tests
 

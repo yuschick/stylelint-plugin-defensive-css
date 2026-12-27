@@ -5,7 +5,7 @@ description: Audit an existing defensive-css rule against the Milestone 4 checkl
 
 # Audit a rule
 
-An audit brings one existing rule up to the standard a new rule meets. It moves the rule onto the shared modules, fixes every defect the checklist finds, and removes the rule from every exemption it no longer needs. One rule per pull request.
+An audit brings one existing rule up to the standard a new rule meets. It moves the rule onto the shared modules, fixes every defect the checklist finds, and removes every exception it no longer needs. One rule per pull request.
 
 [AGENTS.md](../../../AGENTS.md) defines the rule anatomy and the commands. The checklist, the confirmed defects and the overlap decisions live in [ROADMAP.md](../../../ROADMAP.md#milestone-4-audit-of-the-existing-rules). Read them there rather than from memory, because they change as audits land.
 
@@ -14,7 +14,7 @@ An audit brings one existing rule up to the standard a new rule meets. It moves 
 Before changing anything, collect:
 
 - The rule's rows in **Confirmed defects** and in **Overlap with Stylelint's built-in rules**, and the traversal code the milestone's task list names for it.
-- Its entries in `EXEMPTIONS` in `test/conformance.test.ts`, and the `differences` in its `testNesting()` call.
+- The `differences` in its `testNesting()` call, if it has any.
 - What it reports today: read `rule.ts`, `utils.ts` and `rule.test.ts`, and run `npm test -- src/rules/<rule-name>`.
 - Whether it reports with `word:`. A `word` finds the first match in the node's text, so `word: 'a'` highlights the `a` in `display`. Replace it with `index` and `endIndex`, or with the whole node.
 - Its type assertions, its direct `.parent` reads, and any `walkRules` or regular expressions on raw values.
@@ -77,7 +77,7 @@ A rule that now reports new problems on the same code is breaking, even when the
 
 ## 6. Close out
 
-- Remove the rule from every list in `EXEMPTIONS` it now passes. The conformance test fails until you do.
+- If the audit adds the rule's `README.md`, remove the rule from `UNDOCUMENTED_RULES` in `test/conformance.test.ts`. The test fails until you do.
 - Update the roadmap: tick the rule in **Rules audited**, remove or strike its rows in **Confirmed defects**, and update **Where things stand**. Note any new defect the audit found in another rule.
 - Run `npm run baseline -- --only nesting` and put the before and after in the pull request.
 - Run `npm run test:compat -- --update` when the change alters what the fixtures report, and read the diff of `scripts/compat/expected.json`.

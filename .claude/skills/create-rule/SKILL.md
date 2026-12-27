@@ -70,6 +70,6 @@ npm run format:check
 npm test
 ```
 
-`test/conformance.test.ts` must pass without exemptions. Never add a new rule to its exemption lists.
+`test/conformance.test.ts` must pass. Never add a new rule to its `UNDOCUMENTED_RULES`.
 
 Pull request titles use `feat(<rule-name>): <summary>`.
