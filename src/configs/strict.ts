@@ -6,6 +6,7 @@ const config: Config = {
   plugins: ['stylelint-plugin-defensive-css'],
   rules: {
     'defensive-css/no-accidental-hover': true,
+    'defensive-css/no-cyclic-custom-property': true,
     'defensive-css/no-fixed-root-font-size': true,
     'defensive-css/no-fixed-sizes': [
       true,

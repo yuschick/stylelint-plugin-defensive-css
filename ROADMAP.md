@@ -13,7 +13,7 @@ Last updated December 27, 2026, after Milestone 6. Update this section when a pu
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
-- **Next:** [Milestone 7](#milestone-7-new-rule-development). The final list is 11 new rules and 2 changes to existing ones. 1 is built: `no-fixed-root-font-size`.
+- **Next:** [Milestone 7](#milestone-7-new-rule-development). The final list is 11 new rules and 2 changes to existing ones. 2 are built: `no-fixed-root-font-size` and `no-cyclic-custom-property`.
 - **Not started:** Milestones 8 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -767,7 +767,7 @@ Presets are planned, and confirmed as each rule is built. None of these rules ha
 | Done | Rule | Reports | Presets |
 | --- | --- | --- | --- |
 | [x] | `no-fixed-root-font-size` | A fixed font size on the root, such as `html { font-size: 16px }` | All three |
-| [ ] | `no-cyclic-custom-property` | A custom property that refers to itself, such as `--size: var(--size, 1rem)` | `recommended`, `strict` |
+| [x] | `no-cyclic-custom-property` | A custom property that refers to itself, such as `--size: var(--size, 1rem)` | `recommended`, `strict` |
 | [ ] | `no-concatenated-unit` | A unit joined to a `var()`, such as `var(--size)px` | `recommended`, `strict` |
 | [ ] | `no-inverted-clamp` | A `clamp()` whose min is larger than its max, such as `clamp(3rem, 5vw, 1rem)` | `recommended`, `strict` |
 | [ ] | `require-if-else` | An `if()` without an `else` | `strict` |
@@ -779,7 +779,7 @@ Presets are planned, and confirmed as each rule is built. None of these rules ha
 | [ ] | `require-content-alt` | A symbol or emoji in `content` without alternative text | `accessibility` as a warning, `strict` |
 
 - **`no-fixed-root-font-size`:** a fixed size ignores the text size someone chose in their browser, and every `rem` follows it. Percentages are allowed, including `62.5%`, because they still grow with that setting. The page can explain why the 62.5% hack is a poor idea anyway. There is no autofix, because converting `10px` to `62.5%` would write that hack into someone's code. In `strict`, `no-fixed-sizes` reports the same line, which is accepted because the messages explain different problems. Built in #350, as an error in all three presets. A size that mixes fixed lengths and viewport units, such as `clamp(14px, 1vw, 18px)`, is reported too, while `1vw` alone is left to `no-unsafe-fluid-font-size`. Styles only for print are allowed.
-- **`no-cyclic-custom-property`:** browsers discard the value, fallback included, and Stylelint's standard config reports nothing. Tailwind's `@theme` uses this form on purpose. The advice is to rename the property. `inherit()` will be the better answer once browsers support it.
+- **`no-cyclic-custom-property`:** browsers discard the value, fallback included, and Stylelint's standard config reports nothing. Tailwind's `@theme` uses this form on purpose. The advice is to rename the property. `inherit()` will be the better answer once browsers support it. Built in #351, as an error in both presets. It also reports a loop through several properties of one element, once, and a self-reference in a fallback, which can never work. Two properties that are each other's fallback are allowed, because setting either one gives both a value.
 - **`no-concatenated-unit`:** joining a unit works in Sass, but in CSS the declaration is lost.
 - **`no-inverted-clamp`:** covers any property, and only values in matching units. It doesn't overlap the fluid type rule, which accepts an inverted `clamp()`. Negative values are an easy mistake: `clamp(-1rem, -5vw, -3rem)` never moves from `-1rem`.
 - **`require-if-else`:** when nothing matches, `color: if(style(--x: 1): blue)` loses its color in Chromium and WebKit, and an earlier `color: red` doesn't save it. Firefox doesn't support `if()`, so it keeps the red. The engines also disagree on `padding: 10px if(…)`: WebKit keeps `10px`, as the specification says, and Chromium drops the declaration.
