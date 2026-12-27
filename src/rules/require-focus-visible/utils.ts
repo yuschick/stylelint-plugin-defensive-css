@@ -1,10 +1,10 @@
 import type { Node, Pseudo, Selector } from 'postcss-selector-parser';
-import parser from 'postcss-selector-parser';
 
 import {
   enclosingPseudos,
   getCompound,
   getUsedPseudoClasses,
+  isMatchesAny,
 } from '@package-lib/css-selectors';
 
 /**
@@ -76,8 +76,8 @@ function isPairedWithFocusVisible(pseudo: Pseudo): boolean {
 
   return (
     isSubject &&
-    parser.isPseudoClass(enclosingPseudo) &&
-    /^:(?:is|where)$/i.test(enclosingPseudo.value) &&
+    enclosingPseudo !== undefined &&
+    isMatchesAny(enclosingPseudo) &&
     isPairedWithFocusVisible(enclosingPseudo)
   );
 }

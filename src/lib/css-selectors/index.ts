@@ -6,6 +6,10 @@
 export { getCompound } from './compound';
 export { enclosingPseudos } from './enclosing-pseudos';
 export { isOnlyParent, isSubsetOfParent } from './nesting';
-export { getUsedPseudoClasses, shouldMatchParent } from './pseudo-classes';
+export {
+  getUsedPseudoClasses,
+  isMatchesAny,
+  shouldMatchParent,
+} from './pseudo-classes';
 export { getFlatSelectors, resolveSelector } from './resolve';
 export { getSelectors, getSelectorSource, toSelectorText } from './selectors';

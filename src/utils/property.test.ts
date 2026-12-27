@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeProperty } from './property';
+import { normalizeProperty, toUnprefixed } from './property';
 
 describe('normalizeProperty', () => {
   it.each([
@@ -18,4 +18,16 @@ describe('normalizeProperty', () => {
       expect(normalizeProperty(prop)).toBe(prop);
     },
   );
+});
+
+describe('toUnprefixed', () => {
+  it.each([
+    ['-webkit-filter', 'filter'],
+    ['-moz-user-select', 'user-select'],
+    ['filter', 'filter'],
+    ['--moz-a', '--moz-a'],
+    ['-custom-filter', '-custom-filter'],
+  ])('gives %s as %s', (prop, unprefixed) => {
+    expect(toUnprefixed(prop)).toBe(unprefixed);
+  });
 });

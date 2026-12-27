@@ -11,6 +11,7 @@ import {
   enclosingPseudos,
   getCompound,
   getUsedPseudoClasses,
+  isMatchesAny,
 } from '@package-lib/css-selectors';
 import type { ValuePart } from '@package-lib/css-values';
 import { findKeywords, getValueParts } from '@package-lib/css-values';
@@ -44,8 +45,7 @@ function isSubjectTest(pseudo: Pseudo): boolean {
 
   return (
     !parser.isPseudoClass(enclosingPseudo) ||
-    (/^:(?:is|where)$/i.test(enclosingPseudo.value) &&
-      isSubjectTest(enclosingPseudo))
+    (isMatchesAny(enclosingPseudo) && isSubjectTest(enclosingPseudo))
   );
 }
 

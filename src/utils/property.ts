@@ -1,3 +1,6 @@
+/** A vendor prefix, such as `-webkit-` in `-webkit-filter`, but not `--moz-a` */
+const vendorPrefixPattern = /^-(?:moz|ms|o|webkit)-/;
+
 /**
  * The property name as browsers compare it. They ignore the letter case of a
  * standard property, so `DISPLAY` is `display`, but not of a custom property,
@@ -12,4 +15,12 @@
  */
 export function normalizeProperty(prop: string): string {
   return prop.startsWith('--') ? prop : prop.toLowerCase();
+}
+
+/**
+ * The standard name of `prop`, from `normalizeProperty()`, so `-webkit-filter`
+ * is `filter`. A custom property such as `--moz-a` has no prefix.
+ */
+export function toUnprefixed(prop: string): string {
+  return prop.replace(vendorPrefixPattern, '');
 }

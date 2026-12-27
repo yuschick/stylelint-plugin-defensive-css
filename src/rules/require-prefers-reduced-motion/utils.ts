@@ -8,7 +8,7 @@ import {
   getValueSource,
 } from '@package-lib/css-values';
 import { globalKeywords } from '@package-utils/css';
-import { normalizeProperty } from '@package-utils/property';
+import { normalizeProperty, toUnprefixed } from '@package-utils/property';
 
 import type { messages } from './meta';
 
@@ -269,9 +269,6 @@ function getRange(
 /** A color property, such as `color` or `border-top-color`, but not `colors` */
 const colorPropertyPattern = /^(?:.+-)?color$/;
 
-/** A vendor prefix, such as in `-webkit-filter`, but not in `--webkit` */
-const vendorPrefixPattern = /^-(?:moz|ms|o|webkit)-/;
-
 /** Properties whose change moves nothing, besides colors */
 const safeTransitionProperties = new Set([
   // Taken from elsewhere, so unknown
@@ -295,7 +292,7 @@ const safeTransitionProperties = new Set([
  * safe too, because the plugin can't tell what it drives.
  */
 function isSafeTransitionProperty(prop: string): boolean {
-  const unprefixed = normalizeProperty(prop).replace(vendorPrefixPattern, '');
+  const unprefixed = toUnprefixed(normalizeProperty(prop));
 
   return (
     prop.startsWith('--') ||

@@ -10,6 +10,20 @@ import { enclosingPseudos } from './enclosing-pseudos';
  */
 const unreadablePseudoPattern = /[#@$]\{|^:extend$/i;
 
+/** `:is` or `:where`, in any letter case, but not `:has` or `:not` */
+const matchesAnyPattern = /^:(?:is|where)$/i;
+
+/**
+ * Whether `pseudo` is `:is()` or `:where()`, which match an element that any
+ * selector in their list does, so each of them tests the element the function
+ * is on. Both drop only the selectors a browser doesn't know, while others such
+ * as `:not()` become invalid as a whole.
+ * https://drafts.csswg.org/selectors-4/#matches
+ */
+export function isMatchesAny(pseudo: Pseudo): boolean {
+  return matchesAnyPattern.test(pseudo.value);
+}
+
 interface GetUsedPseudoClassesOptions {
   /** The pseudo-class to look for, in lowercase */
   name: `:${string}`;
