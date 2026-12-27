@@ -23,11 +23,8 @@ export {
   isStandardSyntaxRule,
 } from './standard-syntax';
 export { styleRules } from './style-rules';
+export { uncoveredTriggers } from './uncovered-triggers';
 export type { Condition } from './condition';
 export { getCondition } from './condition';
 export type { Guard } from './coverage';
-export {
-  findSharedCondition,
-  getCoverage,
-  isCoveredOrUnknown,
-} from './coverage';
+export { findSharedCondition, getCoverage } from './coverage';

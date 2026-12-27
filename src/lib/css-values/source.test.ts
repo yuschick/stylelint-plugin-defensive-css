@@ -2,7 +2,7 @@ import type { AtRule, Declaration } from 'postcss';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
-import { getValueOffset, getValueSource } from './source';
+import { getValueEnd, getValueOffset, getValueSource } from './source';
 
 function getDecl(css: string): Declaration {
   const { first } = postcss.parse(css);
@@ -81,5 +81,19 @@ describe('getValueOffset', () => {
     const atRule = postcss.atRule({ name: 'media', params: 'print' });
 
     expect(atRule.toString().slice(getValueOffset(atRule))).toBe('print');
+  });
+});
+
+describe('getValueEnd', () => {
+  it.each([
+    'width: 1px !important',
+    'width: 1px /* one */ 2px',
+    '@media print {}',
+  ])('finds where the value ends in `%s`', (css) => {
+    const node = css.startsWith('@') ? getAtRule(css) : getDecl(css);
+
+    expect(node.toString().slice(0, getValueEnd(node))).toBe(
+      css.replace(/ !important| \{\}/, ''),
+    );
   });
 });

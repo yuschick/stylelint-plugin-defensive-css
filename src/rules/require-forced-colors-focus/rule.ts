@@ -12,7 +12,7 @@ import {
   toSelectorText,
   resolveSelector,
 } from '@package-lib/css-selectors';
-import { getValueOffset, getValueSource } from '@package-lib/css-values';
+import { getValueEnd } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
@@ -102,9 +102,8 @@ export const requireForcedColorsFocus: Rule = createRule<SeverityProps>({
           continue;
         }
 
-        // The declaration without its `!important` or `;`
         report({
-          endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
+          endIndex: getValueEnd(trigger),
           index: 0,
           message: messages.rejected,
           messageArgs: [focusSelectors.map(toSelectorText).join(', ')],

@@ -4,7 +4,7 @@ import stylelint from 'stylelint';
 import {
   findKeywords,
   getValueOffset,
-  getValueSource,
+  getValueEnd,
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
@@ -54,7 +54,7 @@ export const noUserSelectNone: Rule = createRule<SecondaryOptions>({
       const index = getValueOffset(decl);
 
       report({
-        endIndex: index + getValueSource(decl).length,
+        endIndex: getValueEnd(decl),
         index,
         message: messages.rejected,
         node: decl,

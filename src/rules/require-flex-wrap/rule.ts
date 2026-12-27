@@ -1,19 +1,9 @@
+import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import {
-  getCondition,
-  getOwnDeclarations,
-  getParentDeclarations,
-  isCoveredOrUnknown,
-  isOwnedByParent,
-  styleRules,
-} from '@package-lib/css-context';
-import {
-  findKeywords,
-  getValueOffset,
-  getValueSource,
-} from '@package-lib/css-values';
+import { uncoveredTriggers } from '@package-lib/css-context';
+import { findKeywords, getValueEnd } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
 import type { SeverityProps } from '@package-utils/types';
@@ -59,67 +49,39 @@ const { report } = stylelint.utils;
  */
 export const requireFlexWrap: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
-    for (const ruleNode of styleRules(root)) {
-      // Its declarations are judged with its parent's, as the same element
-      if (isOwnedByParent(ruleNode)) {
-        continue;
-      }
-
-      const own = getOwnDeclarations(ruleNode);
-      const fromParents = getParentDeclarations(ruleNode);
-
-      // Content the plugin can't read, such as an `@include`, may set `flex-wrap`
-      if (own.unresolved.length > 0 || fromParents.unresolved.length > 0) {
-        continue;
-      }
-
-      const triggers = own.decls.filter((decl) => {
-        if (normalizeProperty(decl.prop) !== 'display') {
-          return false;
-        }
-
-        const keywords = findKeywords(decl);
-
-        return keywords !== undefined && isFlexDisplay(keywords);
+    for (const { ruleNode, trigger } of uncoveredTriggers({
+      pairs: [{ isRequirement, isTrigger }],
+      root,
+    })) {
+      report({
+        endIndex: getValueEnd(trigger),
+        index: 0,
+        message: messages.rejected,
+        messageArgs: [ruleNode.selector],
+        node: trigger,
+        result,
+        ruleName: name,
       });
-
-      if (triggers.length === 0) {
-        continue;
-      }
-
-      const requirements = [...fromParents.decls, ...own.decls]
-        .filter((decl) =>
-          isWrapRequirement({
-            keywords: findKeywords(decl),
-            prop: normalizeProperty(decl.prop),
-          }),
-        )
-        .map(getCondition);
-
-      for (const trigger of triggers) {
-        if (
-          isCoveredOrUnknown({
-            condition: getCondition(trigger),
-            requirements,
-          })
-        ) {
-          continue;
-        }
-
-        // The declaration without its `!important` or `;`
-        report({
-          endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
-          index: 0,
-          message: messages.rejected,
-          messageArgs: [ruleNode.selector],
-          node: trigger,
-          result,
-          ruleName: name,
-        });
-      }
     }
   },
   messages,
   meta,
   name,
 });
+
+function isTrigger(decl: Declaration): boolean {
+  if (normalizeProperty(decl.prop) !== 'display') {
+    return false;
+  }
+
+  const keywords = findKeywords(decl);
+
+  return keywords !== undefined && isFlexDisplay(keywords);
+}
+
+function isRequirement(decl: Declaration): boolean {
+  return isWrapRequirement({
+    keywords: findKeywords(decl),
+    prop: normalizeProperty(decl.prop),
+  });
+}

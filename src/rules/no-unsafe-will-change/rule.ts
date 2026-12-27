@@ -5,7 +5,7 @@ import { isStandardSyntaxDeclaration } from '@package-lib/css-context';
 import {
   getListedNames,
   getValueOffset,
-  getValueSource,
+  getValueEnd,
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
@@ -74,7 +74,7 @@ export const noUnsafeWillChange: Rule = createRule<SecondaryOptions>({
 
       if (listedNames.length > maxProperties) {
         report({
-          endIndex: valueOffset + getValueSource(decl).length,
+          endIndex: getValueEnd(decl),
           index: valueOffset,
           message: messages.exceedsLimit,
           messageArgs: [listedNames.length, maxProperties],

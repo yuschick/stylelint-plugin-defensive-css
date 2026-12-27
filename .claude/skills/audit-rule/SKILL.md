@@ -52,7 +52,8 @@ Remove each entry from the rule's `testNesting()` `differences` and see which fo
 | `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                      |
 | Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                       |
 | `.parent` reads on a selector node                | `enclosingPseudos()`                                                                |
-| Comparing conditions                              | `getCoverage()`, or `isCoveredOrUnknown()` for a trigger and its requirements       |
+| Comparing conditions                              | `getCoverage()`                                                                     |
+| A declaration that needs another                  | `uncoveredTriggers()`                                                               |
 | Regular expressions on values                     | `getFunctions()`, `getDimensions()` or component values from `css-values`           |
 | Regular expressions on selectors                  | `getSelectors()`, `resolveSelector()`, `getCompound()` and `getUsedPseudoClasses()` |
 | `prop.toLowerCase()` or comparing `prop` directly | `normalizeProperty()`                                                               |
