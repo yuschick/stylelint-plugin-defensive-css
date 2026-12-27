@@ -1,11 +1,15 @@
-import type { Node, Selector } from 'postcss-selector-parser';
+import type { Selector } from 'postcss-selector-parser';
+
+import { getSubject } from './compound';
 
 /**
  * Whether `selector` is `&` alone, so it selects exactly the parent rule's
  * elements, and a nested `& {}` styles the same element as its parent.
  */
 export function isOnlyParent(selector: Selector): boolean {
-  const [node, ...rest] = withoutComments(selector.nodes);
+  const [node, ...rest] = selector.nodes.filter(
+    ({ type }) => type !== 'comment',
+  );
 
   return node?.type === 'nesting' && rest.length === 0;
 }
@@ -27,17 +31,4 @@ export function isSubsetOfParent(selector: Selector): boolean {
     (node, index) =>
       node.type === 'nesting' && subject[index + 1]?.type !== 'tag',
   );
-}
-
-function getSubject(selector: Selector): Node[] {
-  const nodes = withoutComments(selector.nodes);
-  const lastCombinator = nodes.findLastIndex(
-    (node) => node.type === 'combinator',
-  );
-
-  return nodes.slice(lastCombinator + 1);
-}
-
-function withoutComments(nodes: Node[]): Node[] {
-  return nodes.filter((node) => node.type !== 'comment');
 }

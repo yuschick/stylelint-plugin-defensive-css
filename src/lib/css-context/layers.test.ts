@@ -1,27 +1,11 @@
-import type { Declaration, Root } from 'postcss';
 import postcss from 'postcss';
 import scss from 'postcss-scss';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
+import { getOnlyDecl } from '@package-test/get-only-decl';
+
 import type { Layer } from './layers';
 import { findLayer } from './layers';
-
-// Throws unless exactly one declaration exists, so a test can't silently check the wrong one
-function getOnlyDecl(root: Root): Declaration {
-  const decls: Declaration[] = [];
-
-  root.walkDecls((decl) => {
-    decls.push(decl);
-  });
-
-  const [decl] = decls;
-
-  if (!decl || decls.length > 1) {
-    throw new Error(`Expected one declaration, found ${decls.length}`);
-  }
-
-  return decl;
-}
 
 function findDeclLayer(css: string): Layer | undefined {
   return findLayer(getOnlyDecl(postcss.parse(css)));

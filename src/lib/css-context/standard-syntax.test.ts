@@ -1,8 +1,10 @@
-import type { Declaration, Parser, Root, Rule } from 'postcss';
+import type { Parser, Root, Rule } from 'postcss';
 import postcss from 'postcss';
 import less from 'postcss-less';
 import scss from 'postcss-scss';
 import { describe, expect, it } from 'vitest';
+
+import { getOnlyDecl } from '@package-test/get-only-decl';
 
 import {
   isStandardSyntaxDeclaration,
@@ -39,23 +41,6 @@ function getFirstRule(options: ParseOptions): Rule {
   }
 
   return ruleNode;
-}
-
-// Throws unless exactly one declaration exists, so a test can't silently check the wrong one
-function getOnlyDecl(options: ParseOptions): Declaration {
-  const decls: Declaration[] = [];
-
-  parse(options).walkDecls((decl) => {
-    decls.push(decl);
-  });
-
-  const [decl] = decls;
-
-  if (!decl || decls.length > 1) {
-    throw new Error(`Expected one declaration, found ${decls.length}`);
-  }
-
-  return decl;
 }
 
 describe('isStandardSyntaxRule', () => {
@@ -117,9 +102,9 @@ describe('isStandardSyntaxDeclaration', () => {
     ['scss', 'color: red'],
     ['less', '.a { width: percentage(0.5) }'],
   ])('reads %s `%s` as standard', (syntax, css) => {
-    expect(isStandardSyntaxDeclaration(getOnlyDecl({ css, syntax }))).toBe(
-      true,
-    );
+    expect(
+      isStandardSyntaxDeclaration(getOnlyDecl(parse({ css, syntax }))),
+    ).toBe(true);
   });
 
   it.each([
@@ -145,15 +130,17 @@ describe('isStandardSyntaxDeclaration', () => {
     ['css', '.a { color: $(brand) }', 'postcss-simple-vars interpolation'],
     ['less', '.a { &:extend(.b); }', 'a Less `&:extend()` statement'],
   ])('reads %s `%s` as not standard, for %s', (syntax, css) => {
-    expect(isStandardSyntaxDeclaration(getOnlyDecl({ css, syntax }))).toBe(
-      false,
-    );
+    expect(
+      isStandardSyntaxDeclaration(getOnlyDecl(parse({ css, syntax }))),
+    ).toBe(false);
   });
 
   it('reads a declaration in a Less mixin as standard, because it is output where included', () => {
     expect(
       isStandardSyntaxDeclaration(
-        getOnlyDecl({ css: '.mixin() { height: 100vh }', syntax: 'less' }),
+        getOnlyDecl(
+          parse({ css: '.mixin() { height: 100vh }', syntax: 'less' }),
+        ),
       ),
     ).toBe(true);
   });

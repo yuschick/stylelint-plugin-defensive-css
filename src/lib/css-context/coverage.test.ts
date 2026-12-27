@@ -3,6 +3,8 @@ import postcss from 'postcss';
 import scss from 'postcss-scss';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
+import { getOnlyDecl } from '@package-test/get-only-decl';
+
 import { getCondition } from './condition';
 import type { Coverage, Guard } from './coverage';
 import {
@@ -16,33 +18,9 @@ const HOVER_GUARDS = [
   { feature: 'any-hover', value: 'hover' },
 ] satisfies [Guard, ...Guard[]];
 
-interface GetOnlyDeclOptions {
-  css: string;
-  parser?: typeof postcss.parse;
-}
-
-function getOnlyDecl({
-  css,
-  parser = postcss.parse,
-}: GetOnlyDeclOptions): Declaration {
-  const decls: Declaration[] = [];
-
-  parser(css).walkDecls((decl) => {
-    decls.push(decl);
-  });
-
-  const [decl] = decls;
-
-  if (!decl || decls.length > 1) {
-    throw new Error(`Expected one declaration, found ${decls.length}`);
-  }
-
-  return decl;
-}
-
 function getHoverCoverage(css: string): Coverage {
   return getCoverage({
-    condition: getCondition(getOnlyDecl({ css })),
+    condition: getCondition(getOnlyDecl(postcss.parse(css))),
     within: HOVER_GUARDS,
   });
 }
@@ -154,7 +132,7 @@ describe('getCoverage', () => {
   ])('is unknown with SCSS %s', (_description, css) => {
     expect(
       getCoverage({
-        condition: getCondition(getOnlyDecl({ css, parser: scss.parse })),
+        condition: getCondition(getOnlyDecl(scss.parse(css))),
         within: HOVER_GUARDS,
       }),
     ).toBe('unknown');
@@ -172,7 +150,7 @@ describe('getCoverage', () => {
     expect(
       getCoverage({
         condition: getCondition(
-          getOnlyDecl({ css: wrap('(any-hover: hover)') }),
+          getOnlyDecl(postcss.parse(wrap('(any-hover: hover)'))),
         ),
         within: [{ feature: 'hover', value: 'hover' }],
       }),
@@ -190,7 +168,7 @@ describe('getCoverage', () => {
       params,
     }: GetFeatureCoverageOptions): Coverage {
       return getCoverage({
-        condition: getCondition(getOnlyDecl({ css: wrap(params) })),
+        condition: getCondition(getOnlyDecl(postcss.parse(wrap(params)))),
         within: [guard],
       });
     }
@@ -248,9 +226,11 @@ describe('getCoverage', () => {
       expect(
         getCoverage({
           condition: getCondition(
-            getOnlyDecl({
-              css: '@media (prefers-reduced-motion: reduce) { @media (prefers-reduced-motion: no-preference) { .a { color: red } } }',
-            }),
+            getOnlyDecl(
+              postcss.parse(
+                '@media (prefers-reduced-motion: reduce) { @media (prefers-reduced-motion: no-preference) { .a { color: red } } }',
+              ),
+            ),
           ),
           within: [{ feature: 'hover', value: 'hover' }],
         }),
@@ -291,7 +271,7 @@ describe('getCoverage with a `@supports` guard', () => {
     within,
   }: GetSupportsCoverageOptions): Coverage {
     return getCoverage({
-      condition: getCondition(getOnlyDecl({ css })),
+      condition: getCondition(getOnlyDecl(postcss.parse(css))),
       within,
     });
   }

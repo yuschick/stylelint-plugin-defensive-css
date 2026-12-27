@@ -20,6 +20,7 @@ export default defineConfig({
       '@package-configs': fromRoot('src/configs'),
       '@package-lib': fromRoot('src/lib'),
       '@package-rules': fromRoot('src/rules'),
+      '@package-test': fromRoot('test'),
       '@package-utils': fromRoot('src/utils'),
     },
   },

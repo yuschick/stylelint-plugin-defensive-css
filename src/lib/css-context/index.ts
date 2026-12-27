@@ -6,6 +6,10 @@
 export type { ContextNode } from './ancestors';
 export { ancestors } from './ancestors';
 export { getAtRuleName, getAtRuleOwnership, isAtRule } from './at-rules';
+export type { Condition } from './condition';
+export { getCondition } from './condition';
+export type { Guard } from './coverage';
+export { findSharedCondition, getCoverage } from './coverage';
 export type { ElementKey } from './element-keys';
 export { getElementKeys } from './element-keys';
 export type { Layer } from './layers';
@@ -24,7 +28,3 @@ export {
 } from './standard-syntax';
 export { styleRules } from './style-rules';
 export { uncoveredTriggers } from './uncovered-triggers';
-export type { Condition } from './condition';
-export { getCondition } from './condition';
-export type { Guard } from './coverage';
-export { findSharedCondition, getCoverage } from './coverage';

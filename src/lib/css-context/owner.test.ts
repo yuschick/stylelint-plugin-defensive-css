@@ -1,8 +1,10 @@
-import type { AtRule, Declaration, Root, Rule } from 'postcss';
+import type { AtRule, Declaration, Rule } from 'postcss';
 import postcss from 'postcss';
 import less from 'postcss-less';
 import scss from 'postcss-scss';
 import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import { getOnlyDecl } from '@package-test/get-only-decl';
 
 import type { OwnDeclarations, Owner } from './owner';
 import {
@@ -11,23 +13,6 @@ import {
   getParentDeclarations,
   isOwnedByParent,
 } from './owner';
-
-// Throws unless exactly one declaration exists, so a test can't silently check the wrong one
-function getOnlyDecl(root: Root): Declaration {
-  const decls: Declaration[] = [];
-
-  root.walkDecls((decl) => {
-    decls.push(decl);
-  });
-
-  const [decl] = decls;
-
-  if (!decl || decls.length > 1) {
-    throw new Error(`Expected one declaration, found ${decls.length}`);
-  }
-
-  return decl;
-}
 
 // The owner's kind and the block it names, so each case fits in one assertion
 function toLabel(owner: Owner): string {
@@ -307,7 +292,7 @@ describe('getOwnDeclarations', () => {
   it('marks an interpolated SCSS property as unresolved, and skips a variable', () => {
     expect(
       getOwnLabels({
-        css: '.a { $gap: 1rem; #{$prop}: wrap; gap: $gap }',
+        css: '.a { $gap: 1rem; theme.$gap: 2rem; #{$prop}: wrap; gap: $gap }',
         parser: scss.parse,
       }),
     ).toEqual({ decls: ['gap: $gap'], unresolved: ['#{$prop}'] });

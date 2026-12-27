@@ -13,15 +13,8 @@ import {
 import type { AtRule, Declaration } from 'postcss';
 
 import { getComponentValues } from './component-values';
+import type { ValueRange } from './parts';
 import { getRange, isVariable } from './parts';
-
-/** A length that is always the same size, with its range in the value */
-interface FixedLength {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
-  /** The start in `getValueSource()` */
-  start: number;
-}
 
 /**
  * Functions whose result depends on their arguments together, so a fixed length
@@ -63,7 +56,7 @@ const flexibleKeywords = new Set([
  * @example
  * const isFixed = getFixedLengths(decl).length > 0;
  */
-export function getFixedLengths(node: AtRule | Declaration): FixedLength[] {
+export function getFixedLengths(node: AtRule | Declaration): ValueRange[] {
   const placedValues = getComponentValues(node);
 
   return placedValues.flatMap(({ componentValue, containers }) => {

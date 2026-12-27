@@ -9,6 +9,7 @@ import type { Declaration } from 'postcss';
 
 import type { PlacedComponentValue } from './component-values';
 import { getTopLevelParts } from './component-values';
+import type { ValueRange } from './parts';
 import { findDelimiter, getRange, isComma, splitAt } from './parts';
 
 /**
@@ -29,11 +30,7 @@ type ValuePartContent =
   | { kind: 'unknown' };
 
 /** A top-level part of a value, with its range in `getValueSource()` */
-export type ValuePart = ValuePartContent & {
-  /** Exclusive */
-  end: number;
-  start: number;
-};
+export type ValuePart = ValuePartContent & ValueRange;
 
 /**
  * The top-level parts of the value of `decl`, in source order, without

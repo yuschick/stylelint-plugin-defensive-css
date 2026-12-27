@@ -16,6 +16,7 @@ import {
 import type { Declaration } from 'postcss';
 
 import { getTopLevelValues } from './component-values';
+import type { ValueRange } from './parts';
 import {
   findDelimiter,
   findKeyword,
@@ -31,12 +32,8 @@ import {
 type StartLine = 'named' | 'unknown' | 'unnamed';
 
 /** The size of one track, such as `1fr` or `minmax(0, 1fr)` */
-interface GridTrack {
+interface GridTrack extends ValueRange {
   axis: 'columns' | 'rows';
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
-  /** The start in `getValueSource()` */
-  start: number;
   startLine: StartLine;
 }
 

@@ -1,6 +1,4 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
-import { parseListOfComponentValues } from '@csstools/css-parser-algorithms';
-import { tokenize } from '@csstools/css-tokenizer';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -10,16 +8,13 @@ import {
   isComma,
   isUnknown,
   isVariable,
+  parseComponentValues,
   splitAt,
   withoutWhitespace,
 } from './parts';
 
-function parse(css: string): ComponentValue[] {
-  return parseListOfComponentValues(tokenize({ css }));
-}
-
 function getFirst(css: string): ComponentValue {
-  const [first] = parse(css);
+  const [first] = parseComponentValues(css);
 
   if (!first) {
     throw new TypeError('Expected the value to have a part');
@@ -28,12 +23,17 @@ function getFirst(css: string): ComponentValue {
   return first;
 }
 
+describe('parseComponentValues', () => {
+  it.each(['f(a', '"a\nb"', ''])('gives nothing for `%s`', (source) => {
+    expect(parseComponentValues(source)).toEqual([]);
+  });
+});
+
 describe('withoutWhitespace', () => {
   it('leaves out whitespace and comments', () => {
-    expect(withoutWhitespace(parse(' a /* b */ c ')).map(String)).toEqual([
-      'a',
-      'c',
-    ]);
+    expect(
+      withoutWhitespace(parseComponentValues(' a /* b */ c ')).map(String),
+    ).toEqual(['a', 'c']);
   });
 });
 
@@ -48,7 +48,7 @@ describe('splitAt', () => {
     expect(
       splitAt({
         isSeparator: isComma,
-        parts: withoutWhitespace(parse(css)),
+        parts: withoutWhitespace(parseComponentValues(css)),
       }).map((item) => item.map(String)),
     ).toEqual(items);
   });

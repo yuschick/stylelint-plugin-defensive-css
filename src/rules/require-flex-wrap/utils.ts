@@ -1,4 +1,4 @@
-import { globalKeywords } from '@package-utils/css';
+import { globalKeywords } from '@package-utils/global-keywords';
 
 /** The outer display types that pair with `flex` in the two-value syntax */
 const outerDisplayTypes = new Set(['block', 'inline', 'run-in']);

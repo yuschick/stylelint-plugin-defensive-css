@@ -6,12 +6,9 @@
  */
 
 import type { LintResult, Plugin, RuleMessage } from 'stylelint';
-import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
-import { toRegisteredRule } from './registered-rule';
-
-const { lint } = stylelint;
+import { getRule, lintCode } from './lint';
 
 const CUSTOM_MESSAGE = 'Custom message: %s';
 
@@ -108,23 +105,15 @@ export function getTestStandardOptions({
 }: {
   plugins: Plugin[];
 }): TestStandardOptions {
-  const rules = plugins.map(toRegisteredRule);
-
   return ({ ignore, invalidOptions = [], reject, ruleName, toggles = {} }) => {
-    const rule = rules.find(
-      (registered) => registered.ruleName === ruleName,
-    )?.rule;
+    const rule = getRule({ plugins, ruleName });
 
-    if (!rule) {
-      throw new Error(`${ruleName} is not registered`);
-    }
-
-    async function lintCode({
+    async function lintWithOptions({
       code,
       fix = false,
       secondaryOptions,
-    }: LintOptions): Promise<LintResult & { fixedCode: string }> {
-      const output = await lint({
+    }: LintOptions): Promise<Awaited<ReturnType<typeof lintCode>>> {
+      const result = await lintCode({
         code,
         config: {
           plugins,
@@ -134,25 +123,16 @@ export function getTestStandardOptions({
         },
         fix,
       });
-      const [result] = output.results;
-      const postcssResult = result?._postcssResult;
-
-      if (!result || !postcssResult) {
-        throw new TypeError('Stylelint returned no result');
-      }
 
       expect(result.invalidOptionWarnings).toEqual([]);
 
-      return {
-        ...result,
-        fixedCode: postcssResult.root.toString(postcssResult.opts.syntax),
-      };
+      return result;
     }
 
     async function getOnlyWarning(
       secondaryOptions?: Record<string, unknown>,
     ): Promise<LintResult['warnings'][number]> {
-      const { warnings } = await lintCode({
+      const { warnings } = await lintWithOptions({
         code: reject.code,
         secondaryOptions,
       });
@@ -173,14 +153,13 @@ export function getTestStandardOptions({
     async function expectInvalid(
       secondaryOptions: Record<string, unknown>,
     ): Promise<void> {
-      const output = await lint({
+      const { invalidOptionWarnings, warnings } = await lintCode({
         code: reject.code,
         config: { plugins, rules: { [ruleName]: [true, secondaryOptions] } },
       });
-      const [result] = output.results;
 
-      expect(result?.invalidOptionWarnings).toHaveLength(1);
-      expect(result?.warnings).toEqual([]);
+      expect(invalidOptionWarnings).toHaveLength(1);
+      expect(warnings).toEqual([]);
     }
 
     describe(`${ruleName} standard options`, () => {
@@ -239,13 +218,13 @@ export function getTestStandardOptions({
       it.runIf(rule.meta?.fixable === true)(
         'reports without fixing under `disableFix`',
         async () => {
-          const fixed = await lintCode({ code: reject.code, fix: true });
+          const fixed = await lintWithOptions({ code: reject.code, fix: true });
 
           expect(fixed.fixedCode, 'The reject case must be fixable').not.toBe(
             reject.code,
           );
 
-          const unfixed = await lintCode({
+          const unfixed = await lintWithOptions({
             code: reject.code,
             fix: true,
             secondaryOptions: { disableFix: true },
@@ -269,7 +248,7 @@ export function getTestStandardOptions({
           'skips the problem with %s, in a list or on its own',
           async (_description, pattern) => {
             for (const patterns of [[pattern], pattern]) {
-              const { warnings } = await lintCode({
+              const { warnings } = await lintWithOptions({
                 code: reject.code,
                 secondaryOptions: { ignore: patterns },
               });
@@ -306,7 +285,7 @@ export function getTestStandardOptions({
           { severities: [], value: [false, {}] },
           { severities: [], value: [false, { severity: 'warning' }] },
         ])('applies $value', async ({ severities, value }) => {
-          const { warnings } = await lintCode({
+          const { warnings } = await lintWithOptions({
             code,
             secondaryOptions: toSecondaryOptions({ path, value }),
           });

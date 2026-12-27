@@ -4,16 +4,13 @@ import { isTokenIdent } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
 import { getTopLevelParts } from './component-values';
+import type { ValueRange } from './parts';
 import { isComma } from './parts';
 
 /** A name in a comma-separated value, such as `opacity` in `will-change` */
-interface ListedName {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
+interface ListedName extends ValueRange {
   /** As written, because the name of a custom property keeps its letter case */
   name: string;
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /**

@@ -5,6 +5,7 @@
 
 export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
+export { getFixedLengths } from './fixed-lengths';
 export type { FontFamily } from './font-families';
 export { findFontFamilies } from './font-families';
 export type { FontSizeClamp } from './font-size-clamps';
@@ -16,7 +17,7 @@ export type { ListItem } from './list-items';
 export { getListItems } from './list-items';
 export { findListStyleType } from './list-style';
 export { getListedNames } from './listed-names';
-export { getFixedLengths } from './fixed-lengths';
+export type { ValueRange } from './parts';
 export { getValueEnd, getValueOffset, getValueSource } from './source';
 export type { ValuePart } from './value-parts';
 export { getListedParts, getValueParts } from './value-parts';

@@ -4,6 +4,7 @@ import { isTokenURL } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
 import { getTopLevelValues } from './component-values';
+import type { ValueRange } from './parts';
 import { findKeyword, getRange, isUnknown } from './parts';
 
 /**
@@ -32,16 +33,12 @@ const imageFunctions = new Set([
 const positionKeywords = new Set(['inside', 'outside']);
 
 /** The part of a value that sets `list-style-type` */
-interface ListStyleType {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
+interface ListStyleType extends ValueRange {
   /**
    * The keyword in lowercase, such as `none` or `disc`, or `undefined` for a
    * string such as `"-"` or a function such as `symbols()`
    */
   keyword?: string;
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /**

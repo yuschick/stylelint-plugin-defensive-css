@@ -15,6 +15,7 @@
       "@package-configs/*": ["./src/configs/*"],
       "@package-lib/*": ["./src/lib/*"],
       "@package-rules/*": ["./src/rules/*"],
+      "@package-test/*": ["./test/*"],
       "@package-utils/*": ["./src/utils/*"]
     },
     "resolveJsonModule": true,

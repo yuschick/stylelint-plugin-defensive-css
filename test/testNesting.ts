@@ -18,7 +18,6 @@
  */
 
 import type { Plugin } from 'stylelint';
-import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
 import type {
@@ -33,9 +32,7 @@ import {
   getCoverageCases,
   getFormCase,
 } from '../scripts/baseline/nesting-forms';
-import { toRegisteredRule } from './registered-rule';
-
-const { lint } = stylelint;
+import { getRule, lintCode } from './lint';
 
 type SeedKind = 'accept' | 'reject';
 
@@ -130,45 +127,30 @@ export function getTestNesting({
 }: {
   plugins: Plugin[];
 }): TestNesting {
-  const rules = plugins.map(toRegisteredRule);
-
   return (schema) => {
     const { differences = {}, ruleName } = schema;
-    const rule = rules.find(
-      (registered) => registered.ruleName === ruleName,
-    )?.rule;
+    const rule = getRule({ plugins, ruleName });
 
-    if (!rule) {
-      throw new Error(`${ruleName} is not registered`);
-    }
-
-    async function lintCode({
+    async function lintNested({
       code,
       fix = false,
       parser,
     }: LintOptions): Promise<LintCount> {
-      const output = await lint({
+      const { fixedCode, parseErrors, warnings } = await lintCode({
         code,
         config: { plugins, rules: { [ruleName]: true } },
         customSyntax: customSyntaxes[parser],
         fix,
       });
-      const [result] = output.results;
-      const postcssResult = result?._postcssResult;
 
-      if (!result || !postcssResult) {
-        throw new TypeError('Stylelint returned no result');
-      }
-
-      expect(result.parseErrors).toEqual([]);
+      expect(parseErrors).toEqual([]);
       expect(
-        result.warnings.filter(({ rule: name }) => name === 'CssSyntaxError'),
+        warnings.filter(({ rule: name }) => name === 'CssSyntaxError'),
       ).toEqual([]);
 
       return {
-        count: result.warnings.filter(({ rule: name }) => name === ruleName)
-          .length,
-        fixedCode: postcssResult.root.toString(postcssResult.opts.syntax),
+        count: warnings.filter(({ rule: name }) => name === ruleName).length,
+        fixedCode,
       };
     }
 
@@ -178,8 +160,8 @@ export function getTestNesting({
       it.each(nestingCases)(
         '$kind: $form.label ($parser)',
         async ({ flat, form, kind, nested, parser }) => {
-          const flatResult = await lintCode({ code: flat, parser });
-          const nestedResult = await lintCode({ code: nested, parser });
+          const flatResult = await lintNested({ code: flat, parser });
+          const nestedResult = await lintNested({ code: nested, parser });
           const reason = differences[kind]?.[form.label];
 
           if (reason !== undefined) {
@@ -206,12 +188,16 @@ export function getTestNesting({
           ? nestingCases.filter(({ kind }) => kind === 'reject')
           : [],
       )('fixes $form.label stably ($parser)', async ({ nested, parser }) => {
-        const { fixedCode } = await lintCode({
+        const { fixedCode } = await lintNested({
           code: nested,
           fix: true,
           parser,
         });
-        const refixed = await lintCode({ code: fixedCode, fix: true, parser });
+        const refixed = await lintNested({
+          code: fixedCode,
+          fix: true,
+          parser,
+        });
 
         expect(refixed.fixedCode).toBe(fixedCode);
       });
@@ -219,7 +205,7 @@ export function getTestNesting({
       it.each(schema.pair ? getCoverageCases(schema.pair) : [])(
         'coverage: $label',
         async ({ code, expected, label, reason }) => {
-          const { count } = await lintCode({ code, parser: 'css' });
+          const { count } = await lintNested({ code, parser: 'css' });
           const actual = count > 0 ? 'report' : 'pass';
           const difference = differences.coverage?.[label];
 

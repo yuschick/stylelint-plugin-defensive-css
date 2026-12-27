@@ -9,6 +9,7 @@ import {
 import type { Declaration } from 'postcss';
 
 import { getTopLevelValues } from './component-values';
+import type { ValueRange } from './parts';
 import { findDelimiter, isComma, isUnknown, splitAt } from './parts';
 
 /**
@@ -30,9 +31,7 @@ const fontSizeKeywords = new Set([
 ]);
 
 /** One family in a font family list */
-export interface FontFamily {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
+export interface FontFamily extends ValueRange {
   /**
    * Whether it's a single unquoted keyword, such as `serif`, which may be a
    * generic family. A quoted `"serif"` names a family called serif.
@@ -43,8 +42,6 @@ export interface FontFamily {
    * name joined by one space, so `Times   New Roman` is `Times New Roman`
    */
   name: string;
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /**
