@@ -1,6 +1,7 @@
 import type { Plugin } from 'stylelint';
 
 import { noAccidentalHoverPlugin } from './rules/no-accidental-hover';
+import { noConcatenatedUnitPlugin } from './rules/no-concatenated-unit';
 import { noCyclicCustomPropertyPlugin } from './rules/no-cyclic-custom-property';
 import { noFixedRootFontSizePlugin } from './rules/no-fixed-root-font-size';
 import { noFixedSizesPlugin } from './rules/no-fixed-sizes';
@@ -26,6 +27,7 @@ import { requireSystemFontFallbackPlugin } from './rules/require-system-font-fal
 
 const plugins: Plugin[] = [
   noAccidentalHoverPlugin,
+  noConcatenatedUnitPlugin,
   noCyclicCustomPropertyPlugin,
   noFixedRootFontSizePlugin,
   noFixedSizesPlugin,

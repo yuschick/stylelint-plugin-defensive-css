@@ -20,5 +20,6 @@ export { findListStyleType } from './list-style';
 export { getListedNames } from './listed-names';
 export type { ValueRange } from './parts';
 export { getValueEnd, getValueOffset, getValueSource } from './source';
+export { getStrayUnits } from './stray-units';
 export type { ValuePart } from './value-parts';
 export { getListedParts, getValueParts } from './value-parts';
