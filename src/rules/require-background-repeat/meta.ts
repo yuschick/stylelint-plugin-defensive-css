@@ -7,9 +7,9 @@ export const name = 'defensive-css/require-background-repeat';
 
 export const messages = ruleMessages(name, {
   rejectedBackground: (selector: string) =>
-    `Expected background-repeat when using background-image with selector "${selector}". Learn more: https://defensivecss.dev/tip/bg-repeat`,
+    `Expected "background-repeat" with the background image in "${selector}"`,
   rejectedMask: (selector: string) =>
-    `Expected mask-repeat when using mask-image with selector "${selector}". Learn more: https://defensivecss.dev/tip/bg-repeat`,
+    `Expected "mask-repeat" with the mask image in "${selector}"`,
 });
 
 export const meta: RuleMeta = {

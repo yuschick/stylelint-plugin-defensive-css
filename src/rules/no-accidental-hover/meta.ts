@@ -7,7 +7,7 @@ export const name = 'defensive-css/no-accidental-hover';
 
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
-    `Unexpected :hover selector "${selector}" not wrapped in a "(hover: hover)" media query. Learn more: https://defensivecss.dev/tip/hover-media/`,
+    `Disallowed ":hover" in "${selector}" outside a "(hover: hover)" media query`,
 });
 
 export const meta: RuleMeta = {

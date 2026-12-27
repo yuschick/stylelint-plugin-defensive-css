@@ -7,7 +7,7 @@ export const name = 'defensive-css/no-fixed-sizes';
 
 export const messages = ruleMessages(name, {
   rejected: (target: string) =>
-    `Avoid fixed pixel values in "${target}" - use relative units (rem, em, %, vh, vw) for responsive design. Learn more: https://defensivecss.dev/tip/fixed-sizes`,
+    `Disallowed fixed pixel value in "${target}", use a relative unit`,
 });
 
 export const meta: RuleMeta = {

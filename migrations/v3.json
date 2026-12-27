@@ -260,7 +260,7 @@
   {
     "id": "require-custom-property-fallback-definitions",
     "pullRequest": 316,
-    "change": "`require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is still checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it where the variable is used. The message now reads `Expected a fallback in \"var(--name)\", …`, and its argument is the `var()` it always was, rather than being described as a selector.",
+    "change": "`require-custom-property-fallback` no longer reports a `var()` in a custom property's own value, such as `--button-bg: var(--brand)`. If `--brand` isn't defined, `--button-bg` becomes invalid, so the fallback where it's used, as in `var(--button-bg, blue)`, applies, and that `var()` is still checked. A `var()` in an SCSS variable, such as `$bg: var(--brand)`, is still reported, because Sass copies it where the variable is used. The message's argument is the `var()` it always was, rather than being described as a selector.",
     "action": "None. Fallbacks in custom property definitions can stay or go. Update any custom message or tooling that matches the old message text."
   },
   {
@@ -308,7 +308,7 @@
   {
     "id": "no-mixed-vendor-prefixes-range",
     "pullRequest": 319,
-    "change": "`no-mixed-vendor-prefixes` reports the first pseudo-class or pseudo-element whose prefix differs from the one before it, rather than the whole selector list. The message now lists the prefixes, as in `Multiple vendor prefixes (-webkit-, -moz-) found in selector`, and they are a second message argument after the selector.",
+    "change": "`no-mixed-vendor-prefixes` reports the first pseudo-class or pseudo-element whose prefix differs from the one before it, rather than the whole selector list. The message now lists the prefixes, which are a second message argument after the selector.",
     "action": "None beyond fixing what is reported. In a list across several lines, move a `stylelint-disable-next-line` comment to the line before the reported one, and update tooling that uses the old message text."
   },
   {
@@ -496,5 +496,11 @@
     "pullRequest": 331,
     "change": "`[false, { severity: 'warning' }]` turns off `background-repeat` and `mask-repeat` in `require-background-repeat`, `x` and `y` in `require-overscroll-behavior`, and `y` in `require-scrollbar-gutter`, as it does for every other on/off option. It used to be checked, with that severity.",
     "action": "To keep the check, change `false` to `true`."
+  },
+  {
+    "id": "message-text",
+    "pullRequest": 341,
+    "change": "Every rule's message has new text, in the form Stylelint's own messages use: one short phrase that starts with `Expected` or `Disallowed`, such as `Expected \"flex-wrap\" with the flex container in \".card\"`. Messages no longer hold links or long explanations. Each rule's page, which its `meta.url` points to, is where to read more. Message arguments and their order are the same.",
+    "action": "Update any tooling or tests that match message text, or match the rule's name instead. A custom `message` needs no change."
   }
 ]

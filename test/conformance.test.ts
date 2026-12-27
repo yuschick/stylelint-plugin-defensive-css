@@ -233,6 +233,15 @@ const CHECKS: Record<string, (context: RuleContext) => string[]> = {
       ? ['the rule is not registered']
       : reportCalls.flatMap((call) => getMessageProblems({ call, rule })),
 
+  messages: ({ rule }) =>
+    Object.entries(rule?.messages ?? {}).flatMap(([messageKey, message]) =>
+      messagePattern.test(toMessageText(message))
+        ? []
+        : [
+            `messages.${messageKey} must start with "Expected" or "Disallowed", without a link or a closing period (RULE-06)`,
+          ],
+    ),
+
   nesting: ({ folder }) =>
     /^testNesting\(\{/m.test(
       readFileSync(join(RULES_DIR, folder, 'rule.test.ts'), 'utf8'),
@@ -252,6 +261,20 @@ const CHECKS: Record<string, (context: RuleContext) => string[]> = {
       : [`meta.url must be ${expectedUrl}`];
   },
 };
+
+/**
+ * A message in the form of RULE-06, such as `Expected a fallback in "x"`, but
+ * not one with a link or a closing period. Stylelint adds the rule's name.
+ */
+const messagePattern =
+  /^(?:Disallowed|Expected) (?!.*https?:).*[^.] \(defensive-css\/[\w-]+\)$/;
+
+// The text of a message, with a placeholder for each argument
+function toMessageText(message: Rule['messages'][string]): string {
+  return typeof message === 'function'
+    ? message(...Array.from({ length: message.length || 3 }, () => 'x'))
+    : message;
+}
 
 /**
  * The body of the TSDoc comment directly above `export const <name>: Rule`,

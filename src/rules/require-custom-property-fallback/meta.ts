@@ -5,8 +5,7 @@ const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-custom-property-fallback';
 export const messages = ruleMessages(name, {
-  rejected: (expression: string) =>
-    `Expected a fallback in "${expression}", such as "var(--name, value)", for when the custom property isn't defined. Learn more: https://defensivecss.dev/tip/css-variable-fallback`,
+  rejected: (expression: string) => `Expected a fallback in "${expression}"`,
 });
 
 export const meta: RuleMeta = {

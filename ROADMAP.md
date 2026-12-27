@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 27, 2026, after finding 12 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
+Last updated December 27, 2026, after finding 13 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -615,7 +615,7 @@ Each row is one pull request, in this order. Options come first, because the sha
 | 10 | The longest and deepest functions: `getCoverage()`, and the loops in `require-focus-visible` and `require-system-font-fallback`. | Those files | Split where a name explains a step. Done in #339. |
 | 11 | Leftovers: a comment in `overflow.ts` about a function that moved, one in `component-values.ts` over the line length, and one in `require-background-repeat/utils.ts` on a type instead of its function. `MAX_RESOLVED_SELECTORS` breaks `NAME-04`. | Those files, `resolve.ts` | Correct them. Done in #340. |
 | 12 | Three rules have a second logic file, such as `cascade.ts`, which `FS-04` doesn't mention. | `structure.md` | Allow a file named after what it holds. Done in #340. |
-| 13 | Messages follow no one pattern: some open with `Expected` or `Unexpected`, others with `Avoid`, `Use` or `The`, and only some link to a page. | Every `meta.ts` | One pattern for all. The link belongs in `meta.url`. **Breaking** for anyone who matches message text. |
+| 13 | Messages follow no one pattern: some open with `Expected` or `Unexpected`, others with `Avoid`, `Use` or `The`, and only some link to a page. | Every `meta.ts` | One pattern for all. The link belongs in `meta.url`. **Breaking** for anyone who matches message text. Done in #341, as `RULE-06`. |
 | 14 | The scaffold, `create-rule` and `AGENTS.md` describe the shape from before this milestone. | Those files | Update them last |
 
 #### Decisions on options
@@ -704,7 +704,7 @@ A final pass over `RULE-05`, now that every helper is known.
 **Outcome:** every rule has a complete page, and every example in the docs is proven by a test.
 
 - [ ] Reduce the README to the pitch, install, quickstart, presets and a generated rule table.
-- [ ] Write each rule's `src/rules/<rule>/README.md` from one template: why it matters, options, failing examples, passing examples, autofix before and after, browser support and references.
+- [ ] Write each rule's `src/rules/<rule>/README.md` from one template: why it matters, options, failing examples, passing examples, autofix before and after, browser support and references. Messages no longer explain themselves or hold links (`RULE-06`), so each page does: for example, `no-unsafe-clamp-font-size` covers WCAG 1.4.4 and its 2.5 ratio. The plugin has outgrown defensivecss.dev, so a page stands on its own and cites specifications, MDN or WCAG.
 - [ ] Add `docs/guides/` for getting started, presets, nesting and custom syntaxes, ignoring patterns and troubleshooting.
 - [ ] Add `docs/migrations/v3.md`.
 - [ ] Generate the rule and preset tables from rule metadata, and fail CI if they are stale.

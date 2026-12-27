@@ -6,8 +6,7 @@ const { ruleMessages } = stylelint.utils;
 export const name = 'defensive-css/no-user-select-none';
 
 export const messages = ruleMessages(name, {
-  rejected:
-    'Expected "user-select: none" to be avoided because it can negatively impact usability and accessibility.',
+  rejected: 'Disallowed "none" value for "user-select"',
 });
 
 export const meta: RuleMeta = {

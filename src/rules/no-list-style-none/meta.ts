@@ -7,7 +7,7 @@ export const name = 'defensive-css/no-list-style-none';
 
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
-    `Use 'list-style-type: ""' instead of 'list-style: none' in selector "${selector}" to preserve list semantics in Safari.`,
+    `Disallowed "none" list style in "${selector}", use an empty string to keep list semantics in Safari`,
 });
 
 export const meta: RuleMeta = {

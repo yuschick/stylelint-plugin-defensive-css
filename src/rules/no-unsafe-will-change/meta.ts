@@ -7,11 +7,11 @@ export const name = 'defensive-css/no-unsafe-will-change';
 
 export const messages = ruleMessages(name, {
   exceedsLimit: (actual: number, max: number) =>
-    `The will-change property should have ${max} or fewer properties (found ${actual}). Excessive properties consume GPU memory.`,
+    `Expected at most ${max} "will-change" properties, found ${actual}`,
   invalidProperty: (property: string) =>
-    `The will-change property should only use composite properties. Found: ${property}`,
+    `Disallowed "${property}" in "will-change", use a composited property`,
   invalidSelector: (selector: string) =>
-    `The will-change property should not be used on the universal selector "${selector}". This forces GPU layers on all elements.`,
+    `Disallowed "will-change" on universal selector "${selector}"`,
 });
 
 export const meta: RuleMeta = {

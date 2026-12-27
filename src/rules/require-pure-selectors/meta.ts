@@ -6,7 +6,7 @@ const { ruleMessages } = stylelint.utils;
 export const name = 'defensive-css/require-pure-selectors';
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
-    `Unexpected element tag in "${selector}". Pure selectors must only target classes or IDs to keep styles decoupled from the HTML structure.`,
+    `Expected a class or ID instead of an element in "${selector}"`,
 });
 
 export const meta: RuleMeta = {
