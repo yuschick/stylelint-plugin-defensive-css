@@ -6,6 +6,7 @@ import type { PlacedComponentValue } from './component-values';
 import { getTopLevelParts } from './component-values';
 import type { ValueRange } from './parts';
 import {
+  absoluteUnits,
   findDelimiter,
   getRange,
   isCalculable,
@@ -13,17 +14,6 @@ import {
   isViewportUnit,
   splitAt,
 } from './parts';
-
-/** https://drafts.csswg.org/css-values/#absolute-lengths */
-const absoluteUnits: ReadonlySet<string> = new Set([
-  'cm',
-  'in',
-  'mm',
-  'pc',
-  'pt',
-  'px',
-  'q',
-]);
 
 /**
  * The font size in the value of `decl`, a `font-size` or `font`, when it has a

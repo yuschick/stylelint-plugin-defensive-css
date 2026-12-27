@@ -1,4 +1,7 @@
-import type { ComponentValue } from '@csstools/css-parser-algorithms';
+import type {
+  ComponentValue,
+  FunctionNode,
+} from '@csstools/css-parser-algorithms';
 import {
   isFunctionNode,
   isSimpleBlockNode,
@@ -18,6 +21,20 @@ import {
 
 /** Functions whose result the plugin can't know */
 const unknownFunctions = new Set(['attr', 'env', 'var']);
+
+/**
+ * The units with a fixed size, in lowercase.
+ * https://drafts.csswg.org/css-values/#absolute-lengths
+ */
+export const absoluteUnits: ReadonlySet<string> = new Set([
+  'cm',
+  'in',
+  'mm',
+  'pc',
+  'pt',
+  'px',
+  'q',
+]);
 
 /** A viewport unit, such as `vw` or `dvmin`, but not a container's `cqw` */
 const viewportUnitPattern = /^[dls]?v(?:b|h|i|max|min|w)$/i;
@@ -144,6 +161,13 @@ export function isViewportUnit(unit: string): boolean {
   return viewportUnitPattern.test(unit);
 }
 
+/** Whether a part is a function that calculates a number, such as `calc()`. */
+export function isMathFunction(part: ComponentValue): part is FunctionNode {
+  return (
+    isFunctionNode(part) && mathFunctions.has(part.getName().toLowerCase())
+  );
+}
+
 interface IsOperatorOptions {
   componentValue: ComponentValue;
   operators: string[];
@@ -167,7 +191,7 @@ export function isOperator({
 export function isCalculable(componentValue: ComponentValue): boolean {
   if (isFunctionNode(componentValue)) {
     return (
-      mathFunctions.has(componentValue.getName().toLowerCase()) &&
+      isMathFunction(componentValue) &&
       withoutWhitespace(componentValue.value).every(isCalculable)
     );
   }

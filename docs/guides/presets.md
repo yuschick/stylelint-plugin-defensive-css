@@ -41,6 +41,7 @@ Sensible defaults for most projects: the rules that catch real layout and access
   "plugins": ["stylelint-plugin-defensive-css"],
   "rules": {
     "defensive-css/no-accidental-hover": true,
+    "defensive-css/no-concatenated-unit": true,
     "defensive-css/no-cyclic-custom-property": true,
     "defensive-css/no-fixed-root-font-size": true,
     "defensive-css/no-list-style-none": true,
@@ -123,6 +124,7 @@ Everything. Every rule, including the ones that ask for a certain way of working
   "plugins": ["stylelint-plugin-defensive-css"],
   "rules": {
     "defensive-css/no-accidental-hover": true,
+    "defensive-css/no-concatenated-unit": true,
     "defensive-css/no-cyclic-custom-property": true,
     "defensive-css/no-fixed-root-font-size": true,
     "defensive-css/no-fixed-sizes": [
