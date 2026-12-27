@@ -237,7 +237,7 @@
     "id": "no-user-select-none-ignore",
     "pullRequest": 313,
     "change": "`no-user-select-none` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, so nested CSS gives the same result as its flat form. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.list { .drag-handle { user-select: none } }` is compared as `.list .drag-handle`, so `ignore: ['.drag-handle']` no longer matches it, and `.drag-handle { .icon {} }` and `.drag-handle { &:active {} }` are compared as `.drag-handle .icon` and `.drag-handle:active`. In a selector list, the declaration is ignored only when every selector matches, where the whole list used to be compared as one string. A condition inside the rule, such as `.drag-handle { @media (pointer: coarse) {} }`, is still compared as `.drag-handle`. A declaration with no selector to compare, in a keyframe or in a rule only a preprocessor reads, such as a Less mixin `.no-select()` or an SCSS `%placeholder`, is no longer ignored. A parent only a preprocessor can resolve, such as `.card { &__handle {} }`, is compared as written, `&__handle`.",
-    "action": "Write patterns that match the flat selector, using the recipes in the rule's README: `\"/\\\\.drag-handle$/\"` for the element wherever it's nested, `\"/\\\\.drag-handle(?![\\\\w-])[^\\\\s>+~]*$/\"` to add its states, or `\"/\\\\.drag-handle(?![\\\\w-])/\"` for everything inside it. List each selector of a selector list that should be ignored, and use a `stylelint-disable` comment for a declaration in a keyframe or a mixin."
+    "action": "Write patterns that match the flat selector, using the recipes in the Ignoring Patterns guide: `\"/\\\\.drag-handle$/\"` for the element wherever it's nested, `\"/\\\\.drag-handle(?![\\\\w-])[^\\\\s>+~]*$/\"` to add its states, or `\"/\\\\.drag-handle(?![\\\\w-])/\"` for everything inside it. List each selector of a selector list that should be ignored, and use a `stylelint-disable` comment for a declaration in a keyframe or a mixin."
   },
   {
     "id": "no-user-select-none-audit",
@@ -267,7 +267,7 @@
     "id": "require-grid-minmax-ignore",
     "pullRequest": 317,
     "change": "`require-grid-minmax` compares each `ignore` pattern with the flat selectors of the style rule that holds the declaration, as `no-user-select-none` does since #313. It used to compare every ancestor rule's selector as written, so a declaration was ignored whenever any parent matched. `.page { .legacy-layout {} }` is compared as `.page .legacy-layout`, so `ignore: ['.legacy-layout']` no longer matches it, and `.legacy-layout { .child {} }` is compared as `.legacy-layout .child`. In a selector list, the declaration is ignored only when every selector matches. A condition inside the rule, such as `.legacy-layout { @media … {} }`, is still compared as `.legacy-layout`. A declaration in a keyframe or a rule only a preprocessor reads is never ignored, and a parent only a preprocessor can resolve is compared as written.",
-    "action": "Write patterns that match the flat selector, using the recipes in the `no-user-select-none` docs, such as `\"/\\\\.legacy-layout$/\"` for the element wherever it's nested."
+    "action": "Write patterns that match the flat selector, using the recipes in the Ignoring Patterns guide, such as `\"/\\\\.legacy-layout$/\"` for the element wherever it's nested."
   },
   {
     "id": "require-grid-minmax-each-track",

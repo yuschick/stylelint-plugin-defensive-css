@@ -12,6 +12,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import plugins from '../src';
+import { readPage } from './docs-pages';
 import { toRegisteredRule } from './registered-rule';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -20,34 +21,12 @@ const CONFIGS_DIR = join(ROOT, 'src/configs');
 const NAMESPACE = 'defensive-css';
 const PACKAGE_NAME = 'stylelint-plugin-defensive-css';
 const DOCS_BASE_URL = `https://github.com/yuschick/${PACKAGE_NAME}/blob/main/src/rules`;
-const REQUIRED_FILES = ['index.ts', 'meta.ts', 'rule.test.ts', 'rule.ts'];
-
-/**
- * Rules without a README.md, until Milestone 6 writes them. The list may only
- * shrink: a new rule is never added, and a rule is removed once it has one.
- */
-const UNDOCUMENTED_RULES = [
-  'no-accidental-hover',
-  'no-fixed-sizes',
-  'no-list-style-none',
-  'no-mixed-vendor-prefixes',
-  'no-unsafe-clamp-font-size',
-  'no-unsafe-will-change',
-  'no-user-select-none',
-  'require-at-layer',
-  'require-background-repeat',
-  'require-custom-property-fallback',
-  'require-dynamic-viewport-height',
-  'require-flex-wrap',
-  'require-focus-visible',
-  'require-forced-colors-focus',
-  'require-grid-minmax',
-  'require-named-grid-lines',
-  'require-overscroll-behavior',
-  'require-prefers-reduced-motion',
-  'require-pure-selectors',
-  'require-scrollbar-gutter',
-  'require-system-font-fallback',
+const REQUIRED_FILES = [
+  'README.md',
+  'index.ts',
+  'meta.ts',
+  'rule.test.ts',
+  'rule.ts',
 ];
 
 interface RuleContext {
@@ -215,6 +194,8 @@ const CHECKS: Record<string, (context: RuleContext) => string[]> = {
       ? []
       : ['rule.ts must make the rule with createRule()'],
 
+  docs: getDocsProblems,
+
   fixable: ({ reportCalls, rule }) => {
     const hasFixCallback = reportCalls.some(
       (call) => getProperty({ call, name: 'fix' }) !== undefined,
@@ -263,6 +244,50 @@ const CHECKS: Record<string, (context: RuleContext) => string[]> = {
       : [`meta.url must be ${expectedUrl}`];
   },
 };
+
+// The sections of a rule's page, in the order of the `write-rule-docs` skill.
+// Only a rule with an autofix shows one, and "Good to Know" is optional
+function getDocsProblems({ folder, rule }: RuleContext): string[] {
+  const { blocks, frontMatter, headings } = readPage(
+    `src/rules/${folder}/README.md`,
+  );
+  const sections = [
+    folder,
+    'Why It Matters',
+    'Options',
+    '`true`',
+    'Examples',
+    '❌ Failing Examples',
+    '✅ Passing Examples',
+    ...(rule?.meta?.fixable ? ['Autofix'] : []),
+    ...(headings.includes('Good to Know') ? ['Good to Know'] : []),
+    'Browser Support',
+    'References',
+  ];
+  const found = headings.filter(
+    (heading) => sections.includes(heading) || heading === 'Autofix',
+  );
+
+  return [
+    ...(found.join() === sections.join()
+      ? []
+      : [
+          `README.md must have these sections in order: ${sections.join(', ')}`,
+        ]),
+    ...(frontMatter.title === folder && frontMatter.description?.endsWith('.')
+      ? []
+      : ['README.md must have a `title` and a `description` in front matter']),
+    ...(/\bTODO\b/.test(
+      readFileSync(join(RULES_DIR, folder, 'README.md'), 'utf8'),
+    )
+      ? ['README.md still has a TODO']
+      : []),
+    ...(rule?.meta?.fixable &&
+    blocks.filter(({ heading }) => heading === 'Autofix').length !== 2
+      ? ['README.md must show the code before and after the autofix']
+      : []),
+  ];
+}
 
 /**
  * A message in the form of RULE-06, such as `Expected a fallback in "x"`, but
@@ -426,15 +451,6 @@ describe('rule registration', () => {
     expect(registeredRules.map(({ ruleName }) => ruleName).sort()).toEqual(
       ruleFolders.map(toRuleName),
     );
-  });
-
-  it('has a README.md for every rule not listed as undocumented', () => {
-    expect(
-      ruleFolders.filter(
-        (folder) => !existsSync(join(RULES_DIR, folder, 'README.md')),
-      ),
-      'Write the README.md of a new rule, and remove a rule from UNDOCUMENTED_RULES once it has one',
-    ).toEqual(UNDOCUMENTED_RULES);
   });
 });
 

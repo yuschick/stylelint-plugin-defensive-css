@@ -6,14 +6,15 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 27, 2026, after Milestone 5. Update this section when a pull request finishes one of the items below.
+Last updated December 27, 2026, after Milestone 6. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
-- **Next:** Milestone 6, the documentation.
-- **Not started:** Milestones 7 to 10.
+- **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
+- **Next:** Milestone 7, new rules.
+- **Not started:** Milestones 8 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -157,7 +158,7 @@ The plugin has only one runtime dependency, so there is little to remove. Milest
   - every preset references only rules that exist
   - the rule is registered with the nesting test suite from Milestone 3 (a pending test until then)
 
-The conformance test enforces the rules. Skills speed up the writing, and the test catches what they miss. Every rule passes every check, except for the `README.md` that Milestone 6 writes. The list of rules without one may only shrink.
+The conformance test enforces the rules. Skills speed up the writing, and the test catches what they miss. Every rule passes every check.
 
 ---
 
@@ -734,15 +735,22 @@ A final pass over `RULE-05`, now that every helper is known.
 
 **Outcome:** every rule has a complete page, and every example in the docs is proven by a test.
 
-- [ ] Reduce the README to the pitch, install, quickstart, presets and a generated rule table.
-- [ ] Write each rule's `src/rules/<rule>/README.md` from one template: why it matters, options, failing examples, passing examples, autofix before and after, browser support and references. Messages no longer explain themselves or hold links (`RULE-06`), so each page does: for example, `no-unsafe-clamp-font-size` covers WCAG 1.4.4 and its 2.5 ratio. The plugin has outgrown defensivecss.dev, so a page stands on its own and cites specifications, MDN or WCAG.
-- [ ] Add `docs/guides/` for getting started, presets, nesting and custom syntaxes, ignoring patterns and troubleshooting.
-- [ ] Add `docs/migrations/v3.md`.
-- [ ] Generate the rule and preset tables from rule metadata, and fail CI if they are stale.
-- [ ] Test the fenced CSS examples in each doc page against its rule, and give them their own row in the test reporter.
-- [ ] Use front matter and relative links, so the pages can be moved into a site later.
-- [ ] Add `CONTRIBUTING.md`, linked from `AGENTS.md`.
-- [ ] Add a `write-rule-docs` repository skill for the template, and update the scaffold's `README.md` to match it.
+- [x] Reduce the README to the pitch, install, quickstart, presets and a generated rule table.
+- [x] Write each rule's `src/rules/<rule>/README.md` from one template: why it matters, options, failing examples, passing examples, autofix before and after, browser support and references. Messages no longer explain themselves or hold links (`RULE-06`), so each page does: for example, `no-unsafe-clamp-font-size` covers WCAG 1.4.4 and its 2.5 ratio. The plugin has outgrown defensivecss.dev, so a page stands on its own and cites specifications, MDN or WCAG.
+- [x] Add `docs/guides/` for getting started, presets, nesting and custom syntaxes, ignoring patterns and troubleshooting.
+- [x] Add `docs/migrations/v3.md`.
+- [x] Generate the rule and preset tables from rule metadata, and fail CI if they are stale.
+- [x] Test the fenced CSS examples in each doc page against its rule, and give them their own row in the test reporter.
+- [x] Use front matter and relative links, so the pages can be moved into a site later.
+- [x] Add `CONTRIBUTING.md`, linked from `AGENTS.md`.
+- [x] Add a `write-rule-docs` repository skill for the template, and update the scaffold's `README.md` to match it.
+
+How it works:
+
+- `test/docs.test.ts` proves the pages. It lints each example with the config above it, and expects a problem in every rule under ❌ and none under ✅. It also checks every config, relative link, autofix and generated part, and has its own **Documentation** row in the test reporter.
+- The tables, the configs of the presets, the facts under each rule's title and the list of breaking changes are generated by `npm run docs:update`. The description of each rule comes from its page's front matter. CI fails when any of them is stale.
+- The migration guide's steps are written by hand, and its full list comes from `migrations/v3.json`. Milestone 8 adds how to run the skill and the script.
+- Browser support comes from `web-features` 3.51.0 and `@mdn/browser-compat-data` 8.1.14.
 
 ---
 
@@ -847,7 +855,9 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [ ] Test RCs on real projects, and ask existing users for feedback at the public testing checkpoint.
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
-- [ ] Add a README note pointing v2 users to the migration guide.
+- [x] Add a README note pointing v2 users to the migration guide.
+- [ ] Check the README's banner on npmjs.com in a release candidate. If the relative paths in its `srcset` don't load there, use absolute URLs, which resolve once `assets/` is on `main`.
+- [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`.
 - [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 6 pages land there.
 - [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
 - [ ] Have the official release workflow commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`.

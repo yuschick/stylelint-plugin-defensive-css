@@ -2,9 +2,8 @@ coverage/
 dist/
 package-lock.json
 
-# Generated, or rewritten in the v3 documentation milestone
+# Generated, archived, or a table too wide to pad
 CHANGELOG.md
-README.md
 ROADMAP.md
 docs/archive/
 
