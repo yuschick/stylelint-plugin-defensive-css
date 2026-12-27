@@ -7,7 +7,7 @@ description: Every guide and rule of Stylelint Plugin Defensive CSS.
   <source media="(prefers-color-scheme: dark)" srcset="../assets/social-preview--dark.avif" type="image/avif">
   <source media="(prefers-color-scheme: dark)" srcset="../assets/social-preview--dark.webp" type="image/webp">
   <source srcset="../assets/social-preview--light.avif" type="image/avif">
-  <img src="../assets/social-preview--light.webp" width="1280" height="640" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
+  <img src="../assets/social-preview--light.webp" width="1280" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
 </picture>
 
 # Documentation

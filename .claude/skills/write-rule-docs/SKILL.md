@@ -61,7 +61,7 @@ Leave out marketing words ("powerful", "seamless", "game-changing"), absolutes w
 
 ## 5. Images
 
-Images come from `assets/`. Anything with a `--light` and a `--dark` version goes in a `<picture>` with both, as in the root `README.md`. `icon.svg` works on either. Every image needs an `alt`, or a link's destination when it is the link. Use relative links and paths throughout.
+Images come from `assets/`. Anything with a `--light` and a `--dark` version goes in a `<picture>` with both, as in the root `README.md`. Give a wide image a `width` but no `height`, because GitHub shrinks only the width and distorts it. `icon.svg` works on either. Every image needs an `alt`, or a link's destination when it is the link. Use relative links and paths throughout.
 
 ## 6. Verify
 

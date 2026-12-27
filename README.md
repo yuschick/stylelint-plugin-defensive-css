@@ -2,7 +2,7 @@
   <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.avif" type="image/avif">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.webp" type="image/webp">
   <source srcset="./assets/banner--light.avif" type="image/avif">
-  <img src="./assets/banner--light.webp" width="1920" height="1080" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
+  <img src="./assets/banner--light.webp" width="1920" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
 </picture>
 
 [![License](https://img.shields.io/github/license/yuschick/stylelint-plugin-defensive-css?style=for-the-badge)](./LICENSE)
