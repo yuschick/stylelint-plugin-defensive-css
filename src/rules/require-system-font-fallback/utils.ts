@@ -2,7 +2,7 @@ import type { Declaration } from 'postcss';
 
 import type { FontFamily } from '@package-lib/css-values';
 import { findKeywords } from '@package-lib/css-values';
-import { globalKeywords } from '@package-utils/css';
+import { globalKeywords } from '@package-utils/global-keywords';
 import { normalizeProperty } from '@package-utils/property';
 
 /**

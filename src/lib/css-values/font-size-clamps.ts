@@ -15,7 +15,14 @@ import {
 import type { Declaration } from 'postcss';
 
 import { getTopLevelValues } from './component-values';
-import { findDelimiter, isComma, splitAt, withoutWhitespace } from './parts';
+import type { ValueRange } from './parts';
+import {
+  findDelimiter,
+  getRange,
+  isComma,
+  splitAt,
+  withoutWhitespace,
+} from './parts';
 
 /**
  * The min or max of a `clamp()`.
@@ -32,15 +39,11 @@ export type ClampBound =
   | { kind: 'unknown' };
 
 /** A `clamp()` that sets a font size */
-export interface FontSizeClamp {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
+export interface FontSizeClamp extends ValueRange {
   /** Whether its middle argument uses a viewport unit, such as `vw` */
   hasViewportUnit: boolean;
   max: ClampBound;
   min: ClampBound;
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /** A viewport unit, such as `vw` or `dvmin`, but not a container's `cqw` */
@@ -130,16 +133,12 @@ function toFontSizeClamps(clampNode: FunctionNode): FontSizeClamp[] {
     return [];
   }
 
-  const [, , start] = clampNode.name;
-  const [, , , lastIndex] = clampNode.endToken;
-
   return [
     {
-      end: lastIndex + 1,
+      ...getRange(clampNode),
       hasViewportUnit: preferred.some(hasViewportUnit),
       max: toBound(max),
       min: toBound(min),
-      start,
     },
   ];
 }

@@ -1,21 +1,19 @@
 import type { Declaration } from 'postcss';
 
-import type { ValuePart } from '@package-lib/css-values';
+import type { ValuePart, ValueRange } from '@package-lib/css-values';
 import {
   findKeywords,
   getListedParts,
   getValueParts,
   getValueSource,
 } from '@package-lib/css-values';
-import { globalKeywords } from '@package-utils/css';
+import { globalKeywords } from '@package-utils/global-keywords';
 import { normalizeProperty, toUnprefixed } from '@package-utils/property';
 
 import type { messages } from './meta';
 
 /** The part of a value that causes motion */
-export interface MotionPart {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
+export interface MotionPart extends ValueRange {
   /**
    * Its place in the value's list, which pairs a transition's property with
    * its duration
@@ -24,8 +22,6 @@ export interface MotionPart {
   kind: keyof typeof messages;
   /** What a `transition` moves, as written, for its message */
   messageArgs: string[];
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /**

@@ -15,7 +15,7 @@ import {
 } from '@package-lib/css-selectors';
 import type { ValuePart } from '@package-lib/css-values';
 import { findKeywords, getValueParts } from '@package-lib/css-values';
-import { globalKeywords } from '@package-utils/css';
+import { globalKeywords } from '@package-utils/global-keywords';
 import { normalizeProperty } from '@package-utils/property';
 
 /**

@@ -6,15 +6,13 @@
 
 import { inspect } from 'node:util';
 
-import type { Config, LinterResult, LintResult, Severity } from 'stylelint';
-import stylelint from 'stylelint';
+import type { Config, Severity } from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
 import { toUppercaseVariant } from './case-variants';
+import { lintWithConfig } from './lint';
 import type { Range } from './range-markers';
 import { parseRangeMarkers } from './range-markers';
-
-const { lint } = stylelint;
 
 type Parser = 'less' | 'scss';
 
@@ -70,11 +68,6 @@ interface DescribeCasesOptions extends Pick<TestSchema, 'accept' | 'reject'> {
   title: string;
 }
 
-interface LintOptions {
-  code: string;
-  stylelintConfig: Config;
-}
-
 interface ExpectedWarningsOptions {
   ranges: Range[];
   testCase: RejectTestCase;
@@ -83,42 +76,6 @@ interface ExpectedWarningsOptions {
 interface WarningMatcherOptions {
   shouldCheckMessage: boolean;
   warning: ExpectedWarning;
-}
-
-function getResult(output: LinterResult): LintResult {
-  const [result] = output.results;
-
-  if (!result) {
-    throw new TypeError('Stylelint returned no results');
-  }
-
-  return result;
-}
-
-// Reads the PostCSS result because `code` and `output` differ between
-// the supported Stylelint major versions
-function getFixedCode(output: LinterResult): string {
-  const postcssResult = getResult(output)._postcssResult;
-
-  if (!postcssResult) {
-    throw new TypeError('Stylelint returned no PostCSS result');
-  }
-
-  return postcssResult.root.toString(postcssResult.opts.syntax);
-}
-
-async function lintCode({
-  code,
-  stylelintConfig,
-}: LintOptions): Promise<LintResult> {
-  return getResult(await lint({ code, config: stylelintConfig }));
-}
-
-async function fixCode({
-  code,
-  stylelintConfig,
-}: LintOptions): Promise<LinterResult> {
-  return lint({ code, config: stylelintConfig, fix: true });
 }
 
 function getExpectedWarnings({
@@ -195,16 +152,20 @@ function describeCases({
   describe.runIf(acceptCases.length > 0)('accept', () => {
     it.each(acceptCases)(`${title} $code: $description`, async (testCase) => {
       const code = toCode(testCase.code);
-      const result = await lintCode({ code, stylelintConfig });
+      const result = await lintWithConfig({ code, config: stylelintConfig });
 
       expect(result.warnings).toEqual([]);
       expect(result.parseErrors).toEqual([]);
       expect(result.invalidOptionWarnings).toEqual([]);
 
       if (fix) {
-        const fixedOutput = await fixCode({ code, stylelintConfig });
+        const fixedResult = await lintWithConfig({
+          code,
+          config: stylelintConfig,
+          fix: true,
+        });
 
-        expect(getFixedCode(fixedOutput)).toBe(code);
+        expect(fixedResult.fixedCode).toBe(code);
       }
     });
   });
@@ -214,7 +175,7 @@ function describeCases({
       const { fixed, unfixable = false } = testCase;
       const { code: writtenCode, ranges } = parseRangeMarkers(testCase.code);
       const code = toCode(writtenCode);
-      const result = await lintCode({ code, stylelintConfig });
+      const result = await lintWithConfig({ code, config: stylelintConfig });
       const actualWarnings = [
         ...result.invalidOptionWarnings,
         ...result.warnings,
@@ -240,8 +201,12 @@ function describeCases({
         );
       }
 
-      const fixedOutput = await fixCode({ code, stylelintConfig });
-      const fixedCode = getFixedCode(fixedOutput);
+      const fixedResult = await lintWithConfig({
+        code,
+        config: stylelintConfig,
+        fix: true,
+      });
+      const { fixedCode } = fixedResult;
 
       if (unfixable) {
         expect(fixedCode).toBe(code);
@@ -258,14 +223,21 @@ function describeCases({
       expect(fixedCode).not.toBe(code);
 
       // A fix that needs a second run to finish leaves problems after `--fix`
-      const refixedOutput = await fixCode({ code: fixedCode, stylelintConfig });
+      const refixedResult = await lintWithConfig({
+        code: fixedCode,
+        config: stylelintConfig,
+        fix: true,
+      });
 
-      expect(getFixedCode(refixedOutput)).toBe(fixedCode);
+      expect(refixedResult.fixedCode).toBe(fixedCode);
 
-      const relintResult = await lintCode({ code: fixedCode, stylelintConfig });
+      const relintResult = await lintWithConfig({
+        code: fixedCode,
+        config: stylelintConfig,
+      });
 
       expect(relintResult.parseErrors).toEqual([]);
-      expect(relintResult.warnings).toEqual(getResult(fixedOutput).warnings);
+      expect(relintResult.warnings).toEqual(fixedResult.warnings);
     });
   });
 }
@@ -305,9 +277,9 @@ export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
             code: parseRangeMarkers(testCase.code).code,
             warnings: testCase.warnings ?? [testCase],
           }));
-          const result = await lintCode({
+          const result = await lintWithConfig({
             code: writtenCases.map(({ code }) => code).join('\n\n'),
-            stylelintConfig,
+            config: stylelintConfig,
           });
 
           // A rule may walk at-rules before declarations, so order is not compared

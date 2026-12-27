@@ -6,12 +6,9 @@
  */
 
 import type { LintResult, Plugin, RuleMessage } from 'stylelint';
-import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
-import { toRegisteredRule } from './registered-rule';
-
-const { lint } = stylelint;
+import { getRule, lintWithConfig } from './lint';
 
 const CUSTOM_MESSAGE = 'Custom message: %s';
 
@@ -108,23 +105,15 @@ export function getTestStandardOptions({
 }: {
   plugins: Plugin[];
 }): TestStandardOptions {
-  const rules = plugins.map(toRegisteredRule);
-
   return ({ ignore, invalidOptions = [], reject, ruleName, toggles = {} }) => {
-    const rule = rules.find(
-      (registered) => registered.ruleName === ruleName,
-    )?.rule;
-
-    if (!rule) {
-      throw new Error(`${ruleName} is not registered`);
-    }
+    const rule = getRule({ plugins, ruleName });
 
     async function lintCode({
       code,
       fix = false,
       secondaryOptions,
-    }: LintOptions): Promise<LintResult & { fixedCode: string }> {
-      const output = await lint({
+    }: LintOptions): Promise<Awaited<ReturnType<typeof lintWithConfig>>> {
+      const result = await lintWithConfig({
         code,
         config: {
           plugins,
@@ -134,19 +123,10 @@ export function getTestStandardOptions({
         },
         fix,
       });
-      const [result] = output.results;
-      const postcssResult = result?._postcssResult;
-
-      if (!result || !postcssResult) {
-        throw new TypeError('Stylelint returned no result');
-      }
 
       expect(result.invalidOptionWarnings).toEqual([]);
 
-      return {
-        ...result,
-        fixedCode: postcssResult.root.toString(postcssResult.opts.syntax),
-      };
+      return result;
     }
 
     async function getOnlyWarning(
@@ -173,14 +153,13 @@ export function getTestStandardOptions({
     async function expectInvalid(
       secondaryOptions: Record<string, unknown>,
     ): Promise<void> {
-      const output = await lint({
+      const { invalidOptionWarnings, warnings } = await lintWithConfig({
         code: reject.code,
         config: { plugins, rules: { [ruleName]: [true, secondaryOptions] } },
       });
-      const [result] = output.results;
 
-      expect(result?.invalidOptionWarnings).toHaveLength(1);
-      expect(result?.warnings).toEqual([]);
+      expect(invalidOptionWarnings).toHaveLength(1);
+      expect(warnings).toEqual([]);
     }
 
     describe(`${ruleName} standard options`, () => {

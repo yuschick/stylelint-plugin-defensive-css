@@ -8,6 +8,7 @@ import {
 
 import { ancestors } from './ancestors';
 import { getAtRuleOwnership } from './at-rules';
+import { isScssVariable } from './standard-syntax';
 import { isKeyframe, isStyleRule } from './style-rules';
 
 /**
@@ -151,7 +152,7 @@ interface CollectDeclOptions {
 
 function collectDecl({ decl, ownDeclarations }: CollectDeclOptions): void {
   // An SCSS variable, such as `$gap: 1rem`, styles nothing
-  if (decl.prop.startsWith('$')) {
+  if (isScssVariable(decl.prop)) {
     return;
   }
 

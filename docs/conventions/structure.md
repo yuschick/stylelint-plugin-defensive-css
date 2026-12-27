@@ -38,7 +38,7 @@ Rule IDs are permanent: rules may be reordered or retired, but an ID is never re
 
 ### FS-06 · Aliased Imports
 
-- An import that climbs more than one folder **MUST** use a path alias from `tsconfig.json` (`@package-configs/*`, `@package-lib/*`, `@package-rules/*`, `@package-utils/*`) instead of a `../../` chain. A sibling (`./`) or a single `../` stays relative.
+- An import that climbs more than one folder **MUST** use a path alias from `tsconfig.json` (`@package-configs/*`, `@package-lib/*`, `@package-rules/*`, `@package-test/*`, `@package-utils/*`) instead of a `../../` chain. A sibling (`./`) or a single `../` stays relative.
 
 ```ts
 /* ✅ Correct */
@@ -47,6 +47,12 @@ import { matchesIgnorePattern } from '@package-utils/ignore';
 /* ❌ Incorrect */
 import { matchesIgnorePattern } from '../../utils/ignore';
 ```
+
+### FS-07 · Where Shared Code Lives
+
+- `src/lib/` answers questions about CSS: when a node applies, what a selector tests and what a value contains. Each module's `index.ts` lists what rules may use.
+- `src/utils/` holds what else two or more rules share: how a rule is made, how its options are read, and small facts about CSS, such as `globalKeywords`.
+- Helpers for tests go in `test/`.
 
 ### RX-04 · Named Exports & Default Export Prohibition
 
@@ -75,4 +81,5 @@ export default requireFlexWrap;
 - [ ] The rule folder holds the expected files, including its `README.md`, and helpers live with the only rule using them (FS-04)
 - [ ] Rule tests and shared utility tests are siblings of what they test (FS-05)
 - [ ] Imports climbing more than one folder use a path alias (FS-06)
+- [ ] Shared code is in the folder that matches its purpose (FS-07)
 - [ ] Named exports only, except the documented entry points, and no `export *` (RX-04, RX-05)

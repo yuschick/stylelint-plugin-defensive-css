@@ -1,5 +1,6 @@
 import type { Declaration } from 'postcss';
 
+import type { ValueRange } from '@package-lib/css-values';
 import { getFunctions } from '@package-lib/css-values';
 
 /**
@@ -8,13 +9,9 @@ import { getFunctions } from '@package-lib/css-values';
  */
 const customPropertyNamePattern = /^--(?:[\w-]|\P{ASCII}|\\.)+$/u;
 
-interface MissingFallback {
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
+interface MissingFallback extends ValueRange {
   /** The `var()` in its plain form, such as `var(--a)` for `VAR( --a )` */
   expression: string;
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /** Each `var()` in the value of `decl` that has no fallback */

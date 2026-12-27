@@ -3,10 +3,11 @@ import { isCommentNode, isFunctionNode } from '@csstools/css-parser-algorithms';
 import type { Declaration } from 'postcss';
 
 import { getComponentValues } from './component-values';
+import type { ValueRange } from './parts';
 import { isComma, splitAt } from './parts';
 
 /** A function in a value, such as `var(--size, 1rem)` */
-interface ValueFunction {
+interface ValueFunction extends ValueRange {
   /**
    * The text of each argument, split at the function's own commas, without
    * comments or surrounding whitespace. `var(--a, var(--b, 1px))` gives
@@ -14,12 +15,8 @@ interface ValueFunction {
    * empty fallback in `var(--a,)` gives `['--a', '']`.
    */
   args: readonly string[];
-  /** The end in `getValueSource()`, exclusive */
-  end: number;
   /** In lowercase */
   name: string;
-  /** The start in `getValueSource()` */
-  start: number;
 }
 
 /**
@@ -38,6 +35,7 @@ export function getFunctions(decl: Declaration): ValueFunction[] {
       return [];
     }
 
+    // Faster than `getRange()`, which reads every token inside the function
     const [, , start] = componentValue.name;
     const [, , , lastIndex] = componentValue.endToken;
 

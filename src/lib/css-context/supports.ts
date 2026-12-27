@@ -3,16 +3,20 @@ import {
   isFunctionNode,
   isSimpleBlockNode,
   isTokenNode,
-  isWhiteSpaceOrCommentNode,
-  parseListOfComponentValues,
 } from '@csstools/css-parser-algorithms';
 import {
   isTokenColon,
   isTokenDimension,
   isTokenIdent,
   isTokenOpenParen,
-  tokenize,
 } from '@csstools/css-tokenizer';
+
+// The parts of a value aren't for rules, so they aren't in the module's index
+import {
+  findKeyword,
+  parseComponentValues,
+  withoutWhitespace,
+} from '@package-lib/css-values/parts';
 
 import type { Condition } from './condition';
 import { toIndependentCondition } from './independent';
@@ -76,39 +80,17 @@ const unknown: Condition = { kind: 'unknown' };
 
 /**
  * The condition an `@supports` prelude describes, such as
- * `(height: 100dvh) and (not (display: grid))`. Never throws, so a parser
- * change can't crash Stylelint: anything it can't read is unknown.
+ * `(height: 100dvh) and (not (display: grid))`. Anything it can't read is
+ * unknown.
  * https://drafts.csswg.org/css-conditional-3/#at-supports
  */
 export function parseSupportsCondition(params: string): Condition {
-  let parseErrorCount = 0;
-  let componentValues: ComponentValue[];
-
-  function onParseError(): void {
-    parseErrorCount += 1;
-  }
-
-  try {
-    componentValues = parseListOfComponentValues(
-      tokenize({ css: params }, { onParseError }),
-      { onParseError },
-    );
-  } catch {
-    return unknown;
-  }
-
-  if (parseErrorCount > 0) {
-    return unknown;
-  }
-
-  return toCondition(componentValues);
+  return toCondition(parseComponentValues(params));
 }
 
 // `not <in-parens>`, or `<in-parens>` joined by only `and` or only `or`
 function toCondition(componentValues: ComponentValue[]): Condition {
-  const parts = componentValues.filter(
-    (componentValue) => !isWhiteSpaceOrCommentNode(componentValue),
-  );
+  const parts = withoutWhitespace(componentValues);
   const [first, ...rest] = parts;
 
   if (!first) {
@@ -164,9 +146,7 @@ function toInParensCondition(componentValue: ComponentValue): Condition {
     return unknown;
   }
 
-  const [first, second] = componentValue.value.filter(
-    (inner) => !isWhiteSpaceOrCommentNode(inner),
-  );
+  const [first, second] = withoutWhitespace(componentValue.value);
   const isDeclarationTest =
     isTokenNode(first) &&
     isTokenIdent(first.value) &&
@@ -200,12 +180,6 @@ function findCapability(
         supportsCapabilities[capability].some((listed) => listed === unit),
       ),
     );
-}
-
-function findKeyword(componentValue: ComponentValue): string | undefined {
-  return isTokenNode(componentValue) && isTokenIdent(componentValue.value)
-    ? componentValue.value[4].value.toLowerCase()
-    : undefined;
 }
 
 function isSupportsCapability(name: string): name is SupportsCapability {

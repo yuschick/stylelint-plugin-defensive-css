@@ -1,4 +1,4 @@
-import type { Node } from 'postcss-selector-parser';
+import type { Node, Selector } from 'postcss-selector-parser';
 
 /**
  * The compound selector `node` belongs to, itself included: every part that
@@ -28,4 +28,20 @@ export function getCompound(node: Node): Node[] {
   }
 
   return compound;
+}
+
+/**
+ * The compound that `selector` styles, the one after its last combinator,
+ * without comments, so `.a > .b:hover` gives `.b` and `:hover`.
+ *
+ * @example
+ * getSubject(selector).some((node) => node.type === 'universal');
+ */
+export function getSubject(selector: Selector): Node[] {
+  const nodes = selector.nodes.filter(({ type }) => type !== 'comment');
+  const lastCombinator = nodes.findLastIndex(
+    ({ type }) => type === 'combinator',
+  );
+
+  return nodes.slice(lastCombinator + 1);
 }

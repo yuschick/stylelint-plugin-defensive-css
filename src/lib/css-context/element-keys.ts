@@ -9,8 +9,9 @@ import {
 
 import { ancestors } from './ancestors';
 import type { ContextNode } from './ancestors';
-import { getAtRuleOwnership, isAtRule } from './at-rules';
+import { getAtRuleOwnership } from './at-rules';
 import { isOwnedByParent } from './owner';
+import { isKeyframe } from './style-rules';
 
 /** What `getElementKeys()` compares: a flat selector, or a block */
 export type ElementKey = ContextNode | string;
@@ -29,7 +30,7 @@ export type ElementKey = ContextNode | string;
 export function getElementKeys(decl: Declaration): ElementKey[] {
   const block = findBlock(decl);
 
-  if (block?.type !== 'rule' || ancestors(block).some(isAtRule('keyframes'))) {
+  if (block?.type !== 'rule' || isKeyframe(block)) {
     return block ? [block] : [];
   }
 

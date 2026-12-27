@@ -2,12 +2,10 @@ import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import {
   isFunctionNode,
   isSimpleBlockNode,
-  parseListOfComponentValues,
 } from '@csstools/css-parser-algorithms';
-import { tokenize } from '@csstools/css-tokenizer';
 import type { AtRule, Declaration } from 'postcss';
 
-import { withoutWhitespace } from './parts';
+import { parseComponentValues, withoutWhitespace } from './parts';
 import { getValueSource } from './source';
 
 /** A part of a value, with what surrounds it */
@@ -35,7 +33,7 @@ export function getComponentValues(
   node: AtRule | Declaration,
 ): PlacedComponentValue[] {
   return placeComponentValues({
-    componentValues: parseValue(getValueSource(node)),
+    componentValues: parseComponentValues(getValueSource(node)),
     containers: [],
   });
 }
@@ -60,26 +58,6 @@ export function getTopLevelValues(
   node: AtRule | Declaration,
 ): ComponentValue[] {
   return getTopLevelParts(node).map(({ componentValue }) => componentValue);
-}
-
-// Never throws, so a parser change can't crash Stylelint
-function parseValue(source: string): ComponentValue[] {
-  let parseErrorCount = 0;
-
-  function onParseError(): void {
-    parseErrorCount += 1;
-  }
-
-  try {
-    const componentValues = parseListOfComponentValues(
-      tokenize({ css: source }, { onParseError }),
-      { onParseError },
-    );
-
-    return parseErrorCount > 0 ? [] : componentValues;
-  } catch {
-    return [];
-  }
 }
 
 interface PlaceComponentValuesOptions {

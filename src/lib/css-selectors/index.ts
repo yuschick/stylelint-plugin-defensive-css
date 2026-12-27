@@ -3,7 +3,7 @@
  * read of a selector's parts.
  */
 
-export { getCompound } from './compound';
+export { getCompound, getSubject } from './compound';
 export { enclosingPseudos } from './enclosing-pseudos';
 export { isOnlyParent, isSubsetOfParent } from './nesting';
 export {

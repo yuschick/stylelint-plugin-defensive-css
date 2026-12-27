@@ -4,10 +4,11 @@ import type { Node, Selector } from 'postcss-selector-parser';
 import { getOwner } from '@package-lib/css-context';
 import {
   getFlatSelectors,
+  getSubject,
   isMatchesAny,
   toSelectorText,
 } from '@package-lib/css-selectors';
-import { globalKeywords } from '@package-utils/css';
+import { globalKeywords } from '@package-utils/global-keywords';
 import { toUnprefixed } from '@package-utils/property';
 
 const safeNames: ReadonlySet<string> = new Set([
@@ -56,14 +57,9 @@ export function getUniversalSelectors(decl: Declaration): string[] {
   return [...new Set(universalSelectors)];
 }
 
-// Whether the last compound, which is what the selector styles, matches every
-// element, or a pseudo-element of each
+// Whether the selector styles every element, or a pseudo-element of each
 function isUniversal(selector: Selector): boolean {
-  const nodes = selector.nodes.filter(({ type }) => type !== 'comment');
-  const lastCombinator = nodes.findLastIndex(
-    ({ type }) => type === 'combinator',
-  );
-  const [first, ...rest] = nodes.slice(lastCombinator + 1);
+  const [first, ...rest] = getSubject(selector);
 
   return (
     first !== undefined &&

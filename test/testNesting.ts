@@ -20,7 +20,6 @@
  */
 
 import type { Plugin } from 'stylelint';
-import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
 import type {
@@ -35,9 +34,7 @@ import {
   getCoverageCases,
   findFormCase,
 } from '../scripts/baseline/nesting-forms';
-import { toRegisteredRule } from './registered-rule';
-
-const { lint } = stylelint;
+import { getRule, lintWithConfig } from './lint';
 
 type SeedKind = 'accept' | 'reject';
 
@@ -132,45 +129,30 @@ export function getTestNesting({
 }: {
   plugins: Plugin[];
 }): TestNesting {
-  const rules = plugins.map(toRegisteredRule);
-
   return (schema) => {
     const { differences = {}, ruleName } = schema;
-    const rule = rules.find(
-      (registered) => registered.ruleName === ruleName,
-    )?.rule;
-
-    if (!rule) {
-      throw new Error(`${ruleName} is not registered`);
-    }
+    const rule = getRule({ plugins, ruleName });
 
     async function lintCode({
       code,
       fix = false,
       parser,
     }: LintOptions): Promise<LintCount> {
-      const output = await lint({
+      const { fixedCode, parseErrors, warnings } = await lintWithConfig({
         code,
         config: { plugins, rules: { [ruleName]: true } },
         customSyntax: customSyntaxes[parser],
         fix,
       });
-      const [result] = output.results;
-      const postcssResult = result?._postcssResult;
 
-      if (!result || !postcssResult) {
-        throw new TypeError('Stylelint returned no result');
-      }
-
-      expect(result.parseErrors).toEqual([]);
+      expect(parseErrors).toEqual([]);
       expect(
-        result.warnings.filter(({ rule: name }) => name === 'CssSyntaxError'),
+        warnings.filter(({ rule: name }) => name === 'CssSyntaxError'),
       ).toEqual([]);
 
       return {
-        count: result.warnings.filter(({ rule: name }) => name === ruleName)
-          .length,
-        fixedCode: postcssResult.root.toString(postcssResult.opts.syntax),
+        count: warnings.filter(({ rule: name }) => name === ruleName).length,
+        fixedCode,
       };
     }
 
@@ -226,7 +208,11 @@ export function getTestNesting({
           fix: true,
           parser,
         });
-        const refixed = await lintCode({ code: fixedCode, fix: true, parser });
+        const refixed = await lintCode({
+          code: fixedCode,
+          fix: true,
+          parser,
+        });
 
         expect(refixed.fixedCode).toBe(fixedCode);
       });

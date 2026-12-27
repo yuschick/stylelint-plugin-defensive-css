@@ -1,9 +1,9 @@
-import type { Container, Rule } from 'postcss';
+import type { AtRule, Rule } from 'postcss';
 
 import { getAtRuleOwnership } from './at-rules';
 
 /**
- * The rules nested directly in `ruleNode`, whose `&` stands for it, including
+ * The rules nested directly in `container`, whose `&` stands for it, including
  * those inside at-rules that pass through, such as `@media`, `@supports`,
  * `@container`, `@layer` and a bare `@scope`. Rules nested deeper, inside those
  * rules, are left out.
@@ -15,11 +15,7 @@ import { getAtRuleOwnership } from './at-rules';
  * for (const nestedRule of getNestedRules(ruleNode)) {
  * }
  */
-export function getNestedRules(ruleNode: Rule): Rule[] {
-  return collectNestedRules(ruleNode);
-}
-
-function collectNestedRules(container: Container): Rule[] {
+export function getNestedRules(container: AtRule | Rule): Rule[] {
   return (container.nodes ?? []).flatMap((child) => {
     if (child.type === 'rule') {
       return [child];
@@ -27,7 +23,7 @@ function collectNestedRules(container: Container): Rule[] {
 
     return child.type === 'atrule' &&
       getAtRuleOwnership(child) === 'passes-through'
-      ? collectNestedRules(child)
+      ? getNestedRules(child)
       : [];
   });
 }
