@@ -66,7 +66,7 @@ A rule that now reports new problems on the same code is breaking, even when the
 
 ## 6. Close out
 
-- If the audit adds the rule's `README.md`, remove the rule from `UNDOCUMENTED_RULES` in `test/conformance.test.ts`. The test fails until you do.
+- Update the rule's `README.md` with the `write-rule-docs` skill when the audit changes what the rule reports, fixes or accepts.
 - Update the roadmap: tick the rule in **Rules audited**, remove or strike its rows in **Confirmed defects**, and update **Where things stand**. Note any new defect the audit found in another rule.
 - Run `npm run baseline -- --only nesting` and put the before and after in the pull request.
 - Run `npm run test:compat -- --update` when the change alters what the fixtures report, and read the diff of `scripts/compat/expected.json`.

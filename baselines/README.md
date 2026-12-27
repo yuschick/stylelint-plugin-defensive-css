@@ -4,14 +4,14 @@ Measurements of released versions, kept so each release can be compared with the
 
 Each version's folder holds a readable `summary.md`, and one JSON file per part with the data behind it:
 
-| Part             | Measures                                                                                                      |
-| :--------------- | :------------------------------------------------------------------------------------------------------------ |
-| `inventory.json` | Rules, fixable and deprecated rules, presets, and rules with their own doc page                               |
-| `bundle.json`    | Tarball, install footprint, shipped JavaScript, dependencies, module conditions, types, and supported ranges  |
-| `tests.json`     | The version's own test suite, on the lowest and latest release of every Stylelint major it claims to support |
-| `nesting.json`   | Every rule against the nesting matrix, case by case, with the CSS of each case                                |
-| `real-world.json` | Problems each rule reports on published stylesheets, with every rule turned on |
-| `performance.json` | Each rule's median time over several runs on the same stylesheets, next to some built-in rules |
+| Part               | Measures                                                                                                     |
+| :----------------- | :----------------------------------------------------------------------------------------------------------- |
+| `inventory.json`   | Rules, fixable and deprecated rules, presets, and rules with their own doc page                              |
+| `bundle.json`      | Tarball, install footprint, shipped JavaScript, dependencies, module conditions, types, and supported ranges |
+| `tests.json`       | The version's own test suite, on the lowest and latest release of every Stylelint major it claims to support |
+| `nesting.json`     | Every rule against the nesting matrix, case by case, with the CSS of each case                               |
+| `real-world.json`  | Problems each rule reports on published stylesheets, with every rule turned on                               |
+| `performance.json` | Each rule's median time over several runs on the same stylesheets, next to some built-in rules               |
 
 ## Recording a baseline
 

@@ -176,17 +176,43 @@ testNesting({
 }
 
 function getReadmeTemplate({ isFixable, names }: TemplateOptions): string {
-  const fixNote = isFixable
-    ? '\n🔧 Problems reported by this rule can be fixed automatically with `--fix`.\n'
+  const autofix = isFixable
+    ? `
+## Autofix
+
+TODO: what \`--fix\` changes, in a sentence.
+
+❌ Before
+
+\`\`\`css
+/* TODO */
+\`\`\`
+
+✅ After
+
+\`\`\`css
+/* TODO */
+\`\`\`
+`
     : '';
 
-  return `# ${names.ruleName}
+  return `---
+title: ${names.ruleName}
+description: TODO, one short sentence that also goes in the table of rules.
+---
 
-TODO: one sentence on what this rule enforces.
-${fixNote}
-## Why
+<a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>
 
-TODO: the problem this prevents, and when it appears.
+# ${names.ruleName}
+
+TODO: the same sentence as the description.
+
+<!-- generated:rule -->
+<!-- /generated -->
+
+## Why It Matters
+
+TODO: who runs into this, what they see, and how the fix helps.
 
 ## Options
 
@@ -200,19 +226,29 @@ TODO: the problem this prevents, and when it appears.
 }
 \`\`\`
 
+This rule has no options of its own. Like every rule, it accepts [Stylelint's options](../../../docs/guides/getting-started.md#configuring-a-rule), such as \`severity\`.
+
 ## Examples
 
-### ❌ Incorrect
+### ❌ Failing Examples
 
 \`\`\`css
-TODO
+/* TODO */
 \`\`\`
 
-### ✅ Correct
+### ✅ Passing Examples
 
 \`\`\`css
-TODO
+/* TODO */
 \`\`\`
+${autofix}
+## Browser Support
+
+TODO: since when every major browser supports what the rule asks for.
+
+## References
+
+- TODO: MDN, the specification, and WCAG where it applies
 `;
 }
 
@@ -314,7 +350,8 @@ function scaffoldRule(): void {
       '  registered in src/index.ts',
       '',
       'Next: write failing tests in rule.test.ts, implement rule.ts,',
-      'fill in README.md, then decide whether a preset should enable it.',
+      'fill in README.md, run `npm run docs:update`, then decide whether a',
+      'preset should enable it.',
       '',
     ].join('\n'),
   );

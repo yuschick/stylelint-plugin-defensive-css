@@ -58,7 +58,7 @@ Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail. The s
 
 ## 5. Document
 
-Fill in the rule's `README.md`. Replace every `TODO` with a real explanation and real examples, and check that the examples match the tests.
+Fill in the rule's `README.md` with the [`write-rule-docs`](../write-rule-docs/SKILL.md) skill, then run `npm run docs:update` to add the rule to the generated tables. `test/docs.test.ts` lints each example.
 
 ## 6. Verify
 
@@ -72,6 +72,6 @@ npm run format:check
 npm test
 ```
 
-`test/conformance.test.ts` must pass. Never add a new rule to its `UNDOCUMENTED_RULES`.
+`test/conformance.test.ts` and `test/docs.test.ts` must pass.
 
 Pull request titles use `feat(<rule-name>): <summary>`.

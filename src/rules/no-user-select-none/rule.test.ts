@@ -195,7 +195,7 @@ testRule({
   ],
 });
 
-/* The `ignore` recipes in the README, each compared with flat selectors */
+/* The `ignore` recipes in docs/guides/ignoring-patterns.md, each compared with flat selectors */
 testRule({
   caseVariants: true,
   config: [true, { ignore: ['/\\.drag-handle$/'] }],

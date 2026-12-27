@@ -18,6 +18,7 @@ export interface TestGroup {
 /** Shared groups, in the order they are printed after the rules */
 const GROUP_NAMES = [
   'Conformance',
+  'Documentation',
   'Nesting matrix',
   'SCSS parser',
   'Less parser',
@@ -66,6 +67,10 @@ function findGroupName(testCase: TestCase): GroupName | undefined {
 
   if (path === 'test/conformance.test.ts') {
     return 'Conformance';
+  }
+
+  if (path === 'test/docs.test.ts') {
+    return 'Documentation';
   }
 
   return path.startsWith('src/lib/') ? 'Library' : 'Utilities';

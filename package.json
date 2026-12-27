@@ -1,7 +1,7 @@
 {
   "name": "stylelint-plugin-defensive-css",
   "version": "2.10.1",
-  "description": "A Stylelint plugin to enforce defensive CSS best practices.",
+  "description": "A Stylelint plugin that catches layout and accessibility bugs before they ship.",
   "type": "module",
   "author": "Daniel Yuschick <daniel.yuschick@gmail.com>",
   "license": "MIT",
@@ -36,6 +36,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "changelog:preview": "release-it --changelog --no-github.release --no-git.requireBranch --no-git.requireCleanWorkingDir --no-git.requireUpstream",
+    "docs:update": "vitest run test/docs.test.ts --update --coverage.enabled=false",
     "scaffold:rule": "node scripts/scaffold-rule.ts",
     "test": "vitest",
     "test:watch": "vitest --watch",

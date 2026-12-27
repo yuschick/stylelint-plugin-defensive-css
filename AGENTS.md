@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI agents and contributors working in this repository. `CLAUDE.md` imports this file, so it is the single source for every tool.
+Guidance for AI agents and contributors working in this repository. `CLAUDE.md` imports this file, so it is the single source for every tool. [CONTRIBUTING.md](CONTRIBUTING.md) is the shorter introduction for people.
 
 ## Project
 
@@ -25,6 +25,7 @@ Use the Node version in `.nvmrc`.
 | `npm run test:compat`           | Install the packed package for each supported Stylelint version and lint the fixtures in `scripts/compat/` |
 | `npm run test:history`          | Show how test time changed across the full test runs recorded locally                                      |
 | `npm run baseline`              | Record a baseline of the plugin in `baselines/`                                                            |
+| `npm run docs:update`           | Write the generated parts of the documentation again                                                       |
 | `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests                                                          |
 
 Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run check:unused`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18. Run `npm run test:compat` after changing the build, exports, presets or dependencies. When a change deliberately alters what the fixtures report, run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`.
@@ -44,12 +45,16 @@ src/
 └── utils/              Helpers shared by two or more rules
 test/
 ├── conformance.test.ts    Structural checks over every rule
+├── docs.test.ts           Lints every example in the documentation
 ├── testNesting.ts         The `testNesting` suite every rule calls
 ├── testRule.ts            The `testRule` adapter used by rule tests
 └── testStandardOptions.ts The `testStandardOptions` cases every rule calls
 scripts/                Contributor scripts, such as the rule scaffold
 baselines/              Measurements of released versions, for comparing releases
-docs/conventions/       Code conventions, each with a permanent ID
+docs/
+├── conventions/        Code conventions, each with a permanent ID
+├── guides/             Guides for the plugin's users
+└── migrations/         A migration guide for each major version
 ```
 
 `src/index.ts` and `src/configs/*` are the only public entry points.
@@ -80,7 +85,7 @@ A rule must:
 - State its scope in a TSDoc comment on the exported rule, with a summary and **Reports:** and **Allows:** lists (`RULE-01`).
 - Be registered in `src/index.ts`. The scaffold does this.
 
-`test/conformance.test.ts` enforces these. The only exception is `UNDOCUMENTED_RULES`, the rules without a `README.md` until Milestone 6. It may only shrink: a new rule never goes on it, and the test fails until a rule that has gained its `README.md` is removed.
+`test/conformance.test.ts` enforces these, along with the sections of each `README.md`.
 
 Write `rule.ts` in this order: imports, `report`, the rule's `SecondaryOptions` and `possibleOptions` if it has them, any other types and constants, the scope comment and the exported rule, then any function only the rule calls. The conformance test checks it. A decision that takes more than a line or two goes in `utils.ts` (`RULE-02`).
 
@@ -161,6 +166,16 @@ testNesting({
 
 - Cover nested CSS beyond the generated forms. Native nesting is the reference: a nested selector must give the same result as its flat equivalent, and syntax only a preprocessor can resolve must never crash a rule or produce a misleading report.
 
+## Documentation
+
+The `write-rule-docs` skill holds the template and the voice. In short:
+
+- Write as the author would, in American English, for someone who has just met a report they don't understand.
+- `test/docs.test.ts` lints every CSS, SCSS and Less block. Everything under ❌ must be reported, and everything under ✅ must pass, with the config above it. It also checks each config, relative link and autofix.
+- Parts between `<!-- generated:… -->` and `<!-- /generated -->` come from the rules, the presets, each page's front matter and `migrations/v3.json`. The tests fail when they are stale. Run `npm run docs:update`, never edit them by hand.
+- A change to what a rule reports updates its page in the same pull request.
+- Images come from `assets/`, and those with a light and a dark version are shown in both.
+
 ## Conventions
 
 The rules in [docs/conventions/](docs/conventions/README.md) apply to all code, and each has a permanent ID to cite in reviews:
@@ -201,3 +216,4 @@ Repository skills live in `.claude/skills/`:
 
 - `audit-rule`: audit an existing rule against the checklist every rule meets.
 - `create-rule`: plan, scaffold, implement and test a new rule.
+- `write-rule-docs`: write a rule's page or a guide, with tested examples.
