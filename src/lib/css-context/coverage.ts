@@ -89,67 +89,36 @@ export function getCoverage({
     kind: 'or',
     operands: within.map((item) => ('kind' in item ? item : toCondition(item))),
   };
-  const triggerParts = getParts(condition);
-  const requirementParts = getParts(requirement);
-  const featureNames = new Set([
-    ...triggerParts.featureNames,
-    ...requirementParts.featureNames,
-  ]);
-  const capabilities = new Set([
-    ...triggerParts.capabilities,
-    ...requirementParts.capabilities,
-  ]);
-  const requirementOnlyKeys = [...requirementParts.keys].filter(
-    (key) => !triggerParts.keys.has(key),
-  );
-  const allKeys = [...triggerParts.keys, ...requirementOnlyKeys];
+  const { capabilities, featureNames, keys } = getParts({
+    kind: 'or',
+    operands: [condition, requirement],
+  });
 
-  if (allKeys.length > maxIndependentParts) {
+  if (keys.size > maxIndependentParts) {
     return 'unknown';
   }
 
-  function getTruths(assignment: Assignment): [Truth, Truth] {
-    return [
-      getTruth({ assignment, condition }),
-      getTruth({ assignment, condition: requirement }),
-    ];
-  }
-
-  const isCovered = [
-    ...assignments({ capabilities, featureNames, keys: allKeys }),
-  ].every((assignment) => {
-    const [conditionTruth, requirementTruth] = getTruths(assignment);
-
-    return conditionTruth === 'no' || requirementTruth === 'yes';
-  });
+  const isCovered = assignments({ capabilities, featureNames, keys }).every(
+    (assignment) =>
+      getTruth({ assignment, condition }) === 'no' ||
+      getTruth({ assignment, condition: requirement }) === 'yes',
+  );
 
   if (isCovered) {
     return 'covered';
   }
 
-  const modelledAssignments = [
-    ...assignments({ capabilities, featureNames, keys: [] }),
-  ];
-  const certainAssignments = [
-    ...assignments({
-      capabilities,
-      featureNames,
-      keys: [...triggerParts.keys],
-    }),
-    ...modelledAssignments.flatMap((assignment) =>
-      requirementOnlyKeys.flatMap((key) =>
-        [true, false].map((isTrue) => ({
-          ...assignment,
-          independents: new Map([[key, isTrue]]),
-        })),
-      ),
-    ),
-  ];
-  const isNotCovered = certainAssignments.some((assignment) => {
-    const [conditionTruth, requirementTruth] = getTruths(assignment);
-
-    return conditionTruth === 'yes' && requirementTruth === 'no';
-  });
+  const conditionKeys = getParts(condition).keys;
+  const isNotCovered = certainAssignments({
+    capabilities,
+    conditionKeys,
+    featureNames,
+    otherKeys: keys.difference(conditionKeys),
+  }).some(
+    (assignment) =>
+      getTruth({ assignment, condition }) === 'yes' &&
+      getTruth({ assignment, condition: requirement }) === 'no',
+  );
 
   return isNotCovered ? 'not-covered' : 'unknown';
 }
@@ -195,7 +164,7 @@ interface AssignmentsOptions {
   capabilities: ReadonlySet<SupportsCapability>;
   featureNames: ReadonlySet<MediaFeatureName>;
   /** The independent parts to set, which are otherwise left as `maybe` */
-  keys: readonly string[];
+  keys: ReadonlySet<string>;
 }
 
 // Every combination of values for what's mentioned, which stays small because
@@ -235,6 +204,28 @@ function* assignments({
   }
 
   yield* partials;
+}
+
+interface CertainAssignmentsOptions extends Omit<AssignmentsOptions, 'keys'> {
+  /** The independent parts of the condition being judged */
+  conditionKeys: ReadonlySet<string>;
+  /** The independent parts found only in what it's judged against */
+  otherKeys: ReadonlySet<string>;
+}
+
+// The combinations that are possible however the independent parts relate: any
+// of the condition's own parts together, or one other part on its own
+function* certainAssignments({
+  capabilities,
+  conditionKeys,
+  featureNames,
+  otherKeys,
+}: CertainAssignmentsOptions): Generator<Assignment, void, undefined> {
+  yield* assignments({ capabilities, featureNames, keys: conditionKeys });
+
+  for (const key of otherKeys) {
+    yield* assignments({ capabilities, featureNames, keys: new Set([key]) });
+  }
 }
 
 function getLeaves(condition: Condition): Leaf[] {

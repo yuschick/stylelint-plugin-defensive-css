@@ -1,10 +1,13 @@
+import type { Rule } from 'postcss';
 import type { Node, Pseudo, Selector } from 'postcss-selector-parser';
 
 import {
   enclosingPseudos,
   getCompound,
+  getFlatSelectors,
   getUsedPseudoClasses,
   isMatchesAny,
+  toSelectorText,
 } from '@package-lib/css-selectors';
 
 /**
@@ -26,14 +29,44 @@ interface MarkFocusOptions {
   selector: Selector;
 }
 
+interface GetUnpairedSelectorsOptions extends MarkFocusOptions {
+  ruleNode: Rule;
+}
+
 /**
- * A copy of `selector` with `pseudo` renamed to a marker, so the same `:focus`
- * can be found in each flat selector the copy resolves to
+ * The text of each flat selector in which `pseudo`, a `:focus` in `selector`,
+ * still has no `:focus-visible` beside it. There is one for each parent, as
+ * Stylelint's selector rules report them, or `selector` as written when only a
+ * preprocessor can resolve it.
+ *
+ * A parent can complete the pair, as `.a:not(:focus-visible)` does for a nested
+ * `&:focus`.
  */
-export function toMarkedSelector({
+export function getUnpairedSelectors({
   pseudo,
+  ruleNode,
   selector,
-}: MarkFocusOptions): Selector {
+}: GetUnpairedSelectorsOptions): string[] {
+  return getFlatSelectors({
+    ruleNode,
+    selector: toMarkedSelector({ pseudo, selector }),
+  }).flatMap((flatSelector) => {
+    const marker = findUnpairedMarker(flatSelector);
+
+    if (!marker) {
+      return [];
+    }
+
+    // The message names the `:focus` as written
+    marker.value = pseudo.value;
+
+    return [toSelectorText(flatSelector)];
+  });
+}
+
+// A copy of `selector` with `pseudo` renamed to a marker, so the same `:focus`
+// can be found in each flat selector the copy resolves to
+function toMarkedSelector({ pseudo, selector }: MarkFocusOptions): Selector {
   const marked = selector.clone();
 
   marked.walkPseudos((node) => {
@@ -45,12 +78,9 @@ export function toMarkedSelector({
   return marked;
 }
 
-/**
- * The marked `:focus` in a flat selector, unless something beside it limits it
- * to keyboard focus. A parent can complete the pair, as `.a:not(:focus-visible)`
- * does for a nested `&:focus`.
- */
-export function findUnpairedMarker(selector: Selector): Pseudo | undefined {
+// The marked `:focus` in a flat selector, unless something beside it limits it
+// to keyboard focus
+function findUnpairedMarker(selector: Selector): Pseudo | undefined {
   const markers: Pseudo[] = [];
 
   selector.walkPseudos((node) => {
