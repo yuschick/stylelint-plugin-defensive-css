@@ -44,7 +44,7 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  * - the rule turned off for the y axis with `y: false`
  * - `scrollbar-gutter` from a rule that styles the same element: a nested
  *   `& {}`, or the parent of a rule that narrows it, such as `&.b` or
- *   `&:hover`
+ *   `&:hover`, but not `&::before`, which is a different element
  * - `scrollbar-gutter` under a condition the plugin can't compare with the
  *   overflow's
  * - an overflow the plugin can't read, such as `var(--overflow)`

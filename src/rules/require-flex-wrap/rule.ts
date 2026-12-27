@@ -31,8 +31,8 @@ const { report } = stylelint.utils;
  *   `display` applies
  * - wrapping from a rule that styles the same element: a nested `& {}`, or the
  *   parent of a rule that narrows it, such as `&.b`, `&:hover` or `.theme &`,
- *   because `.a.b` is also `.a`. A descendant, such as `& .b`, is a different
- *   element.
+ *   because `.a.b` is also `.a`. A descendant, such as `& .b`, and a
+ *   pseudo-element, such as `&::before`, are different elements.
  * - wrapping set under a condition the plugin can't compare with the
  *   `display`'s, such as `(width < 40em)` and `(width >= 40em)`, which may
  *   together cover every width, or a custom media query

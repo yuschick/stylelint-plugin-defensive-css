@@ -492,6 +492,12 @@
     "action": "None."
   },
   {
+    "id": "nested-pseudo-elements",
+    "pullRequest": 347,
+    "change": "`require-flex-wrap`, `require-background-repeat`, `require-overscroll-behavior` and `require-scrollbar-gutter` treat a nested pseudo-element, such as `&::before` or `&:before`, as a different element from its parent. `.a { flex-wrap: wrap; &::before { display: flex } }` is now reported, as its flat form is, because the pseudo-element doesn't inherit `flex-wrap`.",
+    "action": "Declare the property on the pseudo-element too, such as `flex-wrap: wrap` inside `&::before`."
+  },
+  {
     "id": "disabled-option-severity",
     "pullRequest": 331,
     "change": "`[false, { severity: 'warning' }]` turns off `background-repeat` and `mask-repeat` in `require-background-repeat`, `x` and `y` in `require-overscroll-behavior`, and `y` in `require-scrollbar-gutter`, as it does for every other on/off option. It used to be checked, with that severity.",

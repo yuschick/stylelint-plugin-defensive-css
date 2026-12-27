@@ -458,6 +458,15 @@ describe('getParentDeclarations', () => {
     ).toEqual({ decls: ['top: 0'], unresolved: [] });
   });
 
+  it('stops at a parent that styles a pseudo-element', () => {
+    expect(
+      getParentLabels({
+        css: '.a { gap: 0; &::before { top: 0; .theme & {} } }',
+        selector: '.theme &',
+      }),
+    ).toEqual({ decls: ['top: 0'], unresolved: [] });
+  });
+
   it("passes on the parent's unresolved content", () => {
     expect(
       getParentLabels({ css: '.a { @apply wrap; &.b {} }', selector: '&.b' }),
@@ -468,6 +477,9 @@ describe('getParentDeclarations', () => {
     ['a descendant', '& .b'],
     ['an implied descendant', '.b'],
     ['a list with a descendant', '&.b, .c'],
+    ['a pseudo-element', '&::before'],
+    ['a pseudo-element with one colon', '&:before'],
+    ['a list with a pseudo-element', '&:hover, &::before'],
     ['a preprocessor suffix', '&-suffix'],
     ['an unreadable selector', '&:'],
   ])('gives nothing to %s', (_description, selector) => {

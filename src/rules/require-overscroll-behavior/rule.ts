@@ -48,7 +48,7 @@ const axes: Axis[] = ['x', 'y'];
  * - an axis turned off with the `x` or `y` option
  * - `overscroll-behavior` from a rule that styles the same element: a nested
  *   `& {}`, or the parent of a rule that narrows it, such as `&.b` or
- *   `&:hover`
+ *   `&:hover`, but not `&::before`, which is a different element
  * - `overscroll-behavior` under a condition the plugin can't compare with the
  *   overflow's
  * - an overflow the plugin can't read, such as `var(--overflow)`

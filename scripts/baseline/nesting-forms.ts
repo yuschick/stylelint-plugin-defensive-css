@@ -154,6 +154,16 @@ export const forms: Form[] = [
   },
   {
     build: ({ body, selector }) => ({
+      flat: `${toEachItem({ selector, transform: (item) => `${item}::before` })} { ${body} }`,
+      nested: `${selector} { &::before { ${body} } }`,
+    }),
+    group: 'native',
+    isResolvable: true,
+    label: 'Pseudo-element nested `.b { &::before {} }`',
+    syntax: 'css',
+  },
+  {
+    build: ({ body, selector }) => ({
       flat: `${getSelectorItems(selector)
         .flatMap((item) => [`.p ${item}`, `.q ${item}`])
         .join(', ')} { ${body} }`,
@@ -457,6 +467,30 @@ export function getCoverageCases([
       expected: 'report',
       label: 'Trigger in the parent, requirement in `&.b`',
       reason: 'A plain `.a` lacks it',
+    },
+    {
+      code: `.a { &::before { ${trigger}; ${requirement}; } }`,
+      expected: 'pass',
+      label: 'Both in `&::before`',
+      reason: 'They share one rule',
+    },
+    {
+      code: `.a { ${requirement}; &::before { ${trigger}; } }`,
+      expected: 'report',
+      label: 'Trigger in `&::before`, requirement in the parent',
+      reason: 'A pseudo-element is a different element',
+    },
+    {
+      code: `.a { ${requirement}; &:before { ${trigger}; } }`,
+      expected: 'report',
+      label: 'Trigger in `&:before`, requirement in the parent',
+      reason: '`:before` is the same pseudo-element as `::before`',
+    },
+    {
+      code: `.a { ${trigger}; &::before { ${requirement}; } }`,
+      expected: 'report',
+      label: 'Trigger in the parent, requirement in `&::before`',
+      reason: 'A pseudo-element is a different element',
     },
   ];
 }
