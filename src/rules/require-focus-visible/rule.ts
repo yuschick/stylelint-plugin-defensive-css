@@ -3,8 +3,8 @@ import stylelint from 'stylelint';
 
 import { styleRules } from '@package-lib/css-context';
 import {
+  getFlatSelectors,
   getSelectors,
-  resolveSelector,
   toSelectorText,
 } from '@package-lib/css-selectors';
 import { createRule } from '@package-utils/create-rule';
@@ -51,10 +51,10 @@ export const requireFocusVisible: Rule = createRule<SeverityProps>({
           // One flat selector for each parent, as Stylelint's selector rules
           // report them, or as written when only a preprocessor can resolve it
           const marked = toMarkedSelector({ pseudo, selector });
-          const flatSelectors = resolveSelector({
+          const flatSelectors = getFlatSelectors({
             ruleNode,
             selector: marked,
-          }) ?? [marked];
+          });
 
           for (const flatSelector of flatSelectors) {
             const marker = findUnpairedMarker(flatSelector);

@@ -72,6 +72,32 @@ export function resolveSelector({
   return nestInParents({ parents: resolveParents(ruleNode), selector });
 }
 
+interface GetFlatSelectorsOptions {
+  ruleNode: Rule;
+  /** One of `getSelectors(ruleNode)`, or a copy of one. Without it, all are used. */
+  selector?: Selector;
+}
+
+/**
+ * The flat selectors of a rule, or of one of its selectors, from
+ * `resolveSelector()`. One the plugin can't resolve, such as `&__icon`, is
+ * given as written, for a rule that can still judge what it says itself, such
+ * as its own `:hover`.
+ *
+ * @example
+ * const isIgnored = getFlatSelectors({ ruleNode }).every(isIgnoredSelector);
+ */
+export function getFlatSelectors({
+  ruleNode,
+  selector,
+}: GetFlatSelectorsOptions): readonly Selector[] {
+  const selectors = selector ? [selector] : getSelectors(ruleNode);
+
+  return selectors.flatMap(
+    (written) => resolveSelector({ ruleNode, selector: written }) ?? [written],
+  );
+}
+
 interface NestInParentsOptions {
   parents: readonly Selector[] | undefined;
   selector: Selector;

@@ -3,8 +3,8 @@ import stylelint from 'stylelint';
 
 import { styleRules } from '@package-lib/css-context';
 import {
+  getFlatSelectors,
   getSelectors,
-  resolveSelector,
   toSelectorText,
 } from '@package-lib/css-selectors';
 import { createRule } from '@package-utils/create-rule';
@@ -56,11 +56,7 @@ export const noAccidentalHover: Rule = createRule<SeverityProps>({
         // One flat selector for each parent, as Stylelint's selector rules
         // report them, or as written when only a preprocessor can resolve it,
         // because its `:hover` is still certain
-        const flatSelectors = resolveSelector({ ruleNode, selector }) ?? [
-          selector,
-        ];
-
-        for (const flatSelector of flatSelectors) {
+        for (const flatSelector of getFlatSelectors({ ruleNode, selector })) {
           report({
             endIndex: pseudo.sourceIndex + pseudo.value.length,
             index: pseudo.sourceIndex,
