@@ -520,5 +520,11 @@
     "pullRequest": 350,
     "change": "`no-fixed-root-font-size` is a new rule, turned on as an error in all three presets. It reports a fixed font size on the root element, such as `html { font-size: 16px }`, `:root { font: 12pt serif }` or `html { font-size: clamp(14px, 1vw, 18px) }`, which ignores the text size someone chose in their browser. Styles only for print are allowed.",
     "action": "Use a percentage. `100%` gives the same result as `16px` with the default browser settings, and `62.5%` the same as `10px`. If you extend a preset and aren't ready to change it, set the rule to `null` or to `[true, { severity: 'warning' }]`."
+  },
+  {
+    "id": "no-cyclic-custom-property",
+    "pullRequest": 351,
+    "change": "`no-cyclic-custom-property` is a new rule, turned on as an error in the `recommended` and `strict` presets. It reports a custom property that refers to itself, such as `--size: var(--size, 1rem)`, or through others on the same element, such as `--one: var(--two); --two: var(--one)`. Browsers discard these values, and their fallbacks with them.",
+    "action": "Give one of the properties another name, such as `--button-size: var(--size, 1rem)`, and use that one. To turn the rule off, set it to `null`."
   }
 ]

@@ -31,6 +31,7 @@ New here? Start with [Getting Started](./guides/getting-started.md). Already set
 | Rule                                                                                          | What it does                                                     | Recommended | Accessibility | Strict | Fix |
 | :-------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- | :---------: | :-----------: | :----: | :-: |
 | [`no-accidental-hover`](../src/rules/no-accidental-hover/README.md)                           | Keep hover styles on devices that can actually hover.            |     ✅      |      ✅       |   ✅   |     |
+| [`no-cyclic-custom-property`](../src/rules/no-cyclic-custom-property/README.md)               | Keep custom properties from depending on themselves.             |     ✅      |               |   ✅   |     |
 | [`no-fixed-root-font-size`](../src/rules/no-fixed-root-font-size/README.md)                   | Let the reader's text size reach the whole page.                 |     ✅      |      ✅       |   ✅   |     |
 | [`no-fixed-sizes`](../src/rules/no-fixed-sizes/README.md)                                     | Swap fixed pixel sizes for units that can adapt.                 |             |               |   ✅   |     |
 | [`no-list-style-none`](../src/rules/no-list-style-none/README.md)                             | Hide list markers without hiding the list from VoiceOver.        |     ✅      |      ✅       |   ✅   | 🔧  |
