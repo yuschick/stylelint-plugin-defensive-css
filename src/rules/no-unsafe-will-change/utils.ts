@@ -2,17 +2,13 @@ import type { Declaration } from 'postcss';
 import type { Node, Selector } from 'postcss-selector-parser';
 
 import { getOwner } from '@package-lib/css-context';
-import { getFlatSelectors, toSelectorText } from '@package-lib/css-selectors';
+import {
+  getFlatSelectors,
+  isMatchesAny,
+  toSelectorText,
+} from '@package-lib/css-selectors';
 import { globalKeywords } from '@package-utils/css';
-
-/** A vendor prefix, such as `-webkit-` in `-webkit-filter`, but not `--moz-a` */
-const vendorPrefixPattern = /^-(?:moz|ms|o|webkit)-/;
-
-/**
- * A pseudo-class that matches what any selector in its list does, such as
- * `:is()`, but not `:not()`
- */
-const matchesAnyPattern = /^:(?:is|where)$/i;
+import { toUnprefixed } from '@package-utils/property';
 
 const safeNames: ReadonlySet<string> = new Set([
   // Properties the browser can animate on the GPU
@@ -37,7 +33,7 @@ const safeNames: ReadonlySet<string> = new Set([
  * composites, with or without a vendor prefix, or a keyword such as `auto`.
  */
 export function isSafeName(prop: string): boolean {
-  return safeNames.has(prop.replace(vendorPrefixPattern, ''));
+  return safeNames.has(toUnprefixed(prop));
 }
 
 /**
@@ -79,7 +75,7 @@ function isUniversal(selector: Selector): boolean {
 // `*`, or a list with it, such as `:is(.a > *)`, which nesting also creates
 function matchesEveryElement(node: Node): boolean {
   if (node.type === 'pseudo') {
-    return matchesAnyPattern.test(node.value) && node.nodes.some(isUniversal);
+    return isMatchesAny(node) && node.nodes.some(isUniversal);
   }
 
   return node.type === 'universal';

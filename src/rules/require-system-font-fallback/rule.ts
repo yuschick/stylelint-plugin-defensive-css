@@ -73,7 +73,7 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
       const isWholeValueKeyword =
         keyword !== undefined &&
         otherKeywords.length === 0 &&
-        (globalKeywords.includes(keyword) ||
+        (globalKeywords.has(keyword) ||
           (normalizeProperty(decl.prop) === 'font' &&
             systemFontKeywords.has(keyword)));
 

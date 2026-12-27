@@ -1,7 +1,11 @@
 import parser from 'postcss-selector-parser';
 import { describe, expect, it } from 'vitest';
 
-import { getUsedPseudoClasses, shouldMatchParent } from './pseudo-classes';
+import {
+  getUsedPseudoClasses,
+  isMatchesAny,
+  shouldMatchParent,
+} from './pseudo-classes';
 
 function getUsedIndexes(css: string): number[] {
   return parser()
@@ -82,5 +86,18 @@ describe('shouldMatchParent', () => {
     expect(parser().astSync(css).nodes.map(shouldMatchParent)).toEqual([
       isExpected,
     ]);
+  });
+});
+
+describe('isMatchesAny', () => {
+  it.each([
+    [':is', true],
+    [':WHERE', true],
+    [':not', false],
+    [':has', false],
+    [':-webkit-any', false],
+    ['::is', false],
+  ])('is right about `%s()`: %s', (value, isExpected) => {
+    expect(isMatchesAny(parser.pseudo({ value }))).toBe(isExpected);
   });
 });

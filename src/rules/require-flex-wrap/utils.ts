@@ -1,18 +1,7 @@
+import { globalKeywords } from '@package-utils/css';
+
 /** The outer display types that pair with `flex` in the two-value syntax */
 const outerDisplayTypes = new Set(['block', 'inline', 'run-in']);
-
-/**
- * Keywords that take the value from elsewhere, so the plugin can't tell what
- * it sets
- * https://drafts.csswg.org/css-cascade/#defaulting-keywords
- */
-const cssWideKeywords = new Set([
-  'inherit',
-  'initial',
-  'revert',
-  'revert-layer',
-  'unset',
-]);
 
 /**
  * Whether a `display` makes a flex container: `flex` or `inline-flex`, or the
@@ -77,7 +66,7 @@ export function isWrapRequirement({
     return false;
   }
 
-  if (!keywords || keywords.some((keyword) => cssWideKeywords.has(keyword))) {
+  if (!keywords || keywords.some((keyword) => globalKeywords.has(keyword))) {
     return true;
   }
 

@@ -6,20 +6,17 @@ import {
   getAtRuleOwnership,
   isStandardSyntaxRule,
 } from '@package-lib/css-context';
-import { enclosingPseudos, getSelectors } from '@package-lib/css-selectors';
+import {
+  enclosingPseudos,
+  getSelectors,
+  isMatchesAny,
+} from '@package-lib/css-selectors';
 
 /**
  * The vendor prefix of a pseudo-class or pseudo-element, such as `-moz-` in
  * `::-moz-placeholder`, but not one inside a name, such as `:--a-moz-b`
  */
 const vendorPrefixPattern = /^::?(-(?:moz|ms|o|webkit)-)/i;
-
-/**
- * A function whose list drops only the selectors a browser doesn't know, such
- * as `:is()`, but not `:not()` or `:has()`, which become invalid as a whole.
- * https://drafts.csswg.org/selectors-4/#forgiving-selector
- */
-const forgivingPseudoPattern = /^:(?:is|where)$/i;
 
 export interface PrefixedPseudo {
   /** In lowercase, such as `-moz-` */
@@ -100,8 +97,8 @@ export function findMixedPseudo({
   )?.pseudo;
 }
 
+// A list that drops only the selectors a browser doesn't know
+// https://drafts.csswg.org/selectors-4/#forgiving-selector
 function isForgiven(pseudo: Pseudo): boolean {
-  return enclosingPseudos(pseudo).some(({ value }) =>
-    forgivingPseudoPattern.test(value),
-  );
+  return enclosingPseudos(pseudo).some(isMatchesAny);
 }
