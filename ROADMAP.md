@@ -11,7 +11,7 @@ Last updated December 27, 2026, after Milestone 5. Update this section when a pu
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
-- **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One small defect it found [waits for a decision](#open-defect).
+- **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Next:** Milestone 6, the documentation.
 - **Not started:** Milestones 7 to 10.
 
@@ -624,9 +624,9 @@ Speed changes from one session to the next, so both versions were built and time
 
 The other 17 rules are within 1.3 ms of their start. The full test run takes longer, with 400 more tests.
 
-#### Open defect
+#### Legacy pseudo-elements
 
-`no-unsafe-will-change` reports `*::before`, but not `*:before`, the older spelling of the same pseudo-element. `parser.isPseudoElement()` knows both, and would replace the rule's own check. The fix reports new problems, so it is breaking, and waits for a decision.
+`no-unsafe-will-change` reported `*::before`, but not `*:before`, the older spelling of the same pseudo-element. Comparing both spellings in every rule found two more: `require-prefers-reduced-motion` and `require-dynamic-viewport-height` didn't see that `.a::before` overrides `.a:before`. **Breaking.** Fixed in #346.
 
 #### Findings to do
 
@@ -704,7 +704,7 @@ Every option of every rule works as its documentation says. These change behavio
 
 A final pass over `RULE-05`, now that every helper is known.
 
-- [x] Check each helper of ours against what is already installed, and replace it where the result is the same: Stylelint's public API (`stylelint.utils` and `stylelint.reference`), PostCSS, `postcss-selector-parser`, the `@csstools` packages and Node itself. One could be replaced, but not with the same result: see [the open defect](#open-defect).
+- [x] Check each helper of ours against what is already installed, and replace it where the result is the same: Stylelint's public API (`stylelint.utils` and `stylelint.reference`), PostCSS, `postcss-selector-parser`, the `@csstools` packages and Node itself. One could be replaced, but not with the same result: see [legacy pseudo-elements](#legacy-pseudo-elements).
 - [x] Only use an API that exists in every supported Stylelint version, from 16.7. Stylelint's internal utilities aren't public, so they are copied as its docs ask, never imported. The rules use only `createPlugin()`, `report()`, `ruleMessages()` and `validateOptions()`.
 - [x] Compare each copied utility, such as those in `standard-syntax.ts`, with Stylelint's current version, and take any fixes.
 - [x] Confirm each runtime dependency is still needed. Adding one is out of scope.
