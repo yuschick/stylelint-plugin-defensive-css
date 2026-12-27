@@ -163,20 +163,21 @@ interface FamilyDeclOptions {
 }
 
 function isTrigger({ decl, family }: FamilyDeclOptions): boolean {
-  if (!isStandardSyntaxDeclaration(decl)) {
+  const prop = normalizeProperty(decl.prop);
+
+  // Only an image can be a trigger, so other values aren't parsed
+  if (
+    (prop !== family.image && prop !== family.shorthand) ||
+    !isStandardSyntaxDeclaration(decl)
+  ) {
     return false;
   }
 
-  const prop = normalizeProperty(decl.prop);
+  const items = getListItems(decl);
 
-  if (prop === family.image) {
-    return getListItems(decl).some(hasImage);
-  }
-
-  return (
-    prop === family.shorthand &&
-    getShorthandRepeat(getListItems(decl)) === 'missing'
-  );
+  return prop === family.image
+    ? items.some(hasImage)
+    : getShorthandRepeat(items) === 'missing';
 }
 
 // A value only a preprocessor reads, such as `background: $background`, may

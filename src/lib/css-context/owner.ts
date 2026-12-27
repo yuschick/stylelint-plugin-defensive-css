@@ -198,13 +198,15 @@ export function isOwnedByParent(ruleNode: Rule): boolean {
  */
 export function getParentDeclarations(ruleNode: Rule): OwnDeclarations {
   const parentRule = findParentRule(ruleNode);
+
+  // Most rules have no parent, so their selectors aren't parsed
+  if (!parentRule) {
+    return { decls: [], unresolved: [] };
+  }
+
   const selectors = getSelectors(ruleNode);
 
-  if (
-    !parentRule ||
-    selectors.length === 0 ||
-    !selectors.every(isSubsetOfParent)
-  ) {
+  if (selectors.length === 0 || !selectors.every(isSubsetOfParent)) {
     return { decls: [], unresolved: [] };
   }
 
