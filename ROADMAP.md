@@ -13,7 +13,7 @@ Last updated December 27, 2026, after Milestone 6. Update this section when a pu
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
-- **Next:** Milestone 7, new rules.
+- **Next:** [Milestone 7](#milestone-7-new-rule-development). The final list is 11 new rules and 2 changes to existing ones. None is built yet.
 - **Not started:** Milestones 8 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -69,7 +69,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | Code conventions | Imported from an existing source and audited for this codebase. Anything a linter can check is enforced by CI, and the rest is written guidance. |
 | Nesting | Native CSS nesting is the reference behavior. A nested selector must produce the same result as its flat equivalent, and syntax that only a preprocessor can resolve must never crash a rule or produce a misleading report. |
 | Docs | Structured Markdown that can move to a site later without rewriting. Each rule's page is the `README.md` in its folder, so GitHub shows it beside the source. |
-| New presets | Undecided. Revisit once the new rules are known. |
+| New presets | None. A rule for a new feature reports only where that feature is used, so nobody needs to opt in, and it goes in `strict`. |
 | Breaking changes | Anything that changes what gets reported or fixed ships in 3.0.0. Consistency and Stylelint's conventions are reasons enough to break something, as long as the migration guide covers it and the migration tools handle it where they can. |
 | Conditions | Conditions are evaluated, not pattern matched, so an inverse form such as `not (prefers-reduced-motion: no-preference)` gives the same result as `(prefers-reduced-motion: reduce)`. |
 | Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
@@ -758,38 +758,64 @@ How it works:
 
 **Outcome:** new rules that catch CSS that fails unsafely, each held to the same standard as the audited rules.
 
-Individual rules are deliberately not defined yet. This milestone starts only once Milestones 4 to 6 are complete.
+The list is final: 11 new rules and 2 changes to existing ones, which takes the plugin from 21 rules to 32. It comes from research over 53 production sites and 28 libraries, with failures reproduced in Chromium, Firefox and WebKit. Each rule is scoped in full when it is built, so the notes below record what is decided and known so far.
 
-### Areas to research
+### New rules
 
-- Custom functions and `if()`
-- Modern color functions
-- `corner-shape` and `border-shape`
-- Anchor positioning and anchored container queries
-- `inherit()`
-- View transitions
-- Scroll-driven and scroll-triggered animations
-- `reading-flow` and `reading-order`
-- Scroll-state container queries
-- Further defensive CSS patterns and common gotchas
+Presets are planned, and confirmed as each rule is built. None of these rules has an autofix planned.
 
-### Candidates
+| Done | Rule | Reports | Presets |
+| --- | --- | --- | --- |
+| [ ] | `no-fixed-root-font-size` | A fixed font size on the root, such as `html { font-size: 16px }` | All three |
+| [ ] | `no-cyclic-custom-property` | A custom property that refers to itself, such as `--size: var(--size, 1rem)` | `recommended`, `strict` |
+| [ ] | `no-concatenated-unit` | A unit joined to a `var()`, such as `var(--size)px` | `recommended`, `strict` |
+| [ ] | `no-inverted-clamp` | A `clamp()` whose min is larger than its max, such as `clamp(3rem, 5vw, 1rem)` | `recommended`, `strict` |
+| [ ] | `require-if-else` | An `if()` without an `else` | `strict` |
+| [ ] | `no-hidden-caret` | An invisible caret, such as `caret-color: transparent` | `accessibility`, `strict` |
+| [ ] | `require-field-sizing-limits` | `field-sizing: content` without a min and max size | `strict` |
+| [ ] | `require-contain-intrinsic-size` | `content-visibility: auto` without a size to reserve | `strict` |
+| [ ] | `require-position-try` | An anchored element without a fallback position | `strict` |
+| [ ] | `require-forced-colors-mask` | A `url()` mask painted with a background color that Forced Colors Mode replaces | All three |
+| [ ] | `require-content-alt` | A symbol or emoji in `content` without alternative text | `accessibility` as a warning, `strict` |
 
-Proposed rules, not yet committed to the final list.
+- **`no-fixed-root-font-size`:** a fixed size ignores the text size someone chose in their browser, and every `rem` follows it. Percentages are allowed, including `62.5%`, because they still grow with that setting. The page can explain why the 62.5% hack is a poor idea anyway. There is no autofix, because converting `10px` to `62.5%` would write that hack into someone's code. In `strict`, `no-fixed-sizes` reports the same line, which is accepted because the messages explain different problems.
+- **`no-cyclic-custom-property`:** browsers discard the value, fallback included, and Stylelint's standard config reports nothing. Tailwind's `@theme` uses this form on purpose. The advice is to rename the property. `inherit()` will be the better answer once browsers support it.
+- **`no-concatenated-unit`:** joining a unit works in Sass, but in CSS the declaration is lost.
+- **`no-inverted-clamp`:** covers any property, and only values in matching units. It doesn't overlap the fluid type rule, which accepts an inverted `clamp()`. Negative values are an easy mistake: `clamp(-1rem, -5vw, -3rem)` never moves from `-1rem`.
+- **`require-if-else`:** when nothing matches, `color: if(style(--x: 1): blue)` loses its color in Chromium and WebKit, and an earlier `color: red` doesn't save it. Firefox doesn't support `if()`, so it keeps the red. The engines also disagree on `padding: 10px if(…)`: WebKit keeps `10px`, as the specification says, and Chromium drops the declaration.
+- **`no-hidden-caret`:** covers `caret-color` and the `caret` shorthand, with `transparent` or a color with zero alpha. The default caret counts as a focus indicator for WCAG 2.4.7 Focus Visible, so hiding it can remove the only one a text field has. Disabled and read-only fields are skipped, and so is a `var()` the rule can't resolve. There is no autofix, since some interfaces draw their own caret. Its other caret concerns need no new rule: `require-prefers-reduced-motion` already reports caret animation, and caret contrast can't be proven from a stylesheet. Source: Sara Soueidan, [The CSS caret-\* properties and custom caret accessibility](https://www.sarasoueidan.com/blog/caret-styling-accessibility/).
+- **`require-field-sizing-limits`:** an empty field collapses, and a long value runs off the page. A limit may be set in the same rule or a parent it narrows. Utility classes, whose limit is another class, are the main false positive.
+- **`require-contain-intrinsic-size`:** without it, off-screen content has no height, so the page grows and the scrollbar jumps as someone scrolls. A set height is enough too.
+- **`require-position-try`:** without a fallback, a tooltip or menu near the edge of the screen covers its anchor or leaves the screen. Indicators that slide inside a component are the main false positive.
+- **`require-forced-colors-mask`:** Forced Colors Mode replaces `background-color`, so a shape painted that way disappears. This includes `currentColor`, which disappears in Chromium but not Firefox. System colors, `forced-color-adjust: none`, gradient masks, an unknown `var()` and a selector with a forced colors override are allowed.
+- **`require-content-alt`:** the author should decide what a screen reader says, even if that is nothing, because a symbol without alternative text is read by its default name. Both `"↗" / ""` and `"↗" / "Opens in a new window"` are allowed, and so is a line without alternative text as a fallback before one with it. `url()` images are allowed, because they aren't announced without alternative text. Words, spaces, punctuation and icon fonts are allowed too. The rule never suggests that the text should always be empty, since that can leave a button without a name. Its page says meaningful content belongs in HTML. Source: Sara Soueidan, [CSS to speech: alternative text for CSS-generated content](https://www.sarasoueidan.com/blog/alt-text-for-css-generated-content/).
 
-- **`no-hidden-caret`:** report a caret made invisible by `caret-color` or the `caret` shorthand, using `transparent` or a color with zero alpha. The default caret counts as a focus indicator for WCAG 2.4.7 Focus Visible, so hiding it can remove the only one a text field has. The rule reports nothing for a `var()` it can't resolve, and has no autofix, since some interfaces hide the native caret on purpose to draw their own. It is a candidate for the accessibility preset. Its other caret concerns need no new rule: `require-prefers-reduced-motion` already reports caret animation, and caret contrast can't be proven from a stylesheet. Source: Sara Soueidan, [The CSS caret-\* properties and custom caret accessibility](https://www.sarasoueidan.com/blog/caret-styling-accessibility/).
+### Changes to existing rules
 
-- **`no-impossible-media-query`:** report a media query that can never match, such as `(min-width: 60rem) and (max-width: 50rem)`, which is usually a typo or two breakpoints swapped. Start with width and height ranges in one unit family, in both the `min-`/`max-` and range forms, such as `(width >= 60rem) and (width < 50rem)`, and across nested `@media` rules. `rem` and `em` compare directly, since both use the initial font size in a media query. Mixing them with `px` is unknown, because the root font size can change. A query that matches a single value, such as `(min-width: 50rem) and (max-width: 50rem)`, is valid. Other features and `@container` size queries come later. It builds on the condition model by modelling ranges, which are independent today (#279). Stylelint's `media-query-no-invalid` checks the grammar, not whether a query can match.
+- [ ] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms.
+- [ ] Extend `require-prefers-reduced-motion` to scroll-driven animations, which need no duration. An animation that only fades or changes color stays allowed.
+
+### Considered and left out
+
+| Candidate | Why |
+| --- | --- |
+| `no-overflowing-auto-grid` | Depends too much on the content and its container |
+| `no-blocked-zoom` | Too opinionated to be reliable: sliders, maps and drag handles need `touch-action` |
+| `no-impossible-media-query` | Too many combinations of media features, and it leads to container and style queries |
+| `no-hidden-focus` | Not yet. What counts as a focus indicator is open to interpretation |
+| `forced-color-adjust: none` | Most uses are deliberate and correct |
+| `no-low-contrast`, `no-visible-closed-dialog`, `no-viewport-width-overflow`, `no-invisible-focusable`, `no-hover-only-content`, `no-forced-scrollbars`, `no-small-input-font-size` | Not planned |
 
 ### Process
 
-- [ ] Refresh browser support data from `web-features`, since these features are moving quickly.
-- [ ] Propose candidates in a shared list, deciding for each whether it is a new rule or an extension of an existing one.
-- [ ] Check each candidate against built-in Stylelint rules and popular plugins.
-- [ ] Assess whether it can be decided from one file, since Stylelint lints files individually.
-- [ ] Define and commit the final rule list.
-- [ ] Build each rule through the scaffold, conformance test and docs template.
-- [ ] Decide preset placement, including whether a new preset is justified.
+- [x] Refresh browser support data from `web-features`, since these features are moving quickly.
+- [x] Propose candidates in a shared list, deciding for each whether it is a new rule or an extension of an existing one.
+- [x] Check each candidate against built-in Stylelint rules and popular plugins.
+- [x] Assess whether it can be decided from one file, since Stylelint lints files individually.
+- [x] Define and commit the final rule list.
+- [x] Decide whether a new preset is justified. It isn't: a rule for a new feature reports only where that feature is used, so these rules go in `strict`.
+- [ ] Scope and build each rule through the scaffold, conformance test and docs template, in its own pull request.
+- [ ] Confirm each rule's presets as it is built. Adding a rule to an existing preset is a breaking change, so this is best settled before 3.0.0.
 
 ---
 
