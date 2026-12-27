@@ -1,4 +1,9 @@
+import type { Declaration } from 'postcss';
+
 import type { FontFamily } from '@package-lib/css-values';
+import { findKeywords } from '@package-lib/css-values';
+import { globalKeywords } from '@package-utils/css';
+import { normalizeProperty } from '@package-utils/property';
 
 /**
  * Fonts installed on almost every system, in lowercase, since browsers match
@@ -39,7 +44,7 @@ const genericFamilies = new Set([
  * caption`, so it has no family list. `-moz-` ones are Firefox's own.
  * https://drafts.csswg.org/css-fonts/#valdef-font-caption
  */
-export const systemFontKeywords = new Set([
+const systemFontKeywords = new Set([
   '-moz-button',
   '-moz-desktop',
   '-moz-dialog',
@@ -56,6 +61,23 @@ export const systemFontKeywords = new Set([
   'small-caption',
   'status-bar',
 ]);
+
+/**
+ * Whether the value of `decl` is one keyword that leaves no family list: a
+ * CSS-wide keyword, such as `inherit`, or a system font in the `font` shorthand
+ */
+export function isWholeValueKeyword(decl: Declaration): boolean {
+  const [keyword, ...otherKeywords] = findKeywords(decl) ?? [];
+
+  if (keyword === undefined || otherKeywords.length > 0) {
+    return false;
+  }
+
+  return (
+    globalKeywords.has(keyword) ||
+    (normalizeProperty(decl.prop) === 'font' && systemFontKeywords.has(keyword))
+  );
+}
 
 /**
  * Whether a family renders when the others don't load: an unquoted generic

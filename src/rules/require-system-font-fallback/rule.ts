@@ -5,21 +5,15 @@ import {
   getOwner,
   isStandardSyntaxDeclaration,
 } from '@package-lib/css-context';
-import {
-  findFontFamilies,
-  findKeywords,
-  getValueOffset,
-} from '@package-lib/css-values';
+import { findFontFamilies, getValueOffset } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
-import { globalKeywords } from '@package-utils/css';
 import { isIgnorePattern, matchesIgnorePattern } from '@package-utils/ignore';
 import type { IgnorePattern } from '@package-utils/ignore';
-import { normalizeProperty } from '@package-utils/property';
 import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import { isFallback, systemFontKeywords } from './utils';
+import { isFallback, isWholeValueKeyword } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -69,29 +63,19 @@ export const requireSystemFontFallback: Rule = createRule<SecondaryOptions>({
         return;
       }
 
-      const [keyword, ...otherKeywords] = findKeywords(decl) ?? [];
-      const isWholeValueKeyword =
-        keyword !== undefined &&
-        otherKeywords.length === 0 &&
-        (globalKeywords.has(keyword) ||
-          (normalizeProperty(decl.prop) === 'font' &&
-            systemFontKeywords.has(keyword)));
-
-      if (isWholeValueKeyword) {
+      if (isWholeValueKeyword(decl)) {
         return;
       }
 
-      const families = findFontFamilies(decl);
-      const lastFamily = families?.at(-1);
-
-      if (
-        !families ||
-        !lastFamily ||
-        families.some(isFallback) ||
-        families.some((family) =>
+      const families = findFontFamilies(decl) ?? [];
+      const lastFamily = families.at(-1);
+      const hasFallback = families.some(
+        (family) =>
+          isFallback(family) ||
           matchesIgnorePattern({ patterns: ignore, value: family.name }),
-        )
-      ) {
+      );
+
+      if (!lastFamily || hasFallback) {
         return;
       }
 

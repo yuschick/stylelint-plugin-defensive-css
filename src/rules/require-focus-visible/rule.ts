@@ -2,20 +2,12 @@ import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import { styleRules } from '@package-lib/css-context';
-import {
-  getFlatSelectors,
-  getSelectors,
-  toSelectorText,
-} from '@package-lib/css-selectors';
+import { getSelectors } from '@package-lib/css-selectors';
 import { createRule } from '@package-utils/create-rule';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import {
-  findUnpairedMarker,
-  getFocusProblems,
-  toMarkedSelector,
-} from './utils';
+import { getFocusProblems, getUnpairedSelectors } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -48,29 +40,18 @@ export const requireFocusVisible: Rule = createRule<SeverityProps>({
 
       for (const selector of getSelectors(ruleNode)) {
         for (const pseudo of getFocusProblems(selector)) {
-          // One flat selector for each parent, as Stylelint's selector rules
-          // report them, or as written when only a preprocessor can resolve it
-          const marked = toMarkedSelector({ pseudo, selector });
-          const flatSelectors = getFlatSelectors({
+          const unpairedSelectors = getUnpairedSelectors({
+            pseudo,
             ruleNode,
-            selector: marked,
+            selector,
           });
 
-          for (const flatSelector of flatSelectors) {
-            const marker = findUnpairedMarker(flatSelector);
-
-            if (!marker) {
-              continue;
-            }
-
-            // The message names the `:focus` as written
-            marker.value = pseudo.value;
-
+          for (const unpairedSelector of unpairedSelectors) {
             report({
               endIndex: pseudo.sourceIndex + pseudo.value.length,
               index: pseudo.sourceIndex,
               message: messages.rejected,
-              messageArgs: [toSelectorText(flatSelector)],
+              messageArgs: [unpairedSelector],
               node: ruleNode,
               result,
               ruleName: name,
