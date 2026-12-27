@@ -1,22 +1,10 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
-import {
-  isFunctionNode,
-  isTokenNode,
-  sourceIndices,
-} from '@csstools/css-parser-algorithms';
-import type { CSSToken } from '@csstools/css-tokenizer';
-import {
-  isTokenAtKeyword,
-  isTokenDelim,
-  isTokenIdent,
-  isTokenURL,
-} from '@csstools/css-tokenizer';
+import { isFunctionNode, isTokenNode } from '@csstools/css-parser-algorithms';
+import { isTokenURL } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getComponentValues } from './component-values';
-
-/** Functions whose result the plugin can't know */
-const unknownFunctions = new Set(['attr', 'env', 'var']);
+import { getTopLevelValues } from './component-values';
+import { findKeyword, getRange, isUnknown } from './parts';
 
 /**
  * Functions that give an image, which sets `list-style-image` in the shorthand
@@ -73,9 +61,7 @@ interface ListStyleType {
 export function findListStyleType(
   decl: Declaration,
 ): ListStyleType | undefined {
-  const parts = getComponentValues(decl)
-    .filter(({ containers }) => containers.length === 0)
-    .map(({ componentValue }) => componentValue);
+  const parts = getTopLevelValues(decl);
 
   if (parts.some(isUnknown)) {
     return undefined;
@@ -90,7 +76,8 @@ export function findListStyleType(
   }
 
   const typePart =
-    parts.find(isTypeValue) ?? parts.find((part) => toKeyword(part) === 'none');
+    parts.find(isTypeValue) ??
+    parts.find((part) => findKeyword(part) === 'none');
 
   return typePart && toListStyleType(typePart);
 }
@@ -98,7 +85,7 @@ export function findListStyleType(
 // Anything but `none`, a position or an image, such as `disc`, `"-"` or
 // `symbols()`
 function isTypeValue(part: ComponentValue): boolean {
-  const keyword = toKeyword(part);
+  const keyword = findKeyword(part);
 
   if (keyword !== undefined) {
     return keyword !== 'none' && !positionKeywords.has(keyword);
@@ -111,30 +98,6 @@ function isTypeValue(part: ComponentValue): boolean {
   return !isTokenNode(part) || !isTokenURL(part.value);
 }
 
-function isUnknown(part: ComponentValue): boolean {
-  if (isFunctionNode(part)) {
-    return unknownFunctions.has(part.getName().toLowerCase());
-  }
-
-  return isTokenNode(part) && isVariable(part.value);
-}
-
-// A Less `@type`, or an SCSS `$type`, which the tokenizer reads as `$` and a
-// keyword
-function isVariable(token: CSSToken): boolean {
-  return (
-    isTokenAtKeyword(token) || (isTokenDelim(token) && token[4].value === '$')
-  );
-}
-
-function toKeyword(part: ComponentValue): string | undefined {
-  return isTokenNode(part) && isTokenIdent(part.value)
-    ? part.value[4].value.toLowerCase()
-    : undefined;
-}
-
 function toListStyleType(part: ComponentValue): ListStyleType {
-  const [start, lastIndex] = sourceIndices(part);
-
-  return { end: lastIndex + 1, keyword: toKeyword(part), start };
+  return { ...getRange(part), keyword: findKeyword(part) };
 }

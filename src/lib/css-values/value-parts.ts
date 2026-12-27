@@ -1,12 +1,5 @@
-import type { ComponentValue } from '@csstools/css-parser-algorithms';
+import { isFunctionNode, isTokenNode } from '@csstools/css-parser-algorithms';
 import {
-  isFunctionNode,
-  isTokenNode,
-  sourceIndices,
-} from '@csstools/css-parser-algorithms';
-import {
-  isTokenComma,
-  isTokenDelim,
   isTokenDimension,
   isTokenHash,
   isTokenIdent,
@@ -15,7 +8,8 @@ import {
 import type { Declaration } from 'postcss';
 
 import type { PlacedComponentValue } from './component-values';
-import { getComponentValues } from './component-values';
+import { getTopLevelParts } from './component-values';
+import { findDelimiter, getRange, isComma, splitAt } from './parts';
 
 /**
  * What a part of a value is.
@@ -53,9 +47,7 @@ export type ValuePart = ValuePartContent & {
  * getValueParts(decl).some((part) => part.kind === 'number' && part.value === 0);
  */
 export function getValueParts(decl: Declaration): ValuePart[] {
-  return getComponentValues(decl)
-    .filter(({ containers }) => containers.length === 0)
-    .map(toValuePart);
+  return getTopLevelParts(decl).map(toValuePart);
 }
 
 /**
@@ -69,37 +61,16 @@ export function getValueParts(decl: Declaration): ValuePart[] {
  * getListedParts(decl).map((parts) => parts.length);
  */
 export function getListedParts(decl: Declaration): ValuePart[][] {
-  const items: ValuePart[][] = [];
-  let item: ValuePart[] = [];
-
-  for (const placed of getComponentValues(decl)) {
-    if (placed.containers.length > 0) {
-      continue;
-    }
-
-    if (isComma(placed.componentValue)) {
-      item = [];
-      continue;
-    }
-
-    if (item.length === 0) {
-      items.push(item);
-    }
-
-    item.push(toValuePart(placed));
-  }
-
-  return items;
-}
-
-function isComma(componentValue: ComponentValue): boolean {
-  return isTokenNode(componentValue) && isTokenComma(componentValue.value);
+  return splitAt({
+    isSeparator: ({ componentValue }) => isComma(componentValue),
+    parts: getTopLevelParts(decl),
+  })
+    .filter((parts) => parts.length > 0)
+    .map((parts) => parts.map(toValuePart));
 }
 
 function toValuePart(placed: PlacedComponentValue): ValuePart {
-  const [start, lastIndex] = sourceIndices(placed.componentValue);
-
-  return { ...toContent(placed), end: lastIndex + 1, start };
+  return { ...toContent(placed), ...getRange(placed.componentValue) };
 }
 
 function toContent({
@@ -141,10 +112,4 @@ function toContent({
   }
 
   return { kind: isTokenHash(token) ? 'hash' : 'unknown' };
-}
-
-function findDelimiter(part: ComponentValue | undefined): string | undefined {
-  return isTokenNode(part) && isTokenDelim(part.value)
-    ? part.value[4].value
-    : undefined;
 }

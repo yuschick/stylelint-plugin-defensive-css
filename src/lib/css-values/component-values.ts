@@ -2,12 +2,12 @@ import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import {
   isFunctionNode,
   isSimpleBlockNode,
-  isWhiteSpaceOrCommentNode,
   parseListOfComponentValues,
 } from '@csstools/css-parser-algorithms';
 import { tokenize } from '@csstools/css-tokenizer';
 import type { AtRule, Declaration } from 'postcss';
 
+import { withoutWhitespace } from './parts';
 import { getValueSource } from './source';
 
 /** A part of a value, with what surrounds it */
@@ -39,6 +39,28 @@ export function getComponentValues(
   });
 }
 
+/**
+ * The parts from `getComponentValues()` that aren't inside a function or a
+ * block, for a caller that also reads the parts beside each.
+ */
+export function getTopLevelParts(
+  node: AtRule | Declaration,
+): PlacedComponentValue[] {
+  return getComponentValues(node).filter(
+    ({ containers }) => containers.length === 0,
+  );
+}
+
+/**
+ * The parts of a value that aren't inside a function or a block, in source
+ * order, without whitespace and comments.
+ */
+export function getTopLevelValues(
+  node: AtRule | Declaration,
+): ComponentValue[] {
+  return getTopLevelParts(node).map(({ componentValue }) => componentValue);
+}
+
 // Never throws, so a parser change can't crash Stylelint
 function parseValue(source: string): ComponentValue[] {
   let parseErrorCount = 0;
@@ -68,9 +90,7 @@ function placeComponentValues({
   componentValues,
   containers,
 }: PlaceComponentValuesOptions): PlacedComponentValue[] {
-  const parts = componentValues.filter(
-    (componentValue) => !isWhiteSpaceOrCommentNode(componentValue),
-  );
+  const parts = withoutWhitespace(componentValues);
 
   return parts.flatMap((componentValue, index) => {
     const placed: PlacedComponentValue = {

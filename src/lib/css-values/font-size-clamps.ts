@@ -6,18 +6,16 @@ import {
   isFunctionNode,
   isSimpleBlockNode,
   isTokenNode,
-  isWhiteSpaceOrCommentNode,
 } from '@csstools/css-parser-algorithms';
 import {
-  isTokenComma,
-  isTokenDelim,
   isTokenDimension,
   isTokenNumeric,
   isTokenPercentage,
 } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import { getComponentValues } from './component-values';
+import { getTopLevelValues } from './component-values';
+import { findDelimiter, isComma, splitAt, withoutWhitespace } from './parts';
 
 /**
  * The min or max of a `clamp()`.
@@ -74,11 +72,7 @@ const mathFunctions: ReadonlySet<string> = new Set([
  * getFontSizeClamps(decl).filter(({ hasViewportUnit }) => hasViewportUnit);
  */
 export function getFontSizeClamps(decl: Declaration): FontSizeClamp[] {
-  const topLevelValues = getComponentValues(decl)
-    .filter(({ containers }) => containers.length === 0)
-    .map(({ componentValue }) => componentValue);
-
-  return findClamps(topLevelValues);
+  return findClamps(getTopLevelValues(decl));
 }
 
 function findClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
@@ -129,9 +123,10 @@ function findScaledClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
 }
 
 function toFontSizeClamps(clampNode: FunctionNode): FontSizeClamp[] {
-  const [min, preferred, max, ...extraArguments] = splitArguments(
-    clampNode.value,
-  );
+  const [min, preferred, max, ...extraArguments] = splitAt({
+    isSeparator: isComma,
+    parts: withoutWhitespace(clampNode.value),
+  });
 
   if (!min || !preferred || !max || extraArguments.length > 0) {
     return [];
@@ -149,20 +144,6 @@ function toFontSizeClamps(clampNode: FunctionNode): FontSizeClamp[] {
       start,
     },
   ];
-}
-
-function splitArguments(componentValues: ComponentValue[]): ComponentValue[][] {
-  const args: ComponentValue[][] = [[]];
-
-  for (const componentValue of withoutWhitespace(componentValues)) {
-    if (isTokenNode(componentValue) && isTokenComma(componentValue.value)) {
-      args.push([]);
-    } else {
-      args.at(-1)?.push(componentValue);
-    }
-  }
-
-  return args;
 }
 
 function toBound(componentValues: ComponentValue[]): ClampBound {
@@ -202,10 +183,9 @@ function isCalculable(componentValue: ComponentValue): boolean {
   }
 
   return (
-    isTokenNode(componentValue) &&
-    (isTokenNumeric(componentValue.value) ||
-      isTokenComma(componentValue.value) ||
-      isOperator({ componentValue, operators: ['*', '+', '-', '/'] }))
+    (isTokenNode(componentValue) && isTokenNumeric(componentValue.value)) ||
+    isComma(componentValue) ||
+    isOperator({ componentValue, operators: ['*', '+', '-', '/'] })
   );
 }
 
@@ -227,17 +207,7 @@ interface IsOperatorOptions {
 }
 
 function isOperator({ componentValue, operators }: IsOperatorOptions): boolean {
-  return (
-    isTokenNode(componentValue) &&
-    isTokenDelim(componentValue.value) &&
-    operators.includes(componentValue.value[4].value)
-  );
-}
+  const delimiter = findDelimiter(componentValue);
 
-function withoutWhitespace(
-  componentValues: ComponentValue[],
-): ComponentValue[] {
-  return componentValues.filter(
-    (componentValue) => !isWhiteSpaceOrCommentNode(componentValue),
-  );
+  return delimiter !== undefined && operators.includes(delimiter);
 }

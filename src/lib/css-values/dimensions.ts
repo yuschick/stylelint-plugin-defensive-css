@@ -1,9 +1,10 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import { isTokenNode } from '@csstools/css-parser-algorithms';
-import { isTokenDelim, isTokenDimension } from '@csstools/css-tokenizer';
+import { isTokenDimension } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
 import { getComponentValues } from './component-values';
+import { findDelimiter } from './parts';
 
 /** A number with a unit, such as `1fr` or `100px` */
 export interface Dimension {
@@ -74,9 +75,7 @@ export function getDimensions(decl: Declaration): Dimension[] {
 }
 
 function isArithmeticOperator(part: ComponentValue | undefined): boolean {
-  return (
-    isTokenNode(part) &&
-    isTokenDelim(part.value) &&
-    arithmeticOperators.has(part.value[4].value)
-  );
+  const delimiter = findDelimiter(part);
+
+  return delimiter !== undefined && arithmeticOperators.has(delimiter);
 }

@@ -1,13 +1,9 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
-import {
-  isCommentNode,
-  isFunctionNode,
-  isTokenNode,
-} from '@csstools/css-parser-algorithms';
-import { isTokenComma } from '@csstools/css-tokenizer';
+import { isCommentNode, isFunctionNode } from '@csstools/css-parser-algorithms';
 import type { Declaration } from 'postcss';
 
 import { getComponentValues } from './component-values';
+import { isComma, splitAt } from './parts';
 
 /** A function in a value, such as `var(--size, 1rem)` */
 interface ValueFunction {
@@ -57,19 +53,12 @@ export function getFunctions(decl: Declaration): ValueFunction[] {
 }
 
 function getArguments(componentValues: ComponentValue[]): string[] {
-  const args: string[] = [];
-  let arg = '';
+  return splitAt({ isSeparator: isComma, parts: componentValues }).map(
+    (argument) => argument.map(toArgumentText).join('').trim(),
+  );
+}
 
-  for (const componentValue of componentValues) {
-    if (isTokenNode(componentValue) && isTokenComma(componentValue.value)) {
-      args.push(arg.trim());
-      arg = '';
-      continue;
-    }
-
-    // A comment separates what it stands between, so it can't just be dropped
-    arg += isCommentNode(componentValue) ? ' ' : componentValue.toString();
-  }
-
-  return [...args, arg.trim()];
+// A comment separates what it stands between, so it can't just be dropped
+function toArgumentText(componentValue: ComponentValue): string {
+  return isCommentNode(componentValue) ? ' ' : componentValue.toString();
 }
