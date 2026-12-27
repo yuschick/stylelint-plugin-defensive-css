@@ -101,7 +101,7 @@ export function canPlay({ decl, motionDecls, part }: CanPlayOptions): boolean {
     // sets one, its own shorthand included
     return elementDecls.some(
       (durationDecl) =>
-        setsTransition({ decl: durationDecl, longhand: 'duration' }) &&
+        isTransitionSetter({ decl: durationDecl, longhand: 'duration' }) &&
         hasTransitionDuration({
           decl: durationDecl,
           index: part.index,
@@ -113,13 +113,13 @@ export function canPlay({ decl, motionDecls, part }: CanPlayOptions): boolean {
             ...getOverrides({
               ...context,
               canOverride: (other) =>
-                setsTransition({ decl: other, longhand: 'property' }),
+                isTransitionSetter({ decl: other, longhand: 'property' }),
               decl,
             }),
             ...getOverrides({
               ...context,
               canOverride: (other) =>
-                setsTransition({ decl: other, longhand: 'duration' }),
+                isTransitionSetter({ decl: other, longhand: 'duration' }),
               decl: durationDecl,
             }),
           ],
@@ -182,12 +182,15 @@ function getOverrides({
   ].filter(canOverride);
 }
 
-interface SetsTransitionOptions {
+interface IsTransitionSetterOptions {
   decl: Declaration;
   longhand: 'duration' | 'property';
 }
 
-function setsTransition({ decl, longhand }: SetsTransitionOptions): boolean {
+function isTransitionSetter({
+  decl,
+  longhand,
+}: IsTransitionSetterOptions): boolean {
   const prop = normalizeProperty(decl.prop);
 
   return prop === 'transition' || prop === `transition-${longhand}`;

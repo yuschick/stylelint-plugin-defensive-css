@@ -1,6 +1,8 @@
-// Letter-case variants for rule tests: property names and keywords are
-// case-insensitive in CSS, so a rule must give the same result for
-// `DISPLAY: FLEX` as for `display: flex`
+/**
+ * Letter-case variants for rule tests: property names and keywords are
+ * case-insensitive in CSS, so a rule must give the same result for
+ * `DISPLAY: FLEX` as for `display: flex`.
+ */
 
 import {
   isTokenIdent,
@@ -27,9 +29,11 @@ export function toUppercaseVariant(code: string): string {
     const tokens = tokenize({ css: decl.raws.value?.raw ?? decl.value });
 
     tokens.forEach((token) => {
-      if (isTokenIdent(token) && !token[4].value.startsWith('--')) {
-        mutateIdent(token, toAsciiUppercase(token[4].value));
+      if (!isTokenIdent(token) || token[4].value.startsWith('--')) {
+        return;
       }
+
+      mutateIdent(token, toAsciiUppercase(token[4].value));
     });
 
     decl.prop = toAsciiUppercase(decl.prop);

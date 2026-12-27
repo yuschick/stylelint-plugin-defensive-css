@@ -31,9 +31,11 @@ interface CachedResolution {
   selectors: readonly Selector[];
 }
 
-// Resolved once per parent rule. An entry holds only while the rule's own
-// selectors and its parents' are the same arrays, so a fix to any of them, or
-// moving the rule, resolves it again.
+/**
+ * Resolved once per parent rule. An entry holds only while the rule's own
+ * selectors and its parents' are the same arrays, so a fix to any of them, or
+ * moving the rule, resolves it again.
+ */
 const cachedResolutions = new WeakMap<Rule, CachedResolution>();
 
 // One array, so every top-level rule has the same parents
@@ -217,7 +219,7 @@ function removeImpliedDescendant(selector: Selector): void {
 }
 
 // Passed as `nodes` rather than appended, which would move the selector out of
-// its own tree. The resolver copies what it's given, so neither is changed.
+// its own tree, and safe because the resolver copies what it's given
 function toRoot(selector: Selector) {
   return parser.root({ nodes: [selector], value: '' });
 }

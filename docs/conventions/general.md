@@ -71,6 +71,7 @@ interface HasMatchingAncestorOptions {
 - Functions and callbacks **MUST** handle the cases that end them first, with guard clauses, so the main path is not nested.
 - An `else` **MUST NOT** follow a block that returns, and an `if` **MUST NOT** be the only statement in an `else`.
 - Inside a walk callback, `return` skips the current node. Use it the same way.
+- **Exception:** a callback that only collects matches **MAY** keep its `if` around the one `push()`.
 
 ```ts
 /* ✅ Correct */

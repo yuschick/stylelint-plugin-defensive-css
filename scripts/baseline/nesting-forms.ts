@@ -463,7 +463,7 @@ export function getCoverageCases([
 
 // The wrapping condition stays outside both versions, except in guard forms,
 // which move it themselves
-export function getFormCase({
+export function findFormCase({
   form,
   seed,
 }: {

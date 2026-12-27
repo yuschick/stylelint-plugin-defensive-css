@@ -10,6 +10,8 @@
  *   flat form (`RULE-04`).
  * - Nothing crashes, under the default parser, `postcss-scss` or
  *   `postcss-less`.
+ * - The examples themselves are checked first, since a reported example that
+ *   isn't reported would match its nested forms without testing anything.
  * - A fixable rule's fix on a nested form is stable when run twice.
  *
  * A pairing rule also gets the coverage cases. A rule lists each difference
@@ -31,7 +33,7 @@ import type {
 import {
   forms,
   getCoverageCases,
-  getFormCase,
+  findFormCase,
 } from '../scripts/baseline/nesting-forms';
 import { toRegisteredRule } from './registered-rule';
 
@@ -63,7 +65,7 @@ interface SeedSchema {
   accept: Seed;
   differences?: Differences;
   pair?: never;
-  /** Code with exactly one problem, as a selector and its declarations */
+  /** Code the rule reports, as a selector and its declarations */
   reject: Seed;
   ruleName: string;
 }
@@ -115,7 +117,7 @@ function getSeeds(schema: PairSchema | SeedSchema): [SeedKind, Seed][] {
 function getNestingCases(schema: PairSchema | SeedSchema): NestingCase[] {
   return getSeeds(schema).flatMap(([kind, seed]) =>
     forms.flatMap((form) => {
-      const formCase = getFormCase({ form, seed });
+      const formCase = findFormCase({ form, seed });
       const parsers = form.syntax === 'css' ? cssParsers : [form.syntax];
 
       return formCase
@@ -175,6 +177,19 @@ export function getTestNesting({
     const nestingCases = getNestingCases(schema);
 
     describe(`${ruleName} nesting`, () => {
+      it.each(getSeeds(schema))(
+        '%s: the example itself',
+        async (kind, { body, selector, wrap }) => {
+          const example = `${selector} { ${body} }`;
+          const { count } = await lintCode({
+            code: wrap === undefined ? example : `${wrap} { ${example} }`,
+            parser: 'css',
+          });
+
+          expect(count > 0).toBe(kind === 'reject');
+        },
+      );
+
       it.each(nestingCases)(
         '$kind: $form.label ($parser)',
         async ({ flat, form, kind, nested, parser }) => {

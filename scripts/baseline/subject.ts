@@ -49,7 +49,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function getStringField({
+export function findStringField({
   field,
   value,
 }: {
@@ -62,7 +62,7 @@ export function getStringField({
 }
 
 // `createPlugin()` returns the rule, while an ESM default import may wrap it
-export function getRuleEntry(
+export function findRuleEntry(
   plugin: unknown,
 ): Record<string, unknown> | undefined {
   if (!isRecord(plugin)) {
@@ -80,7 +80,7 @@ export function getRuleEntry(
 export function getRuleNames(plugins: Config['plugins']): string[] {
   return (Array.isArray(plugins) ? plugins : [])
     .flatMap((plugin) => {
-      const ruleName = getRuleEntry(plugin)?.ruleName;
+      const ruleName = findRuleEntry(plugin)?.ruleName;
 
       return typeof ruleName === 'string' ? [ruleName] : [];
     })
@@ -101,7 +101,7 @@ export function runNpm({ args, cwd }: { args: string[]; cwd: string }): string {
 }
 
 function getStylelintVersion(): string {
-  const version = getStringField({
+  const version = findStringField({
     field: 'version',
     value: readJson(repositoryRequire.resolve('stylelint/package.json')),
   });

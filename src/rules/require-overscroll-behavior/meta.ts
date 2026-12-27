@@ -4,6 +4,7 @@ import stylelint from 'stylelint';
 const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-overscroll-behavior';
+
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
     `Expected "overscroll-behavior" with scrollable overflow in "${selector}"`,

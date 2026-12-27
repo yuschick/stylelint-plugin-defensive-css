@@ -1,5 +1,7 @@
-// Range markers for rule tests: a reject case writes `a { «display: flex»; }`,
-// and the adapter checks the problem's range from where the markers sit
+/**
+ * Range markers for rule tests: a reject case writes `a { «display: flex»; }`,
+ * and the adapter checks the problem's range from where the markers sit.
+ */
 
 export interface Range {
   column: number;

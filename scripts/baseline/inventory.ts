@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import type { Subject } from './subject.ts';
 import {
-  getRuleEntry,
+  findRuleEntry,
   importConfig,
   isRecord,
   NAMESPACE,
@@ -53,7 +53,7 @@ function getFilesAtRef(gitRef: string): string[] {
   }
 }
 
-function getImportTarget(target: unknown): string | undefined {
+function findImportTarget(target: unknown): string | undefined {
   if (typeof target === 'string') {
     return target;
   }
@@ -78,7 +78,7 @@ async function getPresets(
     isRecord(exportsField) ? exportsField : {},
   )) {
     const name = presetExportPattern.exec(exportPath)?.[1];
-    const importTarget = getImportTarget(target);
+    const importTarget = findImportTarget(target);
 
     if (name === undefined || importTarget === undefined) {
       continue;
@@ -102,7 +102,7 @@ export async function measureInventory(subject: Subject) {
 
   const plugins = Array.isArray(subject.plugins) ? subject.plugins : [];
   const rules: RuleSummary[] = plugins
-    .map(getRuleEntry)
+    .map(findRuleEntry)
     .flatMap((entry) => {
       if (entry === undefined || typeof entry.ruleName !== 'string') {
         return [];

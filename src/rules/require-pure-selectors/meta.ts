@@ -4,6 +4,7 @@ import stylelint from 'stylelint';
 const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-pure-selectors';
+
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
     `Expected a class or ID instead of an element in "${selector}"`,

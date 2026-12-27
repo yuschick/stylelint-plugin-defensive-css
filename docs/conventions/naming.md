@@ -15,7 +15,7 @@ Rule IDs are permanent: rules may be reordered or retired, but an ID is never re
 
 ### NAME-01 · A Function's Prefix Says What It Returns
 
-- A function that returns a value **MUST** start with the prefix below that matches what it returns. A function that performs an action names the action instead, such as `registerRule` or `replaceUnprotectedFr`.
+- A function that returns a value **MUST** start with the prefix below that matches what it returns. A function that performs an action names the action instead, such as `registerRule`, and so does one that transforms what it's given, such as `splitAt` or `withoutWhitespace`.
 - `find` **MUST** be used when the result can be `undefined`, and `get` **MUST NOT** return `undefined`.
 - Vague verbs such as `check`, `handle`, `process` and `contains` **MUST NOT** be used, because they say nothing about the result.
 - Stylelint and PostCSS API names keep their own shape.

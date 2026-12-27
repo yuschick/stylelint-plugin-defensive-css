@@ -18,8 +18,6 @@ import { getOverscrollAxes } from './utils';
 
 const { report } = stylelint.utils;
 
-const axes: Axis[] = ['x', 'y'];
-
 interface SecondaryOptions extends SeverityProps {
   x?: ToggleOption;
   y?: ToggleOption;
@@ -29,6 +27,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
   x: isToggleOption,
   y: isToggleOption,
 };
+
+const axes: Axis[] = ['x', 'y'];
 
 /**
  * Requires `overscroll-behavior` wherever a box can scroll, so reaching the
