@@ -1,6 +1,7 @@
 import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import {
   isFunctionNode,
+  isSimpleBlockNode,
   isTokenNode,
   isWhiteSpaceOrCommentNode,
   parseListOfComponentValues,
@@ -11,11 +12,27 @@ import {
   isTokenComma,
   isTokenDelim,
   isTokenIdent,
+  isTokenNumeric,
   tokenize,
 } from '@csstools/css-tokenizer';
 
 /** Functions whose result the plugin can't know */
 const unknownFunctions = new Set(['attr', 'env', 'var']);
+
+/** A viewport unit, such as `vw` or `dvmin`, but not a container's `cqw` */
+const viewportUnitPattern = /^[dls]?v(?:b|h|i|max|min|w)$/i;
+
+// Not `rem()`, which is often a Sass or PostCSS function that converts to `rem`
+const mathFunctions: ReadonlySet<string> = new Set([
+  'abs',
+  'calc',
+  'clamp',
+  'hypot',
+  'max',
+  'min',
+  'mod',
+  'round',
+]);
 
 /**
  * The parts of `source`, or none when it can't be parsed. Never throws, so a
@@ -120,6 +137,50 @@ export function isUnknown(part: ComponentValue): boolean {
   return isFunctionNode(part)
     ? unknownFunctions.has(part.getName().toLowerCase())
     : isVariable(part);
+}
+
+/** Whether a unit is a viewport unit, such as `vw` or `dvmin`. */
+export function isViewportUnit(unit: string): boolean {
+  return viewportUnitPattern.test(unit);
+}
+
+interface IsOperatorOptions {
+  componentValue: ComponentValue;
+  operators: string[];
+}
+
+/** Whether a part is one of `operators`, such as `+`. */
+export function isOperator({
+  componentValue,
+  operators,
+}: IsOperatorOptions): boolean {
+  const delimiter = findDelimiter(componentValue);
+
+  return delimiter !== undefined && operators.includes(delimiter);
+}
+
+/**
+ * Whether a part holds only numbers, with any unit, so its value depends on
+ * nothing the plugin can't see. That's true for `16px` and `calc(1rem + 2vw)`,
+ * and false for `auto`, `calc(var(--size) * 2)` and an unknown function.
+ */
+export function isCalculable(componentValue: ComponentValue): boolean {
+  if (isFunctionNode(componentValue)) {
+    return (
+      mathFunctions.has(componentValue.getName().toLowerCase()) &&
+      withoutWhitespace(componentValue.value).every(isCalculable)
+    );
+  }
+
+  if (isSimpleBlockNode(componentValue)) {
+    return withoutWhitespace(componentValue.value).every(isCalculable);
+  }
+
+  return (
+    (isTokenNode(componentValue) && isTokenNumeric(componentValue.value)) ||
+    isComma(componentValue) ||
+    isOperator({ componentValue, operators: ['*', '+', '-', '/'] })
+  );
 }
 
 /** Where something is in a value, for the range of `report()` */

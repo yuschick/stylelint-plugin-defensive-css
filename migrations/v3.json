@@ -514,5 +514,11 @@
     "pullRequest": 346,
     "change": "The legacy single-colon `:before`, `:after`, `:first-line` and `:first-letter` count as the same pseudo-elements as with two colons. `no-unsafe-will-change` now reports `*:before { will-change: transform }`, as it does `*::before`. `require-prefers-reduced-motion` and `require-dynamic-viewport-height` no longer report `.a:before` when the declaration that overrides it is on `.a::before`, or the other way round.",
     "action": "Move `will-change` to the elements that need it. Remove any `stylelint-disable` comment that was only there because the two spellings differed."
+  },
+  {
+    "id": "no-fixed-root-font-size",
+    "pullRequest": 350,
+    "change": "`no-fixed-root-font-size` is a new rule, turned on as an error in all three presets. It reports a fixed font size on the root element, such as `html { font-size: 16px }`, `:root { font: 12pt serif }` or `html { font-size: clamp(14px, 1vw, 18px) }`, which ignores the text size someone chose in their browser. Styles only for print are allowed.",
+    "action": "Use a percentage. `100%` gives the same result as `16px` with the default browser settings, and `62.5%` the same as `10px`. If you extend a preset and aren't ready to change it, set the rule to `null` or to `[true, { severity: 'warning' }]`."
   }
 ]
