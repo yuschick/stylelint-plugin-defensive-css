@@ -1,6 +1,6 @@
 /**
  * Structural checks over every rule and preset. AGENTS.md explains the
- * requirements, and the exemption lists below explain the exceptions.
+ * requirements.
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -22,65 +22,33 @@ const PACKAGE_NAME = 'stylelint-plugin-defensive-css';
 const DOCS_BASE_URL = `https://github.com/yuschick/${PACKAGE_NAME}/blob/main/src/rules`;
 const REQUIRED_FILES = ['index.ts', 'meta.ts', 'rule.test.ts', 'rule.ts'];
 
-type CheckName =
-  | 'createRule'
-  | 'docs'
-  | 'fixable'
-  | 'messageArgs'
-  | 'nesting'
-  | 'scope'
-  | 'standardOptions'
-  | 'url';
-
-const CHECK_NAMES: CheckName[] = [
-  'createRule',
-  'docs',
-  'fixable',
-  'messageArgs',
-  'nesting',
-  'scope',
-  'standardOptions',
-  'url',
-];
-
 /**
- * Rules that predate a check, until the milestone that brings them into line.
- * These lists may only shrink: a new rule is never added, and the check fails
- * when an exempted rule starts passing, so it must then be removed.
+ * Rules without a README.md, until Milestone 6 writes them. The list may only
+ * shrink: a new rule is never added, and a rule is removed once it has one.
  */
-const EXEMPTIONS: Record<CheckName, string[]> = {
-  createRule: [],
-  // Milestone 6 writes every rule's README.md
-  docs: [
-    'no-accidental-hover',
-    'no-fixed-sizes',
-    'no-list-style-none',
-    'no-mixed-vendor-prefixes',
-    'no-unsafe-clamp-font-size',
-    'no-unsafe-will-change',
-    'no-user-select-none',
-    'require-at-layer',
-    'require-background-repeat',
-    'require-custom-property-fallback',
-    'require-dynamic-viewport-height',
-    'require-flex-wrap',
-    'require-focus-visible',
-    'require-forced-colors-focus',
-    'require-grid-minmax',
-    'require-named-grid-lines',
-    'require-overscroll-behavior',
-    'require-prefers-reduced-motion',
-    'require-pure-selectors',
-    'require-scrollbar-gutter',
-    'require-system-font-fallback',
-  ],
-  fixable: [],
-  messageArgs: [],
-  nesting: [],
-  scope: [],
-  standardOptions: [],
-  url: [],
-};
+const UNDOCUMENTED_RULES = [
+  'no-accidental-hover',
+  'no-fixed-sizes',
+  'no-list-style-none',
+  'no-mixed-vendor-prefixes',
+  'no-unsafe-clamp-font-size',
+  'no-unsafe-will-change',
+  'no-user-select-none',
+  'require-at-layer',
+  'require-background-repeat',
+  'require-custom-property-fallback',
+  'require-dynamic-viewport-height',
+  'require-flex-wrap',
+  'require-focus-visible',
+  'require-forced-colors-focus',
+  'require-grid-minmax',
+  'require-named-grid-lines',
+  'require-overscroll-behavior',
+  'require-prefers-reduced-motion',
+  'require-pure-selectors',
+  'require-scrollbar-gutter',
+  'require-system-font-fallback',
+];
 
 interface RuleContext {
   folder: string;
@@ -238,18 +206,14 @@ function getMessageProblems({
     );
 }
 
-const CHECKS: Record<CheckName, (context: RuleContext) => string[]> = {
+/** What every rule must pass. Each check returns the problems it finds. */
+const CHECKS: Record<string, (context: RuleContext) => string[]> = {
   createRule: ({ folder }) =>
     /\bcreateRule[<(]/.test(
       readFileSync(join(RULES_DIR, folder, 'rule.ts'), 'utf8'),
     )
       ? []
       : ['rule.ts must make the rule with createRule()'],
-
-  docs: ({ folder }) =>
-    existsSync(join(RULES_DIR, folder, 'README.md'))
-      ? []
-      : ['README.md is missing'],
 
   fixable: ({ reportCalls, rule }) => {
     const hasFixCallback = reportCalls.some(
@@ -364,10 +328,13 @@ describe('rule registration', () => {
     );
   });
 
-  it.each(CHECK_NAMES)('only exempts existing rules from "%s"', (check) => {
+  it('has a README.md for every rule not listed as undocumented', () => {
     expect(
-      EXEMPTIONS[check].filter((folder) => !ruleFolders.includes(folder)),
-    ).toEqual([]);
+      ruleFolders.filter(
+        (folder) => !existsSync(join(RULES_DIR, folder, 'README.md')),
+      ),
+      'Write the README.md of a new rule, and remove a rule from UNDOCUMENTED_RULES once it has one',
+    ).toEqual(UNDOCUMENTED_RULES);
   });
 });
 
@@ -388,24 +355,18 @@ describe.each(ruleFolders)('%s', (folder) => {
     expect(getReportCalls(folder)).not.toEqual([]);
   });
 
-  it.each(CHECK_NAMES)('passes the "%s" check', (check) => {
-    const problems = CHECKS[check]({
-      folder,
-      reportCalls: getReportCalls(folder),
-      rule,
-    });
+  it.each(Object.entries(CHECKS))(
+    'passes the "%s" check',
+    (_check, getProblems) => {
+      const problems = getProblems({
+        folder,
+        reportCalls: getReportCalls(folder),
+        rule,
+      });
 
-    if (EXEMPTIONS[check].includes(folder)) {
-      expect(
-        problems,
-        `${folder} now passes "${check}", so remove it from EXEMPTIONS.${check}`,
-      ).not.toEqual([]);
-
-      return;
-    }
-
-    expect(problems, problems.join('\n')).toEqual([]);
-  });
+      expect(problems, problems.join('\n')).toEqual([]);
+    },
+  );
 });
 
 async function getPreset(file: string): Promise<Config> {
