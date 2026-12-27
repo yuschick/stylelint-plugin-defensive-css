@@ -52,7 +52,7 @@ Run `npm test -- src/rules/<rule-name>` and confirm the reject cases fail.
 - Leave severity, custom messages and fixes to Stylelint, and check how its built-in rules solve a problem before writing handling of our own (`RULE-05`).
 - Prefer a parser to regular expressions on raw values, and use the helpers in `src/utils/` before writing new ones.
 - Change nodes only inside the `fix` callback.
-- Logic used only by this rule goes in the rule's `utils.ts` (`FS-04`).
+- Logic used only by this rule goes in the rule's `utils.ts`, or in a file named after what it holds when one part stands on its own (`FS-04`).
 
 ## 5. Document
 

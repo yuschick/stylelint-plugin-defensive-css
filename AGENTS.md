@@ -63,7 +63,7 @@ Each rule lives in `src/rules/<rule-name>/`, and its Stylelint name is `defensiv
 | `rule.ts`      | The rule, made with `createRule()`: walk the tree, report problems |
 | `rule.test.ts` | Accept, reject and autofix cases through the global `testRule`     |
 | `README.md`    | The rule's documentation page, which `meta.url` links to           |
-| `utils.ts`     | Optional logic used only by this rule                              |
+| `utils.ts`     | Optional logic used only by this rule (`FS-04`)                    |
 
 Create new rules with `npm run scaffold:rule -- <rule-name>` rather than by copying an existing rule. The scaffold starts from the shape every rule follows.
 

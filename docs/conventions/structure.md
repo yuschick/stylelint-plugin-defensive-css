@@ -17,6 +17,7 @@ Rule IDs are permanent: rules may be reordered or retired, but an ID is never re
 
 - Each rule **MUST** live in `src/rules/<rule-name>/`, named exactly as the rule without its namespace.
 - A rule folder contains `index.ts`, `meta.ts`, `rule.ts`, `rule.test.ts` and `README.md`, the rule's documentation page. Logic specific to that rule goes in `utils.ts`.
+- One part of that logic that stands on its own **MAY** have its own file, named after what it holds, such as `cascade.ts` in `require-prefers-reduced-motion`.
 - A helper used by one rule stays in that rule's folder. It moves to `src/utils/` only when a second rule needs it.
 
 ```bash

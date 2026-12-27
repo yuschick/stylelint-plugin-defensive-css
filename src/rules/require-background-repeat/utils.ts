@@ -25,6 +25,8 @@ function hasRepeat({ keywords }: ListItem): boolean {
   return keywords.some((keyword) => repeatKeywords.has(keyword));
 }
 
+export type ShorthandRepeat = 'missing' | 'none' | 'set';
+
 /**
  * What a `background` or `mask` shorthand says about repeating its images,
  * from its layers.
@@ -38,8 +40,6 @@ function hasRepeat({ keywords }: ListItem): boolean {
  * A layer the plugin can't read may hold its own repeat, but can't give one
  * to another layer.
  */
-export type ShorthandRepeat = 'missing' | 'none' | 'set';
-
 export function getShorthandRepeat(
   layers: readonly ListItem[],
 ): ShorthandRepeat {
