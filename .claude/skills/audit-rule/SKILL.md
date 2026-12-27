@@ -46,24 +46,12 @@ Remove each entry from the rule's `testNesting()` `differences` and see which fo
 
 ## 4. Move onto the shared modules
 
-| Instead of                                        | Use                                                                                                       |
-| :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------- |
-| `walkRules`                                       | `styleRules()`, which skips keyframes and non-standard rules                                              |
-| `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                                            |
-| Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                                             |
-| `.parent` reads on a selector node                | `enclosingPseudos()`                                                                                      |
-| Comparing conditions                              | `getCoverage()`                                                                                           |
-| A declaration that needs another                  | `uncoveredTriggers()`                                                                                     |
-| Regular expressions on values                     | `getFunctions()`, `getDimensions()` or component values from `css-values`                                 |
-| Regular expressions on selectors                  | `getSelectors()`, `getFlatSelectors()`, `resolveSelector()`, `getCompound()` and `getUsedPseudoClasses()` |
-| `prop.toLowerCase()` or comparing `prop` directly | `normalizeProperty()`                                                                                     |
-| A check for SCSS or Less syntax                   | `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`                                              |
+Replace what the rule does by hand with the helpers in [AGENTS.md](../../../AGENTS.md#shared-modules).
 
 - Walk with a property filter, such as `root.walkDecls(/^display$/i, …)`, and make cheap checks before parsing.
 - Keep decisions in functions that take values, and keep walking and reporting in `rule.ts` (`RULE-02`).
 - Leave no type assertion (`TS-09`), which ESLint enforces.
 - Remove code the move leaves unused, including shared helpers no other rule needs (`GEN-03`).
-- When a shared module lacks something the rule needs, extend the module with its own tests rather than working around it in the rule.
 
 ## 5. Breaking changes
 

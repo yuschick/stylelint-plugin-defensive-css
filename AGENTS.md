@@ -43,8 +43,10 @@ src/
 ├── rules/<rule-name>/  One folder per rule
 └── utils/              Helpers shared by two or more rules
 test/
-├── conformance.test.ts Structural checks over every rule
-└── testRule.ts         The `testRule` adapter used by rule tests
+├── conformance.test.ts    Structural checks over every rule
+├── testNesting.ts         The `testNesting` suite every rule calls
+├── testRule.ts            The `testRule` adapter used by rule tests
+└── testStandardOptions.ts The `testStandardOptions` cases every rule calls
 scripts/                Contributor scripts, such as the rule scaffold
 baselines/              Measurements of released versions, for comparing releases
 docs/conventions/       Code conventions, each with a permanent ID
@@ -72,12 +74,36 @@ A rule must:
 - Leave to Stylelint whatever it already provides, such as severity, custom messages and fixes, and follow its built-in rules' patterns before adding our own (`RULE-05`).
 - Be made with `createRule()` from `@package-utils/create-rule`, which validates the options and attaches the metadata. A rule with its own secondary options lists what each accepts in `possibleOptions`: an array of possible items for an option that takes one item or a list, such as `ignore`, and a function that judges the whole value for any other. An on/off option is a `ToggleOption`, accepted with `isToggleOption` and read with `toToggle()`.
 - Pass the message arguments to `report()` as `messageArgs`, and pass the message function itself as `message`, so users can override messages.
+- Word each message as one short phrase that starts with `Expected` or `Disallowed`, without a link or a closing period (`RULE-06`).
 - Set `meta.fixable: true` only when it passes a `fix` callback to `report()`. Never mutate the tree outside that callback.
 - Set `meta.url` to its own `README.md` on GitHub.
 - State its scope in a TSDoc comment on the exported rule, with a summary and **Reports:** and **Allows:** lists (`RULE-01`).
 - Be registered in `src/index.ts`. The scaffold does this.
 
 `test/conformance.test.ts` enforces these. The only exception is `UNDOCUMENTED_RULES`, the rules without a `README.md` until Milestone 6. It may only shrink: a new rule never goes on it, and the test fails until a rule that has gained its `README.md` is removed.
+
+Write `rule.ts` in this order: imports, `report`, the rule's options and `possibleOptions` if it has them, the scope comment and the exported rule, then any function only the rule calls. A decision that takes more than a line or two goes in `utils.ts` (`RULE-02`).
+
+### Shared modules
+
+Rules read CSS through `src/lib/` and `src/utils/` instead of by hand. Each module's `index.ts` in `src/lib/` lists what it offers, and each function's comment says when to use it.
+
+| Instead of                                        | Use                                                                                                       |
+| :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------- |
+| `walkRules`                                       | `styleRules()`, which skips keyframes and non-standard rules                                              |
+| `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                                            |
+| `.parent` reads on a selector node                | `enclosingPseudos()`                                                                                      |
+| Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                                             |
+| Pairing a declaration with one it needs           | `uncoveredTriggers()`                                                                                     |
+| Comparing conditions                              | `getCoverage()`                                                                                           |
+| Regular expressions on values                     | `findKeywords()`, `getFunctions()`, `getDimensions()` or another reader in `css-values`                   |
+| Regular expressions on selectors                  | `getSelectors()`, `getFlatSelectors()`, `resolveSelector()`, `getCompound()` and `getUsedPseudoClasses()` |
+| `word` in `report()`, or a range counted by hand  | `index` and `endIndex`, from `getValueOffset()` and `getValueEnd()`                                       |
+| `prop.toLowerCase()` or comparing `prop` directly | `normalizeProperty()`                                                                                     |
+| A check for SCSS or Less syntax                   | `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`                                              |
+| Reading an `ignore` or on/off option by hand      | `matchesIgnoredSelector()` or `matchesIgnorePattern()`, and `toToggle()`                                  |
+
+When a shared module lacks something a rule needs, extend it with its own tests rather than working around it in the rule.
 
 ## Writing tests
 
