@@ -45,7 +45,7 @@ export interface TestRun {
   time: string;
 }
 
-export const HISTORY_DIR = '.test-history';
+const HISTORY_DIR = '.test-history';
 
 function runGit(args: string[]): string {
   try {

@@ -25,10 +25,10 @@ import { getComponentValues } from './component-values';
  * Whether a track starts at a named line. It's `unknown` after something that
  * may end with a name, such as `var(--tracks)`.
  */
-export type StartLine = 'named' | 'unknown' | 'unnamed';
+type StartLine = 'named' | 'unknown' | 'unnamed';
 
 /** The size of one track, such as `1fr` or `minmax(0, 1fr)` */
-export interface GridTrack {
+interface GridTrack {
   axis: 'columns' | 'rows';
   /** The end in `getValueSource()`, exclusive */
   end: number;

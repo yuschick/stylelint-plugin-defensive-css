@@ -294,7 +294,7 @@ const safeTransitionProperties = new Set([
  * Whether changing `prop` over time moves nothing. A custom property is
  * safe too, because the plugin can't tell what it drives.
  */
-export function isSafeTransitionProperty(prop: string): boolean {
+function isSafeTransitionProperty(prop: string): boolean {
   const unprefixed = normalizeProperty(prop).replace(vendorPrefixPattern, '');
 
   return (

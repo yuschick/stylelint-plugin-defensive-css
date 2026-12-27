@@ -7,7 +7,7 @@
 
 export type Syntax = 'css' | 'less' | 'scss';
 
-export type FormGroup = 'guard' | 'native' | 'preprocessor';
+type FormGroup = 'guard' | 'native' | 'preprocessor';
 
 /** One example of a rule's code, as a selector and the declarations inside it */
 export interface Seed {

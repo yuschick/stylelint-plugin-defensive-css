@@ -23,7 +23,7 @@ import { toIndependentCondition } from './independent';
  * same capability, so `(height: 100dvh)` and `(min-block-size: 1svb)` are one
  * test. A test not listed here is still parsed, but treated as independent.
  */
-export const supportsCapabilities = {
+const supportsCapabilities = {
   // The small, large and dynamic viewport units shipped together in every
   // engine, so support for one means support for all
   // https://drafts.csswg.org/css-values-4/#viewport-variants

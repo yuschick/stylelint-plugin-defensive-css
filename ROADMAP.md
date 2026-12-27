@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 27, 2026, after finding 3 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
+Last updated December 27, 2026, after finding 4 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -606,7 +606,7 @@ Each row is one pull request, in this order. Options come first, because the sha
 | 1 | Every option of the plugin accepts some value it can't use. Stylelint validates each item of an array on its own, so `[true, { severity }]` is checked as `true` and then `{ severity }`, and a list option can't tell `".grid"` from `[".grid"]`. **15 options crash Stylelint:** the 8 on/off options outside `properties`, on `[true]`, and the 7 list options, such as `ignore`, on a single string. The others are misread: `maxRatio: [1, 9]` turns the check off, `ignoreAttributeModifiers: [false]` turns it on, and `properties: [{ width: false }]` and a misspelled `{ sverity: 'warning' }` in `properties` are ignored. | `create-rule.ts`, `validation.ts`, and the 14 rules with options | Validate each option's whole value in `createRule()`. **Breaking.** Done in #330. |
 | 2 | `[false, { severity }]` still checks the axis, because 3 rules compare the option with `false`. Reading `boolean \| [boolean, { severity }]` is written out in 7 rules, in 3 ways. | `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter`, and the 4 other rules with the option | One function that reads the option, used by all 7. **Breaking.** Done in #331. |
 | 3 | `getParentDeclarations()` parses a rule's selector before it checks that the rule has a parent, so the pairing rules parse every top-level selector for nothing. In a trial, checking first took each of the four from about 48 ms to 23 ms on its own. `require-background-repeat` also tests every declaration's syntax before its property. | `owner.ts`, `require-background-repeat/rule.ts` | Check the cheap condition first. Done in #332: each of the four takes 21 to 25 ms on its own, from 50 to 54 ms. |
-| 4 | Unused code: `src/configs/index.d.ts`, which is neither shipped nor imported, 5 exports used only in their own file, `HISTORY_DIR`, and 12 exported types nothing imports. | Knip's report | Remove them, and run Knip in CI. Its one false alarm is the compat config, which a script loads by path. |
+| 4 | Unused code: `src/configs/index.d.ts`, which is neither shipped nor imported, 5 exports used only in their own file, `HISTORY_DIR`, and 12 exported types nothing imports. | Knip's report | Remove them, and run Knip in CI. Its one false alarm is the compat config, which a script loads by path. Done in #333, as `npm run check:unused`. |
 | 5 | 7 of the 8 conformance exemption lists are empty. | `conformance.test.ts` | Keep a list only for `docs` |
 | 6 | The four pairing rules repeat the same walk: skip `& {}`, collect the element's and its parents' declarations, stop on unreadable content, compare conditions, and report the declaration without its `!important`. | `require-flex-wrap`, `require-background-repeat`, `require-overscroll-behavior`, `require-scrollbar-gutter` | One shared walk that gives each uncovered trigger. `require-forced-colors-focus` keeps its own, because it judges a removal and what restores it. |
 | 7 | "The flat selectors of a rule, or as written when only a preprocessor can resolve them" is written out in 6 places. | `ignore.ts`, `no-accidental-hover`, `no-list-style-none`, `no-unsafe-will-change`, `require-focus-visible`, `require-forced-colors-focus` | A function in `css-selectors` |
@@ -639,10 +639,10 @@ Each row is one pull request, in this order. Options come first, because the sha
 
 ### Dead code
 
-- [ ] Remove unused files, exports, types, parameters, options, test helpers, fixtures and dependencies. An export used only by its own test counts as unused.
-- [ ] Remove what the audits left behind, such as exports whose last caller moved to a shared module.
+- [x] Remove unused files, exports, types, parameters, options, test helpers, fixtures and dependencies. An export used only by its own test counts as unused.
+- [x] Remove what the audits left behind, such as exports whose last caller moved to a shared module.
 - [ ] Delete the conformance test's exemption mechanism for each list that is empty. The audits emptied every list except `docs`, which Milestone 6 owns.
-- [ ] Evaluate a tool such as Knip to find unused files, exports and dependencies, and run it in CI if its reports are reliable. ESLint and TypeScript don't report an unused export.
+- [x] Evaluate a tool such as Knip to find unused files, exports and dependencies, and run it in CI if its reports are reliable. ESLint and TypeScript don't report an unused export. Knip runs in CI (#333). It counts a test as a use, so an export used only by its own test needs `npx knip --production`, which found types but no functions.
 
 ### Shared logic
 

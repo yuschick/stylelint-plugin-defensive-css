@@ -18,7 +18,7 @@ import type { AtRule, Declaration } from 'postcss';
 import { getComponentValues } from './component-values';
 
 /** A length that is always the same size, with its range in the value */
-export interface FixedLength {
+interface FixedLength {
   /** The end in `getValueSource()`, exclusive */
   end: number;
   /** The start in `getValueSource()` */

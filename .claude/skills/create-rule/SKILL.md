@@ -65,6 +65,7 @@ Check the change against the checklists in [docs/conventions/](../../../docs/con
 ```bash
 npm run lint
 npm run typecheck
+npm run check:unused
 npm run format:check
 npm test
 ```
