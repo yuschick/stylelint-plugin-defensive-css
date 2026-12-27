@@ -125,6 +125,11 @@ testRule({
       description: 'A pair in two rules, without a condition.',
     },
     {
+      code: '.a:before { height: 100vh; } .a::before { height: 100dvh; } .b::after { height: 100vh; } .b:after { height: 100dvh; }',
+      description:
+        'an override with the other spelling of the colons in a pseudo-element',
+    },
+    {
       code: '.a, .b { height: 100vh; } @supports (height: 1dvh) { .b, .c { height: 100dvh; } .a { height: 100dvh; } }',
       description: 'A list whose selectors are paired in different rules.',
     },

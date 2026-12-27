@@ -255,6 +255,21 @@ testRule({
       message: messages.invalidSelector('*, .b > *'),
     },
     {
+      code: '*:before, *:AFTER { «will-change: transform;» }',
+      description: 'The legacy single colon of a pseudo-element.',
+      message: messages.invalidSelector('*:before, *:AFTER'),
+    },
+    {
+      code: '*:first-line, *:first-letter { will-change: transform; }',
+      description: 'The other pseudo-elements with a legacy single colon.',
+      message: messages.invalidSelector('*:first-line, *:first-letter'),
+    },
+    {
+      code: '.a > * { &:before { will-change: transform; } }',
+      description: 'A nested legacy pseudo-element.',
+      message: messages.invalidSelector(':is(.a > *):before'),
+    },
+    {
       code: '*::before, *::after { will-change: transform; }',
       description: 'Pseudo-elements of every element.',
       message: messages.invalidSelector('*::before, *::after'),

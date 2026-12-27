@@ -22,6 +22,14 @@ describe('getElementKeys', () => {
     ['.a { .b { color: red } }', ['.a .b']],
     ['.a { & { color: red } }', ['.a']],
     ['@media print { .a { @layer x { color: red } } }', ['.a']],
+    ['.a:before, .a::AFTER { color: red }', ['.a::before', '.a::after']],
+    ['p { &:first-line { color: red } }', ['p::first-line']],
+    ['p:First-Letter { color: red }', ['p::first-letter']],
+    [
+      String.raw`.hover\:before:hover { color: red }`,
+      [String.raw`.hover\:before:hover`],
+    ],
+    ['[title=":before"] { color: red }', ['[title=":before"]']],
   ])('gives the flat selectors of `%s`', (css, keys) => {
     expect(getAllKeys(css)).toEqual([keys]);
   });

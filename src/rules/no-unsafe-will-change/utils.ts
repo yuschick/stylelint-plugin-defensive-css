@@ -1,5 +1,6 @@
 import type { Declaration } from 'postcss';
 import type { Node, Selector } from 'postcss-selector-parser';
+import parser from 'postcss-selector-parser';
 
 import { getOwner } from '@package-lib/css-context';
 import {
@@ -64,7 +65,9 @@ function isUniversal(selector: Selector): boolean {
   return (
     first !== undefined &&
     matchesEveryElement(first) &&
-    rest.every((node) => matchesEveryElement(node) || isPseudoElement(node))
+    rest.every(
+      (node) => matchesEveryElement(node) || parser.isPseudoElement(node),
+    )
   );
 }
 
@@ -75,8 +78,4 @@ function matchesEveryElement(node: Node): boolean {
   }
 
   return node.type === 'universal';
-}
-
-function isPseudoElement(node: Node): boolean {
-  return node.type === 'pseudo' && node.value.startsWith('::');
 }

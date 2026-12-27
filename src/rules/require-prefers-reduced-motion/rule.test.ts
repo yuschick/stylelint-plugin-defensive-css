@@ -769,6 +769,15 @@ testRule({
       description: 'view transitions turned off',
     },
     {
+      code: '.p:before { transition: transform 1s; } .q::after { transition: transform 1s; } @media (prefers-reduced-motion: reduce) { .p::before { transition: none; } .q:AFTER { transition: none; } }',
+      description:
+        'a pseudo-element turned off with the other spelling of its colons',
+    },
+    {
+      code: '.p::first-line { transition: transform 1s; } @media (prefers-reduced-motion: reduce) { *:first-line { transition: none !important; } }',
+      description: 'an `!important` reset of a legacy `:first-line`',
+    },
+    {
       code: '@media (prefers-reduced-motion: reduce) { *, *::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } } .p { transition: transform 1s; scroll-behavior: smooth; } .p:hover { animation: slide 1s; } .p::before { transition: transform 1s; } .p:after { transition: transform 1s; }',
       description: 'an `!important` reset of every element, before or after',
     },
