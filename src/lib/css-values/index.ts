@@ -17,6 +17,6 @@ export { getListItems } from './list-items';
 export { findListStyleType } from './list-style';
 export { getListedNames } from './listed-names';
 export { getFixedLengths } from './fixed-lengths';
-export { getValueOffset, getValueSource } from './source';
+export { getValueEnd, getValueOffset, getValueSource } from './source';
 export type { ValuePart } from './value-parts';
 export { getListedParts, getValueParts } from './value-parts';

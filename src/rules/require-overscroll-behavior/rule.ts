@@ -2,22 +2,11 @@ import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import {
-  getCondition,
-  getOwnDeclarations,
-  getParentDeclarations,
-  isCoveredOrUnknown,
-  isOwnedByParent,
-  isStandardSyntaxDeclaration,
-  styleRules,
-} from '@package-lib/css-context';
-import {
-  findKeywords,
-  getValueOffset,
-  getValueSource,
-} from '@package-lib/css-values';
+import { uncoveredTriggers } from '@package-lib/css-context';
+import { getValueEnd } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
+import type { Axis } from '@package-utils/overflow';
 import { getScrollableAxes } from '@package-utils/overflow';
 import { normalizeProperty } from '@package-utils/property';
 import type { ToggleOption } from '@package-utils/toggle-option';
@@ -28,6 +17,8 @@ import { messages, meta, name } from './meta';
 import { getOverscrollAxes } from './utils';
 
 const { report } = stylelint.utils;
+
+const axes: Axis[] = ['x', 'y'];
 
 interface SecondaryOptions extends SeverityProps {
   x?: ToggleOption;
@@ -70,68 +61,34 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  */
 export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const axisToggles = {
-      x: toToggle(secondaryOptions.x),
-      y: toToggle(secondaryOptions.y),
-    };
+    const pairs = axes
+      .map((axis) => ({
+        ...toToggle(secondaryOptions[axis]),
+        isRequirement: ({ prop }: Declaration) =>
+          getOverscrollAxes(normalizeProperty(prop)).includes(axis),
+        isTrigger: (decl: Declaration) =>
+          getScrollableAxes(decl).includes(axis),
+      }))
+      .filter(({ isEnabled }) => isEnabled);
 
-    if (!axisToggles.x.isEnabled && !axisToggles.y.isEnabled) {
+    if (pairs.length === 0) {
       return;
     }
 
-    for (const ruleNode of styleRules(root)) {
-      // Its declarations are judged with its parent's, as the same element
-      if (isOwnedByParent(ruleNode)) {
-        continue;
-      }
-
-      const own = getOwnDeclarations(ruleNode);
-      const fromParents = getParentDeclarations(ruleNode);
-
-      // Content the plugin can't read, such as an `@include`, may set it
-      if (own.unresolved.length > 0 || fromParents.unresolved.length > 0) {
-        continue;
-      }
-
-      const requirements = [...fromParents.decls, ...own.decls].flatMap(
-        (decl) =>
-          getOverscrollAxes(normalizeProperty(decl.prop)).map((axis) => ({
-            axis,
-            condition: getCondition(decl),
-          })),
-      );
-
-      for (const trigger of own.decls) {
-        const uncoveredAxis = getScrollableAxes({
-          keywords: findTriggerKeywords(trigger),
-          prop: normalizeProperty(trigger.prop),
-        }).find(
-          (axis) =>
-            axisToggles[axis].isEnabled &&
-            !isCoveredOrUnknown({
-              condition: getCondition(trigger),
-              requirements: requirements
-                .filter((requirement) => requirement.axis === axis)
-                .map(({ condition }) => condition),
-            }),
-        );
-
-        if (uncoveredAxis === undefined) {
-          continue;
-        }
-
-        // The declaration without its `!important` or `;`
-        report({
-          endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
-          index: 0,
-          message: messages.rejected,
-          messageArgs: [ruleNode.selector],
-          node: trigger,
-          result,
-          ruleName: name,
-          severity: axisToggles[uncoveredAxis].severity,
-        });
-      }
+    for (const { pair, ruleNode, trigger } of uncoveredTriggers({
+      pairs,
+      root,
+    })) {
+      report({
+        endIndex: getValueEnd(trigger),
+        index: 0,
+        message: messages.rejected,
+        messageArgs: [ruleNode.selector],
+        node: trigger,
+        result,
+        ruleName: name,
+        severity: pair.severity,
+      });
     }
   },
   messages,
@@ -139,15 +96,3 @@ export const requireOverscrollBehavior: Rule = createRule<SecondaryOptions>({
   name,
   possibleOptions,
 });
-
-// Only an overflow can be a trigger, so other values aren't parsed
-function findTriggerKeywords(decl: Declaration): string[] {
-  if (
-    !normalizeProperty(decl.prop).startsWith('overflow') ||
-    !isStandardSyntaxDeclaration(decl)
-  ) {
-    return [];
-  }
-
-  return findKeywords(decl) ?? [];
-}

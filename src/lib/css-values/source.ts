@@ -31,3 +31,11 @@ export function getValueOffset(node: AtRule | Declaration): number {
     ? `@${node.name}${node.raws.afterName ?? ' '}`.length
     : `${node.prop}${node.raws.between ?? ': '}`.length;
 }
+
+/**
+ * Where the value ends in `node`, before any `!important`, for the `endIndex`
+ * of `report()`.
+ */
+export function getValueEnd(node: AtRule | Declaration): number {
+  return getValueOffset(node) + getValueSource(node).length;
+}

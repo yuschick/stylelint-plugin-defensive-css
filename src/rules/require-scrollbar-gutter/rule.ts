@@ -2,20 +2,8 @@ import type { Declaration } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
-import {
-  getCondition,
-  getOwnDeclarations,
-  getParentDeclarations,
-  isCoveredOrUnknown,
-  isOwnedByParent,
-  isStandardSyntaxDeclaration,
-  styleRules,
-} from '@package-lib/css-context';
-import {
-  findKeywords,
-  getValueOffset,
-  getValueSource,
-} from '@package-lib/css-values';
+import { uncoveredTriggers } from '@package-lib/css-context';
+import { getValueEnd } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { getScrollableAxes } from '@package-utils/overflow';
@@ -74,49 +62,20 @@ export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
       return;
     }
 
-    for (const ruleNode of styleRules(root)) {
-      // Its declarations are judged with its parent's, as the same element
-      if (isOwnedByParent(ruleNode)) {
-        continue;
-      }
-
-      const own = getOwnDeclarations(ruleNode);
-      const fromParents = getParentDeclarations(ruleNode);
-
-      // Content the plugin can't read, such as an `@include`, may set it
-      if (own.unresolved.length > 0 || fromParents.unresolved.length > 0) {
-        continue;
-      }
-
-      const requirements = [...fromParents.decls, ...own.decls]
-        .filter((decl) => normalizeProperty(decl.prop) === 'scrollbar-gutter')
-        .map(getCondition);
-
-      for (const trigger of own.decls) {
-        const isScrollableY = getScrollableAxes({
-          keywords: findTriggerKeywords(trigger),
-          prop: normalizeProperty(trigger.prop),
-        }).includes('y');
-
-        if (
-          !isScrollableY ||
-          isCoveredOrUnknown({ condition: getCondition(trigger), requirements })
-        ) {
-          continue;
-        }
-
-        // The declaration without its `!important` or `;`
-        report({
-          endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
-          index: 0,
-          message: messages.rejected,
-          messageArgs: [ruleNode.selector],
-          node: trigger,
-          result,
-          ruleName: name,
-          severity,
-        });
-      }
+    for (const { ruleNode, trigger } of uncoveredTriggers({
+      pairs: [{ isRequirement, isTrigger }],
+      root,
+    })) {
+      report({
+        endIndex: getValueEnd(trigger),
+        index: 0,
+        message: messages.rejected,
+        messageArgs: [ruleNode.selector],
+        node: trigger,
+        result,
+        ruleName: name,
+        severity,
+      });
     }
   },
   messages,
@@ -125,14 +84,10 @@ export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
   possibleOptions,
 });
 
-// Only an overflow can be a trigger, so other values aren't parsed
-function findTriggerKeywords(decl: Declaration): string[] {
-  if (
-    !normalizeProperty(decl.prop).startsWith('overflow') ||
-    !isStandardSyntaxDeclaration(decl)
-  ) {
-    return [];
-  }
+function isTrigger(decl: Declaration): boolean {
+  return getScrollableAxes(decl).includes('y');
+}
 
-  return findKeywords(decl) ?? [];
+function isRequirement(decl: Declaration): boolean {
+  return normalizeProperty(decl.prop) === 'scrollbar-gutter';
 }

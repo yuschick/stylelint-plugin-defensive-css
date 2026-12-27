@@ -1,3 +1,10 @@
+import type { Declaration } from 'postcss';
+
+import { isStandardSyntaxDeclaration } from '@package-lib/css-context';
+import { findKeywords } from '@package-lib/css-values';
+
+import { normalizeProperty } from './property';
+
 /**
  * A physical axis. A logical property is read in the default horizontal
  * writing mode, so inline is `x` and block is `y`, since the plugin can't know
@@ -11,7 +18,7 @@ export type Axis = 'x' | 'y';
  */
 const scrollableKeywords = new Set(['auto', 'overlay', 'scroll']);
 
-interface GetScrollableAxesOptions {
+interface GetValuesByAxisOptions {
   /** The value's keywords, from `findKeywords()` */
   keywords: readonly string[];
   /** The property, from `normalizeProperty()` */
@@ -21,10 +28,18 @@ interface GetScrollableAxesOptions {
 /**
  * The axes an `overflow` declaration lets scroll. The shorthand's first value
  * is the x axis, and its second, if any, the y axis, so `overflow: hidden
- * auto` scrolls only y.
+ * auto` scrolls only y. A value the plugin can't read, such as
+ * `var(--overflow)`, and any other property give none.
  */
-export function getScrollableAxes(options: GetScrollableAxesOptions): Axis[] {
-  return getValuesByAxis(options)
+export function getScrollableAxes(decl: Declaration): Axis[] {
+  const prop = normalizeProperty(decl.prop);
+
+  // Checked first, so the values of other properties aren't parsed
+  if (!prop.startsWith('overflow') || !isStandardSyntaxDeclaration(decl)) {
+    return [];
+  }
+
+  return getValuesByAxis({ keywords: findKeywords(decl) ?? [], prop })
     .filter(([, value]) => scrollableKeywords.has(value))
     .map(([axis]) => axis);
 }
@@ -32,7 +47,7 @@ export function getScrollableAxes(options: GetScrollableAxesOptions): Axis[] {
 function getValuesByAxis({
   keywords,
   prop,
-}: GetScrollableAxesOptions): [Axis, string][] {
+}: GetValuesByAxisOptions): [Axis, string][] {
   const [first, second, ...rest] = keywords;
 
   if (first === undefined || rest.length > 0) {

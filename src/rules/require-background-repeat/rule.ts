@@ -3,19 +3,10 @@ import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
 import {
-  getCondition,
-  getOwnDeclarations,
-  getParentDeclarations,
-  isCoveredOrUnknown,
-  isOwnedByParent,
   isStandardSyntaxDeclaration,
-  styleRules,
+  uncoveredTriggers,
 } from '@package-lib/css-context';
-import {
-  getListItems,
-  getValueOffset,
-  getValueSource,
-} from '@package-lib/css-values';
+import { getListItems, getValueEnd } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
 import type { PossibleOptions } from '@package-utils/create-rule';
 import { normalizeProperty } from '@package-utils/property';
@@ -88,67 +79,33 @@ const families: Family[] = [
  */
 export const requireBackgroundRepeat: Rule = createRule<SecondaryOptions>({
   lint: ({ result, root, secondaryOptions }) => {
-    const checkedFamilies = families
+    const pairs = families
       .map((family) => ({
-        ...family,
         ...toToggle(secondaryOptions[family.option]),
+        isRequirement: (decl: Declaration) => isRequirement({ decl, family }),
+        isTrigger: (decl: Declaration) => isTrigger({ decl, family }),
+        message: family.message,
       }))
       .filter(({ isEnabled }) => isEnabled);
 
-    if (checkedFamilies.length === 0) {
+    if (pairs.length === 0) {
       return;
     }
 
-    for (const ruleNode of styleRules(root)) {
-      // Its declarations are judged with its parent's, as the same element
-      if (isOwnedByParent(ruleNode)) {
-        continue;
-      }
-
-      const own = getOwnDeclarations(ruleNode);
-      const fromParents = getParentDeclarations(ruleNode);
-
-      // Content the plugin can't read, such as an `@include`, may set the repeat
-      if (own.unresolved.length > 0 || fromParents.unresolved.length > 0) {
-        continue;
-      }
-
-      for (const family of checkedFamilies) {
-        const triggers = own.decls.filter((decl) =>
-          isTrigger({ decl, family }),
-        );
-
-        if (triggers.length === 0) {
-          continue;
-        }
-
-        const requirements = [...fromParents.decls, ...own.decls]
-          .filter((decl) => isRequirement({ decl, family }))
-          .map(getCondition);
-
-        for (const trigger of triggers) {
-          if (
-            isCoveredOrUnknown({
-              condition: getCondition(trigger),
-              requirements,
-            })
-          ) {
-            continue;
-          }
-
-          // The declaration without its `!important` or `;`
-          report({
-            endIndex: getValueOffset(trigger) + getValueSource(trigger).length,
-            index: 0,
-            message: family.message,
-            messageArgs: [ruleNode.selector],
-            node: trigger,
-            result,
-            ruleName: name,
-            severity: family.severity,
-          });
-        }
-      }
+    for (const { pair, ruleNode, trigger } of uncoveredTriggers({
+      pairs,
+      root,
+    })) {
+      report({
+        endIndex: getValueEnd(trigger),
+        index: 0,
+        message: pair.message,
+        messageArgs: [ruleNode.selector],
+        node: trigger,
+        result,
+        ruleName: name,
+        severity: pair.severity,
+      });
     }
   },
   messages,
