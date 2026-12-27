@@ -19,8 +19,8 @@ export type MotionDeclarations = ReadonlyMap<
   readonly Declaration[]
 >;
 
-/** `::before` or legacy `:after`, at the end of a selector, but not `:hover` */
-const pseudoElementPattern = /(?:::[\w-]+|:(?:after|before))$/i;
+/** `::before` at the end of an element key, which gives it two colons */
+const pseudoElementPattern = /::[\w-]+$/;
 
 /** Groups `decls`, in source order, by each element they style */
 export function groupByElement(
@@ -62,7 +62,7 @@ function getMotionElementKeys(decl: Declaration): ElementKey[] {
 function toUniversalKey(elementKey: string): string {
   const pseudoElement = pseudoElementPattern.exec(elementKey)?.[0] ?? '';
 
-  return `*${pseudoElement.replace(/^:+/, '::').toLowerCase()}`;
+  return `*${pseudoElement}`;
 }
 
 interface CanPlayOptions {

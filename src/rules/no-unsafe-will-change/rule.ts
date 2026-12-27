@@ -35,7 +35,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  *
  * Reports:
  * - `will-change` on every element, with a selector whose subject is `*` or a
- *   pseudo-element of it, such as `.card > *` or `*::before`, nested or not
+ *   pseudo-element of it, such as `.card > *`, `*::before` or the legacy
+ *   `*:before`, nested or not
  * - more properties than `maxProperties` in one declaration, on its value
  * - each property the browser can't composite, such as `width`, or a custom
  *   property

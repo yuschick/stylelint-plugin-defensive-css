@@ -1,5 +1,6 @@
 import type { Declaration, Rule } from 'postcss';
 import type { Selector } from 'postcss-selector-parser';
+import parser from 'postcss-selector-parser';
 
 import {
   getSelectors,
@@ -21,6 +22,8 @@ export type ElementKey = ContextNode | string;
  * of its rule, or the block itself when it has none the plugin can read, such
  * as a keyframe, a mixin or SCSS `&__icon`. Two declarations that share a key
  * style the same element, and with the same specificity, so the later one wins.
+ * A pseudo-element is given with two colons and in lowercase, so `.a:BEFORE` and
+ * `.a::before` share a key.
  *
  * @example
  * const isSameElement = getElementKeys(decl).some((key) =>
@@ -65,6 +68,20 @@ function getElementRule(ruleNode: Rule): Rule {
   return parentRule ? getElementRule(parentRule) : ruleNode;
 }
 
+// The legacy `:before`, `:after`, `:first-line` and `:first-letter` are the same
+// pseudo-elements as with two colons
+// https://drafts.csswg.org/selectors-4/#pseudo-element-syntax
 function toComparableText(selector: Selector): string {
-  return toSelectorText(selector).replaceAll(/\s+/g, ' ');
+  // The parsed selector is shared between rules, so only a copy is changed
+  const comparable = selector.clone();
+
+  comparable.walkPseudos((pseudo) => {
+    if (!parser.isPseudoElement(pseudo)) {
+      return;
+    }
+
+    pseudo.value = pseudo.value.replace(/^::?/, '::').toLowerCase();
+  });
+
+  return toSelectorText(comparable).replaceAll(/\s+/g, ' ');
 }

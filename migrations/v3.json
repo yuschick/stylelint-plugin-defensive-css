@@ -502,5 +502,11 @@
     "pullRequest": 341,
     "change": "Every rule's message has new text, in the form Stylelint's own messages use: one short phrase that starts with `Expected` or `Disallowed`, such as `Expected \"flex-wrap\" with the flex container in \".card\"`. Messages no longer hold links or long explanations. Each rule's page, which its `meta.url` points to, is where to read more. Message arguments and their order are the same.",
     "action": "Update any tooling or tests that match message text, or match the rule's name instead. A custom `message` needs no change."
+  },
+  {
+    "id": "legacy-pseudo-elements",
+    "pullRequest": 346,
+    "change": "The legacy single-colon `:before`, `:after`, `:first-line` and `:first-letter` count as the same pseudo-elements as with two colons. `no-unsafe-will-change` now reports `*:before { will-change: transform }`, as it does `*::before`. `require-prefers-reduced-motion` and `require-dynamic-viewport-height` no longer report `.a:before` when the declaration that overrides it is on `.a::before`, or the other way round.",
+    "action": "Move `will-change` to the elements that need it. Remove any `stylelint-disable` comment that was only there because the two spellings differed."
   }
 ]

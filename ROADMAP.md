@@ -935,7 +935,7 @@ Tasks:
 | `no-unsafe-clamp-font-size` reports each `clamp()` that sets the font size on its own, with the function as the range, in any letter case, and in a `var()` fallback | None beyond fixing what is reported |
 | `no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, a line height, or a min or max that can't be known, such as `env()`, `$min` or a custom function | No change needed |
 | `no-unsafe-will-change` reports each property the browser can't composite on its own, rather than once per declaration | None beyond fixing what is reported |
-| `no-unsafe-will-change` reports `will-change` on every element inside a condition or a nested rule, such as `* { @media … { will-change: transform } }`, and on `*::before` | Move it to the elements that need it |
+| `no-unsafe-will-change` reports `will-change` on every element inside a condition or a nested rule, such as `* { @media … { will-change: transform } }`, and on `*::before` or `*:before` | Move it to the elements that need it |
 | `no-unsafe-will-change` no longer reports `* > .card` or `var(--property)`, and its `ignore` accepts `/regex/` strings and `RegExp` | No change needed |
 | `require-dynamic-viewport-height` reports as an error by default, rather than a warning. The `recommended` preset still sets `severity: 'warning'`. | Set `severity: 'warning'` to keep warnings |
 | `require-dynamic-viewport-height` reports each `100vh` or `100vb` on its own, in any letter case | None beyond fixing what is reported |
