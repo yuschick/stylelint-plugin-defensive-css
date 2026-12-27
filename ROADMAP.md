@@ -6,13 +6,14 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 27, 2026, after finding 14 of the Milestone 5 survey. Update this section when a pull request finishes one of the items below.
+Last updated December 27, 2026, after Milestone 5. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
-- **In progress:** [Milestone 5](#milestone-5-code-refinement), the refinement of the code as a whole. The [survey](#survey) is done, and its findings are the work list.
-- **Not started:** Milestones 6 to 10.
+- **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
+- **Next:** Milestone 6, the documentation.
+- **Not started:** Milestones 7 to 10.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -597,6 +598,36 @@ Recorded on December 26, 2026 at `67acb24`, on an Apple A18 Pro with Node 24.15.
 
 A selector is parsed once and cached, so in a run of every rule, the first rule to read it pays for it. That is why `require-background-repeat` looks four times slower than the other pairing rules. Compare a rule's time on its own as well.
 
+#### Result
+
+Recorded on December 27, 2026 at `617c25e`, on the same machine and Node version, with Stylelint 18.3.0.
+
+| Measure | Start | Result |
+| --- | --- | --- |
+| Lines in `src/`, without tests | 9,459 | 9,354 |
+| Lines of tests, in `src/` and `test/` | 16,451 | 17,075 |
+| Lines in `scripts/`, without fixtures | 2,955 | 2,962 |
+| Shipped JavaScript | 193,490 bytes, 49,878 gzipped | 190,616 bytes, 48,780 gzipped |
+| Tarball | 68,598 bytes, 265,394 unpacked | 68,531 bytes, 262,672 unpacked |
+| Full test run | 7.2 s for 9,964 tests | 8.5 s for 10,364 tests |
+| Problems on the real-world fixtures | 6,249, with no errors | 6,249, with no errors |
+
+Speed changes from one session to the next, so both versions were built and timed again in one session, with Stylelint 18.3.0. These are medians, of 7 runs for all rules together and 3 for each rule on its own:
+
+| Measure | Start | Result |
+| --- | --- | --- |
+| All 21 rules on the real-world fixtures | 197.6 ms | 182.0 ms |
+| `require-background-repeat` on its own | 57.5 ms | 23.4 ms |
+| `require-overscroll-behavior` on its own | 55.6 ms | 23.9 ms |
+| `require-scrollbar-gutter` on its own | 54.3 ms | 24.4 ms |
+| `require-flex-wrap` on its own | 52.6 ms | 26.6 ms |
+
+The other 17 rules are within 1.3 ms of their start. The full test run takes longer, with 400 more tests.
+
+#### Legacy pseudo-elements
+
+`no-unsafe-will-change` reported `*::before`, but not `*:before`, the older spelling of the same pseudo-element. Comparing both spellings in every rule found two more: `require-prefers-reduced-motion` and `require-dynamic-viewport-height` didn't see that `.a::before` overrides `.a:before`. **Breaking.** Fixed in #346.
+
 #### Findings to do
 
 Each row is one pull request, in this order. Options come first, because the shared option code takes its final shape there.
@@ -646,11 +677,11 @@ Each row is one pull request, in this order. Options come first, because the sha
 
 ### Shared logic
 
-- [ ] Compare all 21 rules side by side for repeated logic, and move each real repeat to `src/lib/` or `src/utils/`. Known places to start:
+- [x] Compare all 21 rules side by side for repeated logic, and move each real repeat to `src/lib/` or `src/utils/`. Known places to start:
   - `require-overscroll-behavior` and `require-scrollbar-gutter`, which follow the same steps for an `overflow` axis. Done in #335.
   - options that take `boolean | [boolean, { severity }]`, which 7 rules declare and validate one by one with `validateBasicOption()`. Done in #331.
-- [ ] Look for the same repeats in the rule tests, the shared test utilities and the scripts.
-- [ ] Merge helpers that answer the same question in different ways, and check that each one lives in the module that matches its purpose.
+- [x] Look for the same repeats in the rule tests, the shared test utilities and the scripts. The test helpers share one way to lint, find a rule and find a declaration (#344).
+- [x] Merge helpers that answer the same question in different ways, and check that each one lives in the module that matches its purpose. Done in #344.
 
 ### Rule options
 
@@ -665,16 +696,16 @@ Every option of every rule works as its documentation says. These change behavio
 ### Simplification
 
 - [x] Simplify the code that is hardest to follow, starting with the longest functions and deepest nesting. `coverage.ts`, `owner.ts` and `condition.ts` are the largest files in `src/lib/`.
-- [ ] Review each shared module's API as a new contributor would: names, parameters, return types and comments. The rules in Milestone 7 are written against it.
-- [ ] Remove abstractions that no longer earn their place, such as a wrapper with one caller.
+- [x] Review each shared module's API as a new contributor would: names, parameters, return types and comments. The rules in Milestone 7 are written against it. Done in #344.
+- [x] Remove abstractions that no longer earn their place, such as a wrapper with one caller. Done in #344.
 - [x] Resolve every `TODO` and lint suppression, or link the one that must stay to its issue.
 
 ### Stylelint and existing dependencies
 
 A final pass over `RULE-05`, now that every helper is known.
 
-- [ ] Check each helper of ours against what is already installed, and replace it where the result is the same: Stylelint's public API (`stylelint.utils` and `stylelint.reference`), PostCSS, `postcss-selector-parser`, the `@csstools` packages and Node itself.
-- [ ] Only use an API that exists in every supported Stylelint version, from 16.7. Stylelint's internal utilities aren't public, so they are copied as its docs ask, never imported.
+- [x] Check each helper of ours against what is already installed, and replace it where the result is the same: Stylelint's public API (`stylelint.utils` and `stylelint.reference`), PostCSS, `postcss-selector-parser`, the `@csstools` packages and Node itself. One could be replaced, but not with the same result: see [legacy pseudo-elements](#legacy-pseudo-elements).
+- [x] Only use an API that exists in every supported Stylelint version, from 16.7. Stylelint's internal utilities aren't public, so they are copied as its docs ask, never imported. The rules use only `createPlugin()`, `report()`, `ruleMessages()` and `validateOptions()`.
 - [x] Compare each copied utility, such as those in `standard-syntax.ts`, with Stylelint's current version, and take any fixes.
 - [x] Confirm each runtime dependency is still needed. Adding one is out of scope.
 
@@ -687,15 +718,15 @@ A final pass over `RULE-05`, now that every helper is known.
 
 - [x] Check all code against every rule in `docs/conventions/`, including code written before the rule existed.
 - [x] Give every rule the same shape: file layout, order within a file, option types, message wording and test structure. Update the scaffold and the `create-rule` skill to match. The conformance test checks the order of `rule.ts` (#343).
-- [ ] Review the folder structure, including the line between `src/lib/` and `src/utils/`.
+- [x] Review the folder structure, including the line between `src/lib/` and `src/utils/`. `FS-07` records it (#344).
 - [x] Turn a convention that was broken more than once into a lint rule or conformance check where a tool can check it, and retire or correct any that no longer fits. ESLint now checks early returns, function prefixes and regular expression names (#343).
 - [x] Update `AGENTS.md` to match the result.
 
 ### Done when
 
 - [x] Every finding in the survey is finished, or left with a reason.
-- [ ] The starting measurements are recorded again and compared here. No rule is slower beyond normal variation between runs, and the package is no larger.
-- [ ] Lint, types, tests and `npm run test:compat` pass, with no new suppressions or exemptions.
+- [x] The starting measurements are recorded again and compared here. No rule is slower beyond normal variation between runs, and the package is no larger. See [the result](#result).
+- [x] Lint, types, tests and `npm run test:compat` pass, with no new suppressions or exemptions.
 
 ---
 
