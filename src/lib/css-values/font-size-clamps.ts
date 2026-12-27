@@ -7,19 +7,17 @@ import {
   isSimpleBlockNode,
   isTokenNode,
 } from '@csstools/css-parser-algorithms';
-import {
-  isTokenDimension,
-  isTokenNumeric,
-  isTokenPercentage,
-} from '@csstools/css-tokenizer';
+import { isTokenDimension, isTokenPercentage } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
 import { getTopLevelValues } from './component-values';
 import type { ValueRange } from './parts';
 import {
-  findDelimiter,
   getRange,
+  isCalculable,
   isComma,
+  isOperator,
+  isViewportUnit,
   splitAt,
   withoutWhitespace,
 } from './parts';
@@ -45,21 +43,6 @@ export interface FontSizeClamp extends ValueRange {
   max: ClampBound;
   min: ClampBound;
 }
-
-/** A viewport unit, such as `vw` or `dvmin`, but not a container's `cqw` */
-const viewportUnitPattern = /^[dls]?v(?:b|h|i|max|min|w)$/i;
-
-// Not `rem()`, which is often a Sass or PostCSS function that converts to `rem`
-const mathFunctions: ReadonlySet<string> = new Set([
-  'abs',
-  'calc',
-  'clamp',
-  'hypot',
-  'max',
-  'min',
-  'mod',
-  'round',
-]);
 
 /**
  * Every `clamp()` that sets the font size in the value of `decl`, a
@@ -165,27 +148,6 @@ function toBound(componentValues: ComponentValue[]): ClampBound {
     : { kind: 'unknown' };
 }
 
-// Whether it holds only numbers, so its value depends on nothing the plugin
-// can't see
-function isCalculable(componentValue: ComponentValue): boolean {
-  if (isFunctionNode(componentValue)) {
-    return (
-      mathFunctions.has(componentValue.getName().toLowerCase()) &&
-      withoutWhitespace(componentValue.value).every(isCalculable)
-    );
-  }
-
-  if (isSimpleBlockNode(componentValue)) {
-    return withoutWhitespace(componentValue.value).every(isCalculable);
-  }
-
-  return (
-    (isTokenNode(componentValue) && isTokenNumeric(componentValue.value)) ||
-    isComma(componentValue) ||
-    isOperator({ componentValue, operators: ['*', '+', '-', '/'] })
-  );
-}
-
 function hasViewportUnit(componentValue: ComponentValue): boolean {
   if (isFunctionNode(componentValue) || isSimpleBlockNode(componentValue)) {
     return componentValue.value.some(hasViewportUnit);
@@ -194,17 +156,6 @@ function hasViewportUnit(componentValue: ComponentValue): boolean {
   return (
     isTokenNode(componentValue) &&
     isTokenDimension(componentValue.value) &&
-    viewportUnitPattern.test(componentValue.value[4].unit)
+    isViewportUnit(componentValue.value[4].unit)
   );
-}
-
-interface IsOperatorOptions {
-  componentValue: ComponentValue;
-  operators: string[];
-}
-
-function isOperator({ componentValue, operators }: IsOperatorOptions): boolean {
-  const delimiter = findDelimiter(componentValue);
-
-  return delimiter !== undefined && operators.includes(delimiter);
 }

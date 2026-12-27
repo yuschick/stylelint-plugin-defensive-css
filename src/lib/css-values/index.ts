@@ -5,6 +5,7 @@
 
 export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
+export { findFixedFontSize } from './fixed-font-size';
 export { getFixedLengths } from './fixed-lengths';
 export type { FontFamily } from './font-families';
 export { findFontFamilies } from './font-families';
