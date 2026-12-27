@@ -21,5 +21,6 @@ export { getListedNames } from './listed-names';
 export type { ValueRange } from './parts';
 export { getValueEnd, getValueOffset, getValueSource } from './source';
 export { getStrayUnits } from './stray-units';
+export { findTransparentColor } from './transparent-color';
 export type { ValuePart } from './value-parts';
 export { getListedParts, getValueParts } from './value-parts';

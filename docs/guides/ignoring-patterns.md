@@ -40,11 +40,12 @@ Put the comment right above the declaration that's reported, or above the select
 
 ## The `ignore` Option
 
-Five rules have an `ignore` option, and each compares it with something different:
+Six rules have an `ignore` option, and each compares it with something different:
 
 | Rule                                                                                             | Compared with                       | For example            |
 | :----------------------------------------------------------------------------------------------- | :---------------------------------- | :--------------------- |
 | [`no-unsafe-will-change`](../../src/rules/no-unsafe-will-change/README.md)                       | A property in `will-change`         | `width`                |
+| [`no-hidden-caret`](../../src/rules/no-hidden-caret/README.md)                                   | The flat selector                   | `.login .otp-input`    |
 | [`no-user-select-none`](../../src/rules/no-user-select-none/README.md)                           | The flat selector                   | `.list .drag-handle`   |
 | [`require-custom-property-fallback`](../../src/rules/require-custom-property-fallback/README.md) | The `var()`                         | `var(--ds-color-text)` |
 | [`require-grid-minmax`](../../src/rules/require-grid-minmax/README.md)                           | The flat selector                   | `.page .legacy-layout` |
@@ -68,7 +69,7 @@ export default {
 
 ### Recipes for Selectors
 
-[`no-user-select-none`](../../src/rules/no-user-select-none/README.md) and [`require-grid-minmax`](../../src/rules/require-grid-minmax/README.md) compare each pattern with the **flat selector** of the rule that holds the declaration. That's the selector in the compiled CSS, and the one your browser's developer tools show.
+[`no-hidden-caret`](../../src/rules/no-hidden-caret/README.md), [`no-user-select-none`](../../src/rules/no-user-select-none/README.md) and [`require-grid-minmax`](../../src/rules/require-grid-minmax/README.md) compare each pattern with the **flat selector** of the rule that holds the declaration. That's the selector in the compiled CSS, and the one your browser's developer tools show.
 
 | You write                                      | It's compared as      |
 | :--------------------------------------------- | :-------------------- |

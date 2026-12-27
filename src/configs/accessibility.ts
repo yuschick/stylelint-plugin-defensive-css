@@ -5,6 +5,7 @@ const config: Config = {
   rules: {
     'defensive-css/no-accidental-hover': true,
     'defensive-css/no-fixed-root-font-size': true,
+    'defensive-css/no-hidden-caret': true,
     'defensive-css/no-list-style-none': true,
     'defensive-css/no-unsafe-clamp-font-size': [
       true,

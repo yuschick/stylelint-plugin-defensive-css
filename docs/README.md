@@ -35,6 +35,7 @@ New here? Start with [Getting Started](./guides/getting-started.md). Already set
 | [`no-cyclic-custom-property`](../src/rules/no-cyclic-custom-property/README.md)               | Keep custom properties from depending on themselves.             |     ✅      |               |   ✅   |     |
 | [`no-fixed-root-font-size`](../src/rules/no-fixed-root-font-size/README.md)                   | Let the reader's text size reach the whole page.                 |     ✅      |      ✅       |   ✅   |     |
 | [`no-fixed-sizes`](../src/rules/no-fixed-sizes/README.md)                                     | Swap fixed pixel sizes for units that can adapt.                 |             |               |   ✅   |     |
+| [`no-hidden-caret`](../src/rules/no-hidden-caret/README.md)                                   | Show people where they are typing.                               |             |      ✅       |   ✅   |     |
 | [`no-list-style-none`](../src/rules/no-list-style-none/README.md)                             | Hide list markers without hiding the list from VoiceOver.        |     ✅      |      ✅       |   ✅   | 🔧  |
 | [`no-mixed-vendor-prefixes`](../src/rules/no-mixed-vendor-prefixes/README.md)                 | Give each vendor prefix a rule of its own.                       |     ✅      |               |   ✅   |     |
 | [`no-unsafe-clamp-font-size`](../src/rules/no-unsafe-clamp-font-size/README.md)               | Keep fluid type readable when someone zooms in.                  |     ✅      |      ✅       |   ✅   |     |

@@ -93,20 +93,20 @@ Write `rule.ts` in this order: imports, `report`, the rule's `SecondaryOptions` 
 
 Rules read CSS through `src/lib/` and `src/utils/` instead of by hand. Each module's `index.ts` in `src/lib/` lists what it offers, and each function's comment says when to use it.
 
-| Instead of                                        | Use                                                                                                       |
-| :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------- |
-| `walkRules`                                       | `styleRules()`, which skips keyframes and non-standard rules                                              |
-| `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                                            |
-| `.parent` reads on a selector node                | `enclosingPseudos()`                                                                                      |
-| Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                                             |
-| Pairing a declaration with one it needs           | `uncoveredTriggers()`                                                                                     |
-| Comparing conditions                              | `getCoverage()`                                                                                           |
-| Regular expressions on values                     | `findKeywords()`, `getFunctions()`, `getDimensions()` or another reader in `css-values`                   |
-| Regular expressions on selectors                  | `getSelectors()`, `getFlatSelectors()`, `resolveSelector()`, `getCompound()` and `getUsedPseudoClasses()` |
-| `word` in `report()`, or a range counted by hand  | `index` and `endIndex`, from `getValueOffset()` and `getValueEnd()`                                       |
-| `prop.toLowerCase()` or comparing `prop` directly | `normalizeProperty()`                                                                                     |
-| A check for SCSS or Less syntax                   | `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`                                              |
-| Reading an `ignore` or on/off option by hand      | `matchesIgnoredSelector()` or `matchesIgnorePattern()`, and `toToggle()`                                  |
+| Instead of                                        | Use                                                                                                                              |
+| :------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------- |
+| `walkRules`                                       | `styleRules()`, which skips keyframes and non-standard rules                                                                     |
+| `.parent` reads                                   | `ancestors()`, `getOwner()`, `findLayer()` or `getCondition()`                                                                   |
+| `.parent` reads on a selector node                | `enclosingPseudos()`                                                                                                             |
+| Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                                                                    |
+| Pairing a declaration with one it needs           | `uncoveredTriggers()`                                                                                                            |
+| Comparing conditions                              | `getCoverage()`                                                                                                                  |
+| Regular expressions on values                     | `findKeywords()`, `getFunctions()`, `getDimensions()` or another reader in `css-values`                                          |
+| Regular expressions on selectors                  | `getSelectors()`, `getFlatSelectors()`, `resolveSelector()`, `getCompound()`, `getUsedAttributes()` and `getUsedPseudoClasses()` |
+| `word` in `report()`, or a range counted by hand  | `index` and `endIndex`, from `getValueOffset()` and `getValueEnd()`                                                              |
+| `prop.toLowerCase()` or comparing `prop` directly | `normalizeProperty()`                                                                                                            |
+| A check for SCSS or Less syntax                   | `isStandardSyntaxRule()` and `isStandardSyntaxDeclaration()`                                                                     |
+| Reading an `ignore` or on/off option by hand      | `matchesIgnoredSelector()` or `matchesIgnorePattern()`, and `toToggle()`                                                         |
 
 When a shared module lacks something a rule needs, extend it with its own tests rather than working around it in the rule.
 

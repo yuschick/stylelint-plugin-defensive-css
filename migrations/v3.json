@@ -532,5 +532,11 @@
     "pullRequest": 352,
     "change": "`no-concatenated-unit` is a new rule, turned on as an error in the `recommended` and `strict` presets. It reports a unit after a `var()` or `env()`, such as `var(--size)px` or `var(--size) px`, or after a calculation with one in it, such as `calc(var(--size) * 2)px`. CSS doesn't join the two, so browsers discard the declaration.",
     "action": "Multiply by one of the unit, such as `calc(var(--size) * 1px)`, or put the unit in the custom property. To turn the rule off, set it to `null`."
+  },
+  {
+    "id": "no-hidden-caret",
+    "pullRequest": 353,
+    "change": "`no-hidden-caret` is a new rule, turned on as an error in the `accessibility` and `strict` presets. It reports an invisible text caret, such as `caret-color: transparent` or `caret-color: #0000`. Fields nobody types in, such as `input:disabled` and `[readonly]`, are allowed.",
+    "action": "Remove the declaration, or give the caret a visible color. If the field draws its own caret, add its selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
   }
 ]
