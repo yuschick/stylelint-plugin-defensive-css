@@ -6,7 +6,7 @@ import type { Declaration } from 'postcss';
 import { getComponentValues } from './component-values';
 
 /** A name in a comma-separated value, such as `opacity` in `will-change` */
-export interface ListedName {
+interface ListedName {
   /** The end in `getValueSource()`, exclusive */
   end: number;
   /** As written, because the name of a custom property keeps its letter case */

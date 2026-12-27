@@ -82,7 +82,7 @@ interface FindOutlineStateOptions {
  * something else. An outline needs both to show, so `outline: 0` isn't undone
  * by `outline-style: solid`.
  */
-export function findOutlineState({
+function findOutlineState({
   decl,
   longhand,
 }: FindOutlineStateOptions): 'removed' | 'set' | undefined {
@@ -234,7 +234,7 @@ const invisibleBorderKeywords = new Set(['hidden', 'none']);
  * visible part is enough, while every part of a shorthand is needed.
  * https://drafts.csswg.org/css-color-adjust/#forced-colors-properties
  */
-export function isVisibleBorder(decl: Declaration): boolean {
+function isVisibleBorder(decl: Declaration): boolean {
   const match = borderPattern.exec(normalizeProperty(decl.prop));
 
   if (!match) {
@@ -286,7 +286,7 @@ export function isVisibleBoxShadow(decl: Declaration): boolean {
  * `box-shadow` stays
  * https://drafts.csswg.org/css-color-adjust/#forced-color-adjust-prop
  */
-export function isForcedColorsOptOut(decl: Declaration): boolean {
+function isForcedColorsOptOut(decl: Declaration): boolean {
   return (
     normalizeProperty(decl.prop) === 'forced-color-adjust' &&
     !findKeywords(decl)?.some(

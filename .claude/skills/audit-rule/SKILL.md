@@ -85,6 +85,7 @@ A rule that now reports new problems on the same code is breaking, even when the
 ```bash
 npm run lint
 npm run typecheck
+npm run check:unused
 npm run format:check
 npm test
 ```

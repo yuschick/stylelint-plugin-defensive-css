@@ -10,7 +10,7 @@ import type { Declaration } from 'postcss';
 import { getComponentValues } from './component-values';
 
 /** A function in a value, such as `var(--size, 1rem)` */
-export interface ValueFunction {
+interface ValueFunction {
   /**
    * The text of each argument, split at the function's own commas, without
    * comments or surrounding whitespace. `var(--a, var(--b, 1px))` gives

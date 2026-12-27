@@ -44,7 +44,7 @@ const imageFunctions = new Set([
 const positionKeywords = new Set(['inside', 'outside']);
 
 /** The part of a value that sets `list-style-type` */
-export interface ListStyleType {
+interface ListStyleType {
   /** The end in `getValueSource()`, exclusive */
   end: number;
   /**
