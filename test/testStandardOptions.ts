@@ -8,7 +8,7 @@
 import type { LintResult, Plugin, RuleMessage } from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
-import { getRule, lintCode } from './lint';
+import { getRule, lintWithConfig } from './lint';
 
 const CUSTOM_MESSAGE = 'Custom message: %s';
 
@@ -108,12 +108,12 @@ export function getTestStandardOptions({
   return ({ ignore, invalidOptions = [], reject, ruleName, toggles = {} }) => {
     const rule = getRule({ plugins, ruleName });
 
-    async function lintWithOptions({
+    async function lintCode({
       code,
       fix = false,
       secondaryOptions,
-    }: LintOptions): Promise<Awaited<ReturnType<typeof lintCode>>> {
-      const result = await lintCode({
+    }: LintOptions): Promise<Awaited<ReturnType<typeof lintWithConfig>>> {
+      const result = await lintWithConfig({
         code,
         config: {
           plugins,
@@ -132,7 +132,7 @@ export function getTestStandardOptions({
     async function getOnlyWarning(
       secondaryOptions?: Record<string, unknown>,
     ): Promise<LintResult['warnings'][number]> {
-      const { warnings } = await lintWithOptions({
+      const { warnings } = await lintCode({
         code: reject.code,
         secondaryOptions,
       });
@@ -153,7 +153,7 @@ export function getTestStandardOptions({
     async function expectInvalid(
       secondaryOptions: Record<string, unknown>,
     ): Promise<void> {
-      const { invalidOptionWarnings, warnings } = await lintCode({
+      const { invalidOptionWarnings, warnings } = await lintWithConfig({
         code: reject.code,
         config: { plugins, rules: { [ruleName]: [true, secondaryOptions] } },
       });
@@ -218,13 +218,13 @@ export function getTestStandardOptions({
       it.runIf(rule.meta?.fixable === true)(
         'reports without fixing under `disableFix`',
         async () => {
-          const fixed = await lintWithOptions({ code: reject.code, fix: true });
+          const fixed = await lintCode({ code: reject.code, fix: true });
 
           expect(fixed.fixedCode, 'The reject case must be fixable').not.toBe(
             reject.code,
           );
 
-          const unfixed = await lintWithOptions({
+          const unfixed = await lintCode({
             code: reject.code,
             fix: true,
             secondaryOptions: { disableFix: true },
@@ -248,7 +248,7 @@ export function getTestStandardOptions({
           'skips the problem with %s, in a list or on its own',
           async (_description, pattern) => {
             for (const patterns of [[pattern], pattern]) {
-              const { warnings } = await lintWithOptions({
+              const { warnings } = await lintCode({
                 code: reject.code,
                 secondaryOptions: { ignore: patterns },
               });
@@ -285,7 +285,7 @@ export function getTestStandardOptions({
           { severities: [], value: [false, {}] },
           { severities: [], value: [false, { severity: 'warning' }] },
         ])('applies $value', async ({ severities, value }) => {
-          const { warnings } = await lintWithOptions({
+          const { warnings } = await lintCode({
             code,
             secondaryOptions: toSecondaryOptions({ path, value }),
           });

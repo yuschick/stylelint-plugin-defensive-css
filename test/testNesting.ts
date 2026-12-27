@@ -32,7 +32,7 @@ import {
   getCoverageCases,
   getFormCase,
 } from '../scripts/baseline/nesting-forms';
-import { getRule, lintCode } from './lint';
+import { getRule, lintWithConfig } from './lint';
 
 type SeedKind = 'accept' | 'reject';
 
@@ -131,12 +131,12 @@ export function getTestNesting({
     const { differences = {}, ruleName } = schema;
     const rule = getRule({ plugins, ruleName });
 
-    async function lintNested({
+    async function lintCode({
       code,
       fix = false,
       parser,
     }: LintOptions): Promise<LintCount> {
-      const { fixedCode, parseErrors, warnings } = await lintCode({
+      const { fixedCode, parseErrors, warnings } = await lintWithConfig({
         code,
         config: { plugins, rules: { [ruleName]: true } },
         customSyntax: customSyntaxes[parser],
@@ -160,8 +160,8 @@ export function getTestNesting({
       it.each(nestingCases)(
         '$kind: $form.label ($parser)',
         async ({ flat, form, kind, nested, parser }) => {
-          const flatResult = await lintNested({ code: flat, parser });
-          const nestedResult = await lintNested({ code: nested, parser });
+          const flatResult = await lintCode({ code: flat, parser });
+          const nestedResult = await lintCode({ code: nested, parser });
           const reason = differences[kind]?.[form.label];
 
           if (reason !== undefined) {
@@ -188,12 +188,12 @@ export function getTestNesting({
           ? nestingCases.filter(({ kind }) => kind === 'reject')
           : [],
       )('fixes $form.label stably ($parser)', async ({ nested, parser }) => {
-        const { fixedCode } = await lintNested({
+        const { fixedCode } = await lintCode({
           code: nested,
           fix: true,
           parser,
         });
-        const refixed = await lintNested({
+        const refixed = await lintCode({
           code: fixedCode,
           fix: true,
           parser,
@@ -205,7 +205,7 @@ export function getTestNesting({
       it.each(schema.pair ? getCoverageCases(schema.pair) : [])(
         'coverage: $label',
         async ({ code, expected, label, reason }) => {
-          const { count } = await lintNested({ code, parser: 'css' });
+          const { count } = await lintCode({ code, parser: 'css' });
           const actual = count > 0 ? 'report' : 'pass';
           const difference = differences.coverage?.[label];
 

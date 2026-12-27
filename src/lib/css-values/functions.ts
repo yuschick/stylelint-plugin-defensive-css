@@ -4,7 +4,7 @@ import type { Declaration } from 'postcss';
 
 import { getComponentValues } from './component-values';
 import type { ValueRange } from './parts';
-import { getRange, isComma, splitAt } from './parts';
+import { isComma, splitAt } from './parts';
 
 /** A function in a value, such as `var(--size, 1rem)` */
 interface ValueFunction extends ValueRange {
@@ -35,11 +35,16 @@ export function getFunctions(decl: Declaration): ValueFunction[] {
       return [];
     }
 
+    // Faster than `getRange()`, which reads every token inside the function
+    const [, , start] = componentValue.name;
+    const [, , , lastIndex] = componentValue.endToken;
+
     return [
       {
-        ...getRange(componentValue),
         args: getArguments(componentValue.value),
+        end: lastIndex + 1,
         name: componentValue.getName().toLowerCase(),
+        start,
       },
     ];
   });

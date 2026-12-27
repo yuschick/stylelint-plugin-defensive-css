@@ -7,7 +7,7 @@ import stylelint from 'stylelint';
 
 import { toRegisteredRule } from './registered-rule';
 
-interface LintCodeOptions {
+interface LintWithConfigOptions {
   code: string;
   config: Config;
   customSyntax?: string;
@@ -15,8 +15,8 @@ interface LintCodeOptions {
 }
 
 /** The result for `code`, with the code as it is after any fix */
-export async function lintCode(
-  options: LintCodeOptions,
+export async function lintWithConfig(
+  options: LintWithConfigOptions,
 ): Promise<LintResult & { fixedCode: string }> {
   const { results } = await stylelint.lint(options);
   const [result] = results;

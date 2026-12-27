@@ -4,7 +4,7 @@ import type { Config, Severity } from 'stylelint';
 import { describe, expect, it } from 'vitest';
 
 import { toUppercaseVariant } from './case-variants';
-import { lintCode } from './lint';
+import { lintWithConfig } from './lint';
 import type { Range } from './range-markers';
 import { parseRangeMarkers } from './range-markers';
 
@@ -146,14 +146,14 @@ function describeCases({
   describe.runIf(acceptCases.length > 0)('accept', () => {
     it.each(acceptCases)(`${title} $code: $description`, async (testCase) => {
       const code = toCode(testCase.code);
-      const result = await lintCode({ code, config: stylelintConfig });
+      const result = await lintWithConfig({ code, config: stylelintConfig });
 
       expect(result.warnings).toEqual([]);
       expect(result.parseErrors).toEqual([]);
       expect(result.invalidOptionWarnings).toEqual([]);
 
       if (fix) {
-        const fixedResult = await lintCode({
+        const fixedResult = await lintWithConfig({
           code,
           config: stylelintConfig,
           fix: true,
@@ -169,7 +169,7 @@ function describeCases({
       const { fixed, unfixable = false } = testCase;
       const { code: writtenCode, ranges } = parseRangeMarkers(testCase.code);
       const code = toCode(writtenCode);
-      const result = await lintCode({ code, config: stylelintConfig });
+      const result = await lintWithConfig({ code, config: stylelintConfig });
       const actualWarnings = [
         ...result.invalidOptionWarnings,
         ...result.warnings,
@@ -195,7 +195,7 @@ function describeCases({
         );
       }
 
-      const fixedResult = await lintCode({
+      const fixedResult = await lintWithConfig({
         code,
         config: stylelintConfig,
         fix: true,
@@ -217,7 +217,7 @@ function describeCases({
       expect(fixedCode).not.toBe(code);
 
       // A fix that needs a second run to finish leaves problems after `--fix`
-      const refixedResult = await lintCode({
+      const refixedResult = await lintWithConfig({
         code: fixedCode,
         config: stylelintConfig,
         fix: true,
@@ -225,7 +225,7 @@ function describeCases({
 
       expect(refixedResult.fixedCode).toBe(fixedCode);
 
-      const relintResult = await lintCode({
+      const relintResult = await lintWithConfig({
         code: fixedCode,
         config: stylelintConfig,
       });
@@ -271,7 +271,7 @@ export function getTestRule({ plugins }: Pick<Config, 'plugins'>): TestRule {
             code: parseRangeMarkers(testCase.code).code,
             warnings: testCase.warnings ?? [testCase],
           }));
-          const result = await lintCode({
+          const result = await lintWithConfig({
             code: writtenCases.map(({ code }) => code).join('\n\n'),
             config: stylelintConfig,
           });
