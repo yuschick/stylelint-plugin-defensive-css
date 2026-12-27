@@ -189,8 +189,8 @@ export function isOwnedByParent(ruleNode: Rule): boolean {
  * `&.b` the `flex-wrap`, because `.a.b` is also `.a`. Each parent that narrows
  * its own parent adds that one's declarations too.
  *
- * Nothing comes from a parent for a nested rule such as `& .b`, which styles a
- * different element, or for a rule whose selector can't be read.
+ * Nothing comes from a parent for a nested rule such as `& .b` or `&::before`,
+ * which styles a different element, or for a rule whose selector can't be read.
  *
  * Ask `getCondition()` about each declaration for when it applies.
  *

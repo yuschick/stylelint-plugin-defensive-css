@@ -67,7 +67,8 @@ const families: Family[] = [
  * Allows:
  * - a gradient, which has no size of its own and fills the box
  * - a repeat from a rule that styles the same element: a nested `& {}`, or
- *   the parent of a rule that narrows it, such as `&.b` or `&:hover`
+ *   the parent of a rule that narrows it, such as `&.b` or `&:hover`, but not
+ *   `&::before`, which is a different element
  * - a repeat under a condition the plugin can't compare with the image's
  * - a value the plugin can't read, such as `background-image: var(--image)`,
  *   or a layer with `var()` or a preprocessor variable, which may set its own

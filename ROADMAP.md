@@ -901,6 +901,7 @@ Tasks:
 | Conditions the plugin can't read, such as `@include mq {}`, `@media #{$q}` and `@media (--custom)`, are treated as unknown and no longer reported | No change needed |
 | `require-at-layer` compares the full layer name, so `@layer a { @layer b {} }` is `a.b` and no longer matches `a` | List each layer, such as `'dy.reset'`. A `/regex/` isn't supported yet. |
 | `require-flex-wrap` reads values as keywords, skips prefixed and unreadable values, and counts wrapping from `& {}` and from the parent of `&.b` | No change needed |
+| The four rules that pair declarations, such as `require-flex-wrap`, no longer count a parent's declaration for a nested pseudo-element, such as `&::before`, which is a different element | Declare the property on the pseudo-element too |
 | `require-background-repeat` no longer reports a gradient, which fills its box, so only a `url()` or `image-set()` triggers it | No change needed |
 | `require-background-repeat` checks each layer of a `background` or `mask` shorthand, so `url(a.png), url(b.png) no-repeat` is reported for the first layer | Give each image layer its own repeat, or add a `background-repeat` or `mask-repeat` longhand |
 | `require-background-repeat` judges each element and condition on its own, as `require-flex-wrap` does | Declare the repeat wherever the image applies |

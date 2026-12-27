@@ -37,10 +37,11 @@ interface UncoveredTriggersOptions<PairType extends Pair> {
  * several pairs leave uncovered is given once, for the first of them.
  *
  * A requirement may come from the rule itself, a nested `& {}`, or the parent
- * of a rule that narrows it, such as `&.b`. A trigger is left out when the
- * plugin can't tell: its condition can't be compared with a requirement's, or
- * its element has content that can't be read, such as `@include`, which may
- * hold the requirement (`RULE-04`).
+ * of a rule that narrows it, such as `&.b`, but not `&::before`, which is a
+ * different element. A trigger is left out when the plugin can't tell: its
+ * condition can't be compared with a requirement's, or its element has content
+ * that can't be read, such as `@include`, which may hold the requirement
+ * (`RULE-04`).
  *
  * @example
  * for (const { ruleNode, trigger } of uncoveredTriggers({

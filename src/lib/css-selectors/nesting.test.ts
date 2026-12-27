@@ -43,6 +43,8 @@ describe('isSubsetOfParent', () => {
     'div&',
     '& + &',
     '/* note */ &.b',
+    '&::before + &',
+    '&:not(:first-child)',
   ])('accepts `%s`', (css) => {
     expect(isSubsetOfParent(toSelector(css))).toBe(true);
   });
@@ -56,6 +58,12 @@ describe('isSubsetOfParent', () => {
     ':is(&)',
     '&-suffix',
     '&__element',
+    '&::before',
+    '&:before',
+    '&:AFTER',
+    '&:hover::before',
+    '&::part(label):hover',
+    '.theme &::-webkit-scrollbar',
   ])('rejects `%s`', (css) => {
     expect(isSubsetOfParent(toSelector(css))).toBe(false);
   });
