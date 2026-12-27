@@ -1,5 +1,6 @@
 import type { Severity } from 'stylelint';
 
+/** The severity an option may set for its own problems */
 export interface SeverityProps {
   severity?: Severity;
 }

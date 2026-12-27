@@ -59,7 +59,7 @@ export function isStaticViewportFallback({
       .map((override) => override.condition);
 
     return (
-      overrideConditions.some(requiresSupport) ||
+      overrideConditions.some(isSupportRequired) ||
       getCoverage({
         condition,
         within: [unsupported, ...overrideConditions],
@@ -68,6 +68,6 @@ export function isStaticViewportFallback({
   });
 }
 
-function requiresSupport(condition: Condition): boolean {
+function isSupportRequired(condition: Condition): boolean {
   return getCoverage({ condition, within: [supported] }) === 'covered';
 }

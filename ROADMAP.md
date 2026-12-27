@@ -685,15 +685,15 @@ A final pass over `RULE-05`, now that every helper is known.
 
 ### Consistency, conventions and structure
 
-- [ ] Check all code against every rule in `docs/conventions/`, including code written before the rule existed.
-- [ ] Give every rule the same shape: file layout, order within a file, option types, message wording and test structure. Update the scaffold and the `create-rule` skill to match.
+- [x] Check all code against every rule in `docs/conventions/`, including code written before the rule existed.
+- [x] Give every rule the same shape: file layout, order within a file, option types, message wording and test structure. Update the scaffold and the `create-rule` skill to match. The conformance test checks the order of `rule.ts` (#343).
 - [ ] Review the folder structure, including the line between `src/lib/` and `src/utils/`.
-- [ ] Turn a convention that was broken more than once into a lint rule or conformance check where a tool can check it, and retire or correct any that no longer fits.
-- [ ] Update `AGENTS.md` to match the result.
+- [x] Turn a convention that was broken more than once into a lint rule or conformance check where a tool can check it, and retire or correct any that no longer fits. ESLint now checks early returns, function prefixes and regular expression names (#343).
+- [x] Update `AGENTS.md` to match the result.
 
 ### Done when
 
-- [ ] Every finding in the survey is finished, or left with a reason.
+- [x] Every finding in the survey is finished, or left with a reason.
 - [ ] The starting measurements are recorded again and compared here. No rule is slower beyond normal variation between runs, and the package is no larger.
 - [ ] Lint, types, tests and `npm run test:compat` pass, with no new suppressions or exemptions.
 

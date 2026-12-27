@@ -82,7 +82,7 @@ A rule must:
 
 `test/conformance.test.ts` enforces these. The only exception is `UNDOCUMENTED_RULES`, the rules without a `README.md` until Milestone 6. It may only shrink: a new rule never goes on it, and the test fails until a rule that has gained its `README.md` is removed.
 
-Write `rule.ts` in this order: imports, `report`, the rule's options and `possibleOptions` if it has them, the scope comment and the exported rule, then any function only the rule calls. A decision that takes more than a line or two goes in `utils.ts` (`RULE-02`).
+Write `rule.ts` in this order: imports, `report`, the rule's `SecondaryOptions` and `possibleOptions` if it has them, any other types and constants, the scope comment and the exported rule, then any function only the rule calls. The conformance test checks it. A decision that takes more than a line or two goes in `utils.ts` (`RULE-02`).
 
 ### Shared modules
 
@@ -149,7 +149,7 @@ testStandardOptions({
 });
 ```
 
-- Every rule also calls the global `testNesting()`, the shared nesting test suite. It rewrites an accepted and a reported example into every nested form of the matrix in `scripts/baseline/nesting-forms.ts`, under each parser, and expects the same number of problems as the flat form. A form only a preprocessor can resolve, such as SCSS `#{&}` or legacy `@nest`, may be skipped without a report, but never reports more than its flat form. A rule that pairs declarations gives `pair: [trigger, requirement]` and also gets the coverage cases. `differences` lists what a rule still gets wrong, with the reason, and may only shrink. A new rule never uses it. The conformance test requires the call.
+- Every rule also calls the global `testNesting()`, the shared nesting test suite. It rewrites an accepted and a reported example into every nested form of the matrix in `scripts/baseline/nesting-forms.ts`, under each parser, and expects the same number of problems as the flat form. It checks the examples themselves first. A form only a preprocessor can resolve, such as SCSS `#{&}` or legacy `@nest`, may be skipped without a report, but never reports more than its flat form. A rule that pairs declarations gives `pair: [trigger, requirement]` and also gets the coverage cases. `differences` lists what a rule still gets wrong, with the reason, and may only shrink. A new rule never uses it. The conformance test requires the call.
 
 ```ts
 testNesting({

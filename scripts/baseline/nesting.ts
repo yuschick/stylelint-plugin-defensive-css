@@ -8,7 +8,7 @@
 import type { Config } from 'stylelint';
 
 import type { DeclarationPair, Seed, Syntax } from './nesting-forms.ts';
-import { forms, getCoverageCases, getFormCase } from './nesting-forms.ts';
+import { forms, getCoverageCases, findFormCase } from './nesting-forms.ts';
 import type { Linter, Subject } from './subject.ts';
 import { NAMESPACE, repositoryRequire } from './subject.ts';
 
@@ -256,7 +256,7 @@ export async function measureNesting(subject: Subject) {
 
     for (const [kind, seed] of getSeedList(ruleSeeds)) {
       for (const form of forms) {
-        const formCase = getFormCase({ form, seed });
+        const formCase = findFormCase({ form, seed });
 
         if (!formCase) {
           formResults.push({

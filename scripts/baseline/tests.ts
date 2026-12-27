@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import type { Subject } from './subject.ts';
 import {
-  getStringField,
+  findStringField,
   isRecord,
   makeTempDir,
   readJson,
@@ -120,7 +120,7 @@ function runSuite(worktree: string): VitestReport {
 
 function getInstalledStylelint(worktree: string): string {
   return (
-    getStringField({
+    findStringField({
       field: 'version',
       value: readJson(join(worktree, 'node_modules/stylelint/package.json')),
     }) ?? 'unknown'
@@ -196,7 +196,7 @@ export function measureTests(subject: Subject) {
       encoding: 'utf8',
     }).trim();
     const manifest = readJson(join(worktree, 'package.json'));
-    const peerRange = getStringField({
+    const peerRange = findStringField({
       field: 'stylelint',
       value: isRecord(manifest) ? manifest.peerDependencies : undefined,
     });

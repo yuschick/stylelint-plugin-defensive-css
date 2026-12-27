@@ -29,6 +29,37 @@ const restrictedSyntax = [
       "VariableDeclarator[id.typeAnnotation.typeAnnotation.typeName.name!='Rule'] > :matches(ArrowFunctionExpression, FunctionExpression)[params.length>1]",
     message: 'Pass a single options object to our own functions (TS-03).',
   },
+  {
+    // A callback that only collects matches with `push()` may keep its `if`
+    selector:
+      "CallExpression > :function > BlockStatement[body.length=1] > IfStatement[alternate=null]:not(:has(CallExpression[callee.property.name='push']))",
+    message: 'Return early instead of wrapping the whole callback (GEN-04).',
+  },
+  {
+    selector:
+      'FunctionDeclaration[id.name=/^get[A-Z]/] > TSTypeAnnotation > TSUnionType > TSUndefinedKeyword',
+    message: 'Start the name with `find` when it may be `undefined` (NAME-01).',
+  },
+  {
+    selector:
+      'FunctionDeclaration[id.name=/^find[A-Z]/] > TSTypeAnnotation > TSArrayType',
+    message: 'Start the name with `get` when it always gives a list (NAME-01).',
+  },
+  {
+    selector:
+      'FunctionDeclaration[id.name!=/^(?:is|has|can|should|matches)[A-Z]/] > TSTypeAnnotation > TSBooleanKeyword',
+    message: 'Start the name of a boolean function with a prefix (TS-02).',
+  },
+  {
+    selector:
+      'FunctionDeclaration[id.name=/^(?:check|contains|handle|process)[A-Z]/]',
+    message: 'Name the function after what it returns or does (NAME-01).',
+  },
+  {
+    selector:
+      'VariableDeclarator[init.regex][id.name!=/(?:Pattern|_PATTERN)$/]',
+    message: 'End the name of a regular expression in `Pattern` (NAME-04).',
+  },
 ];
 
 // Only the traversal and selector modules read the tree by hand, since they

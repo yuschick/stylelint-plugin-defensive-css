@@ -72,10 +72,10 @@ const mathFunctions: ReadonlySet<string> = new Set([
  * getFontSizeClamps(decl).filter(({ hasViewportUnit }) => hasViewportUnit);
  */
 export function getFontSizeClamps(decl: Declaration): FontSizeClamp[] {
-  return findClamps(getTopLevelValues(decl));
+  return getClamps(getTopLevelValues(decl));
 }
 
-function findClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
+function getClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
   return componentValues.flatMap((componentValue, index) => {
     const previous = componentValues[index - 1];
 
@@ -88,7 +88,7 @@ function findClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
     }
 
     if (isSimpleBlockNode(componentValue)) {
-      return findScaledClamps(componentValue.value);
+      return getScaledClamps(componentValue.value);
     }
 
     if (!isFunctionNode(componentValue)) {
@@ -102,24 +102,22 @@ function findClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
     }
 
     if (functionName === 'var') {
-      return findClamps(withoutWhitespace(componentValue.value));
+      return getClamps(withoutWhitespace(componentValue.value));
     }
 
-    return functionName === 'calc'
-      ? findScaledClamps(componentValue.value)
-      : [];
+    return functionName === 'calc' ? getScaledClamps(componentValue.value) : [];
   });
 }
 
 // Adding to a `clamp()` changes the ratio of its min and max, and scaling it
 // doesn't
-function findScaledClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
+function getScaledClamps(componentValues: ComponentValue[]): FontSizeClamp[] {
   const parts = withoutWhitespace(componentValues);
   const isSum = parts.some((componentValue) =>
     isOperator({ componentValue, operators: ['+', '-'] }),
   );
 
-  return isSum ? [] : findClamps(parts);
+  return isSum ? [] : getClamps(parts);
 }
 
 function toFontSizeClamps(clampNode: FunctionNode): FontSizeClamp[] {

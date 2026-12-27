@@ -1,3 +1,9 @@
+/**
+ * `testRule()`: the adapter every rule test uses. It turns the accept and
+ * reject cases into tests, under each parser and letter case the schema asks
+ * for. AGENTS.md explains its options.
+ */
+
 import { inspect } from 'node:util';
 
 import type { Config, LinterResult, LintResult, Severity } from 'stylelint';

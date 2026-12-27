@@ -609,7 +609,7 @@ describe('isCoveredOrUnknown', () => {
 describe('findSharedCondition', () => {
   const under = { feature: 'forced-colors', value: 'active' } satisfies Guard;
 
-  function findCondition(css: string) {
+  function getConditions(css: string) {
     const decls: Declaration[] = [];
 
     postcss.parse(css).walkDecls((decl) => {
@@ -632,7 +632,7 @@ describe('findSharedCondition', () => {
   }
 
   it('gives the narrower condition, limited to `under`', () => {
-    const { narrower, shared } = findCondition(
+    const { narrower, shared } = getConditions(
       '.a { top: 0; @media (min-width: 40em) { left: 0 } }',
     );
 
@@ -646,7 +646,7 @@ describe('findSharedCondition', () => {
   });
 
   it('gives nothing for conditions that may never apply together', () => {
-    const { shared } = findCondition(
+    const { shared } = getConditions(
       '.a { @media (width < 30em) { top: 0 } @media (width > 60em) { left: 0 } }',
     );
 

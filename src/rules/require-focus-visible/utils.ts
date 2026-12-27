@@ -70,9 +70,11 @@ function toMarkedSelector({ pseudo, selector }: MarkFocusOptions): Selector {
   const marked = selector.clone();
 
   marked.walkPseudos((node) => {
-    if (node.sourceIndex === pseudo.sourceIndex) {
-      node.value = markerName;
+    if (node.sourceIndex !== pseudo.sourceIndex) {
+      return;
     }
+
+    node.value = markerName;
   });
 
   return marked;

@@ -249,6 +249,8 @@ const CHECKS: Record<string, (context: RuleContext) => string[]> = {
       ? []
       : ['rule.test.ts must call testNesting()'],
 
+  order: ({ folder }) => getOrderProblems(folder),
+
   scope: ({ folder }) => getScopeProblems(folder),
 
   standardOptions: ({ folder }) => getStandardOptionsProblems(folder),
@@ -303,6 +305,81 @@ function getScopeProblems(folder: string): string[] {
       ? []
       : ['the scope comment has no "Allows:" list']),
   ];
+}
+
+// The parts of `rule.ts`, in the order AGENTS.md gives
+const ruleFileParts = [
+  'imports',
+  '`report`',
+  '`SecondaryOptions`',
+  '`possibleOptions`',
+  'other types and constants',
+  'the exported rule',
+  'functions only the rule calls',
+];
+
+function getDeclaredName(statement: ts.Statement): string {
+  if (ts.isVariableStatement(statement)) {
+    return statement.declarationList.declarations[0]?.name.getText() ?? '';
+  }
+
+  return ts.isInterfaceDeclaration(statement) ? statement.name.text : '';
+}
+
+// Where a statement of `rule.ts` belongs in `ruleFileParts`
+function getPartIndex(statement: ts.Statement): number {
+  if (ts.isImportDeclaration(statement)) {
+    return 0;
+  }
+
+  if (ts.isFunctionDeclaration(statement)) {
+    return 6;
+  }
+
+  if (
+    ts.isVariableStatement(statement) &&
+    statement.modifiers?.some(
+      ({ kind }) => kind === ts.SyntaxKind.ExportKeyword,
+    )
+  ) {
+    return 5;
+  }
+
+  const parts = ['{ report }', 'SecondaryOptions', 'possibleOptions'];
+  const namedIndex = parts.indexOf(getDeclaredName(statement));
+
+  return namedIndex === -1 ? 4 : namedIndex + 1;
+}
+
+// The same order in every `rule.ts`. The options type of a function sits with
+// it, after the rule
+function getOrderProblems(folder: string): string[] {
+  const filePath = join(RULES_DIR, folder, 'rule.ts');
+  const { statements } = ts.createSourceFile(
+    filePath,
+    readFileSync(filePath, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const ruleIndex = statements.findIndex(
+    (statement) => getPartIndex(statement) === 5,
+  );
+  const partIndexes = statements
+    .filter(
+      (statement, index) =>
+        index < ruleIndex || !ts.isInterfaceDeclaration(statement),
+    )
+    .map(getPartIndex);
+
+  return partIndexes.flatMap((partIndex, index) => {
+    const previous = partIndexes[index - 1] ?? 0;
+
+    return partIndex < previous
+      ? [
+          `rule.ts must have ${String(ruleFileParts[partIndex])} before ${String(ruleFileParts[previous])}`,
+        ]
+      : [];
+  });
 }
 
 /** An `ignore` secondary option in a rule's options type, such as `ignore?: IgnorePattern[]` */

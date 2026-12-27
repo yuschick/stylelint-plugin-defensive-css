@@ -336,7 +336,7 @@ describe('getOwnDeclarations', () => {
 });
 
 // Throws unless exactly one rule has `selector`, so a test can't check the wrong one
-function findOnlyRule({ css, selector }: { css: string; selector: string }) {
+function getOnlyRule({ css, selector }: { css: string; selector: string }) {
   const ruleNodes: Rule[] = [];
 
   postcss.parse(css).walkRules((ruleNode) => {
@@ -362,14 +362,12 @@ describe('isOwnedByParent', () => {
     '.a { @media print { & {} } }',
     '.a { @media print { @layer base { & {} } } }',
   ])('is true for `& {}` in `%s`', (css) => {
-    expect(isOwnedByParent(findOnlyRule({ css, selector: '&' }))).toBe(true);
+    expect(isOwnedByParent(getOnlyRule({ css, selector: '&' }))).toBe(true);
   });
 
   it('is true for a list of `&` only', () => {
     expect(
-      isOwnedByParent(
-        findOnlyRule({ css: '.a { &, & {} }', selector: '&, &' }),
-      ),
+      isOwnedByParent(getOnlyRule({ css: '.a { &, & {} }', selector: '&, &' })),
     ).toBe(true);
   });
 
@@ -384,7 +382,7 @@ describe('isOwnedByParent', () => {
       '&',
     ],
   ])('is false %s', (_description, css, selector) => {
-    expect(isOwnedByParent(findOnlyRule({ css, selector }))).toBe(false);
+    expect(isOwnedByParent(getOnlyRule({ css, selector }))).toBe(false);
   });
 });
 
@@ -407,7 +405,7 @@ describe('getParentDeclarations', () => {
     selector: string;
   }): OwnLabels {
     const { decls, unresolved } = getParentDeclarations(
-      findOnlyRule({ css, selector }),
+      getOnlyRule({ css, selector }),
     );
 
     return {

@@ -3,9 +3,11 @@ import type { Declaration } from 'postcss';
 import type { Dimension } from '@package-lib/css-values';
 import { getDimensions, getValueSource } from '@package-lib/css-values';
 
-// Functions whose arguments can become a track of their own. A `1fr` in any
-// other is either safe, as in `minmax()`, or an argument the plugin can't
-// judge, such as one passed to a Sass function.
+/**
+ * Functions whose arguments can become a track of their own. A `1fr` in any
+ * other is either safe, as in `minmax()`, or an argument the plugin can't
+ * judge, such as one passed to a Sass function.
+ */
 const trackFunctions: ReadonlySet<string> = new Set([
   'env',
   'if',

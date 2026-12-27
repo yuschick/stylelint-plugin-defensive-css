@@ -20,29 +20,17 @@ import { messages, meta, name } from './meta';
 
 const { report } = stylelint.utils;
 
-type Targets = Record<string, ToggleOption>;
-
 interface SecondaryOptions extends SeverityProps {
   'at-rules'?: Targets;
   properties?: Targets;
-}
-
-// Whether an option only turns on or off what the rule can check
-function isTargetsOption(
-  defaults: Readonly<Record<string, boolean>>,
-): (value: unknown) => boolean {
-  return (value) =>
-    isObject(value) &&
-    Object.entries(value).every(
-      ([target, option]) =>
-        Object.hasOwn(defaults, target) && isToggleOption(option),
-    );
 }
 
 const possibleOptions: PossibleOptions<SecondaryOptions> = {
   'at-rules': isTargetsOption(defaultAtRules),
   properties: isTargetsOption(defaultProperties),
 };
+
+type Targets = Record<string, ToggleOption>;
 
 /**
  * Disallows sizes in `px`, which stay the same whatever the size of the screen
@@ -79,7 +67,11 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
       ...secondaryOptions.properties,
     };
 
-    function checkNode({ node, option, target }: CheckNodeOptions): void {
+    function reportFixedLengths({
+      node,
+      option,
+      target,
+    }: ReportFixedLengthsOptions): void {
       const { isEnabled, severity } = toToggle(option);
 
       if (!isEnabled) {
@@ -104,25 +96,33 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
 
     root.walkAtRules(/^(?:container|media)$/i, (atRule) => {
       // Most conditions have no `px`, so skip them before parsing
-      if (/px/i.test(atRule.params)) {
-        checkNode({
-          node: atRule,
-          option: atRules[`@${getAtRuleName(atRule)}`],
-          target: `@${atRule.name}`,
-        });
+      if (!/px/i.test(atRule.params)) {
+        return;
       }
+
+      reportFixedLengths({
+        node: atRule,
+        option: atRules[`@${getAtRuleName(atRule)}`],
+        target: `@${atRule.name}`,
+      });
     });
 
     root.walkDecls((decl) => {
       const prop = normalizeProperty(decl.prop);
 
       if (
-        /px/i.test(decl.value) &&
-        Object.hasOwn(properties, prop) &&
-        isStandardSyntaxDeclaration(decl)
+        !/px/i.test(decl.value) ||
+        !Object.hasOwn(properties, prop) ||
+        !isStandardSyntaxDeclaration(decl)
       ) {
-        checkNode({ node: decl, option: properties[prop], target: decl.prop });
+        return;
       }
+
+      reportFixedLengths({
+        node: decl,
+        option: properties[prop],
+        target: decl.prop,
+      });
     });
   },
   messages,
@@ -131,9 +131,21 @@ export const noFixedSizes: Rule = createRule<SecondaryOptions>({
   possibleOptions,
 });
 
-interface CheckNodeOptions {
+interface ReportFixedLengthsOptions {
   node: AtRule | Declaration;
   option?: Targets[string];
   /** The property or at-rule as written, for the message */
   target: string;
+}
+
+// Whether an option only turns on or off what the rule can check
+function isTargetsOption(
+  defaults: Readonly<Record<string, boolean>>,
+): (value: unknown) => boolean {
+  return (value) =>
+    isObject(value) &&
+    Object.entries(value).every(
+      ([target, option]) =>
+        Object.hasOwn(defaults, target) && isToggleOption(option),
+    );
 }

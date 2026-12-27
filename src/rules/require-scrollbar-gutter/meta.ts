@@ -4,6 +4,7 @@ import stylelint from 'stylelint';
 const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-scrollbar-gutter';
+
 export const messages = ruleMessages(name, {
   rejected: (selector: string) =>
     `Expected "scrollbar-gutter" with scrollable overflow in "${selector}"`,

@@ -15,6 +15,7 @@ const RULES_DIR = join(ROOT, 'src/rules');
 const ENTRY_FILE = join(ROOT, 'src/index.ts');
 const REPOSITORY_URL =
   'https://github.com/yuschick/stylelint-plugin-defensive-css';
+/** `require-flex-wrap`, but not `flex-wrap` or `noFlexWrap` */
 const RULE_NAME_PATTERN = /^(no|require)(-[a-z0-9]+)+$/;
 
 interface RuleNames {
