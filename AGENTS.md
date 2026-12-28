@@ -28,7 +28,7 @@ Use the Node version in `.nvmrc`.
 | `npm run docs:update`           | Write the generated parts of the documentation again                                                       |
 | `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests                                                          |
 
-Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run check:unused`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18. Run `npm run test:compat` after changing the build, exports, presets or dependencies. When a change deliberately alters what the fixtures report, run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`.
+Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run check:unused`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18. Run `npm run test:compat` after changing the build, exports, presets or dependencies. When a change deliberately alters what the fixtures report, run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`. Every rule needs a case there, which the conformance test checks.
 
 In a terminal, `npm test` prints one row per rule and per shared group of tests, such as the nesting matrix, with its test count and time. Every run is also recorded in the gitignored `.test-history/runs.jsonl`, so after a change that may affect speed, run `npm run test:history` to compare it with earlier full runs. CI shows the same rows in each test job's summary.
 

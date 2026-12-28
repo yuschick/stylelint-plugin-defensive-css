@@ -6,14 +6,14 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 28, 2026, after Milestone 6. Update this section when a pull request finishes one of the items below.
+Last updated December 28, 2026, after the closing audit of Milestone 7. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
-- **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations.
+- **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
 - **Next:** [Milestone 8](#milestone-8-agent-integrations-and-migration).
 - **Not started:** Milestones 9 and 10.
 
@@ -21,8 +21,8 @@ Measured with `npm run baseline -- --only nesting`:
 
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
-| Nested forms that match their flat equivalent | 802 of 872 | 822 of 872 |
-| Coverage cases correct, for the four pairing rules | 20 of 44 | 44 of 44 |
+| Nested forms that match their flat equivalent | 840 of 914 | 864 of 914 |
+| Coverage cases correct, for the four pairing rules | 32 of 60 | 60 of 60 |
 
 No nested form gives a duplicate report any more. The 50 forms that still differ are all deliberate: syntax only a preprocessor can resolve, whose flat form is reported while the nested one is not (`RULE-04`). A Less guard may be false, for example, and `#{&}` is interpolation the plugin can't read. The other 8 rules have none.
 
@@ -816,6 +816,26 @@ Presets are planned, and confirmed as each rule is built. None of these rules ha
 - [x] Decide whether a new preset is justified. It isn't: a rule for a new feature reports only where that feature is used, so these rules go in `strict`.
 - [x] Scope and build each rule through the scaffold, conformance test and docs template, in its own pull request.
 - [x] Confirm each rule's presets as it is built. Adding a rule to an existing preset is a breaking change, so this is best settled before 3.0.0.
+
+### Closing audit
+
+The 10 new rules and the 2 changed ones were reviewed side by side after the last one was built, on December 28, 2026.
+
+- [x] Measure what the rules claim in Chromium 161, Firefox 162 and WebKit 27.2, with 108 pieces of CSS linted and rendered, and the ones that disagreed measured again. The claims hold, including playback of scroll-driven animations, which #361 had measured only in Chromium: `0.01ms` still moves in every engine, and `0s` and `paused` hold the element still. The two gaps it found are the next two items.
+- [x] Read every CSS math function. `pow(var(--n), 2)px` and `calc(16px * pow(1.25, 2))` were missed. Done in #362.
+- [x] Treat `contrast-color()` as a color Forced Colors Mode replaces. Done in #363.
+- [x] Share what the new rules repeat, such as `getOverrides()`, which had four copies. Done in #364.
+- [x] Exercise every rule in the packed package. 22 of the 31 rules, all 10 new ones included, had no case in `scripts/compat/`. The conformance test now requires one. Done in #365.
+- [x] Record the nesting baseline of 2.10.1 again, because the matrix had gained cases since. [Where things stand](#where-things-stand) compares the two. It covers the 21 rules 2.10.1 has, and the new ones run the same matrix through `testNesting()`. Done in #365.
+- [x] Look for crashes and slow input: 170,000 runs of broken CSS, SCSS and Less gave no crash. The only slow case was one loop of 2,000 custom properties, improved in #364.
+
+Left as they are:
+
+| Finding | Reason |
+| --- | --- |
+| `no-hidden-caret` reports `:not(:enabled)` and `:not(:read-write)`, which mean `:disabled` and `:read-only`, and allows `input:disabled + input`, where someone can type | Rare, and `ignore` covers the first two |
+| `no-fixed-root-font-size` doesn't read a keyword inside a math function, such as `round(up, 16.5px, 1px)` | Rare on the root, and a missed report rather than a wrong one |
+| `require-contain-intrinsic-size` doesn't count `aspect-ratio` | It reserves a height in every engine when the width is known, as for a block, but gives none for a flex item without a width. Decided in #357 |
 
 ---
 

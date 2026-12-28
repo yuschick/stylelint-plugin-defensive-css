@@ -110,139 +110,147 @@ Each nested form is linted next to its flat equivalent, and a rule passes a form
 
 | Measure                         | Result    |
 | :------------------------------ | :-------- |
-| Nested forms equivalent to flat | 802 / 872 |
+| Nested forms equivalent to flat | 840 / 914 |
 | Crashes                         | 0         |
-| Coverage cases correct          | 20 / 44   |
+| Coverage cases correct          | 32 / 60   |
 
 ### By rule
 
 | Rule                               | Equivalent forms | Crashes | Coverage |
 | :--------------------------------- | :--------------- | :------ | :------- |
-| `no-accidental-hover`              | 44 / 47          | 0       |          |
-| `no-fixed-sizes`                   | 44 / 44          | 0       |          |
-| `no-list-style-none`               | 34 / 39          | 0       |          |
-| `no-mixed-vendor-prefixes`         | 35 / 37          | 0       |          |
-| `no-unsafe-clamp-font-size`        | 42 / 42          | 0       |          |
-| `no-unsafe-will-change`            | 36 / 36          | 0       |          |
-| `no-user-select-none`              | 42 / 42          | 0       |          |
-| `require-at-layer`                 | 33 / 37          | 0       |          |
-| `require-background-repeat`        | 30 / 42          | 0       | 5 / 11   |
-| `require-custom-property-fallback` | 42 / 42          | 0       |          |
-| `require-dynamic-viewport-height`  | 42 / 42          | 0       |          |
-| `require-flex-wrap`                | 30 / 42          | 0       | 5 / 11   |
-| `require-focus-visible`            | 42 / 44          | 0       |          |
-| `require-forced-colors-focus`      | 42 / 44          | 0       |          |
-| `require-grid-minmax`              | 42 / 42          | 0       |          |
-| `require-named-grid-lines`         | 42 / 42          | 0       |          |
-| `require-overscroll-behavior`      | 30 / 42          | 0       | 5 / 11   |
-| `require-prefers-reduced-motion`   | 43 / 43          | 0       |          |
-| `require-pure-selectors`           | 35 / 39          | 0       |          |
-| `require-scrollbar-gutter`         | 30 / 42          | 0       | 5 / 11   |
-| `require-system-font-fallback`     | 42 / 42          | 0       |          |
+| `no-accidental-hover`              | 46 / 49          | 0       |          |
+| `no-fixed-sizes`                   | 46 / 46          | 0       |          |
+| `no-list-style-none`               | 36 / 41          | 0       |          |
+| `no-mixed-vendor-prefixes`         | 37 / 39          | 0       |          |
+| `no-unsafe-fluid-font-size`        | 44 / 44          | 0       |          |
+| `no-unsafe-will-change`            | 38 / 38          | 0       |          |
+| `no-user-select-none`              | 44 / 44          | 0       |          |
+| `require-at-layer`                 | 35 / 39          | 0       |          |
+| `require-background-repeat`        | 31 / 44          | 0       | 8 / 15   |
+| `require-custom-property-fallback` | 44 / 44          | 0       |          |
+| `require-dynamic-viewport-height`  | 44 / 44          | 0       |          |
+| `require-flex-wrap`                | 31 / 44          | 0       | 8 / 15   |
+| `require-focus-visible`            | 44 / 46          | 0       |          |
+| `require-forced-colors-focus`      | 44 / 46          | 0       |          |
+| `require-grid-minmax`              | 44 / 44          | 0       |          |
+| `require-named-grid-lines`         | 44 / 44          | 0       |          |
+| `require-overscroll-behavior`      | 31 / 44          | 0       | 8 / 15   |
+| `require-prefers-reduced-motion`   | 45 / 45          | 0       |          |
+| `require-pure-selectors`           | 37 / 41          | 0       |          |
+| `require-scrollbar-gutter`         | 31 / 44          | 0       | 8 / 15   |
+| `require-system-font-fallback`     | 44 / 44          | 0       |          |
 
 ### Forms that differ from flat
 
-| Rule                          | Form                             | Seed   | Flat problems | Nested problems |
-| :---------------------------- | :------------------------------- | :----- | :------------ | :-------------- |
-| `no-accidental-hover`         | Legacy `@nest`                   | reject | 1             | 0               |
-| `no-accidental-hover`         | SCSS `@at-root`                  | reject | 1             | 0               |
-| `no-accidental-hover`         | Condition inside the rule        | accept | 0             | 1               |
-| `no-list-style-none`          | `@media` inside a rule           | reject | 1             | 0               |
-| `no-list-style-none`          | `@container` inside a rule       | reject | 1             | 0               |
-| `no-list-style-none`          | `@layer` inside a rule           | reject | 1             | 0               |
-| `no-list-style-none`          | Legacy `@nest`                   | reject | 1             | 0               |
-| `no-list-style-none`          | SCSS `@at-root`                  | reject | 1             | 0               |
-| `no-mixed-vendor-prefixes`    | Legacy `@nest`                   | reject | 1             | 0               |
-| `no-mixed-vendor-prefixes`    | SCSS `@at-root`                  | reject | 1             | 0               |
-| `require-at-layer`            | Rule, `@supports`, then `&`      | reject | 1             | 2               |
-| `require-at-layer`            | `@layer` inside a rule           | reject | 0             | 1               |
-| `require-at-layer`            | Less mixin                       | reject | 1             | 2               |
-| `require-at-layer`            | Condition inside the rule        | accept | 0             | 1               |
-| `require-background-repeat`   | Explicit `& .b`                  | reject | 1             | 2               |
-| `require-background-repeat`   | Compound `&.b`                   | reject | 1             | 2               |
-| `require-background-repeat`   | Implicit `.a { .b {} }`          | reject | 1             | 2               |
-| `require-background-repeat`   | Parent after `.b &`              | reject | 1             | 2               |
-| `require-background-repeat`   | Parent list `.p, .q { & .b {} }` | reject | 1             | 2               |
-| `require-background-repeat`   | `&` inside `:is()`               | reject | 1             | 2               |
-| `require-background-repeat`   | Two levels deep                  | reject | 1             | 3               |
-| `require-background-repeat`   | Rule, `@supports`, then `&`      | reject | 1             | 2               |
-| `require-background-repeat`   | SCSS `&__element`                | reject | 1             | 2               |
-| `require-background-repeat`   | SCSS `#{&}`                      | reject | 1             | 2               |
-| `require-background-repeat`   | SCSS variable before nesting     | reject | 1             | 2               |
-| `require-background-repeat`   | Less `&-suffix`                  | reject | 1             | 2               |
-| `require-flex-wrap`           | Explicit `& .b`                  | reject | 1             | 2               |
-| `require-flex-wrap`           | Compound `&.b`                   | reject | 1             | 2               |
-| `require-flex-wrap`           | Implicit `.a { .b {} }`          | reject | 1             | 2               |
-| `require-flex-wrap`           | Parent after `.b &`              | reject | 1             | 2               |
-| `require-flex-wrap`           | Parent list `.p, .q { & .b {} }` | reject | 1             | 2               |
-| `require-flex-wrap`           | `&` inside `:is()`               | reject | 1             | 2               |
-| `require-flex-wrap`           | Two levels deep                  | reject | 1             | 3               |
-| `require-flex-wrap`           | Rule, `@supports`, then `&`      | reject | 1             | 2               |
-| `require-flex-wrap`           | SCSS `&__element`                | reject | 1             | 2               |
-| `require-flex-wrap`           | SCSS `#{&}`                      | reject | 1             | 2               |
-| `require-flex-wrap`           | SCSS variable before nesting     | reject | 1             | 2               |
-| `require-flex-wrap`           | Less `&-suffix`                  | reject | 1             | 2               |
-| `require-focus-visible`       | Legacy `@nest`                   | reject | 1             | 0               |
-| `require-focus-visible`       | SCSS `@at-root`                  | reject | 1             | 0               |
-| `require-forced-colors-focus` | SCSS `@at-root`                  | reject | 1             | 0               |
-| `require-forced-colors-focus` | Less guard                       | reject | 1             | 0               |
-| `require-overscroll-behavior` | Explicit `& .b`                  | reject | 1             | 2               |
-| `require-overscroll-behavior` | Compound `&.b`                   | reject | 1             | 2               |
-| `require-overscroll-behavior` | Implicit `.a { .b {} }`          | reject | 1             | 2               |
-| `require-overscroll-behavior` | Parent after `.b &`              | reject | 1             | 2               |
-| `require-overscroll-behavior` | Parent list `.p, .q { & .b {} }` | reject | 1             | 2               |
-| `require-overscroll-behavior` | `&` inside `:is()`               | reject | 1             | 2               |
-| `require-overscroll-behavior` | Two levels deep                  | reject | 1             | 3               |
-| `require-overscroll-behavior` | Rule, `@supports`, then `&`      | reject | 1             | 2               |
-| `require-overscroll-behavior` | SCSS `&__element`                | reject | 1             | 2               |
-| `require-overscroll-behavior` | SCSS `#{&}`                      | reject | 1             | 2               |
-| `require-overscroll-behavior` | SCSS variable before nesting     | reject | 1             | 2               |
-| `require-overscroll-behavior` | Less `&-suffix`                  | reject | 1             | 2               |
-| `require-pure-selectors`      | Implicit `.a { .b {} }`          | reject | 0             | 1               |
-| `require-pure-selectors`      | `@scope`                         | reject | 0             | 1               |
-| `require-pure-selectors`      | `@scope` with `:scope`           | reject | 0             | 1               |
-| `require-pure-selectors`      | SCSS `@at-root`                  | reject | 1             | 0               |
-| `require-scrollbar-gutter`    | Explicit `& .b`                  | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | Compound `&.b`                   | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | Implicit `.a { .b {} }`          | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | Parent after `.b &`              | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | Parent list `.p, .q { & .b {} }` | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | `&` inside `:is()`               | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | Two levels deep                  | reject | 1             | 3               |
-| `require-scrollbar-gutter`    | Rule, `@supports`, then `&`      | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | SCSS `&__element`                | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | SCSS `#{&}`                      | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | SCSS variable before nesting     | reject | 1             | 2               |
-| `require-scrollbar-gutter`    | Less `&-suffix`                  | reject | 1             | 2               |
+| Rule                          | Form                                        | Seed   | Flat problems | Nested problems |
+| :---------------------------- | :------------------------------------------ | :----- | :------------ | :-------------- |
+| `no-accidental-hover`         | Legacy `@nest`                              | reject | 1             | 0               |
+| `no-accidental-hover`         | SCSS `@at-root`                             | reject | 1             | 0               |
+| `no-accidental-hover`         | Condition inside the rule                   | accept | 0             | 1               |
+| `no-list-style-none`          | `@media` inside a rule                      | reject | 1             | 0               |
+| `no-list-style-none`          | `@container` inside a rule                  | reject | 1             | 0               |
+| `no-list-style-none`          | `@layer` inside a rule                      | reject | 1             | 0               |
+| `no-list-style-none`          | Legacy `@nest`                              | reject | 1             | 0               |
+| `no-list-style-none`          | SCSS `@at-root`                             | reject | 1             | 0               |
+| `no-mixed-vendor-prefixes`    | Legacy `@nest`                              | reject | 1             | 0               |
+| `no-mixed-vendor-prefixes`    | SCSS `@at-root`                             | reject | 1             | 0               |
+| `require-at-layer`            | Rule, `@supports`, then `&`                 | reject | 1             | 2               |
+| `require-at-layer`            | `@layer` inside a rule                      | reject | 0             | 1               |
+| `require-at-layer`            | Less mixin                                  | reject | 1             | 2               |
+| `require-at-layer`            | Condition inside the rule                   | accept | 0             | 1               |
+| `require-background-repeat`   | Explicit `& .b`                             | reject | 1             | 2               |
+| `require-background-repeat`   | Compound `&.b`                              | reject | 1             | 2               |
+| `require-background-repeat`   | Implicit `.a { .b {} }`                     | reject | 1             | 2               |
+| `require-background-repeat`   | Parent after `.b &`                         | reject | 1             | 2               |
+| `require-background-repeat`   | Pseudo-element nested `.b { &::before {} }` | reject | 1             | 2               |
+| `require-background-repeat`   | Parent list `.p, .q { & .b {} }`            | reject | 1             | 2               |
+| `require-background-repeat`   | `&` inside `:is()`                          | reject | 1             | 2               |
+| `require-background-repeat`   | Two levels deep                             | reject | 1             | 3               |
+| `require-background-repeat`   | Rule, `@supports`, then `&`                 | reject | 1             | 2               |
+| `require-background-repeat`   | SCSS `&__element`                           | reject | 1             | 2               |
+| `require-background-repeat`   | SCSS `#{&}`                                 | reject | 1             | 2               |
+| `require-background-repeat`   | SCSS variable before nesting                | reject | 1             | 2               |
+| `require-background-repeat`   | Less `&-suffix`                             | reject | 1             | 2               |
+| `require-flex-wrap`           | Explicit `& .b`                             | reject | 1             | 2               |
+| `require-flex-wrap`           | Compound `&.b`                              | reject | 1             | 2               |
+| `require-flex-wrap`           | Implicit `.a { .b {} }`                     | reject | 1             | 2               |
+| `require-flex-wrap`           | Parent after `.b &`                         | reject | 1             | 2               |
+| `require-flex-wrap`           | Pseudo-element nested `.b { &::before {} }` | reject | 1             | 2               |
+| `require-flex-wrap`           | Parent list `.p, .q { & .b {} }`            | reject | 1             | 2               |
+| `require-flex-wrap`           | `&` inside `:is()`                          | reject | 1             | 2               |
+| `require-flex-wrap`           | Two levels deep                             | reject | 1             | 3               |
+| `require-flex-wrap`           | Rule, `@supports`, then `&`                 | reject | 1             | 2               |
+| `require-flex-wrap`           | SCSS `&__element`                           | reject | 1             | 2               |
+| `require-flex-wrap`           | SCSS `#{&}`                                 | reject | 1             | 2               |
+| `require-flex-wrap`           | SCSS variable before nesting                | reject | 1             | 2               |
+| `require-flex-wrap`           | Less `&-suffix`                             | reject | 1             | 2               |
+| `require-focus-visible`       | Legacy `@nest`                              | reject | 1             | 0               |
+| `require-focus-visible`       | SCSS `@at-root`                             | reject | 1             | 0               |
+| `require-forced-colors-focus` | SCSS `@at-root`                             | reject | 1             | 0               |
+| `require-forced-colors-focus` | Less guard                                  | reject | 1             | 0               |
+| `require-overscroll-behavior` | Explicit `& .b`                             | reject | 1             | 2               |
+| `require-overscroll-behavior` | Compound `&.b`                              | reject | 1             | 2               |
+| `require-overscroll-behavior` | Implicit `.a { .b {} }`                     | reject | 1             | 2               |
+| `require-overscroll-behavior` | Parent after `.b &`                         | reject | 1             | 2               |
+| `require-overscroll-behavior` | Pseudo-element nested `.b { &::before {} }` | reject | 1             | 2               |
+| `require-overscroll-behavior` | Parent list `.p, .q { & .b {} }`            | reject | 1             | 2               |
+| `require-overscroll-behavior` | `&` inside `:is()`                          | reject | 1             | 2               |
+| `require-overscroll-behavior` | Two levels deep                             | reject | 1             | 3               |
+| `require-overscroll-behavior` | Rule, `@supports`, then `&`                 | reject | 1             | 2               |
+| `require-overscroll-behavior` | SCSS `&__element`                           | reject | 1             | 2               |
+| `require-overscroll-behavior` | SCSS `#{&}`                                 | reject | 1             | 2               |
+| `require-overscroll-behavior` | SCSS variable before nesting                | reject | 1             | 2               |
+| `require-overscroll-behavior` | Less `&-suffix`                             | reject | 1             | 2               |
+| `require-pure-selectors`      | Implicit `.a { .b {} }`                     | reject | 0             | 1               |
+| `require-pure-selectors`      | `@scope`                                    | reject | 0             | 1               |
+| `require-pure-selectors`      | `@scope` with `:scope`                      | reject | 0             | 1               |
+| `require-pure-selectors`      | SCSS `@at-root`                             | reject | 1             | 0               |
+| `require-scrollbar-gutter`    | Explicit `& .b`                             | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Compound `&.b`                              | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Implicit `.a { .b {} }`                     | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Parent after `.b &`                         | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Pseudo-element nested `.b { &::before {} }` | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Parent list `.p, .q { & .b {} }`            | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | `&` inside `:is()`                          | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Two levels deep                             | reject | 1             | 3               |
+| `require-scrollbar-gutter`    | Rule, `@supports`, then `&`                 | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | SCSS `&__element`                           | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | SCSS `#{&}`                                 | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | SCSS variable before nesting                | reject | 1             | 2               |
+| `require-scrollbar-gutter`    | Less `&-suffix`                             | reject | 1             | 2               |
 
 ### Coverage cases that fail
 
-| Rule                          | Case                                         | Expected | Actual | Why                         |
-| :---------------------------- | :------------------------------------------- | :------- | :----- | :-------------------------- |
-| `require-background-repeat`   | Requirement in a nested `.b`                 | report   | pass   | `.b` is a different element |
-| `require-background-repeat`   | Requirement in `&:hover`                     | report   | pass   | It applies only on hover    |
-| `require-background-repeat`   | Requirement in a nested `@media`             | report   | pass   | It is undefined below 40em  |
-| `require-background-repeat`   | Trigger in `& {}`, requirement in the parent | pass     | report | `&` is the same element     |
-| `require-background-repeat`   | Trigger in `&.b`, requirement in the parent  | pass     | report | `.a.b` is also `.a`         |
-| `require-background-repeat`   | Trigger in the parent, requirement in `&.b`  | report   | pass   | A plain `.a` lacks it       |
-| `require-flex-wrap`           | Requirement in a nested `.b`                 | report   | pass   | `.b` is a different element |
-| `require-flex-wrap`           | Requirement in `&:hover`                     | report   | pass   | It applies only on hover    |
-| `require-flex-wrap`           | Requirement in a nested `@media`             | report   | pass   | It is undefined below 40em  |
-| `require-flex-wrap`           | Trigger in `& {}`, requirement in the parent | pass     | report | `&` is the same element     |
-| `require-flex-wrap`           | Trigger in `&.b`, requirement in the parent  | pass     | report | `.a.b` is also `.a`         |
-| `require-flex-wrap`           | Trigger in the parent, requirement in `&.b`  | report   | pass   | A plain `.a` lacks it       |
-| `require-overscroll-behavior` | Requirement in a nested `.b`                 | report   | pass   | `.b` is a different element |
-| `require-overscroll-behavior` | Requirement in `&:hover`                     | report   | pass   | It applies only on hover    |
-| `require-overscroll-behavior` | Requirement in a nested `@media`             | report   | pass   | It is undefined below 40em  |
-| `require-overscroll-behavior` | Trigger in `& {}`, requirement in the parent | pass     | report | `&` is the same element     |
-| `require-overscroll-behavior` | Trigger in `&.b`, requirement in the parent  | pass     | report | `.a.b` is also `.a`         |
-| `require-overscroll-behavior` | Trigger in the parent, requirement in `&.b`  | report   | pass   | A plain `.a` lacks it       |
-| `require-scrollbar-gutter`    | Requirement in a nested `.b`                 | report   | pass   | `.b` is a different element |
-| `require-scrollbar-gutter`    | Requirement in `&:hover`                     | report   | pass   | It applies only on hover    |
-| `require-scrollbar-gutter`    | Requirement in a nested `@media`             | report   | pass   | It is undefined below 40em  |
-| `require-scrollbar-gutter`    | Trigger in `& {}`, requirement in the parent | pass     | report | `&` is the same element     |
-| `require-scrollbar-gutter`    | Trigger in `&.b`, requirement in the parent  | pass     | report | `.a.b` is also `.a`         |
-| `require-scrollbar-gutter`    | Trigger in the parent, requirement in `&.b`  | report   | pass   | A plain `.a` lacks it       |
+| Rule                          | Case                                              | Expected | Actual | Why                                     |
+| :---------------------------- | :------------------------------------------------ | :------- | :----- | :-------------------------------------- |
+| `require-background-repeat`   | Requirement in a nested `.b`                      | report   | pass   | `.b` is a different element             |
+| `require-background-repeat`   | Requirement in `&:hover`                          | report   | pass   | It applies only on hover                |
+| `require-background-repeat`   | Requirement in a nested `@media`                  | report   | pass   | It is undefined below 40em              |
+| `require-background-repeat`   | Trigger in `& {}`, requirement in the parent      | pass     | report | `&` is the same element                 |
+| `require-background-repeat`   | Trigger in `&.b`, requirement in the parent       | pass     | report | `.a.b` is also `.a`                     |
+| `require-background-repeat`   | Trigger in the parent, requirement in `&.b`       | report   | pass   | A plain `.a` lacks it                   |
+| `require-background-repeat`   | Trigger in the parent, requirement in `&::before` | report   | pass   | A pseudo-element is a different element |
+| `require-flex-wrap`           | Requirement in a nested `.b`                      | report   | pass   | `.b` is a different element             |
+| `require-flex-wrap`           | Requirement in `&:hover`                          | report   | pass   | It applies only on hover                |
+| `require-flex-wrap`           | Requirement in a nested `@media`                  | report   | pass   | It is undefined below 40em              |
+| `require-flex-wrap`           | Trigger in `& {}`, requirement in the parent      | pass     | report | `&` is the same element                 |
+| `require-flex-wrap`           | Trigger in `&.b`, requirement in the parent       | pass     | report | `.a.b` is also `.a`                     |
+| `require-flex-wrap`           | Trigger in the parent, requirement in `&.b`       | report   | pass   | A plain `.a` lacks it                   |
+| `require-flex-wrap`           | Trigger in the parent, requirement in `&::before` | report   | pass   | A pseudo-element is a different element |
+| `require-overscroll-behavior` | Requirement in a nested `.b`                      | report   | pass   | `.b` is a different element             |
+| `require-overscroll-behavior` | Requirement in `&:hover`                          | report   | pass   | It applies only on hover                |
+| `require-overscroll-behavior` | Requirement in a nested `@media`                  | report   | pass   | It is undefined below 40em              |
+| `require-overscroll-behavior` | Trigger in `& {}`, requirement in the parent      | pass     | report | `&` is the same element                 |
+| `require-overscroll-behavior` | Trigger in `&.b`, requirement in the parent       | pass     | report | `.a.b` is also `.a`                     |
+| `require-overscroll-behavior` | Trigger in the parent, requirement in `&.b`       | report   | pass   | A plain `.a` lacks it                   |
+| `require-overscroll-behavior` | Trigger in the parent, requirement in `&::before` | report   | pass   | A pseudo-element is a different element |
+| `require-scrollbar-gutter`    | Requirement in a nested `.b`                      | report   | pass   | `.b` is a different element             |
+| `require-scrollbar-gutter`    | Requirement in `&:hover`                          | report   | pass   | It applies only on hover                |
+| `require-scrollbar-gutter`    | Requirement in a nested `@media`                  | report   | pass   | It is undefined below 40em              |
+| `require-scrollbar-gutter`    | Trigger in `& {}`, requirement in the parent      | pass     | report | `&` is the same element                 |
+| `require-scrollbar-gutter`    | Trigger in `&.b`, requirement in the parent       | pass     | report | `.a.b` is also `.a`                     |
+| `require-scrollbar-gutter`    | Trigger in the parent, requirement in `&.b`       | report   | pass   | A plain `.a` lacks it                   |
+| `require-scrollbar-gutter`    | Trigger in the parent, requirement in `&::before` | report   | pass   | A pseudo-element is a different element |
 
 ## Real-world CSS
 
