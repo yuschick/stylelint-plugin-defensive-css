@@ -22,6 +22,7 @@ const config: Config = {
     'defensive-css/require-at-layer': true,
     'defensive-css/require-background-repeat': true,
     'defensive-css/require-contain-intrinsic-size': true,
+    'defensive-css/require-content-alt': true,
     'defensive-css/require-custom-property-fallback': true,
     'defensive-css/require-dynamic-viewport-height': [
       true,

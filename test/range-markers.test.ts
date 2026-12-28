@@ -24,6 +24,12 @@ describe('parseRangeMarkers', () => {
     ]);
   });
 
+  it('counts an emoji as two columns, as Stylelint does', () => {
+    expect(parseRangeMarkers('a { content: "«📞»"; }').ranges).toEqual([
+      { column: 15, endColumn: 17, endLine: 1, line: 1 },
+    ]);
+  });
+
   it('counts lines, and a range that spans them', () => {
     expect(parseRangeMarkers('a {\n  «color:\n    red»;\n}')).toEqual({
       code: 'a {\n  color:\n    red;\n}',

@@ -61,7 +61,8 @@ export function parseRangeMarkers(markedCode: string): MarkedCode {
       continue;
     }
 
-    column += 1;
+    // Stylelint counts UTF-16 units, so an emoji such as `📞` takes two
+    column += character.length;
   }
 
   if (openPosition) {

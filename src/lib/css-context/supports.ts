@@ -1,4 +1,7 @@
-import type { ComponentValue } from '@csstools/css-parser-algorithms';
+import type {
+  ComponentValue,
+  SimpleBlockNode,
+} from '@csstools/css-parser-algorithms';
 import {
   isFunctionNode,
   isSimpleBlockNode,
@@ -13,6 +16,7 @@ import {
 
 // The parts of a value aren't for rules, so they aren't in the module's index
 import {
+  findDelimiter,
   findKeyword,
   parseComponentValues,
   withoutWhitespace,
@@ -22,12 +26,13 @@ import type { Condition } from './condition';
 import { toIndependentCondition } from './independent';
 
 /**
- * Every capability the module evaluates in `@supports`, with the units that
- * test it. A declaration test whose value uses any of the units counts as the
- * same capability, so `(height: 100dvh)` and `(min-block-size: 1svb)` are one
- * test. A test not listed here is still parsed, but treated as independent.
+ * Every capability the module recognizes in `@supports` by its units. A
+ * declaration test whose value uses any of the units counts as the same
+ * capability, so `(height: 100dvh)` and `(min-block-size: 1svb)` are one test.
+ * Apart from alternative text in `content`, a test not listed here is still
+ * parsed, but treated as independent.
  */
-const supportsCapabilities = {
+const capabilityUnits = {
   // The small, large and dynamic viewport units shipped together in every
   // engine, so support for one means support for all
   // https://drafts.csswg.org/css-values-4/#viewport-variants
@@ -53,8 +58,12 @@ const supportsCapabilities = {
   ],
 } as const satisfies Record<string, readonly string[]>;
 
-/** A capability the module evaluates in `@supports`, such as dynamic viewport units */
-export type SupportsCapability = keyof typeof supportsCapabilities;
+/**
+ * A capability the module evaluates in `@supports`: dynamic viewport units, or
+ * alternative text after a `/` in `content`
+ */
+export type SupportsCapability =
+  'content-alternative-text' | keyof typeof capabilityUnits;
 
 /**
  * A capability a rule requires, or requires to be missing, such as
@@ -164,24 +173,37 @@ function toInParensCondition(componentValue: ComponentValue): Condition {
     : toIndependentCondition(`@supports ${componentValue.toString()}`);
 }
 
-// The capability whose unit appears anywhere in the declaration test
+// `content` with a `/`, or the capability whose unit appears anywhere in the
+// declaration test
 function findCapability(
-  componentValue: ComponentValue,
+  componentValue: SimpleBlockNode,
 ): SupportsCapability | undefined {
+  const [property, ...rest] = withoutWhitespace(componentValue.value);
+
+  // Only alternative text puts a `/` in `content`
+  // https://drafts.csswg.org/css-content/#content-property
+  if (
+    property &&
+    findKeyword(property) === 'content' &&
+    rest.some((part) => findDelimiter(part) === '/')
+  ) {
+    return 'content-alternative-text';
+  }
+
   const units = componentValue
     .tokens()
     .filter(isTokenDimension)
     .map((token) => token[4].unit.toLowerCase());
 
-  return Object.keys(supportsCapabilities)
-    .filter(isSupportsCapability)
+  return Object.keys(capabilityUnits)
+    .filter(isUnitCapability)
     .find((capability) =>
       units.some((unit) =>
-        supportsCapabilities[capability].some((listed) => listed === unit),
+        capabilityUnits[capability].some((listed) => listed === unit),
       ),
     );
 }
 
-function isSupportsCapability(name: string): name is SupportsCapability {
-  return Object.hasOwn(supportsCapabilities, name);
+function isUnitCapability(name: string): name is keyof typeof capabilityUnits {
+  return Object.hasOwn(capabilityUnits, name);
 }

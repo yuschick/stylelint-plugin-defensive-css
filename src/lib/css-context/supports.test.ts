@@ -30,6 +30,24 @@ describe('parseSupportsCondition', () => {
     );
   });
 
+  it.each([
+    '(content: "" / "")',
+    '(content:"a"/"b")',
+    '(CONTENT: url(a.svg) / "a")',
+  ])('reads `%s` as a test of alternative text', (params) => {
+    expect(parseSupportsCondition(params)).toEqual({
+      capability: 'content-alternative-text',
+      kind: 'capability',
+    });
+  });
+
+  it.each(['(content: "/")', '(content: "a")', '(grid-area: 1 / 2)'])(
+    'reads `%s` as independent of alternative text',
+    (params) => {
+      expect(parseSupportsCondition(params)).toEqual(INDEPENDENT);
+    },
+  );
+
   it('keys an independent test by its tokens', () => {
     expect(parseSupportsCondition('( display:grid )')).toEqual({
       key: '@supports ( display : grid )',
