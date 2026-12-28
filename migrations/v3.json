@@ -586,5 +586,11 @@
     "pullRequest": 359,
     "change": "`require-content-alt` is a new rule, turned on as an error in the `accessibility` and `strict` presets. It reports a symbol or emoji in the `content` of a pseudo-element without alternative text, such as `content: \"↗\"`. A screen reader may read it by a name of its own, such as \"north east arrow\".",
     "action": "Add what a screen reader should say after a slash, such as `content: \"↗\" / \"Opens in a new window\"`, or `content: \"↗\" / \"\"` for decoration. If the symbol is always hidden from screen readers, add the selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
+  },
+  {
+    "id": "require-prefers-reduced-motion-scroll-driven",
+    "pullRequest": 361,
+    "change": "`require-prefers-reduced-motion` reports scroll-driven animations, which need no duration, such as `animation: slide-in linear` with `animation-timeline: view()`. It reads the `@keyframes` in the same file, so one that only fades or changes color isn't reported. A reset such as `animation-duration: 0.01ms` doesn't turn off a scroll-driven animation, so it doesn't count for one.",
+    "action": "Move the animation or its timeline into `@media (prefers-reduced-motion: no-preference)`, or turn it off for `reduce` with `animation: none` or `animation-timeline: auto`."
   }
 ]

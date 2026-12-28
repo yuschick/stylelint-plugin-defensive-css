@@ -14,13 +14,14 @@ import type { SeverityProps } from '@package-utils/types';
 import type { MotionDeclarations } from './cascade';
 import { canPlay, groupByElement } from './cascade';
 import { messages, meta, name } from './meta';
-import { getMotionParts } from './utils';
+import type { Keyframes } from './utils';
+import { getMotionParts, groupKeyframes } from './utils';
 
 const { report } = stylelint.utils;
 
 /** `transition` or `ANIMATION-NAME`, but not `transition-delay` or `--animation` */
 const motionPropertyPattern =
-  /^(?:animation(?:-(?:duration|name|play-state))?|background(?:-attachment)?|navigation|scroll-behavior|transition(?:-(?:duration|property))?|view-transition-name)$/i;
+  /^(?:animation(?:-(?:duration|name|play-state|timeline))?|background(?:-attachment)?|navigation|scroll-behavior|transition(?:-(?:duration|property))?|view-transition-name)$/i;
 
 /**
  * Requires motion to respect `prefers-reduced-motion`, so people who ask their
@@ -33,6 +34,9 @@ const motionPropertyPattern =
  * - each property a `transition`, or `transition-property` with a duration
  *   beside it, can move, such as `transform`, or every property when the
  *   shorthand names none
+ * - each `scroll()`, `view()` or named timeline in `animation-timeline`, which
+ *   needs no duration, when the `@keyframes` it plays move something. One whose
+ *   `animation` has a duration is reported there instead.
  * - each `fixed` in `background` or `background-attachment`
  * - `scroll-behavior: smooth`
  * - a `view-transition-name`, and `navigation: auto` in `@view-transition`
@@ -44,6 +48,10 @@ const motionPropertyPattern =
  *   for the same selector, or by an `!important` reset such as `* {}`. One that
  *   covers only some widths or some selectors of a list isn't enough.
  * - a duration of 1ms or less, even with a delay, as in `transform 0s 1s`
+ *   A scroll-driven animation plays in full at any duration, so only `0s`
+ *   turns it off.
+ * - a scroll-driven animation that only fades or changes color, or whose
+ *   `@keyframes` are in another file
  * - a transition that moves nothing: a color, `opacity`, `filter`, or a
  *   property that switches at once, such as `visibility` or `display`
  * - a value the plugin can't read, such as `var(--transition)`, SCSS
@@ -56,6 +64,7 @@ const motionPropertyPattern =
 export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
     const decls: Declaration[] = [];
+    let keyframes: Keyframes | undefined;
     let motionDecls: MotionDeclarations | undefined;
 
     root.walkDecls(motionPropertyPattern, (decl) => {
@@ -74,12 +83,13 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
       }
 
       // Most files have no motion, so nothing is grouped until one does
+      keyframes ??= groupKeyframes(root);
       motionDecls ??= groupByElement(decls);
 
       const valueOffset = getValueOffset(decl);
 
       for (const part of motionParts) {
-        if (!canPlay({ decl, motionDecls, part })) {
+        if (!canPlay({ decl, keyframes, motionDecls, part })) {
           continue;
         }
 

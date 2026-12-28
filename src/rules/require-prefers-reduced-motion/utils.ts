@@ -1,5 +1,9 @@
-import type { Declaration } from 'postcss';
+import type { AtRule, Declaration, Root } from 'postcss';
 
+import {
+  isAtRule,
+  isStandardSyntaxDeclaration,
+} from '@package-lib/css-context';
 import type { ValuePart, ValueRange } from '@package-lib/css-values';
 import {
   findKeywords,
@@ -30,13 +34,18 @@ export interface MotionPart extends ValueRange {
  * descriptor.
  *
  * A property of a `transition` or `transition-property` moves only with a
- * duration, which another declaration may set, so it's given either way.
+ * duration, which another declaration may set, so it's given either way. So is
+ * each timeline of an `animation-timeline`, which moves only with keyframes that
+ * do.
  */
 export function getMotionParts(decl: Declaration): MotionPart[] {
   switch (normalizeProperty(decl.prop)) {
     case 'animation':
     case 'animation-duration': {
       return getAnimationParts(decl);
+    }
+    case 'animation-timeline': {
+      return getTimelineParts(decl);
     }
     case 'background':
     case 'background-attachment': {
@@ -117,6 +126,28 @@ function getAnimationParts(decl: Declaration): MotionPart[] {
       ? [{ ...getRange(parts), index, kind, messageArgs: [] }]
       : [],
   );
+}
+
+// `scroll()`, `view()` or a named timeline such as `--gallery`
+function getTimelineParts(decl: Declaration): MotionPart[] {
+  return getListedParts(decl).flatMap((parts, index): MotionPart[] =>
+    parts.some(isScrollTimeline)
+      ? [
+          {
+            ...getRange(parts),
+            index,
+            kind: 'scrollAnimation',
+            messageArgs: [],
+          },
+        ]
+      : [],
+  );
+}
+
+function isScrollTimeline(part: ValuePart): boolean {
+  return part.kind === 'function'
+    ? part.name === 'scroll' || part.name === 'view'
+    : part.kind === 'keyword' && part.keyword.startsWith('--');
 }
 
 function getTransitionParts(decl: Declaration): MotionPart[] {
@@ -230,6 +261,123 @@ export function hasTransitionDuration({
   );
 
   return isPairable && isPerceptible(durations[index % durations.length]);
+}
+
+/** The `@keyframes` in a file, in source order, by their names */
+export type Keyframes = ReadonlyMap<string, readonly AtRule[]>;
+
+const isKeyframesAtRule = isAtRule('keyframes');
+
+/** Groups every `@keyframes` in `root` by its name */
+export function groupKeyframes(root: Root): Keyframes {
+  const groups = new Map<string, AtRule[]>();
+
+  root.walkAtRules((atRule) => {
+    if (!isKeyframesAtRule(atRule)) {
+      return;
+    }
+
+    const keyframesName = atRule.params.trim();
+
+    groups.set(keyframesName, [...(groups.get(keyframesName) ?? []), atRule]);
+  });
+
+  return groups;
+}
+
+/**
+ * Whether `keyframesAtRule` changes something that moves, rather than only a
+ * color or `opacity`. A declaration only a preprocessor reads is unknown.
+ */
+export function isMovingKeyframes(keyframesAtRule: AtRule): boolean {
+  const movingDecls: Declaration[] = [];
+
+  keyframesAtRule.walkDecls((decl) => {
+    if (isStandardSyntaxDeclaration(decl) && !isSafeKeyframeProperty(decl)) {
+      movingDecls.push(decl);
+    }
+  });
+
+  return movingDecls.length > 0;
+}
+
+// `animation-timing-function` sets the easing until the next keyframe
+function isSafeKeyframeProperty({ prop }: Declaration): boolean {
+  return /^animation-/i.test(prop) || isSafeTransitionProperty(prop);
+}
+
+interface GetScrolledAnimationsOptions {
+  /** The timeline's place in the value of `timelineDecl` */
+  index: number;
+  keyframes: Keyframes;
+  /** An `animation` or `animation-name` */
+  nameDecl: Declaration;
+  timelineDecl: Declaration;
+}
+
+/** An animation that a timeline plays */
+export interface ScrolledAnimation {
+  /** Its place in the value that names it */
+  index: number;
+  /** Every `@keyframes` with its name */
+  keyframesAtRules: readonly AtRule[];
+}
+
+/**
+ * Each animation of `nameDecl` that one timeline of `timelineDecl` plays. The
+ * two lists pair up in order, and a shorter list of timelines repeats. Without
+ * its keyframes in the file, an animation is unknown and left out.
+ * https://drafts.csswg.org/css-animations-2/#animation-timeline
+ */
+export function getScrolledAnimations({
+  index,
+  keyframes,
+  nameDecl,
+  timelineDecl,
+}: GetScrolledAnimationsOptions): ScrolledAnimation[] {
+  const items = getListedParts(nameDecl);
+  const timelines = getListedParts(timelineDecl);
+  const source = getValueSource(nameDecl);
+  // An unknown part may be several items, so the ones after it can't be paired
+  const isPairable =
+    timelines.length === 1 ||
+    ![...items, ...timelines].some((parts) =>
+      parts.some((part) => part.kind === 'function' && part.name === 'var'),
+    );
+
+  if (!isPairable) {
+    return [];
+  }
+
+  return items.flatMap((parts, itemIndex) => {
+    const keyframesAtRules = parts
+      .filter((part) => part.kind === 'keyword')
+      .flatMap(
+        ({ end, start }) => keyframes.get(source.slice(start, end)) ?? [],
+      );
+
+    return itemIndex % timelines.length === index &&
+      keyframesAtRules.length > 0 &&
+      isPlayedByScrolling(parts)
+      ? [{ index: itemIndex, keyframesAtRules }]
+      : [];
+  });
+}
+
+// Scrolling stretches any duration over the whole timeline, even `0.01ms`, and
+// needs none. Only one of zero plays nothing.
+function isPlayedByScrolling(parts: readonly ValuePart[]): boolean {
+  const duration = findDuration(parts);
+
+  return duration !== undefined && (duration > 0 || !parts.some(isTime));
+}
+
+/** Whether an `animation-duration` stops every animation that scrolling plays */
+export function isScrollStop(decl: Declaration): boolean {
+  return (
+    normalizeProperty(decl.prop) === 'animation-duration' &&
+    !getListedParts(decl).some(isPlayedByScrolling)
+  );
 }
 
 /**
