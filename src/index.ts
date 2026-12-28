@@ -19,6 +19,7 @@ import { requireFlexWrapPlugin } from './rules/require-flex-wrap';
 import { requireFocusVisiblePlugin } from './rules/require-focus-visible';
 import { requireForcedColorsFocusPlugin } from './rules/require-forced-colors-focus';
 import { requireGridMinmaxPlugin } from './rules/require-grid-minmax';
+import { requireIfElsePlugin } from './rules/require-if-else';
 import { requireNamedGridLinesPlugin } from './rules/require-named-grid-lines';
 import { requireOverscrollBehaviorPlugin } from './rules/require-overscroll-behavior';
 import { requirePositionTryPlugin } from './rules/require-position-try';
@@ -47,6 +48,7 @@ const plugins: Plugin[] = [
   requireFocusVisiblePlugin,
   requireForcedColorsFocusPlugin,
   requireGridMinmaxPlugin,
+  requireIfElsePlugin,
   requireNamedGridLinesPlugin,
   requireOverscrollBehaviorPlugin,
   requirePositionTryPlugin,
