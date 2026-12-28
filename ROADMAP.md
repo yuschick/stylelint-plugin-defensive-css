@@ -828,14 +828,15 @@ The 10 new rules and the 2 changed ones were reviewed side by side after the las
 - [x] Exercise every rule in the packed package. 22 of the 31 rules, all 10 new ones included, had no case in `scripts/compat/`. The conformance test now requires one. Done in #365.
 - [x] Record the nesting baseline of 2.10.1 again, because the matrix had gained cases since. [Where things stand](#where-things-stand) compares the two. It covers the 21 rules 2.10.1 has, and the new ones run the same matrix through `testNesting()`. Done in #365.
 - [x] Look for crashes and slow input: 170,000 runs of broken CSS, SCSS and Less gave no crash. The only slow case was one loop of 2,000 custom properties, improved in #364.
+- [x] Count an `aspect-ratio` as a reserved height in `require-contain-intrinsic-size`, which #357 had left out. Done in #366.
+- [x] Allow `:not(:enabled)` and `:not(:read-write)` in `no-hidden-caret`, which mean `:disabled` and `:read-only`. Done in #367.
 
 Left as they are:
 
 | Finding | Reason |
 | --- | --- |
-| `no-hidden-caret` reports `:not(:enabled)` and `:not(:read-write)`, which mean `:disabled` and `:read-only`, and allows `input:disabled + input`, where someone can type | Rare, and `ignore` covers the first two |
+| `no-hidden-caret` allows `input:disabled + input`, where someone can type | Rare, and a missed report rather than a wrong one |
 | `no-fixed-root-font-size` doesn't read a keyword inside a math function, such as `round(up, 16.5px, 1px)` | Rare on the root, and a missed report rather than a wrong one |
-| `require-contain-intrinsic-size` doesn't count `aspect-ratio` | It reserves a height in every engine when the width is known, as for a block, but gives none for a flex item without a width. Decided in #357 |
 
 ---
 
