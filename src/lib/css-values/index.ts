@@ -28,3 +28,4 @@ export { getStrayUnits } from './stray-units';
 export { findTransparentColor } from './transparent-color';
 export type { ValuePart } from './value-parts';
 export { getListedParts, getValueParts } from './value-parts';
+export { findViewportFontSize } from './viewport-font-size';

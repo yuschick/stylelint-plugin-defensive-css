@@ -9,7 +9,7 @@ const config: Config = {
     'defensive-css/no-fixed-root-font-size': true,
     'defensive-css/no-list-style-none': true,
     'defensive-css/no-mixed-vendor-prefixes': true,
-    'defensive-css/no-unsafe-clamp-font-size': [
+    'defensive-css/no-unsafe-fluid-font-size': [
       true,
       {
         reportUnresolvable: [true, { severity: 'warning' }],

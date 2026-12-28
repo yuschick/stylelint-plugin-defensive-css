@@ -69,7 +69,7 @@ const seeds: Record<string, PairSeed | SeedPair> = {
       selector: 'input::-webkit-input-placeholder, input::-moz-placeholder',
     },
   },
-  'no-unsafe-clamp-font-size': {
+  'no-unsafe-fluid-font-size': {
     accept: { body: 'font-size: 1.5rem', selector: '.title' },
     reject: { body: 'font-size: clamp(10px, 5vw, 50px)', selector: '.title' },
   },

@@ -94,7 +94,7 @@ html.fluid {
 - **`62.5%` passes, but I'd still skip it.** It makes `1rem` 10 pixels by default, which is handy for the math, and it does grow with the reader's setting. It also shrinks all the text that doesn't set a size of its own, and any component that expects a normal `rem` with it.
 - **Zoom isn't the same thing.** Browser zoom enlarges pixels too, so a fixed size can look fine when you test it that way. Change the font size in the browser's settings instead.
 - **Only the root is checked.** `body { font-size: 16px }` ignores the reader's setting too, but it doesn't change what a `rem` is. [`no-fixed-sizes`](../no-fixed-sizes/README.md) covers pixels everywhere else. With both rules on, a pixel size on the root gives two reports.
-- **A viewport unit on its own isn't reported.** `font-size: 1vw` isn't a fixed size. It does ignore the reader's setting though, so I'd stay away from it.
+- **A viewport unit on its own isn't reported here.** `font-size: 1vw` isn't a fixed size. It does ignore the reader's setting and their zoom though, so [`no-unsafe-fluid-font-size`](../no-unsafe-fluid-font-size/README.md) reports it instead.
 
 ## Browser Support
 

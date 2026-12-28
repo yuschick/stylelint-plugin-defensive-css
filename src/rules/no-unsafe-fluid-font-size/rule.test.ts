@@ -190,8 +190,8 @@ testRule({
       description: 'A var() nested in calc() cannot be known.',
     },
     {
-      code: '.title { font-size: clamp(none, 5vw, 50px); }',
-      description: 'A min of none cannot be compared.',
+      code: '.title { font-size: clamp(1rem, 5vw, none); }',
+      description: 'A max of none cannot be compared.',
     },
     {
       code: '.title { font-size: clamp(10px, 5vw); }',
@@ -557,6 +557,120 @@ testRule({
   ],
 });
 
+/* Sizes that viewport units set or limit on their own */
+testRule({
+  caseVariants: true,
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: '.title { font-size: calc(1rem + 5vw); }',
+      description: 'A sum with a part that grows.',
+    },
+    {
+      code: '.title { font-size: max(1rem, 5vw); }',
+      description: 'A minimum that grows.',
+    },
+    {
+      code: '.title { font-size: min(1rem + 5vw, 3rem); }',
+      description: 'A limit with a part that grows.',
+    },
+    {
+      code: '.title { font-size: 5cqi; }',
+      description: 'A container unit.',
+    },
+    {
+      code: '.title { font-size: calc(5vw * var(--scale)); }',
+      description: 'A scale that cannot be known.',
+    },
+    {
+      code: '.title { font-size: var(--size); --size: 5vw; }',
+      description: 'A custom property, which may not be a font size.',
+    },
+    {
+      code: '.title { font: 1rem / 5vw serif; }',
+      description: 'A line height, which is not a font size.',
+    },
+    {
+      code: '.title { width: 5vw; line-height: 5vw; }',
+      description: 'Other properties.',
+    },
+    {
+      code: '.title { font: 1rem "5vw"; }',
+      description: 'A string.',
+    },
+  ],
+
+  reject: [
+    {
+      code: '.title { font-size: «5vw»; }',
+      description: 'Only a viewport unit.',
+      message: messages.viewportSize('5vw'),
+    },
+    {
+      code: '.title { font-size: «min(5vw, 3rem)»; }',
+      description: 'A size limited by a viewport unit.',
+      message: messages.viewportSize('min(5vw, 3rem)'),
+    },
+    {
+      code: '.title { font-size: «calc(2vw * 1.5)»; }',
+      description: 'A scaled viewport unit.',
+      message: messages.viewportSize('calc(2vw * 1.5)'),
+    },
+    {
+      code: '.title { font: italic 700 «4dvw» / 1.5 serif; }',
+      description: 'The font shorthand.',
+      message: messages.viewportSize('4dvw'),
+    },
+    {
+      code: '.title { font-size: var(--size, «5vw»); }',
+      description: 'A var() fallback.',
+      message: messages.viewportSize('5vw'),
+    },
+    {
+      code: '.title { font-size: /* fluid */ «5vh» !important; }',
+      description: 'A comment and an important declaration.',
+      message: messages.viewportSize('5vh'),
+    },
+    {
+      code: '.title { font-size: «clamp(none, 5vw, 50px)»; }',
+      description: 'A clamp() without a min, which is a min().',
+      message: messages.viewportSize('clamp(none, 5vw, 50px)'),
+    },
+    {
+      code: '.title { font-size: «clamp(2vw, 5vw, 8vw)»; }',
+      description: 'A clamp() of viewport units, which is reported once.',
+      message: messages.viewportSize('clamp(2vw, 5vw, 8vw)'),
+    },
+    {
+      code: '.title { font-size: «clamp(2vw, 5vw, 3rem)»; }',
+      description: 'A clamp() with a viewport min, whatever its max.',
+      message: messages.viewportSize('clamp(2vw, 5vw, 3rem)'),
+    },
+    {
+      code: '@media (width > 40em) { .title { font-size: «5vw»; } }',
+      description: 'A size inside a condition.',
+      message: messages.viewportSize('5vw'),
+    },
+  ],
+});
+
+/* The options judge only a clamp(), so neither turns off the check above */
+testRule({
+  config: [true, { maxRatio: 100, reportUnresolvable: false }],
+  ruleName: name,
+
+  reject: [
+    {
+      code: '.title { font-size: «5vw»; }',
+      description: 'A viewport unit, whatever the options.',
+      message: messages.viewportSize('5vw'),
+    },
+  ],
+});
+
 /* Values only a preprocessor can resolve */
 testRule({
   config: [true],
@@ -579,6 +693,10 @@ testRule({
     {
       code: '$font-size: clamp(10px, 5vw, 50px);',
       description: 'An SCSS variable, which may not be a font size.',
+    },
+    {
+      code: '.title { font-size: 5vw * $scale; }',
+      description: 'A viewport unit in SCSS arithmetic.',
     },
     {
       code: '.title { font-size: math.div(clamp(10px, 5vw, 50px), 2); }',

@@ -78,7 +78,7 @@ card.css
 | [`no-hidden-caret`](src/rules/no-hidden-caret/README.md)                                   | Show people where they are typing.                               |             |      ✅       |   ✅   |     |
 | [`no-list-style-none`](src/rules/no-list-style-none/README.md)                             | Hide list markers without hiding the list from VoiceOver.        |     ✅      |      ✅       |   ✅   | 🔧  |
 | [`no-mixed-vendor-prefixes`](src/rules/no-mixed-vendor-prefixes/README.md)                 | Give each vendor prefix a rule of its own.                       |     ✅      |               |   ✅   |     |
-| [`no-unsafe-clamp-font-size`](src/rules/no-unsafe-clamp-font-size/README.md)               | Keep fluid type readable when someone zooms in.                  |     ✅      |      ✅       |   ✅   |     |
+| [`no-unsafe-fluid-font-size`](src/rules/no-unsafe-fluid-font-size/README.md)               | Keep fluid type readable when someone zooms in.                  |     ✅      |      ✅       |   ✅   |     |
 | [`no-unsafe-will-change`](src/rules/no-unsafe-will-change/README.md)                       | Save will-change for the elements and properties it can help.    |     ✅      |               |   ✅   |     |
 | [`no-user-select-none`](src/rules/no-user-select-none/README.md)                           | Let people select and copy the text on the page.                 |     ✅      |      ✅       |   ✅   |     |
 | [`require-at-layer`](src/rules/require-at-layer/README.md)                                 | Put every style in a cascade layer.                              |             |               |   ✅   |     |
