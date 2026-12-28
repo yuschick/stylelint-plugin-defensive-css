@@ -1,6 +1,6 @@
-import type { Declaration } from 'postcss';
+import type { AtRule, Declaration } from 'postcss';
 
-import type { ElementKey } from '@package-lib/css-context';
+import type { Condition, ElementKey } from '@package-lib/css-context';
 import {
   findSharedCondition,
   getCondition,
@@ -10,8 +10,15 @@ import {
 } from '@package-lib/css-context';
 import { normalizeProperty } from '@package-utils/property';
 
-import type { MotionPart } from './utils';
-import { hasTransitionDuration, isAnimationStop } from './utils';
+import type { Keyframes, MotionPart } from './utils';
+import {
+  getMotionParts,
+  getScrolledAnimations,
+  hasTransitionDuration,
+  isAnimationStop,
+  isMovingKeyframes,
+  isScrollStop,
+} from './utils';
 
 /** The declarations about motion in a file, by the element they style */
 export type MotionDeclarations = ReadonlyMap<
@@ -68,6 +75,7 @@ function toUniversalKey(elementKey: string): string {
 interface CanPlayOptions {
   /** The declaration `part` is in */
   decl: Declaration;
+  keyframes: Keyframes;
   motionDecls: MotionDeclarations;
   part: MotionPart;
 }
@@ -77,7 +85,12 @@ interface CanPlayOptions {
  * nothing guards it, and no other declaration turns it off, for at least one
  * element of `decl`.
  */
-export function canPlay({ decl, motionDecls, part }: CanPlayOptions): boolean {
+export function canPlay({
+  decl,
+  keyframes,
+  motionDecls,
+  part,
+}: CanPlayOptions): boolean {
   return getMotionElementKeys(decl).some((elementKey) => {
     const elementDecls = motionDecls.get(elementKey) ?? [];
     const resetDecls =
@@ -86,9 +99,13 @@ export function canPlay({ decl, motionDecls, part }: CanPlayOptions): boolean {
         : [];
     const context = { elementDecls, resetDecls };
 
+    if (part.kind === 'scrollAnimation') {
+      return canScroll({ ...context, decl, keyframes, motionDecls, part });
+    }
+
     if (part.kind !== 'transition') {
       return canApply({
-        decls: [decl, decl],
+        nodes: [decl, decl],
         overrides: getOverrides({
           ...context,
           canOverride: getOverrideTest(decl),
@@ -108,7 +125,7 @@ export function canPlay({ decl, motionDecls, part }: CanPlayOptions): boolean {
           propertyDecl: decl,
         }) &&
         canApply({
-          decls: [decl, durationDecl],
+          nodes: [decl, durationDecl],
           overrides: [
             ...getOverrides({
               ...context,
@@ -128,18 +145,90 @@ export function canPlay({ decl, motionDecls, part }: CanPlayOptions): boolean {
   });
 }
 
-interface CanApplyOptions {
-  /** The declarations that cause the motion together */
-  decls: readonly [Declaration, Declaration];
-  overrides: readonly Declaration[];
+interface CanScrollOptions extends CanPlayOptions, ElementDeclarations {}
+
+// A timeline plays the animations that any declaration names, its keyframes
+// permitting
+function canScroll({
+  decl,
+  elementDecls,
+  keyframes,
+  motionDecls,
+  part,
+  resetDecls,
+}: CanScrollOptions): boolean {
+  const context = { elementDecls, resetDecls };
+
+  return elementDecls.filter(isAnimationSetter).some((nameDecl) => {
+    const overrides = [
+      ...getOverrides({ ...context, canOverride: isTimelineSetter, decl }),
+      ...getOverrides({
+        ...context,
+        canOverride: (other) =>
+          isAnimationSetter(other) ||
+          isAnimationStop(other) ||
+          isScrollStop(other),
+        decl: nameDecl,
+      }),
+    ];
+
+    return getScrolledAnimations({
+      index: part.index,
+      keyframes,
+      nameDecl,
+      timelineDecl: decl,
+    }).some(
+      ({ index, keyframesAtRules }) =>
+        keyframesAtRules.some(
+          (atRule, atRuleIndex) =>
+            isMovingKeyframes(atRule) &&
+            canApply({
+              nodes: [decl, nameDecl, atRule],
+              // The last `@keyframes` of a name replaces the others
+              overrides: [
+                ...overrides,
+                ...keyframesAtRules.slice(atRuleIndex + 1),
+              ],
+            }),
+        ) &&
+        // Its duration is reported already, and one guard fixes both
+        !getMotionParts(nameDecl).some(
+          (namePart) =>
+            namePart.index === index &&
+            canPlay({ decl: nameDecl, keyframes, motionDecls, part: namePart }),
+        ),
+    );
+  });
 }
 
-function canApply({ decls, overrides }: CanApplyOptions): boolean {
-  const [first, second] = decls;
-  const condition = findSharedCondition({
-    conditions: [getCondition(first), getCondition(second)],
-    under: { feature: 'prefers-reduced-motion', value: 'reduce' },
-  });
+// `animation` resets the timeline too
+function isTimelineSetter(decl: Declaration): boolean {
+  return ['animation', 'animation-timeline'].includes(
+    normalizeProperty(decl.prop),
+  );
+}
+
+function isAnimationSetter(decl: Declaration): boolean {
+  return ['animation', 'animation-name'].includes(normalizeProperty(decl.prop));
+}
+
+interface CanApplyOptions {
+  /** The declarations, and any `@keyframes`, that cause the motion together */
+  nodes: readonly [Declaration, ...(AtRule | Declaration)[]];
+  overrides: readonly (AtRule | Declaration)[];
+}
+
+function canApply({ nodes, overrides }: CanApplyOptions): boolean {
+  const [firstNode, ...otherNodes] = nodes;
+  const condition = otherNodes.reduce<Condition | undefined>(
+    (shared, node) =>
+      shared &&
+      findSharedCondition({
+        conditions: [shared, getCondition(node)],
+        under: { feature: 'prefers-reduced-motion', value: 'reduce' },
+      }),
+    getCondition(firstNode),
+  );
 
   return (
     condition !== undefined &&
@@ -153,13 +242,16 @@ function canApply({ decls, overrides }: CanApplyOptions): boolean {
   );
 }
 
-interface GetOverridesOptions {
-  canOverride: (other: Declaration) => boolean;
-  decl: Declaration;
-  /** The declarations for the same selector as `decl`, which it's one of */
+interface ElementDeclarations {
+  /** The declarations for the same selector */
   elementDecls: readonly Declaration[];
   /** The declarations for every element, such as in `* {}` */
   resetDecls: readonly Declaration[];
+}
+
+interface GetOverridesOptions extends ElementDeclarations {
+  canOverride: (other: Declaration) => boolean;
+  decl: Declaration;
 }
 
 // The declarations that win over `decl` where both apply. Any selector is more

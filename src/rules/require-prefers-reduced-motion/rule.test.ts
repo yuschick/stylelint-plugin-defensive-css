@@ -970,6 +970,178 @@ testRule({
   ],
 });
 
+/* Scroll-driven animations, which need no duration */
+const keyframes =
+  '@keyframes move { to { translate: 0 1rem; } } @keyframes fade { from { opacity: 0; } }';
+
+testRule({
+  config: [true],
+  parsers: ['scss', 'less'],
+  ruleName: name,
+
+  accept: [
+    {
+      code: `${keyframes} a { animation: fade linear; animation-timeline: view(); }`,
+      description: 'a scroll-driven fade',
+    },
+    {
+      code: `${keyframes} a { animation: missing linear; animation-timeline: view(); }`,
+      description: 'keyframes in another file',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; }`,
+      description: 'an animation without a duration or a timeline',
+    },
+    {
+      code: `${keyframes} a { animation-timeline: view(); }`,
+      description: 'a timeline without an animation',
+    },
+    {
+      code: `${keyframes} a { animation-timeline: view(); animation: move linear; }`,
+      description: 'a timeline the later shorthand resets',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: auto; }`,
+      description: 'the default timeline',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: none; }`,
+      description: 'no timeline',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: var(--timeline); }`,
+      description: 'an unknown timeline',
+    },
+    {
+      code: `${keyframes} a { animation: move 0s linear; animation-timeline: view(); }`,
+      description: 'a duration of zero',
+    },
+    {
+      code: `${keyframes} a { animation: move var(--duration); animation-timeline: view(); }`,
+      description: 'an unknown duration, which may be zero',
+    },
+    {
+      code: `${keyframes} a { animation: move, fade; animation-timeline: auto, view(); }`,
+      description: 'a timeline that plays only the fade',
+    },
+    {
+      code: `${keyframes} a { animation: move, var(--more); animation-timeline: view(), scroll(); }`,
+      description: 'an unknown animation, which may shift the timelines',
+    },
+    {
+      code: `${keyframes} @media (prefers-reduced-motion: no-preference) { a { animation: move linear; animation-timeline: view(); } }`,
+      description: 'a guarded scroll-driven animation',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; @media (prefers-reduced-motion: no-preference) { animation-timeline: view(); } }`,
+      description: 'a guarded timeline',
+    },
+    {
+      code: `${keyframes} a { animation-timeline: view(); @media (prefers-reduced-motion: no-preference) { animation-name: move; } }`,
+      description: 'a guarded animation name',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { animation: none; } }`,
+      description: 'a scroll-driven animation turned off',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { animation-timeline: auto; } }`,
+      description: 'a timeline turned off',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { animation-duration: 0s; } }`,
+      description: 'a scroll-driven animation turned off by a duration of zero',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { animation-play-state: paused; } }`,
+      description: 'a paused scroll-driven animation',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { animation-name: fade; } }`,
+      description: 'a scroll-driven animation replaced by a fade',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }`,
+      description: 'an `!important` reset of every element',
+    },
+    {
+      code: `${keyframes} a { animation: guarded linear; animation-timeline: view(); } @media (prefers-reduced-motion: no-preference) { @keyframes guarded { to { left: 0; } } }`,
+      description: 'guarded keyframes',
+    },
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: view(); } @media (prefers-reduced-motion: reduce) { @keyframes move { from { opacity: 0; } } }`,
+      description: 'keyframes replaced for reduced motion',
+    },
+    {
+      code: `${keyframes} a { animation: hue linear; animation-timeline: view(); } @keyframes hue { from { animation-timing-function: ease; background-color: red; --x: 1; } }`,
+      description: 'keyframes that only change color',
+    },
+  ],
+
+  reject: [
+    {
+      code: `${keyframes} a { animation: move linear; animation-timeline: «view()»; }`,
+      description: 'a scroll-driven animation without a duration',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} b { animation: move linear; animation-timeline: «scroll(root block)»; }`,
+      description: 'a scroll() timeline',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} c { animation: move linear; animation-timeline: «--gallery»; }`,
+      description: 'a named timeline',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} d { animation-name: move; ANIMATION-TIMELINE: «VIEW()»; }`,
+      description: 'an animation-name, in any letter case',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} e { animation: fade, move; animation-timeline: «view()»; }`,
+      description: 'a timeline that repeats for the remaining animations',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} f { animation: fade, move; animation-timeline: view(), «scroll()»; }`,
+      description: 'only the timeline that moves something',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} g { animation: «move 1s linear»; animation-timeline: view(); }`,
+      description: 'a duration, which is reported once',
+      warnings: [{ message: messages.animation }],
+    },
+    {
+      code: `${keyframes} h { animation: move 1ms linear; animation-timeline: «view()»; }`,
+      description: 'a duration too short to see, which scrolling stretches',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} i { animation: move 1s linear; animation-timeline: «view()»; } @media (prefers-reduced-motion: reduce) { i { animation-duration: 0.01ms; } }`,
+      description: 'a reset that stops only an animation over time',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} j { animation: move linear; @supports (animation-timeline: view()) { animation-timeline: «view()»; } }`,
+      description: 'a timeline inside @supports',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} k { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { animation-timeline: «scroll()»; } }`,
+      description: 'only the timeline that plays for reduced motion',
+      message: messages.scrollAnimation,
+    },
+    {
+      code: `${keyframes} l { animation: grow linear; animation-timeline: «view()»; } @keyframes grow { to { opacity: 1; scale: 2; } }`,
+      description: 'keyframes that fade and move',
+      message: messages.scrollAnimation,
+    },
+  ],
+});
+
 testStandardOptions({
   reject: {
     code: '.box { transition: 0.3s; }',

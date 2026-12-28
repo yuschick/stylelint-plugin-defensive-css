@@ -12,6 +12,8 @@ export const messages = ruleMessages(name, {
     'Expected "animation-duration" to be in a "(prefers-reduced-motion: no-preference)" media query',
   backgroundAttachment:
     'Expected "fixed" background to be in a "(prefers-reduced-motion: no-preference)" media query',
+  scrollAnimation:
+    'Expected scroll-driven animation to be in a "(prefers-reduced-motion: no-preference)" media query',
   scrollBehavior:
     'Expected "smooth" scroll behavior to be in a "(prefers-reduced-motion: no-preference)" media query',
   transition: (property: string) =>

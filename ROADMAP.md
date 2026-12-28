@@ -13,8 +13,9 @@ Last updated December 28, 2026, after Milestone 6. Update this section when a pu
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
-- **Next:** [Milestone 7](#milestone-7-new-rule-development). The final list is 10 new rules and 2 changes to existing ones. All 10 rules are built: `no-fixed-root-font-size`, `no-cyclic-custom-property`, `no-concatenated-unit`, `no-hidden-caret`, `require-position-try`, `require-if-else`, `require-field-sizing-limits`, `require-contain-intrinsic-size`, `require-forced-colors-mask` and `require-content-alt`. The 2 changes are left.
-- **Not started:** Milestones 8 to 10.
+- **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations.
+- **Next:** [Milestone 8](#milestone-8-agent-integrations-and-migration).
+- **Not started:** Milestones 9 and 10.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -790,8 +791,8 @@ Presets are planned, and confirmed as each rule is built. None of these rules ha
 
 ### Changes to existing rules
 
-- [ ] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms.
-- [ ] Extend `require-prefers-reduced-motion` to scroll-driven animations, which need no duration. An animation that only fades or changes color stays allowed.
+- [x] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms. Done in #360. The old name isn't kept as an alias. `clamp(none, 5vw, 3rem)` and a `clamp()` with a viewport min are reported too, whatever the options. `calc(1rem + 5vw)` and `max(1rem, 5vw)` are allowed, because whether they grow enough depends on the screen.
+- [x] **Breaking:** extend `require-prefers-reduced-motion` to scroll-driven animations, which need no duration. An animation that only fades or changes color stays allowed. Done in #361. The rule reads the `@keyframes` in the same file, and one it can't find is allowed. In Chromium 156, a scroll-driven animation plays in full with `animation-duration: 0.01ms`, so that reset doesn't count for it. `0s`, `animation: none`, `animation-timeline: auto` and a paused animation do. An animation with a duration is still reported whatever its keyframes change, as before.
 
 ### Considered and left out
 
@@ -982,6 +983,7 @@ Tasks:
 | `require-prefers-reduced-motion` reports each moving part on its own range, such as each property of a `transition`, instead of the whole declaration once | None beyond fixing what is reported |
 | `require-prefers-reduced-motion` reads properties, keywords and units in any letter case, and no longer reports values it can't read, delays without a duration, or transitions that move nothing, such as `visibility` | Guard the uppercase motion it now finds |
 | `require-prefers-reduced-motion` accepts motion turned off for `(prefers-reduced-motion: reduce)`, in the same rule, for the same selector or with an `!important` reset, and judges `transition-property` with `transition-duration` | Guard or turn off the longhand transitions it now finds |
+| `require-prefers-reduced-motion` reports scroll-driven animations that move something, and an `animation-duration` such as `0.01ms` doesn't turn them off | Guard them, or turn them off with `animation: none` or `animation-timeline: auto` |
 | `no-fixed-sizes` takes its severity from Stylelint, so spacing and typography are errors by default rather than warnings. The `strict` preset still reports them as warnings. | Set `severity: 'warning'` on the rule, or on each property |
 | `no-fixed-sizes` reports each `px` length on its own range, including one beside a flexible function, such as `margin: 10px calc(1rem + 1px)`, and turns a property on for `true` without a `severity` | Replace the `px`, or turn the property off |
 | `no-fixed-sizes` accepts only `@media` and `@container` in `at-rules`. The other names were accepted and did nothing. | Remove them |
