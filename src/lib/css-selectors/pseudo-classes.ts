@@ -76,7 +76,11 @@ export function shouldMatchParent(selector: Selector): boolean {
   return nestingNodes.length === 0 || nestingNodes.some(isUsed);
 }
 
-function isUsed(node: Node): boolean {
+/**
+ * Whether the selector `node` is in requires it, rather than excludes it with
+ * `:not()`. It isn't when the plugin can't tell.
+ */
+export function isUsed(node: Node): boolean {
   let isNegated = false;
 
   for (const pseudo of enclosingPseudos(node)) {

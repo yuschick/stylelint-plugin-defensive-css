@@ -13,6 +13,7 @@ const config: Config = {
       true,
       { properties: strictFixedSizeProperties },
     ],
+    'defensive-css/no-hidden-caret': true,
     'defensive-css/no-list-style-none': true,
     'defensive-css/no-mixed-vendor-prefixes': true,
     'defensive-css/no-unsafe-clamp-font-size': true,

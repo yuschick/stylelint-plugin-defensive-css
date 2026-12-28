@@ -1,0 +1,34 @@
+import type { Selector } from 'postcss-selector-parser';
+
+import {
+  getUsedAttributes,
+  getUsedPseudoClasses,
+} from '@package-lib/css-selectors';
+
+/** States that stop typing, or tell assistive technology that it's stopped */
+const pseudoClasses = [':disabled', ':read-only'] as const;
+const booleanAttributes = ['disabled', 'readonly'];
+const ariaAttributes = ['aria-disabled', 'aria-readonly'];
+
+/**
+ * Whether `selector` names a field nobody types in, or something inside a
+ * disabled one, such as `input:disabled`, `[readonly]` or
+ * `fieldset:disabled input`. `:not(:disabled)` and `[aria-disabled="false"]`
+ * don't, and nor does a class such as `.is-disabled`.
+ */
+export function isUneditable(selector: Selector): boolean {
+  return (
+    pseudoClasses.some(
+      (name) => getUsedPseudoClasses({ name, selector }).length > 0,
+    ) ||
+    // Any value turns these on, even `disabled="false"`
+    booleanAttributes.some(
+      (name) => getUsedAttributes({ name, selector }).length > 0,
+    ) ||
+    ariaAttributes.some((name) =>
+      getUsedAttributes({ name, selector }).some(
+        ({ value }) => value?.toLowerCase() !== 'false',
+      ),
+    )
+  );
+}

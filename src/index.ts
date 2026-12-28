@@ -5,6 +5,7 @@ import { noConcatenatedUnitPlugin } from './rules/no-concatenated-unit';
 import { noCyclicCustomPropertyPlugin } from './rules/no-cyclic-custom-property';
 import { noFixedRootFontSizePlugin } from './rules/no-fixed-root-font-size';
 import { noFixedSizesPlugin } from './rules/no-fixed-sizes';
+import { noHiddenCaretPlugin } from './rules/no-hidden-caret';
 import { noListStyleNonePlugin } from './rules/no-list-style-none';
 import { noMixedVendorPrefixesPlugin } from './rules/no-mixed-vendor-prefixes';
 import { noUnsafeClampFontSizePlugin } from './rules/no-unsafe-clamp-font-size';
@@ -31,6 +32,7 @@ const plugins: Plugin[] = [
   noCyclicCustomPropertyPlugin,
   noFixedRootFontSizePlugin,
   noFixedSizesPlugin,
+  noHiddenCaretPlugin,
   noListStyleNonePlugin,
   noMixedVendorPrefixesPlugin,
   noUnsafeClampFontSizePlugin,
