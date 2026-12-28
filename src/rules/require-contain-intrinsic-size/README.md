@@ -107,6 +107,12 @@ Selectors that don't need a size of their own, such as a utility class whose siz
   min-height: 20rem;
 }
 
+/* So does a ratio, since it turns the width into a height */
+.video {
+  content-visibility: auto;
+  aspect-ratio: 16 / 9;
+}
+
 /* Saving nothing is fine too, when we choose it */
 .footnotes {
   content-visibility: auto;
@@ -120,6 +126,7 @@ Selectors that don't need a size of their own, such as a utility class whose siz
 - **A guess is enough.** Look at a few typical sections and pick something in the middle. The page still adjusts a little as people scroll, but in small steps instead of one big one.
 - **The value is your call.** The rule checks that something is there, not what it is. `contain-intrinsic-size: none` passes, but the page will still jump.
 - **`height: 100%` passes, but it may not help.** It only works when the parent has a height of its own, and the rule can't see the parent.
+- **`aspect-ratio` needs a width to work with.** A block has one, so its height is saved. A flex item without a width doesn't, and it still collapses.
 - **Images collapse too.** Without `width` and `height` attributes in the HTML, an image with `content-visibility: auto` has no height until someone scrolls to it. `loading="lazy"` is usually the better tool for images.
 - **A size in another rule isn't seen.** The rule can't know that `.content-auto` is always used with `.section`. Nest it as `.section { &.content-auto {} }`, or use `ignore`.
 

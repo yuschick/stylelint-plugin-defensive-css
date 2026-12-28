@@ -61,6 +61,18 @@ testRule({
       description: 'a height that is unknown',
     },
     {
+      code: '.a { content-visibility: auto; aspect-ratio: 16 / 9; }',
+      description: 'an aspect ratio, which gives a height from the width',
+    },
+    {
+      code: '.a { content-visibility: auto; aspect-ratio: auto 16 / 9; }',
+      description: 'an aspect ratio for when the content has none',
+    },
+    {
+      code: '.a { content-visibility: auto; aspect-ratio: var(--ratio); }',
+      description: 'an aspect ratio that is unknown',
+    },
+    {
       code: '.a { content-visibility: auto; min-height: 20rem; }',
       description: 'a minimum height',
     },
@@ -137,8 +149,8 @@ testRule({
       message: messages.rejected('.inline'),
     },
     {
-      code: '.ratio { «content-visibility: auto»; aspect-ratio: 16 / 9; }',
-      description: 'an aspect ratio',
+      code: '.ratio { «content-visibility: auto»; aspect-ratio: auto; }',
+      description: 'an automatic aspect ratio, which depends on the content',
       message: messages.rejected('.ratio'),
     },
     {

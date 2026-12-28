@@ -15,9 +15,10 @@ const contentSizes: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Whether the value of `decl`, a `width`, `height` or logical version, leaves
- * the size to the content, such as `auto` or `-moz-fit-content`. A value the
- * plugin can't read, such as `var(--size)`, doesn't, as far as it knows.
+ * Whether the value of `decl`, a `width`, `height`, logical version or
+ * `aspect-ratio`, leaves the size to the content, such as `auto` or
+ * `-moz-fit-content`. A value the plugin can't read, such as `var(--size)`,
+ * doesn't, as far as it knows.
  *
  * @example
  * if (prop === 'height' && !isContentSize(decl)) {
