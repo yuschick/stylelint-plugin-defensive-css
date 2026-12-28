@@ -13,10 +13,11 @@ import {
   getValueSource,
 } from '@package-lib/css-values';
 import { createRule } from '@package-utils/create-rule';
+import { isUsedOutsidePrint } from '@package-utils/print';
 import type { SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import { isRootSelector, isUsedOutsidePrint } from './utils';
+import { isRootSelector } from './utils';
 
 const { report } = stylelint.utils;
 

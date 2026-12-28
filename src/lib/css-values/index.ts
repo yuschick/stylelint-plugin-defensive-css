@@ -5,6 +5,7 @@
 
 export { getAnchorSides } from './anchor-sides';
 export { isContentSize } from './content-size';
+export { findContentSymbol } from './content-symbol';
 export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
 export { findFixedFontSize } from './fixed-font-size';

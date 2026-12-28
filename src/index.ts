@@ -14,6 +14,7 @@ import { noUserSelectNonePlugin } from './rules/no-user-select-none';
 import { requireAtLayerPlugin } from './rules/require-at-layer';
 import { requireBackgroundRepeatPlugin } from './rules/require-background-repeat';
 import { requireContainIntrinsicSizePlugin } from './rules/require-contain-intrinsic-size';
+import { requireContentAltPlugin } from './rules/require-content-alt';
 import { requireCustomPropertyFallbackPlugin } from './rules/require-custom-property-fallback';
 import { requireDynamicViewportHeightPlugin } from './rules/require-dynamic-viewport-height';
 import { requireFieldSizingLimitsPlugin } from './rules/require-field-sizing-limits';
@@ -46,6 +47,7 @@ const plugins: Plugin[] = [
   requireAtLayerPlugin,
   requireBackgroundRepeatPlugin,
   requireContainIntrinsicSizePlugin,
+  requireContentAltPlugin,
   requireCustomPropertyFallbackPlugin,
   requireDynamicViewportHeightPlugin,
   requireFieldSizingLimitsPlugin,

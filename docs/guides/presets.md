@@ -78,7 +78,7 @@ Sensible defaults for most projects: the rules that catch real layout and access
 
 ## Accessibility
 
-The rules that affect whether people can perceive and operate a page: hover, focus, the text caret, lists, text selection, text size and motion.
+The rules that affect whether people can perceive and operate a page: hover, focus, the text caret, lists, symbols, text selection, text size and motion.
 
 Accessibility isn't all or nothing. These rules won't make a page accessible on their own, but they do catch some of the bugs that are easiest to miss with a mouse, a big screen and good eyesight.
 
@@ -100,6 +100,7 @@ Accessibility isn't all or nothing. These rules won't make a page accessible on 
       { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
     "defensive-css/no-user-select-none": true,
+    "defensive-css/require-content-alt": true,
     "defensive-css/require-focus-visible": true,
     "defensive-css/require-forced-colors-focus": true,
     "defensive-css/require-forced-colors-mask": true,
@@ -249,6 +250,7 @@ Everything. Every rule, including the ones that ask for a certain way of working
     "defensive-css/require-at-layer": true,
     "defensive-css/require-background-repeat": true,
     "defensive-css/require-contain-intrinsic-size": true,
+    "defensive-css/require-content-alt": true,
     "defensive-css/require-custom-property-fallback": true,
     "defensive-css/require-dynamic-viewport-height": [
       true,
