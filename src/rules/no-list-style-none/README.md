@@ -1,6 +1,7 @@
 ---
 title: no-list-style-none
 description: Hide list markers without hiding the list from VoiceOver.
+instruction: 'Hide list markers with `list-style-type: ""` instead of `list-style: none`. Inside a `nav` element, when the selector says so, either one works.'
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

@@ -1,6 +1,7 @@
 ---
 title: require-named-grid-lines
 description: Name grid lines instead of counting them.
+instruction: "Name the line before every grid track, as in `[main] 1fr [aside] 250px`, for columns and rows, and inside `repeat()` too."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

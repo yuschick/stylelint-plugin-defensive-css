@@ -1,6 +1,7 @@
 ---
 title: no-cyclic-custom-property
 description: Keep custom properties from depending on themselves.
+instruction: "Never use a custom property in its own value, not even with a fallback. Instead of `--size: var(--size, 1rem)`, give the result another name, as in `--button-size: var(--size, 1rem)`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

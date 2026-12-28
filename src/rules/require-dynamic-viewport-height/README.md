@@ -1,6 +1,7 @@
 ---
 title: require-dynamic-viewport-height
 description: Use viewport units that know about the mobile address bar.
+instruction: "Use `100dvh` instead of `100vh` for heights and maximum heights. The `strict` preset asks the same for minimum heights. For older browsers, put `100vh` on the line before it."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

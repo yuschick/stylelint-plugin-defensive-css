@@ -1,6 +1,7 @@
 ---
 title: require-forced-colors-focus
 description: Keep focus visible in Forced Colors Mode.
+instruction: "Never pair `outline: none` with a `box-shadow` as the focus style. Use `outline: 2px solid transparent` with it, which Forced Colors Mode makes visible."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

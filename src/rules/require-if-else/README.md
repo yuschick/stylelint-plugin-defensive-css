@@ -1,6 +1,7 @@
 ---
 title: require-if-else
 description: Give if() an answer for when nothing matches.
+instruction: "End every `if()` with an `else`, even when the other conditions seem to cover every case."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

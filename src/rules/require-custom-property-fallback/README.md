@@ -1,6 +1,7 @@
 ---
 title: require-custom-property-fallback
 description: Give every custom property a fallback for when it isn't defined.
+instruction: "Give every `var()` a fallback, including one inside another fallback. Only a `var()` in the value of another custom property can go without."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

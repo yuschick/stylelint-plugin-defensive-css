@@ -1,6 +1,7 @@
 ---
 title: require-system-font-fallback
 description: End every font list with a font that's sure to be there.
+instruction: "End every font list with a generic family, such as `sans-serif`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

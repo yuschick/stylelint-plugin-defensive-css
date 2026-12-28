@@ -1,6 +1,7 @@
 ---
 title: require-field-sizing-limits
 description: Let form fields grow, but only so far.
+instruction: "Wherever you use `field-sizing: content`, set both `min-width` and `max-width`, or a `width` such as `100%`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

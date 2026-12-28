@@ -1,6 +1,7 @@
 ---
 title: no-mixed-vendor-prefixes
 description: Give each vendor prefix a rule of its own.
+instruction: "Give each vendor prefix a rule of its own. Never list `::-webkit-` and `::-moz-` selectors together."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

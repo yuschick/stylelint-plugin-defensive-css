@@ -199,6 +199,7 @@ TODO: what \`--fix\` changes, in a sentence.
   return `---
 title: ${names.ruleName}
 description: TODO, one short sentence that also goes in the table of rules.
+instruction: TODO, what to write, for the skill agents follow.
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

@@ -1,6 +1,7 @@
 ---
 title: no-user-select-none
 description: Let people select and copy the text on the page.
+instruction: "Never use `user-select: none`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

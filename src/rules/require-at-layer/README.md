@@ -1,6 +1,7 @@
 ---
 title: require-at-layer
 description: Put every style in a cascade layer.
+instruction: "Put every rule and every `@keyframes` inside an `@layer`. Use the layers the project already has."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

@@ -1,6 +1,7 @@
 ---
 title: require-flex-wrap
 description: Say what a flex container does when its items run out of room.
+instruction: "Set `flex-wrap` on every flex container that is a row. Use `wrap`, or `nowrap` when the items have to stay on one line."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

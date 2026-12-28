@@ -1,6 +1,7 @@
 ---
 title: require-contain-intrinsic-size
 description: Save room for content the browser hasn't drawn yet.
+instruction: "Wherever you use `content-visibility: auto`, reserve a height with `contain-intrinsic-size`, such as `auto 40rem`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

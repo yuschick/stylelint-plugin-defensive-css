@@ -1,6 +1,7 @@
 ---
 title: require-background-repeat
 description: Decide whether a background or mask image repeats.
+instruction: 'Set `background-repeat` or `mask-repeat` for every `url()` image, or add it to the shorthand, as in `url("hero.webp") no-repeat`.'
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

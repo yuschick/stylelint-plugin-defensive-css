@@ -1,6 +1,7 @@
 ---
 title: no-unsafe-fluid-font-size
 description: Keep fluid type readable when someone zooms in.
+instruction: "Never size text with viewport units alone. Use `clamp()` with a min and a max in `rem`, and a max of at most 2.5 times the min."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

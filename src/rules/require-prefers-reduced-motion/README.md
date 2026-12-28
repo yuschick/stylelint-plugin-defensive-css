@@ -1,6 +1,7 @@
 ---
 title: require-prefers-reduced-motion
 description: Only move things for people who are okay with motion.
+instruction: "Put every `animation`, even a fade, inside `@media (prefers-reduced-motion: no-preference)`, and every `transition` of something that changes size or place, `box-shadow` included. The same goes for smooth scrolling, view transitions and `background-attachment: fixed`. Always name the properties in a `transition`. Colors, `opacity`, `filter`, `display` and `overlay` can transition anywhere."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

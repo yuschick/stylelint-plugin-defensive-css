@@ -14,7 +14,7 @@ Last updated December 28, 2026, after the first step of Milestone 8. Update this
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
-- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json`. The skill for writing CSS is next.
+- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS. The verification loop is next.
 - **Not started:** Milestones 9 and 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -847,7 +847,7 @@ Left as they are:
 ### Generation-time guidance
 
 - [x] Generate a `rules.json` manifest from rule metadata. It ships in the package as `stylelint-plugin-defensive-css/rules.json`, and gives each rule's name, description, options, autofix, page and setting in each preset. `npm run docs:update` writes it, the tests fail when it's stale, and the conformance test checks that each page describes exactly the options its rule accepts.
-- [ ] Ship `skills/defensive-css/SKILL.md`, generated from the rule docs, covering what to write before any lint runs.
+- [x] Ship `skills/defensive-css/SKILL.md`, generated from the rule docs, covering what to write before any lint runs. Each rule's page has an `instruction` in its front matter, one or two sentences that say what to write, and the skill lists them. `examples.md` beside it holds the tested examples from every page. In a trial with one brief and no linting, an agent with the skill wrote CSS with no problems on `strict`, and one without it wrote CSS with 139.
 - [ ] Document a verification loop: lint with the JSON formatter, fix, and repeat.
 - [ ] Publish usage docs for popular agent tools.
 - [ ] Evaluate an MCP server after the skill ships. It would validate code after generation, so it comes second.
