@@ -1,7 +1,7 @@
 import type { Declaration } from 'postcss';
 import type { Selector } from 'postcss-selector-parser';
 
-import { getSubject } from '@package-lib/css-selectors';
+import { getSubject, isMatchesAny } from '@package-lib/css-selectors';
 import { isContentSize } from '@package-lib/css-values';
 import { normalizeProperty } from '@package-utils/property';
 
@@ -30,7 +30,7 @@ export function isSelect(selector: Selector): boolean {
 
     return (
       node.type === 'pseudo' &&
-      /^:(?:is|where)$/i.test(node.value) &&
+      isMatchesAny(node) &&
       node.nodes.length > 0 &&
       node.nodes.every(isSelect)
     );

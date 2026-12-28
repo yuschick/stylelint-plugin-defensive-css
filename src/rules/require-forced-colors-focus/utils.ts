@@ -6,6 +6,7 @@ import {
   findSharedCondition,
   getCondition,
   getCoverage,
+  getOverrides,
 } from '@package-lib/css-context';
 import {
   enclosingPseudos,
@@ -233,23 +234,6 @@ function isForcedColorsOptOut(decl: Declaration): boolean {
     !findKeywords(decl)?.some(
       (keyword) => keyword === 'auto' || keyword === 'preserve-parent-color',
     )
-  );
-}
-
-interface GetOverridesOptions {
-  decl: Declaration;
-  /** In cascade order, `decl` included */
-  decls: readonly Declaration[];
-}
-
-// The declarations that win over `decl` where both apply
-function getOverrides({ decl, decls }: GetOverridesOptions): Declaration[] {
-  const declIndex = decls.indexOf(decl);
-
-  return decls.filter((other, index) =>
-    Boolean(other.important) === Boolean(decl.important)
-      ? index > declIndex
-      : other.important,
   );
 }
 

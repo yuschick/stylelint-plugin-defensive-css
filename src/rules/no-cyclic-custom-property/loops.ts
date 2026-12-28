@@ -48,10 +48,11 @@ export function getLoops({ decls, ownDecls }: GetLoopsOptions): LoopLink[][] {
         ),
       })),
   );
+  const declsByProp = Map.groupBy(linkedDecls, ({ decl }) => decl.prop);
   const loops = new Map<string, LoopLink[]>();
 
   for (const start of linkedDecls) {
-    const loop = findShortestLoop({ linkedDecls, start });
+    const loop = findShortestLoop({ declsByProp, start });
 
     if (!loop) {
       continue;
@@ -88,12 +89,12 @@ function getLinkedDecls(linkedDecls: LinkedDecl[]): LinkedDecl[] {
 }
 
 interface FindShortestLoopOptions {
-  linkedDecls: readonly LinkedDecl[];
+  declsByProp: ReadonlyMap<string, readonly LinkedDecl[]>;
   start: LinkedDecl;
 }
 
 function findShortestLoop({
-  linkedDecls,
+  declsByProp,
   start,
 }: FindShortestLoopOptions): LoopLink[] | undefined {
   const visited = new Set<LinkedDecl>();
@@ -110,8 +111,8 @@ function findShortestLoop({
         return path;
       }
 
-      for (const next of linkedDecls) {
-        if (next.decl.prop === reference.name && !visited.has(next)) {
+      for (const next of declsByProp.get(reference.name) ?? []) {
+        if (!visited.has(next)) {
           visited.add(next);
           paths.push({ current: next, links: path });
         }

@@ -15,6 +15,7 @@ export { getElementKeys } from './element-keys';
 export type { Layer } from './layers';
 export { findLayer } from './layers';
 export { getNestedRules } from './nested-rules';
+export { getOverrides } from './overrides';
 export {
   getOwnDeclarations,
   getOwner,

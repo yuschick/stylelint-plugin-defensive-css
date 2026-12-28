@@ -3,7 +3,7 @@ import type { Node, Selector } from 'postcss-selector-parser';
 import parser from 'postcss-selector-parser';
 
 import type { Condition } from '@package-lib/css-context';
-import { ancestors, getCoverage } from '@package-lib/css-context';
+import { ancestors, getCoverage, getOverrides } from '@package-lib/css-context';
 import { getSubject, isMatchesAny } from '@package-lib/css-selectors';
 import { normalizeProperty } from '@package-utils/property';
 
@@ -19,13 +19,8 @@ export function isFallback(decl: Declaration): boolean {
   const contentDecls = (container?.nodes ?? [])
     .filter((node) => node.type === 'decl')
     .filter(({ prop }) => normalizeProperty(prop) === 'content');
-  const declIndex = contentDecls.indexOf(decl);
 
-  return contentDecls.some((other, index) =>
-    Boolean(other.important) === Boolean(decl.important)
-      ? index > declIndex
-      : other.important,
-  );
+  return getOverrides({ decl, decls: contentDecls }).length > 0;
 }
 
 /**

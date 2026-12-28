@@ -149,13 +149,7 @@ function toBound(componentValues: ComponentValue[]): ClampBound {
 }
 
 function hasViewportUnit(componentValue: ComponentValue): boolean {
-  if (isFunctionNode(componentValue) || isSimpleBlockNode(componentValue)) {
-    return componentValue.value.some(hasViewportUnit);
-  }
-
-  return (
-    isTokenNode(componentValue) &&
-    isTokenDimension(componentValue.value) &&
-    isViewportUnit(componentValue.value[4].unit)
-  );
+  return componentValue
+    .tokens()
+    .some((token) => isTokenDimension(token) && isViewportUnit(token[4].unit));
 }

@@ -3,6 +3,11 @@ import { isFunctionNode, isTokenNode } from '@csstools/css-parser-algorithms';
 import { isTokenString } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
+import {
+  gradientPattern,
+  imageFunctions,
+} from '@package-utils/image-functions';
+
 import { getTopLevelValues } from './component-values';
 import type { ValueRange } from './parts';
 import { findKeyword, getRange, withoutWhitespace } from './parts';
@@ -13,16 +18,11 @@ import { findKeyword, getRange, withoutWhitespace } from './parts';
  * https://drafts.csswg.org/css-content/#content-property
  */
 const contentFunctions: ReadonlySet<string> = new Set([
-  '-webkit-image-set',
+  ...imageFunctions,
   'attr',
   'counter',
   'counters',
-  'image-set',
-  'url',
 ]);
-
-/** `linear-gradient` or `-webkit-radial-gradient`, but not `gradient-map` */
-const gradientPattern = /-gradient$/;
 
 /**
  * An emoji, or a symbol such as `→`, `×` or `✔`, with what follows it to choose
