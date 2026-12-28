@@ -12,7 +12,7 @@ import { isUsedOutsidePrint } from '@package-utils/print';
 import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import { isAnnounced, isFallback } from './utils';
+import { canHaveAlternativeText, isAnnounced, isFallback } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -40,6 +40,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  * Allows:
  * - any alternative text, including `""`, which is an explicit choice
  * - a fallback, when a `content` directly beside it wins over it
+ * - one only for browsers without alternative text, such as in
+ *   `@supports not (content: "" / "")`
  * - words, punctuation such as `•` or `›`, ASCII symbols such as `+`,
  *   currencies, and `©`, `®`, `™` and `°`, whose names say what they mean
  * - icon fonts, whose characters have no name to read, and images, which are
@@ -62,12 +64,14 @@ export const requireContentAlt: Rule = createRule<SecondaryOptions>({
         return;
       }
 
+      const condition = getCondition(decl);
       const owner = getOwner(decl);
 
       if (
         owner.kind !== 'style-rule' ||
         !getFlatSelectors(owner).some(isAnnounced) ||
-        !isUsedOutsidePrint(getCondition(decl)) ||
+        !isUsedOutsidePrint(condition) ||
+        !canHaveAlternativeText(condition) ||
         matchesIgnoredSelector({ decl, patterns: ignore })
       ) {
         return;

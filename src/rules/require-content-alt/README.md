@@ -130,7 +130,7 @@ Selectors whose symbols a screen reader never reaches, such as an icon class tha
 
 - **Empty isn't always the right answer.** If a button holds nothing but a `×`, then `"×" / ""` leaves it without a name. Give the button a name in the HTML, or say what the symbol does.
 - **Content that matters belongs in the HTML.** Text in CSS may not be translated, and it's gone when the styles are. Alternative text is a good fix for an icon, not a new home for your copy.
-- **Keep the fallback in the same block.** A browser that doesn't know the slash drops the whole line, so a plain `content` right before it still shows the symbol. The rule doesn't look for one in other rules or in a nested `@supports`.
+- **Keep the fallback in the same block.** A browser that doesn't know the slash drops the whole line, so a plain `content` right before it still shows the symbol. The rule doesn't look for one in other rules or in a nested `@supports`. Styles inside `@supports not (content: "" / "")` are left alone though, because those browsers have no alternative text to add.
 - **Some characters are left alone.** Punctuation such as `•` and `›`, symbols on your keyboard such as `+`, currencies, and `©`, `®`, `™` and `°` are all allowed. A `+` that opens an accordion may still deserve alternative text.
 - **Icon fonts and images are allowed.** An icon font's characters have no name to read, and an image is silent without alternative text. The characters are still part of the text though, so a `/ ""` after them is a good habit. If the icon means something, say so.
 - **Hidden and printed symbols are allowed.** The rule knows about `[aria-hidden="true"]` when it's in the selector, and about `@media print`.

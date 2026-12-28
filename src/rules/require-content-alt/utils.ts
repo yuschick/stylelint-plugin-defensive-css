@@ -2,7 +2,8 @@ import type { Declaration } from 'postcss';
 import type { Node, Selector } from 'postcss-selector-parser';
 import parser from 'postcss-selector-parser';
 
-import { ancestors } from '@package-lib/css-context';
+import type { Condition } from '@package-lib/css-context';
+import { ancestors, getCoverage } from '@package-lib/css-context';
 import { getSubject, isMatchesAny } from '@package-lib/css-selectors';
 import { normalizeProperty } from '@package-utils/property';
 
@@ -24,6 +25,19 @@ export function isFallback(decl: Declaration): boolean {
     Boolean(other.important) === Boolean(decl.important)
       ? index > declIndex
       : other.important,
+  );
+}
+
+/**
+ * Whether `condition` applies in a browser that supports alternative text.
+ * It's false for `@supports not (content: "" / "")`, where there is none to add.
+ */
+export function canHaveAlternativeText(condition: Condition): boolean {
+  return (
+    getCoverage({
+      condition,
+      within: [{ capability: 'content-alternative-text', isSupported: false }],
+    }) === 'not-covered'
   );
 }
 

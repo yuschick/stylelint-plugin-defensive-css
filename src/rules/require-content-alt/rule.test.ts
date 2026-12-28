@@ -149,6 +149,18 @@ testRule({
       code: '@media (hover) { .link::after { content: "↗"; content: "↗" / ""; } }',
       description: 'a fallback inside a media query',
     },
+    {
+      code: '@supports not (content: "" / "") { .link::after { content: "↗"; } }',
+      description: 'styles only for browsers without alternative text',
+    },
+    {
+      code: '.link::after { @supports NOT (Content:""/"") { content: "↗"; } }',
+      description: 'the same condition nested in the rule, in mixed case',
+    },
+    {
+      code: '@supports not (content: "" / "") { @media (hover) { .link::after { content: "↗"; } } }',
+      description: 'the same condition around another',
+    },
   ],
 
   reject: [
@@ -175,6 +187,21 @@ testRule({
     {
       code: '.link::after { content: "«↗»"; @supports (content: "a" / "b") { content: "↗" / ""; } }',
       description: 'alternative text only in a nested block',
+      message: messages.rejected('↗'),
+    },
+    {
+      code: '@supports (content: "" / "") { .link::after { content: "«↗»"; } }',
+      description: 'styles only for browsers with alternative text',
+      message: messages.rejected('↗'),
+    },
+    {
+      code: '@supports not (display: grid) { .link::after { content: "«↗»"; } }',
+      description: 'a condition about something else',
+      message: messages.rejected('↗'),
+    },
+    {
+      code: '@supports not ((content: "" / "") and (display: grid)) { .link::after { content: "«↗»"; } }',
+      description: 'a condition that browsers with alternative text can match',
       message: messages.rejected('↗'),
     },
   ],
