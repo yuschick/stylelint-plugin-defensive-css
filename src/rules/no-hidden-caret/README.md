@@ -114,6 +114,7 @@ Selectors where hiding the caret is a deliberate choice, such as a code field th
 
 - **Drawing your own caret? Test it.** It has to follow the text, the arrow keys and a click in the middle of a word. If yours does, that's what `ignore` is for.
 - **Fields inherit the caret's color.** `caret-color: transparent` on a form hides the caret in every field inside it, so the rule checks every selector and not only the ones that look like a field.
+- **`:not(:enabled)` and `:not(:read-write)` count too.** They're the long way to write `:disabled` and `:read-only`.
 - **`aria-disabled` and `aria-readonly` are taken at their word.** Fields with either one may hide the caret, unless the value is `"false"`. Neither stops anyone from typing on its own though, so make sure something else does.
 - **Blinking is fine here.** A caret that's transparent for part of an animation isn't reported. [`require-prefers-reduced-motion`](../require-prefers-reduced-motion/README.md) looks after the animation itself.
 - **A visible caret can still be hard to see.** The rule can't measure contrast, so check a custom color against the field's background.

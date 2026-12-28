@@ -39,7 +39,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  * Allows:
  * - a style rule whose flat selectors all name a field nobody types in, with
  *   `:disabled`, `:read-only`, `[disabled]`, `[readonly]`, `[aria-disabled]`
- *   or `[aria-readonly]`, on the field or around it
+ *   or `[aria-readonly]`, or the same as `:not(:enabled)` or
+ *   `:not(:read-write)`, on the field or around it
  * - a keyframe, which hides the caret only for a moment
  * - a color the plugin can't read, such as `var(--caret)`, `color-mix()` or
  *   `light-dark()`

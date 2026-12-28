@@ -185,6 +185,18 @@ testRule({
       description: 'a double negation',
     },
     {
+      code: 'input:not(:enabled) { caret-color: transparent; }',
+      description: 'a disabled field, written as not enabled',
+    },
+    {
+      code: 'input:NOT( :Read-Write ) { caret-color: transparent; }',
+      description: 'a read-only field, written as not read-write',
+    },
+    {
+      code: 'input:not(.a, :enabled) { caret-color: transparent; }',
+      description: 'a list that leaves out every enabled field',
+    },
+    {
       code: 'input:disabled, textarea[readonly] { caret-color: transparent; }',
       description: 'a list where nobody types in any of the fields',
     },
@@ -206,6 +218,21 @@ testRule({
     {
       code: 'input:not(:disabled) { caret-color: «transparent»; }',
       description: 'every field but the disabled ones',
+      message: messages.rejected('transparent'),
+    },
+    {
+      code: 'input:enabled { caret-color: «transparent»; }',
+      description: 'an enabled field',
+      message: messages.rejected('transparent'),
+    },
+    {
+      code: 'input:not(:not(:enabled)) { caret-color: «transparent»; }',
+      description: 'an enabled field, negated twice',
+      message: messages.rejected('transparent'),
+    },
+    {
+      code: 'input:not(.a:enabled) { caret-color: «transparent»; }',
+      description: 'only some enabled fields left out',
       message: messages.rejected('transparent'),
     },
     {
