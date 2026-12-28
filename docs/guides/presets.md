@@ -247,6 +247,7 @@ Everything. Every rule, including the ones that ask for a certain way of working
     "defensive-css/no-user-select-none": true,
     "defensive-css/require-at-layer": true,
     "defensive-css/require-background-repeat": true,
+    "defensive-css/require-contain-intrinsic-size": true,
     "defensive-css/require-custom-property-fallback": true,
     "defensive-css/require-dynamic-viewport-height": [
       true,

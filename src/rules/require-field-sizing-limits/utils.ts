@@ -2,19 +2,8 @@ import type { Declaration } from 'postcss';
 import type { Selector } from 'postcss-selector-parser';
 
 import { getSubject } from '@package-lib/css-selectors';
-import { findKeywords } from '@package-lib/css-values';
-import { normalizeProperty, toUnprefixed } from '@package-utils/property';
-
-/** Values of `width` that leave a field as wide as its content */
-const contentWidths: ReadonlySet<string> = new Set([
-  'auto',
-  'fit-content',
-  'initial',
-  'max-content',
-  'min-content',
-  'revert',
-  'unset',
-]);
+import { isContentSize } from '@package-lib/css-values';
+import { normalizeProperty } from '@package-utils/property';
 
 /** Whether `decl` sets a minimum width, on its own or as a set width. */
 export function isMinimum(decl: Declaration): boolean {
@@ -50,11 +39,8 @@ export function isSelect(selector: Selector): boolean {
 
 /** Whether `decl` is a `width` that isn't known to depend on the content. */
 function isSetWidth(decl: Declaration): boolean {
-  if (!['inline-size', 'width'].includes(normalizeProperty(decl.prop))) {
-    return false;
-  }
-
-  const [keyword = ''] = findKeywords(decl) ?? [];
-
-  return !contentWidths.has(toUnprefixed(keyword));
+  return (
+    ['inline-size', 'width'].includes(normalizeProperty(decl.prop)) &&
+    !isContentSize(decl)
+  );
 }

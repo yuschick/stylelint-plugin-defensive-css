@@ -83,6 +83,7 @@ card.css
 | [`no-user-select-none`](src/rules/no-user-select-none/README.md)                           | Let people select and copy the text on the page.                 |     ✅      |      ✅       |   ✅   |     |
 | [`require-at-layer`](src/rules/require-at-layer/README.md)                                 | Put every style in a cascade layer.                              |             |               |   ✅   |     |
 | [`require-background-repeat`](src/rules/require-background-repeat/README.md)               | Decide whether a background or mask image repeats.               |     ✅      |               |   ✅   |     |
+| [`require-contain-intrinsic-size`](src/rules/require-contain-intrinsic-size/README.md)     | Save room for content the browser hasn't drawn yet.              |             |               |   ✅   |     |
 | [`require-custom-property-fallback`](src/rules/require-custom-property-fallback/README.md) | Give every custom property a fallback for when it isn't defined. |             |               |   ✅   |     |
 | [`require-dynamic-viewport-height`](src/rules/require-dynamic-viewport-height/README.md)   | Use viewport units that know about the mobile address bar.       |     ⚠️      |               |   ✅   | 🔧  |
 | [`require-field-sizing-limits`](src/rules/require-field-sizing-limits/README.md)           | Let form fields grow, but only so far.                           |             |               |   ✅   |     |

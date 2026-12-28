@@ -556,5 +556,11 @@
     "pullRequest": 356,
     "change": "`require-field-sizing-limits` is a new rule, turned on as an error in the `strict` preset. It reports `field-sizing: content` without a minimum and a maximum width. An empty field collapses to a few pixels, and a long value overflows its container. A `select` is allowed.",
     "action": "Add a `width`, or both a `min-width` and a `max-width`, such as `min-width: 10ch` and `max-width: 100%`. If the limits are in another rule, add the selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
+  },
+  {
+    "id": "require-contain-intrinsic-size",
+    "pullRequest": 357,
+    "change": "`require-contain-intrinsic-size` is a new rule, turned on as an error in the `strict` preset. It reports `content-visibility: auto` without a height to reserve. Content that's off the screen has no height until someone scrolls to it, so the page grows and the scrollbar jumps.",
+    "action": "Add a size, such as `contain-intrinsic-size: auto 500px`, or a `height` or `min-height`. If the size is in another rule, add the selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
   }
 ]
