@@ -40,7 +40,7 @@ Put the comment right above the declaration that's reported, or above the select
 
 ## The `ignore` Option
 
-Nine rules have an `ignore` option, and each compares it with something different:
+Ten rules have an `ignore` option, and each compares it with something different:
 
 | Rule                                                                                             | Compared with                       | For example            |
 | :----------------------------------------------------------------------------------------------- | :---------------------------------- | :--------------------- |
@@ -50,6 +50,7 @@ Nine rules have an `ignore` option, and each compares it with something differen
 | [`require-contain-intrinsic-size`](../../src/rules/require-contain-intrinsic-size/README.md)     | The flat selector                   | `.page .content-auto`  |
 | [`require-custom-property-fallback`](../../src/rules/require-custom-property-fallback/README.md) | The `var()`                         | `var(--ds-color-text)` |
 | [`require-field-sizing-limits`](../../src/rules/require-field-sizing-limits/README.md)           | The flat selector                   | `.form .auto-size`     |
+| [`require-forced-colors-mask`](../../src/rules/require-forced-colors-mask/README.md)             | The flat selector                   | `.page .wavy-divider`  |
 | [`require-grid-minmax`](../../src/rules/require-grid-minmax/README.md)                           | The flat selector                   | `.page .legacy-layout` |
 | [`require-position-try`](../../src/rules/require-position-try/README.md)                         | The flat selector                   | `.tabs .underline`     |
 | [`require-system-font-fallback`](../../src/rules/require-system-font-fallback/README.md)         | The font family, without its quotes | `Brand Display`        |
@@ -72,7 +73,7 @@ export default {
 
 ### Recipes for Selectors
 
-[`no-hidden-caret`](../../src/rules/no-hidden-caret/README.md), [`no-user-select-none`](../../src/rules/no-user-select-none/README.md), [`require-contain-intrinsic-size`](../../src/rules/require-contain-intrinsic-size/README.md), [`require-field-sizing-limits`](../../src/rules/require-field-sizing-limits/README.md), [`require-grid-minmax`](../../src/rules/require-grid-minmax/README.md) and [`require-position-try`](../../src/rules/require-position-try/README.md) compare each pattern with the **flat selector** of the rule that holds the declaration. That's the selector in the compiled CSS, and the one your browser's developer tools show.
+[`no-hidden-caret`](../../src/rules/no-hidden-caret/README.md), [`no-user-select-none`](../../src/rules/no-user-select-none/README.md), [`require-contain-intrinsic-size`](../../src/rules/require-contain-intrinsic-size/README.md), [`require-field-sizing-limits`](../../src/rules/require-field-sizing-limits/README.md), [`require-forced-colors-mask`](../../src/rules/require-forced-colors-mask/README.md), [`require-grid-minmax`](../../src/rules/require-grid-minmax/README.md) and [`require-position-try`](../../src/rules/require-position-try/README.md) compare each pattern with the **flat selector** of the rule that holds the declaration. That's the selector in the compiled CSS, and the one your browser's developer tools show.
 
 | You write                                      | It's compared as      |
 | :--------------------------------------------- | :-------------------- |

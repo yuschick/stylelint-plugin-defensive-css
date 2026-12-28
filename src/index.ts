@@ -20,6 +20,7 @@ import { requireFieldSizingLimitsPlugin } from './rules/require-field-sizing-lim
 import { requireFlexWrapPlugin } from './rules/require-flex-wrap';
 import { requireFocusVisiblePlugin } from './rules/require-focus-visible';
 import { requireForcedColorsFocusPlugin } from './rules/require-forced-colors-focus';
+import { requireForcedColorsMaskPlugin } from './rules/require-forced-colors-mask';
 import { requireGridMinmaxPlugin } from './rules/require-grid-minmax';
 import { requireIfElsePlugin } from './rules/require-if-else';
 import { requireNamedGridLinesPlugin } from './rules/require-named-grid-lines';
@@ -51,6 +52,7 @@ const plugins: Plugin[] = [
   requireFlexWrapPlugin,
   requireFocusVisiblePlugin,
   requireForcedColorsFocusPlugin,
+  requireForcedColorsMaskPlugin,
   requireGridMinmaxPlugin,
   requireIfElsePlugin,
   requireNamedGridLinesPlugin,

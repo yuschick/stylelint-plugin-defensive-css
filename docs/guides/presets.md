@@ -102,6 +102,7 @@ Accessibility isn't all or nothing. These rules won't make a page accessible on 
     "defensive-css/no-user-select-none": true,
     "defensive-css/require-focus-visible": true,
     "defensive-css/require-forced-colors-focus": true,
+    "defensive-css/require-forced-colors-mask": true,
     "defensive-css/require-prefers-reduced-motion": true
   }
 }
@@ -257,6 +258,7 @@ Everything. Every rule, including the ones that ask for a certain way of working
     "defensive-css/require-flex-wrap": true,
     "defensive-css/require-focus-visible": true,
     "defensive-css/require-forced-colors-focus": true,
+    "defensive-css/require-forced-colors-mask": true,
     "defensive-css/require-grid-minmax": true,
     "defensive-css/require-if-else": true,
     "defensive-css/require-named-grid-lines": true,

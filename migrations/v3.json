@@ -562,5 +562,11 @@
     "pullRequest": 357,
     "change": "`require-contain-intrinsic-size` is a new rule, turned on as an error in the `strict` preset. It reports `content-visibility: auto` without a height to reserve. Content that's off the screen has no height until someone scrolls to it, so the page grows and the scrollbar jumps.",
     "action": "Add a size, such as `contain-intrinsic-size: auto 500px`, or a `height` or `min-height`. If the size is in another rule, add the selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
+  },
+  {
+    "id": "require-forced-colors-mask",
+    "pullRequest": 358,
+    "change": "`require-forced-colors-mask` is a new rule, turned on as an error in the `accessibility` and `strict` presets. It reports a shape made with an image mask, such as an icon, whose background is a color or a gradient that Forced Colors Mode replaces. The shape disappears, even with `currentColor`.",
+    "action": "Set a system color in `@media (forced-colors: active)`, such as `background-color: CanvasText`. If a shape is only decoration, or its fix is in another file, add the selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
   }
 ]

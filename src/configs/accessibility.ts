@@ -16,6 +16,7 @@ const config: Config = {
     'defensive-css/no-user-select-none': true,
     'defensive-css/require-focus-visible': true,
     'defensive-css/require-forced-colors-focus': true,
+    'defensive-css/require-forced-colors-mask': true,
     'defensive-css/require-prefers-reduced-motion': true,
   },
 };

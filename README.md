@@ -90,6 +90,7 @@ card.css
 | [`require-flex-wrap`](src/rules/require-flex-wrap/README.md)                               | Say what a flex container does when its items run out of room.   |     ✅      |               |   ✅   |     |
 | [`require-focus-visible`](src/rules/require-focus-visible/README.md)                       | Show focus styles to the people who need them.                   |     ✅      |      ✅       |   ✅   |     |
 | [`require-forced-colors-focus`](src/rules/require-forced-colors-focus/README.md)           | Keep focus visible in Forced Colors Mode.                        |     ✅      |      ✅       |   ✅   |     |
+| [`require-forced-colors-mask`](src/rules/require-forced-colors-mask/README.md)             | Keep icons made with a mask visible in Forced Colors Mode.       |             |      ✅       |   ✅   |     |
 | [`require-grid-minmax`](src/rules/require-grid-minmax/README.md)                           | Stop long content from stretching a grid column.                 |     ✅      |               |   ✅   | 🔧  |
 | [`require-if-else`](src/rules/require-if-else/README.md)                                   | Give if() an answer for when nothing matches.                    |             |               |   ✅   |     |
 | [`require-named-grid-lines`](src/rules/require-named-grid-lines/README.md)                 | Name grid lines instead of counting them.                        |     ✅      |               |   ✅   |     |
