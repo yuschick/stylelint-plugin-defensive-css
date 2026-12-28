@@ -9,7 +9,8 @@
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "files": [
-    "dist"
+    "dist",
+    "rules.json"
   ],
   "exports": {
     ".": {
@@ -28,7 +29,8 @@
       "types": "./dist/configs/strict.d.mts",
       "default": "./dist/configs/strict.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./rules.json": "./rules.json"
   },
   "scripts": {
     "build": "tsdown",

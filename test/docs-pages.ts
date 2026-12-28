@@ -148,6 +148,14 @@ export function readPage(path: string): DocsPage {
   return page;
 }
 
+/** The options a rule's page describes, from the headings under "Options" */
+export function getDocumentedOptions({ headings }: DocsPage): string[] {
+  return headings
+    .slice(headings.indexOf('Options') + 1, headings.indexOf('Examples'))
+    .map((heading) => heading.replaceAll('`', ''))
+    .filter((option) => option !== 'true');
+}
+
 /** The anchor GitHub gives a heading, such as `why-it-matters` */
 function toAnchor(heading: string): string {
   return heading
