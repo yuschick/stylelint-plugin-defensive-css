@@ -83,7 +83,7 @@ Selectors that don't need a fallback of their own, such as a modifier class whos
 
 /* The same problem with anchor() */
 .menu {
-  position: absolute;
+  position: fixed;
   top: calc(anchor(bottom) + 0.5rem);
   left: anchor(left);
 }
@@ -106,7 +106,7 @@ Selectors that don't need a fallback of their own, such as a modifier class whos
 }
 
 .menu {
-  position: absolute;
+  position: fixed;
   top: calc(anchor(bottom) + 0.5rem);
   left: anchor(left);
   position-try-fallbacks: flip-block, flip-inline;
@@ -130,6 +130,7 @@ Selectors that don't need a fallback of their own, such as a modifier class whos
 - **Only elements beside their anchor are reported.** A highlight that slides from tab to tab sits on its anchor, so it passes. An underline placed just below the tab, with `top: anchor(bottom)`, looks the same as a menu to the rule. Use `bottom: anchor(bottom)` to keep it inside the tab, or add it to `ignore`.
 - **A fallback in another rule isn't seen.** The rule can't know that `.tooltip--top` is always used with `.tooltip`. Nest it as `.tooltip { &.tooltip--top {} }`, or use `ignore`. I'd avoid `none` there, since it can override the fallback you already have.
 - **`position-visibility: no-overflow` doesn't count.** It hides the element when there's no room. The layout is safe, but whoever needed that tooltip is still without it.
+- **Scrolling only counts for `position: fixed` and popovers.** With `position: absolute`, the browser checks whether the element fits in its containing block, not on the screen. A tooltip in a scrolling page can still slip off the top, fallback and all. If it has to stay in view, make it `fixed` or a `popover`.
 - **A fallback isn't a promise.** If none of them fit, the element can still end up cut off. On a small screen, a long menu may need a `max-height` and a scrollbar as well.
 - **Logical insets are read left to right, top to bottom.** `inset-block-start` is `top`, and `inset-inline-start` is `left`.
 
