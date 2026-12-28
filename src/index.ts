@@ -8,7 +8,7 @@ import { noFixedSizesPlugin } from './rules/no-fixed-sizes';
 import { noHiddenCaretPlugin } from './rules/no-hidden-caret';
 import { noListStyleNonePlugin } from './rules/no-list-style-none';
 import { noMixedVendorPrefixesPlugin } from './rules/no-mixed-vendor-prefixes';
-import { noUnsafeClampFontSizePlugin } from './rules/no-unsafe-clamp-font-size';
+import { noUnsafeFluidFontSizePlugin } from './rules/no-unsafe-fluid-font-size';
 import { noUnsafeWillChangePlugin } from './rules/no-unsafe-will-change';
 import { noUserSelectNonePlugin } from './rules/no-user-select-none';
 import { requireAtLayerPlugin } from './rules/require-at-layer';
@@ -41,7 +41,7 @@ const plugins: Plugin[] = [
   noHiddenCaretPlugin,
   noListStyleNonePlugin,
   noMixedVendorPrefixesPlugin,
-  noUnsafeClampFontSizePlugin,
+  noUnsafeFluidFontSizePlugin,
   noUnsafeWillChangePlugin,
   noUserSelectNonePlugin,
   requireAtLayerPlugin,

@@ -2,18 +2,9 @@ import type { ComponentValue } from '@csstools/css-parser-algorithms';
 import { isTokenDimension, isTokenPercentage } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
-import type { PlacedComponentValue } from './component-values';
-import { getTopLevelParts } from './component-values';
+import { findFontSizePart } from './font-size-part';
 import type { ValueRange } from './parts';
-import {
-  absoluteUnits,
-  findDelimiter,
-  getRange,
-  isCalculable,
-  isOperator,
-  isViewportUnit,
-  splitAt,
-} from './parts';
+import { absoluteUnits, getRange, isCalculable, isViewportUnit } from './parts';
 
 /**
  * The font size in the value of `decl`, a `font-size` or `font`, when it has a
@@ -30,45 +21,9 @@ import {
  * const isFixed = findFixedFontSize(decl) !== undefined;
  */
 export function findFixedFontSize(decl: Declaration): ValueRange | undefined {
-  const parts = getTopLevelParts(decl);
-  const fixedSize =
-    decl.prop.toLowerCase() === 'font'
-      ? findShorthandSize(parts)
-      : findOnlyPart(parts);
+  const fixedSize = findFontSizePart({ decl, isMatch: isFixedSize });
 
-  return fixedSize && isFixedSize(fixedSize) ? getRange(fixedSize) : undefined;
-}
-
-// Several parts are arithmetic only a preprocessor reads, such as `16px * 2`
-function findOnlyPart(
-  parts: readonly PlacedComponentValue[],
-): ComponentValue | undefined {
-  return parts.length === 1 ? parts[0]?.componentValue : undefined;
-}
-
-// Everything before the size is a keyword or a plain number, and after the
-// first `/` is the line height
-function findShorthandSize(
-  parts: readonly PlacedComponentValue[],
-): ComponentValue | undefined {
-  const [beforeLineHeight = []] = splitAt({
-    isSeparator: ({ componentValue }) =>
-      isOperator({ componentValue, operators: ['/'] }),
-    parts,
-  });
-
-  return beforeLineHeight.find(
-    (part) => isFixedSize(part.componentValue) && !isOperand(part),
-  )?.componentValue;
-}
-
-// Part of arithmetic only a preprocessor reads, such as `16px * $scale`. A `/`
-// starts the line height, and a `$` an SCSS variable.
-function isOperand({ next, previous }: PlacedComponentValue): boolean {
-  return (
-    findDelimiter(previous) !== undefined ||
-    !['$', '/', undefined].includes(findDelimiter(next))
-  );
+  return fixedSize && getRange(fixedSize);
 }
 
 function isFixedSize(componentValue: ComponentValue): boolean {

@@ -46,7 +46,7 @@ Sensible defaults for most projects: the rules that catch real layout and access
     "defensive-css/no-fixed-root-font-size": true,
     "defensive-css/no-list-style-none": true,
     "defensive-css/no-mixed-vendor-prefixes": true,
-    "defensive-css/no-unsafe-clamp-font-size": [
+    "defensive-css/no-unsafe-fluid-font-size": [
       true,
       { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
@@ -95,7 +95,7 @@ Accessibility isn't all or nothing. These rules won't make a page accessible on 
     "defensive-css/no-fixed-root-font-size": true,
     "defensive-css/no-hidden-caret": true,
     "defensive-css/no-list-style-none": true,
-    "defensive-css/no-unsafe-clamp-font-size": [
+    "defensive-css/no-unsafe-fluid-font-size": [
       true,
       { "reportUnresolvable": [true, { "severity": "warning" }] }
     ],
@@ -244,7 +244,7 @@ Everything. Every rule, including the ones that ask for a certain way of working
     "defensive-css/no-hidden-caret": true,
     "defensive-css/no-list-style-none": true,
     "defensive-css/no-mixed-vendor-prefixes": true,
-    "defensive-css/no-unsafe-clamp-font-size": true,
+    "defensive-css/no-unsafe-fluid-font-size": true,
     "defensive-css/no-unsafe-will-change": true,
     "defensive-css/no-user-select-none": true,
     "defensive-css/require-at-layer": true,

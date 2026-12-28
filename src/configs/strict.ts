@@ -16,7 +16,7 @@ const config: Config = {
     'defensive-css/no-hidden-caret': true,
     'defensive-css/no-list-style-none': true,
     'defensive-css/no-mixed-vendor-prefixes': true,
-    'defensive-css/no-unsafe-clamp-font-size': true,
+    'defensive-css/no-unsafe-fluid-font-size': true,
     'defensive-css/no-unsafe-will-change': true,
     'defensive-css/no-user-select-none': true,
     'defensive-css/require-at-layer': true,

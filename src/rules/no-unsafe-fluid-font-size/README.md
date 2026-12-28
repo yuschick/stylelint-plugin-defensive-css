@@ -1,11 +1,11 @@
 ---
-title: no-unsafe-clamp-font-size
+title: no-unsafe-fluid-font-size
 description: Keep fluid type readable when someone zooms in.
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>
 
-# no-unsafe-clamp-font-size
+# no-unsafe-fluid-font-size
 
 Keep fluid type readable when someone zooms in.
 
@@ -17,9 +17,11 @@ Keep fluid type readable when someone zooms in.
 
 ## Why It Matters
 
-Fluid typography with `clamp()` is one of my favorite things in CSS. One line, no media queries, and our text scales with the screen. That's great until someone needs to zoom in.
+Fluid typography is one of my favorite things in CSS. One line, no media queries, and our text scales with the screen. That's great until someone needs to zoom in.
 
-Viewport units don't grow with browser zoom. The page gets bigger, but `5vw` is still 5% of the same window. If the maximum of our `clamp()` is too far from its minimum, text can fail to reach twice its original size, even at 500% zoom. That's what [WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) asks for, and more importantly, it's what someone zooming in needs.
+Viewport units don't grow with browser zoom. The page gets bigger, but `5vw` is still 5% of the same window. So a heading set to `5vw` stays exactly as large as it was, however far someone zooms.
+
+`clamp()` helps, because its minimum does grow. But if the maximum is too far from that minimum, text can still fail to reach twice its original size, even at 500% zoom. That's what [WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) asks for, and more importantly, it's what someone zooming in needs.
 
 Luckily, the math is on our side. At 500% zoom, the minimum is 5 times larger. For that to always be at least twice the maximum, the maximum can be up to 2.5 times the minimum. Stay within that ratio, and we're good.
 
@@ -32,19 +34,19 @@ This comes from Maxwell Barvian's research for Smashing Magazine, [Addressing Ac
 ```json
 {
   "rules": {
-    "defensive-css/no-unsafe-clamp-font-size": true
+    "defensive-css/no-unsafe-fluid-font-size": true
   }
 }
 ```
 
 ### `maxRatio`
 
-How many times larger than the minimum the maximum may be. The default is `2.5`. A lower number is stricter.
+How many times larger than its minimum the maximum of a `clamp()` may be. The default is `2.5`. A lower number is stricter.
 
 ```json
 {
   "rules": {
-    "defensive-css/no-unsafe-clamp-font-size": [true, { "maxRatio": 2 }]
+    "defensive-css/no-unsafe-fluid-font-size": [true, { "maxRatio": 2 }]
   }
 }
 ```
@@ -64,7 +66,7 @@ Whether to report a `clamp()` whose minimum and maximum can't be compared as wri
 ```json
 {
   "rules": {
-    "defensive-css/no-unsafe-clamp-font-size": [
+    "defensive-css/no-unsafe-fluid-font-size": [
       true,
       { "reportUnresolvable": [true, { "severity": "warning" }] }
     ]
@@ -85,6 +87,16 @@ Whether to report a `clamp()` whose minimum and maximum can't be compared as wri
 ### ❌ Failing Examples
 
 ```css
+/* The same size at any zoom */
+.banner {
+  font-size: 5vw;
+}
+
+/* Until it reaches 3rem, this is 5vw too */
+.capped {
+  font-size: min(5vw, 3rem);
+}
+
 /* 5 times the minimum */
 .hero {
   font-size: clamp(10px, 5vw, 50px);
@@ -118,6 +130,11 @@ Whether to report a `clamp()` whose minimum and maximum can't be compared as wri
   font-size: clamp(1rem, 0.5rem + 2vw, 2.5rem);
 }
 
+/* Part of it grows. Whether that's enough depends on the screen. */
+.subtitle {
+  font-size: calc(1rem + 1vw);
+}
+
 /* No viewport unit, so it scales with zoom */
 .quote {
   font-size: clamp(1rem, 50%, 3rem);
@@ -136,12 +153,15 @@ Whether to report a `clamp()` whose minimum and maximum can't be compared as wri
 
 ## Good to Know
 
-- **This is a guardrail, not a guarantee.** The rule catches the most common way fluid type fails WCAG 1.4.4. There's no substitute for zooming in and looking.
+- **This is a guardrail, not a guarantee.** The rule catches the most common ways fluid type fails WCAG 1.4.4. There's no substitute for zooming in and looking.
 - **A value that can't be known is never reported,** such as `var()`, `env()` or a Sass variable, whatever `reportUnresolvable` says.
+- **`max(1rem, 5vw)` passes, but keep an eye on it.** The `1rem` grows with zoom, so small screens are fine. On a wide one the `5vw` takes over, and nothing stops it. A `clamp()` with a maximum is safer.
+- **The options are only about `clamp()`.** A size like `5vw` is reported whatever they say.
+- **It used to be called `no-unsafe-clamp-font-size`.** If Stylelint says that rule is unknown, use the new name.
 
 ## Browser Support
 
-`clamp()` has been supported in every major browser since July 2020.
+`clamp()` has been supported in every major browser since July 2020, and viewport units since long before that.
 
 ## References
 

@@ -790,7 +790,7 @@ Presets are planned, and confirmed as each rule is built. None of these rules ha
 
 ### Changes to existing rules
 
-- [ ] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms.
+- [x] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms. Done in #360. The old name isn't kept as an alias. `clamp(none, 5vw, 3rem)` and a `clamp()` with a viewport min are reported too, whatever the options. `calc(1rem + 5vw)` and `max(1rem, 5vw)` are allowed, because whether they grow enough depends on the screen.
 - [ ] Extend `require-prefers-reduced-motion` to scroll-driven animations, which need no duration. An animation that only fades or changes color stays allowed.
 
 ### Considered and left out
@@ -970,6 +970,7 @@ Tasks:
 | `no-mixed-vendor-prefixes` no longer reports a prefix in a class, ID, element, attribute or string, or inside `:is()` and `:where()` | No change needed |
 | `no-unsafe-clamp-font-size` reports each `clamp()` that sets the font size on its own, with the function as the range, in any letter case, and in a `var()` fallback | None beyond fixing what is reported |
 | `no-unsafe-clamp-font-size` no longer reports a `clamp()` that is only a part of the size, a line height, or a min or max that can't be known, such as `env()`, `$min` or a custom function | No change needed |
+| `no-unsafe-clamp-font-size` is renamed to `no-unsafe-fluid-font-size`, and also reports a size that viewport units set or limit on their own, such as `5vw` or `min(5vw, 3rem)` | Use the new name in the config and in disable comments, and give each reported size a minimum that grows, such as `clamp(1rem, 5vw, 2.5rem)` |
 | `no-unsafe-will-change` reports each property the browser can't composite on its own, rather than once per declaration | None beyond fixing what is reported |
 | `no-unsafe-will-change` reports `will-change` on every element inside a condition or a nested rule, such as `* { @media … { will-change: transform } }`, and on `*::before` or `*:before` | Move it to the elements that need it |
 | `no-unsafe-will-change` no longer reports `* > .card` or `var(--property)`, and its `ignore` accepts `/regex/` strings and `RegExp` | No change needed |
