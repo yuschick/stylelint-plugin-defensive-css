@@ -139,6 +139,11 @@ testRule({
       message: messages.rejected('.mix'),
     },
     {
+      code: '.contrast { mask: url(a.svg); «background: contrast-color(white)»; }',
+      description: 'a contrasting color the browser picks',
+      message: messages.rejected('.contrast'),
+    },
+    {
       code: '.system-mix { mask: url(a.svg); «background: color-mix(in srgb, CanvasText 50%, transparent)»; }',
       description: 'a mix with a system color, which Chromium replaces',
       message: messages.rejected('.system-mix'),
