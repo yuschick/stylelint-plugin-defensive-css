@@ -14,6 +14,7 @@ export type { FontSizeClamp } from './font-size-clamps';
 export { getFontSizeClamps } from './font-size-clamps';
 export { getFunctions } from './functions';
 export { getGridTracks } from './grid-tracks';
+export { getIfsWithoutElse } from './ifs-without-else';
 export { findKeywords } from './keywords';
 export type { ListItem } from './list-items';
 export { getListItems } from './list-items';

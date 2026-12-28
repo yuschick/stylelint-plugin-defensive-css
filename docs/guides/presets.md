@@ -256,6 +256,7 @@ Everything. Every rule, including the ones that ask for a certain way of working
     "defensive-css/require-focus-visible": true,
     "defensive-css/require-forced-colors-focus": true,
     "defensive-css/require-grid-minmax": true,
+    "defensive-css/require-if-else": true,
     "defensive-css/require-named-grid-lines": true,
     "defensive-css/require-overscroll-behavior": true,
     "defensive-css/require-position-try": true,

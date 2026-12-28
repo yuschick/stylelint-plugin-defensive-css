@@ -49,6 +49,7 @@ New here? Start with [Getting Started](./guides/getting-started.md). Already set
 | [`require-focus-visible`](../src/rules/require-focus-visible/README.md)                       | Show focus styles to the people who need them.                   |     ✅      |      ✅       |   ✅   |     |
 | [`require-forced-colors-focus`](../src/rules/require-forced-colors-focus/README.md)           | Keep focus visible in Forced Colors Mode.                        |     ✅      |      ✅       |   ✅   |     |
 | [`require-grid-minmax`](../src/rules/require-grid-minmax/README.md)                           | Stop long content from stretching a grid column.                 |     ✅      |               |   ✅   | 🔧  |
+| [`require-if-else`](../src/rules/require-if-else/README.md)                                   | Give if() an answer for when nothing matches.                    |             |               |   ✅   |     |
 | [`require-named-grid-lines`](../src/rules/require-named-grid-lines/README.md)                 | Name grid lines instead of counting them.                        |     ✅      |               |   ✅   |     |
 | [`require-overscroll-behavior`](../src/rules/require-overscroll-behavior/README.md)           | Keep scrolling inside the thing being scrolled.                  |             |               |   ✅   |     |
 | [`require-position-try`](../src/rules/require-position-try/README.md)                         | Give tooltips and menus somewhere else to go.                    |             |               |   ✅   |     |
