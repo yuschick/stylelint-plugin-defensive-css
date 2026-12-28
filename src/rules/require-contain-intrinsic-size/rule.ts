@@ -46,14 +46,15 @@ const reservingProperties: ReadonlySet<string> = new Set([
  *   doesn't, among the declarations that style the same element
  * - a `height` that depends on the content, such as `auto`, as if it weren't
  *   there, because skipped content has no height
- * - an element with only a `contain-intrinsic-width`, `max-height` or
- *   `aspect-ratio`
+ * - an element with only a `contain-intrinsic-width` or `max-height`
  *
  * Allows:
  * - any `contain-intrinsic-size`, `contain-intrinsic-height` or `min-height`,
  *   or their logical versions, including `none` and `0`, which are an explicit
  *   choice
  * - any other `height` or `block-size`
+ * - an `aspect-ratio` such as `16 / 9`, which gives a height from the width,
+ *   but not `auto`
  * - `content-visibility: hidden`, which hides the content until it's changed
  * - heights from a rule that styles the same element: a nested `& {}`, or the
  *   parent of a rule that narrows it, such as `&.b`
@@ -105,6 +106,7 @@ function isRequirement(decl: Declaration): boolean {
 
   return (
     reservingProperties.has(prop) ||
-    (['block-size', 'height'].includes(prop) && !isContentSize(decl))
+    (['aspect-ratio', 'block-size', 'height'].includes(prop) &&
+      !isContentSize(decl))
   );
 }
