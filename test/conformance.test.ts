@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 
 import compatProblems from '../scripts/compat/expected.json';
 import plugins from '../src';
-import { readPage } from './docs-pages';
+import { getDocumentedOptions, readPage } from './docs-pages';
 import { toRegisteredRule } from './registered-rule';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -52,7 +52,8 @@ function toRuleName(folder: string): string {
 const registeredRules = plugins.map(toRegisteredRule);
 
 function getPropertyName(property: ts.ObjectLiteralElementLike) {
-  return property.name !== undefined && ts.isIdentifier(property.name)
+  return property.name !== undefined &&
+    (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
     ? property.name.text
     : undefined;
 }
@@ -231,6 +232,8 @@ const CHECKS: Record<string, (context: RuleContext) => string[]> = {
       ? []
       : ['rule.test.ts must call testNesting()'],
 
+  options: ({ folder }) => getOptionsProblems(folder),
+
   order: ({ folder }) => getOrderProblems(folder),
 
   scope: ({ folder }) => getScopeProblems(folder),
@@ -288,6 +291,41 @@ function getDocsProblems({ folder, rule }: RuleContext): string[] {
       ? ['README.md must show the code before and after the autofix']
       : []),
   ];
+}
+
+function parseRuleFile(folder: string): ts.SourceFile {
+  const filePath = join(RULES_DIR, folder, 'rule.ts');
+
+  return ts.createSourceFile(
+    filePath,
+    readFileSync(filePath, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+}
+
+// The rule's page describes exactly the options in `possibleOptions`, which
+// `rules.json` relies on
+function getOptionsProblems(folder: string): string[] {
+  const accepted = parseRuleFile(folder)
+    .statements.filter(ts.isVariableStatement)
+    .flatMap(({ declarationList }) => [...declarationList.declarations])
+    .filter((declaration) => declaration.name.getText() === 'possibleOptions')
+    .flatMap(({ initializer }) =>
+      initializer !== undefined && ts.isObjectLiteralExpression(initializer)
+        ? initializer.properties.map((property) => getPropertyName(property))
+        : [],
+    )
+    .sort();
+  const documented = getDocumentedOptions(
+    readPage(`src/rules/${folder}/README.md`),
+  ).sort();
+
+  return documented.join() === accepted.join()
+    ? []
+    : [
+        `README.md describes the options "${documented.join(', ')}", but rule.ts accepts "${accepted.join(', ')}"`,
+      ];
 }
 
 /**
@@ -380,13 +418,7 @@ function getPartIndex(statement: ts.Statement): number {
 // The same order in every `rule.ts`. The options type of a function sits with
 // it, after the rule
 function getOrderProblems(folder: string): string[] {
-  const filePath = join(RULES_DIR, folder, 'rule.ts');
-  const { statements } = ts.createSourceFile(
-    filePath,
-    readFileSync(filePath, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
+  const { statements } = parseRuleFile(folder);
   const ruleIndex = statements.findIndex(
     (statement) => getPartIndex(statement) === 5,
   );

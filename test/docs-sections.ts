@@ -1,8 +1,9 @@
 /**
  * Writes the parts of the documentation that come from the code: the tables of
  * rules, the presets and the list of breaking changes. A page marks each with
- * `<!-- generated:<name> -->` and `<!-- /generated -->`, and `docs.test.ts`
- * fails when what is between them is out of date.
+ * `<!-- generated:<name> -->` and `<!-- /generated -->`. It also writes
+ * `rules.json`, the list of rules the package ships for other tools to read.
+ * `docs.test.ts` fails when any of it is out of date.
  */
 
 import { readFileSync } from 'node:fs';
@@ -17,7 +18,7 @@ import strict from '@package-configs/strict';
 
 import migrations from '../migrations/v3.json';
 import plugins from '../src';
-import { readPage, ROOT } from './docs-pages';
+import { getDocumentedOptions, readPage, ROOT } from './docs-pages';
 import { toRegisteredRule } from './registered-rule';
 
 const REPOSITORY_URL =
@@ -34,7 +35,9 @@ interface RuleSummary {
   description: string;
   isFixable: boolean;
   name: string;
+  options: string[];
   page: string;
+  url?: string;
 }
 
 /** `<!-- generated:rules -->` with everything up to its closing comment */
@@ -47,12 +50,15 @@ function getRules(): RuleSummary[] {
     .map(({ rule, ruleName }) => {
       const name = ruleName.replace('defensive-css/', '');
       const page = `src/rules/${name}/README.md`;
+      const docsPage = readPage(page);
 
       return {
-        description: readPage(page).frontMatter.description ?? '',
+        description: docsPage.frontMatter.description ?? '',
         isFixable: rule.meta?.fixable === true,
         name,
+        options: getDocumentedOptions(docsPage),
         page,
+        url: rule.meta?.url,
       };
     })
     .sort((first, second) => first.name.localeCompare(second.name));
@@ -161,6 +167,36 @@ function getSection({ name, path }: { name: string; path: string }): string {
   }
 
   return getPresetConfig(presetName);
+}
+
+/** `rules.json` as it should be: every rule, with each preset's setting for it */
+export async function generateManifest(): Promise<string> {
+  const filePath = join(ROOT, 'rules.json');
+  const manifest = getRules().map(
+    ({ description, isFixable, name, options, url }) => {
+      const ruleName = `defensive-css/${name}`;
+
+      return {
+        description,
+        fixable: isFixable,
+        name: ruleName,
+        options,
+        presets: Object.fromEntries(
+          Object.entries(presets).flatMap(([presetName, { rules }]) => {
+            const setting: unknown = rules?.[ruleName];
+
+            return setting === undefined ? [] : [[presetName, setting]];
+          }),
+        ),
+        url,
+      };
+    },
+  );
+
+  return format(JSON.stringify(manifest), {
+    ...(await resolveConfig(filePath)),
+    filepath: filePath,
+  });
 }
 
 /** The page as it should be, with each generated section written again */

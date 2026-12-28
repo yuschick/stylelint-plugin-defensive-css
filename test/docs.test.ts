@@ -21,7 +21,7 @@ import {
   resolveLink,
   ROOT,
 } from './docs-pages';
-import { presets, regeneratePage } from './docs-sections';
+import { generateManifest, presets, regeneratePage } from './docs-sections';
 import { lintWithConfig } from './lint';
 
 const EXAMPLE_LANGUAGES = ['css', 'less', 'scss'];
@@ -214,6 +214,13 @@ describe.each(pages)('$path', (page) => {
 
     expect(fixedCode).toBe(autofix.after.code);
   });
+});
+
+it('has a `rules.json` that is up to date', async () => {
+  await expect(
+    await generateManifest(),
+    'Run `npm run docs:update`, and review what changed',
+  ).toMatchFileSnapshot(join(ROOT, 'rules.json'));
 });
 
 it('has every image it shows in both color schemes', () => {
