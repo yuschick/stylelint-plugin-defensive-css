@@ -790,7 +790,7 @@ Presets are planned, and confirmed as each rule is built. None of these rules ha
 
 ### Changes to existing rules
 
-- [x] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms. Done in #360. The old name isn't kept as an alias. `clamp(none, 5vw, 3rem)` and a `clamp()` with a viewport min are reported too, whatever the options. `calc(1rem + 5vw)` and `max(1rem, 5vw)` are allowed, because whether they grow enough depends on the screen.
+- [ ] **Breaking:** rename `no-unsafe-clamp-font-size` to `no-unsafe-fluid-font-size`, and also report a size that a viewport unit sets or limits on its own, such as `5vw` or `min(5vw, 3rem)`. Neither grows enough when someone zooms.
 - [ ] Extend `require-prefers-reduced-motion` to scroll-driven animations, which need no duration. An animation that only fades or changes color stays allowed.
 
 ### Considered and left out
