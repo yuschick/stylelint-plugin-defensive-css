@@ -26,9 +26,11 @@ import type { Condition } from './condition';
 import { toIndependentCondition } from './independent';
 
 /**
- * Every capability the module evaluates in `@supports` by its units. A declaration test whose value uses any of the units counts as the
- * same capability, so `(height: 100dvh)` and `(min-block-size: 1svb)` are one
- * test. A test not listed here is still parsed, but treated as independent.
+ * Every capability the module recognizes in `@supports` by its units. A
+ * declaration test whose value uses any of the units counts as the same
+ * capability, so `(height: 100dvh)` and `(min-block-size: 1svb)` are one test.
+ * Apart from alternative text in `content`, a test not listed here is still
+ * parsed, but treated as independent.
  */
 const capabilityUnits = {
   // The small, large and dynamic viewport units shipped together in every
