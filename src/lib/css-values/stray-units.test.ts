@@ -18,6 +18,8 @@ describe('getStrayUnits', () => {
     ['var(--n)px', [['var(--n)px', 'var(--n)', 'px']]],
     ['VAR(--n)DVMIN', [['VAR(--n)DVMIN', 'VAR(--n)', 'DVMIN']]],
     ['var(--n) px', [['var(--n) px', 'var(--n)', 'px']]],
+    ['pow(var(--n), 2)px', [['pow(var(--n), 2)px', 'pow(var(--n), 2)', 'px']]],
+    ['sin(var(--n))deg', [['sin(var(--n))deg', 'sin(var(--n))', 'deg']]],
     ['var(--n)/**/px', [['var(--n)/**/px', 'var(--n)', 'px']]],
     ['1px env(--n)%', [['env(--n)%', 'env(--n)', '%']]],
     [
