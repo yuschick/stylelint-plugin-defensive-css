@@ -19,16 +19,18 @@ Invent nothing. If a claim has no source, leave it out.
 
 `npm run scaffold:rule` creates it, and `test/conformance.test.ts` checks the sections and their order.
 
-| Section         | Holds                                                                                                     |
-| :-------------- | :-------------------------------------------------------------------------------------------------------- |
-| Front matter    | `title`, the rule's name, and `description`, one sentence that also goes in the table of rules            |
-| Why It Matters  | Who runs into the problem, what they see, and how the fix helps. No options or edge cases.                |
-| Options         | `true`, then a heading for each option: what it does, its default, a config, and an example of its effect |
-| Examples        | ❌ Failing Examples, then ✅ Passing Examples. The most common case comes first.                          |
-| Autofix         | Only for a fixable rule: one block before and one after                                                   |
-| Good to Know    | Optional. A few surprises, each led by a bold sentence, not a copy of the scope comment                   |
-| Browser Support | One or two sentences                                                                                      |
-| References      | Links                                                                                                     |
+| Section         | Holds                                                                                                         |
+| :-------------- | :------------------------------------------------------------------------------------------------------------ |
+| Front matter    | `title`, the rule's name, `description`, one sentence that also goes in the table of rules, and `instruction` |
+| Why It Matters  | Who runs into the problem, what they see, and how the fix helps. No options or edge cases.                    |
+| Options         | `true`, then a heading for each option: what it does, its default, a config, and an example of its effect     |
+| Examples        | ❌ Failing Examples, then ✅ Passing Examples. The most common case comes first.                              |
+| Autofix         | Only for a fixable rule: one block before and one after                                                       |
+| Good to Know    | Optional. A few surprises, each led by a bold sentence, not a copy of the scope comment                       |
+| Browser Support | One or two sentences                                                                                          |
+| References      | Links                                                                                                         |
+
+The `instruction` is for an agent that is about to write CSS, and goes in the skill the package ships, `skills/defensive-css/SKILL.md`. Unlike the description, it says exactly what to write: an imperative sentence or two, with the property and value in backticks. Following it must be enough to pass the rule with its default options.
 
 ## 3. Write tested examples
 
@@ -40,7 +42,7 @@ Invent nothing. If a claim has no source, leave it out.
 - In **Autofix**, the block before must become the block after.
 - Give each example in a block its own class, because some rules pair declarations across rules with the same selector.
 
-Never write between `<!-- generated:… -->` and `<!-- /generated -->`. Run `npm run docs:update` instead, after changing a preset, a description, a rule's metadata or `migrations/v3.json`.
+Never write between `<!-- generated:… -->` and `<!-- /generated -->`. Run `npm run docs:update` instead, after changing a preset, a description, an instruction, an example, a rule's metadata or `migrations/v3.json`.
 
 ## 4. Use the right voice
 

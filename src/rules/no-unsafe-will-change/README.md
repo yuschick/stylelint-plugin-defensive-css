@@ -1,6 +1,7 @@
 ---
 title: no-unsafe-will-change
 description: Save will-change for the elements and properties it can help.
+instruction: "Use `will-change` only on the elements that need it, never on `*`. Give it at most two properties, and only ones the browser can composite, such as `transform` and `opacity`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

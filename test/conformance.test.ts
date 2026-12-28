@@ -278,9 +278,13 @@ function getDocsProblems({ folder, rule }: RuleContext): string[] {
       : [
           `README.md must have these sections in order: ${sections.join(', ')}`,
         ]),
-    ...(frontMatter.title === folder && frontMatter.description?.endsWith('.')
+    ...(frontMatter.title === folder &&
+    frontMatter.description?.endsWith('.') &&
+    frontMatter.instruction?.endsWith('.')
       ? []
-      : ['README.md must have a `title` and a `description` in front matter']),
+      : [
+          'README.md must have a `title`, a `description` and an `instruction` in front matter',
+        ]),
     ...(/\bTODO\b/.test(
       readFileSync(join(RULES_DIR, folder, 'README.md'), 'utf8'),
     )

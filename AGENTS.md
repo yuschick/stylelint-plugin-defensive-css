@@ -25,7 +25,7 @@ Use the Node version in `.nvmrc`.
 | `npm run test:compat`           | Install the packed package for each supported Stylelint version and lint the fixtures in `scripts/compat/` |
 | `npm run test:history`          | Show how test time changed across the full test runs recorded locally                                      |
 | `npm run baseline`              | Record a baseline of the plugin in `baselines/`                                                            |
-| `npm run docs:update`           | Write the generated parts of the documentation and `rules.json` again                                      |
+| `npm run docs:update`           | Write the generated parts of the documentation, `rules.json` and the skill again                           |
 | `npm run scaffold:rule -- name` | Create a new rule, registered and ready for tests                                                          |
 
 Before finishing any change, run `npm run lint`, `npm run typecheck`, `npm run check:unused`, `npm run format:check` and `npm test`. CI also runs the tests on the lowest supported Stylelint 16.x, the latest 16.x, 17 and 18. Run `npm run test:compat` after changing the build, exports, presets or dependencies. When a change deliberately alters what the fixtures report, run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`. Every rule needs a case there, which the conformance test checks.
@@ -56,6 +56,7 @@ docs/
 ├── guides/             Guides for the plugin's users
 └── migrations/         A migration guide for each major version
 rules.json              Every rule with its options and presets, generated and shipped for other tools
+skills/                 Skills the package ships for its users' agents, not for this repository
 ```
 
 `src/index.ts`, `src/configs/*` and the generated `rules.json` are the only public entry points.
@@ -175,6 +176,7 @@ The `write-rule-docs` skill holds the template and the voice. In short:
 - Write as the author would, in American English, for someone who has just met a report they don't understand.
 - `test/docs.test.ts` lints every CSS, SCSS and Less block. Everything under ❌ must be reported, and everything under ✅ must pass, with the config above it. It also checks each config, relative link and autofix.
 - Parts between `<!-- generated:… -->` and `<!-- /generated -->` come from the rules, the presets, each page's front matter and `migrations/v3.json`. The tests fail when they are stale. Run `npm run docs:update`, never edit them by hand. `rules.json` is generated the same way, and its descriptions and options come from each rule's page.
+- The skill in `skills/defensive-css/` tells users' agents what to write before any lint runs. Each rule's line is the `instruction` in its page's front matter, and `examples.md` holds the examples from every page. Change an `instruction` when what the rule asks for changes.
 - A change to what a rule reports updates its page in the same pull request.
 - Images come from `assets/`, and those with a light and a dark version are shown in both.
 
@@ -214,7 +216,7 @@ Run `npm run changelog:preview` to see the notes the next release will generate.
 
 ## Skills
 
-Repository skills live in `.claude/skills/`:
+The skills in `skills/` are for users of the plugin. Skills for working on this repository live in `.claude/skills/`:
 
 - `audit-rule`: audit an existing rule against the checklist every rule meets.
 - `create-rule`: plan, scaffold, implement and test a new rule.

@@ -62,7 +62,7 @@ One rule per pull request makes for a much nicer review.
 Each rule's page is the `README.md` in its folder, and the guides are in [`docs/guides/`](./docs/README.md). A few things happen behind the scenes:
 
 - **The examples are tested.** Everything under ❌ has to be reported, and everything under ✅ has to pass. If an example lies, `npm test` says so.
-- **The tables are generated** from the rules, the presets and the first lines of each page. After changing any of those, run `npm run docs:update`.
+- **The tables are generated** from the rules, the presets and the first lines of each page. After changing any of those, run `npm run docs:update`. It also updates the skill we ship for AI agents, which takes the `instruction` and examples from each rule's page.
 - **The spelling is American English.** Color, behavior, center.
 
 As for the tone, write like you're explaining it to a colleague. Start with the person who runs into the bug, then get to the CSS.

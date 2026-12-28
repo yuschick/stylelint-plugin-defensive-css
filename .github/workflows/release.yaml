@@ -11,6 +11,7 @@ on:
     branches:
       - 'release/**'
     paths:
+      - 'skills/**'
       - 'src/**'
       - 'package.json'
       - 'package-lock.json'

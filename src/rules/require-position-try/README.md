@@ -1,6 +1,7 @@
 ---
 title: require-position-try
 description: Give tooltips and menus somewhere else to go.
+instruction: "When you place an element beside its anchor, with `position-area` or `anchor()`, set `position-try-fallbacks`, such as `flip-block`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

@@ -1,6 +1,7 @@
 ---
 title: no-accidental-hover
 description: Keep hover styles on devices that can actually hover.
+instruction: "Put `:hover` styles inside `@media (hover: hover)`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

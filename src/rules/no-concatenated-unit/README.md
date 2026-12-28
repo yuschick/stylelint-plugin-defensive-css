@@ -1,6 +1,7 @@
 ---
 title: no-concatenated-unit
 description: Give a custom property its unit without breaking it.
+instruction: "Multiply a custom property by one of its unit, as in `calc(var(--size) * 1px)`. Never write the unit after it, as in `var(--size)px`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

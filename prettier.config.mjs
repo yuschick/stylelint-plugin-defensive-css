@@ -8,6 +8,7 @@ const config = {
       files: [
         'README.md',
         'docs/{guides,migrations}/*.md',
+        'skills/**/*.md',
         'src/rules/*/README.md',
       ],
       options: { singleQuote: false },

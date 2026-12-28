@@ -1,6 +1,7 @@
 ---
 title: require-grid-minmax
 description: Stop long content from stretching a grid column.
+instruction: "Use `minmax(0, 1fr)` instead of `1fr` in `grid-template-columns` and `grid-auto-columns`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

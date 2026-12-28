@@ -1,6 +1,7 @@
 ---
 title: require-pure-selectors
 description: Style classes instead of the markup they happen to be on.
+instruction: "Start every selector from a class or an ID, never from elements alone, such as `html` or `ul > li`. `:root` is fine. The `recommended` preset allows `*` too."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

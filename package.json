@@ -10,7 +10,8 @@
   "types": "./dist/index.d.mts",
   "files": [
     "dist",
-    "rules.json"
+    "rules.json",
+    "skills"
   ],
   "exports": {
     ".": {

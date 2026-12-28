@@ -54,6 +54,17 @@ export function isConfig(code: string): boolean {
   return /"(?:extends|rules)":/.test(code);
 }
 
+// A plain or quoted string on one line, which is all our front matter holds
+function parseYamlString(value: string): string {
+  if (value.startsWith('"')) {
+    return String(JSON.parse(value));
+  }
+
+  return value.startsWith("'")
+    ? value.slice(1, -1).replaceAll("''", "'")
+    : value;
+}
+
 /** Every page of the documentation, apart from the archive and conventions */
 export function getPagePaths(): string[] {
   return globSync(
@@ -63,6 +74,7 @@ export function getPagePaths(): string[] {
       'docs/README.md',
       'docs/guides/*.md',
       'docs/migrations/*.md',
+      'skills/*/SKILL.md',
       'src/rules/*/README.md',
     ],
     { cwd: ROOT },
@@ -78,7 +90,7 @@ export function readPage(path: string): DocsPage {
       lines.slice(0, bodyIndex).flatMap((line) => {
         const [, key, value] = frontMatterPattern.exec(line) ?? [];
 
-        return key && value ? [[key, value]] : [];
+        return key && value ? [[key, parseYamlString(value)]] : [];
       }),
     ),
     headings: [],

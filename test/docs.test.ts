@@ -21,7 +21,13 @@ import {
   resolveLink,
   ROOT,
 } from './docs-pages';
-import { generateManifest, presets, regeneratePage } from './docs-sections';
+import {
+  generateManifest,
+  generateSkillExamples,
+  presets,
+  regeneratePage,
+  SKILL_EXAMPLES_PATH,
+} from './docs-sections';
 import { lintWithConfig } from './lint';
 
 const EXAMPLE_LANGUAGES = ['css', 'less', 'scss'];
@@ -216,11 +222,14 @@ describe.each(pages)('$path', (page) => {
   });
 });
 
-it('has a `rules.json` that is up to date', async () => {
+it.each([
+  { generate: generateManifest, path: 'rules.json' },
+  { generate: generateSkillExamples, path: SKILL_EXAMPLES_PATH },
+])('has a $path that is up to date', async ({ generate, path }) => {
   await expect(
-    await generateManifest(),
+    await generate(),
     'Run `npm run docs:update`, and review what changed',
-  ).toMatchFileSnapshot(join(ROOT, 'rules.json'));
+  ).toMatchFileSnapshot(join(ROOT, path));
 });
 
 it('has every image it shows in both color schemes', () => {

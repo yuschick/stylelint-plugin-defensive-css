@@ -1,6 +1,7 @@
 ---
 title: no-hidden-caret
 description: Show people where they are typing.
+instruction: "Never make `caret-color` transparent on something people can type in."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

@@ -1,6 +1,7 @@
 ---
 title: no-fixed-sizes
 description: Swap fixed pixel sizes for units that can adapt.
+instruction: "Use `rem`, `em`, `%` or `fr` instead of `px` for sizes, spacing, typography and breakpoints. The `strict` preset asks the same for borders, outlines, shadows and offsets."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

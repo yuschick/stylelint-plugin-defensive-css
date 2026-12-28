@@ -1,6 +1,7 @@
 ---
 title: require-forced-colors-mask
 description: Keep icons made with a mask visible in Forced Colors Mode.
+instruction: "When a background color shows through an image mask, such as in an icon, set it to a system color in `@media (forced-colors: active)`: `ButtonText` in a button, `LinkText` in a link, or else `CanvasText`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

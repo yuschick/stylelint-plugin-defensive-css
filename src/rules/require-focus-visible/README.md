@@ -1,6 +1,7 @@
 ---
 title: require-focus-visible
 description: Show focus styles to the people who need them.
+instruction: "Use `:focus-visible` instead of `:focus`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>

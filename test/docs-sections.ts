@@ -2,7 +2,8 @@
  * Writes the parts of the documentation that come from the code: the tables of
  * rules, the presets and the list of breaking changes. A page marks each with
  * `<!-- generated:<name> -->` and `<!-- /generated -->`. It also writes
- * `rules.json`, the list of rules the package ships for other tools to read.
+ * `rules.json`, the list of rules the package ships for other tools to read,
+ * and the examples of the skill for writing CSS.
  * `docs.test.ts` fails when any of it is out of date.
  */
 
@@ -24,6 +25,8 @@ import { toRegisteredRule } from './registered-rule';
 const REPOSITORY_URL =
   'https://github.com/yuschick/stylelint-plugin-defensive-css';
 
+export const SKILL_EXAMPLES_PATH = 'skills/defensive-css/examples.md';
+
 /** The presets by name */
 export const presets: Record<string, Config> = {
   accessibility,
@@ -33,6 +36,7 @@ export const presets: Record<string, Config> = {
 
 interface RuleSummary {
   description: string;
+  instruction: string;
   isFixable: boolean;
   name: string;
   options: string[];
@@ -54,6 +58,7 @@ function getRules(): RuleSummary[] {
 
       return {
         description: docsPage.frontMatter.description ?? '',
+        instruction: docsPage.frontMatter.instruction ?? '',
         isFixable: rule.meta?.fixable === true,
         name,
         options: getDocumentedOptions(docsPage),
@@ -147,6 +152,13 @@ function getBreakingChanges(): string {
     .join('\n\n');
 }
 
+// What each rule asks for, for an agent to follow while it writes CSS
+function getInstructions(): string {
+  return getRules()
+    .map(({ instruction, name }) => `- **\`${name}\`:** ${instruction}`)
+    .join('\n');
+}
+
 function getSection({ name, path }: { name: string; path: string }): string {
   if (name === 'rules') {
     return getRulesTable(path);
@@ -154,6 +166,10 @@ function getSection({ name, path }: { name: string; path: string }): string {
 
   if (name === 'rule') {
     return getRuleFacts(path);
+  }
+
+  if (name === 'instructions') {
+    return getInstructions();
   }
 
   if (name === 'breaking-changes') {
@@ -197,6 +213,35 @@ export async function generateManifest(): Promise<string> {
     ...(await resolveConfig(filePath)),
     filepath: filePath,
   });
+}
+
+/**
+ * The skill's `examples.md` as it should be: the failing and passing examples
+ * from each rule's page, which `docs.test.ts` lints there
+ */
+export async function generateSkillExamples(): Promise<string> {
+  const filePath = join(ROOT, SKILL_EXAMPLES_PATH);
+  const sections = getRules().map(({ name, page }) => {
+    const examples = readPage(page)
+      .blocks.filter(({ heading }) =>
+        / (?:Failing|Passing) Examples$/.test(heading),
+      )
+      .map(
+        ({ code, heading, language }) =>
+          `${heading.replace(' Examples', '')}:\n\n\`\`\`${language}\n${code}\`\`\``,
+      );
+
+    return [`## ${name}`, ...examples].join('\n\n');
+  });
+
+  return format(
+    [
+      '# Examples',
+      "Generated from each rule's page. ❌ is reported and ✅ passes, with the rule set to `true`.",
+      ...sections,
+    ].join('\n\n'),
+    { ...(await resolveConfig(filePath)), filepath: filePath },
+  );
 }
 
 /** The page as it should be, with each generated section written again */

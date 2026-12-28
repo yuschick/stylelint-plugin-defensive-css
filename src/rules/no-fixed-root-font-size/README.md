@@ -1,6 +1,7 @@
 ---
 title: no-fixed-root-font-size
 description: Let the reader's text size reach the whole page.
+instruction: "Set the font size of `:root` in `%`, never in `px`."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>
