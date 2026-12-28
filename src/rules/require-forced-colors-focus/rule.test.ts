@@ -787,6 +787,11 @@ testRule({
       message: messages.rejected('.m:focus'),
     },
     {
+      code: '.contrast:focus { outline: 2px contrast-color(white); «box-shadow: 0 0 0 2px blue»; }',
+      description: 'an outline without a style, with a color the browser picks',
+      message: messages.rejected('.contrast:focus'),
+    },
+    {
       code: '.n:focus { outline: 2px rgb(0 0 255); «box-shadow: 0 0 0 2px blue»; }',
       description: 'an outline with a color function and no style',
       message: messages.rejected('.n:focus'),

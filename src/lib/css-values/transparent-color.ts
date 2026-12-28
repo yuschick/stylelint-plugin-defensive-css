@@ -7,6 +7,8 @@ import {
 } from '@csstools/css-tokenizer';
 import type { Declaration } from 'postcss';
 
+import { colorFunctions } from '@package-utils/color-functions';
+
 import { getTopLevelValues } from './component-values';
 import type { ValueRange } from './parts';
 import {
@@ -18,23 +20,6 @@ import {
   splitAt,
   withoutWhitespace,
 } from './parts';
-
-/**
- * Functions that take their alpha after a `/`, or as a fourth argument
- * https://drafts.csswg.org/css-color-4/#color-syntax
- */
-const colorFunctions: ReadonlySet<string> = new Set([
-  'color',
-  'hsl',
-  'hsla',
-  'hwb',
-  'lab',
-  'lch',
-  'oklab',
-  'oklch',
-  'rgb',
-  'rgba',
-]);
 
 /** A hex color whose alpha is zero, such as `0000` or `ff000000`, not `000` */
 const transparentHexPattern = /^(?:[\da-f]{3}0|[\da-f]{6}00)$/i;

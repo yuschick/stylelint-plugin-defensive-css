@@ -30,7 +30,8 @@ const possibleOptions: PossibleOptions<SecondaryOptions> = {
  * Reports:
  * - a background with a color of the author's own behind a `url()` or
  *   `image-set()` mask, in Forced Colors Mode
- * - `currentColor` and any `color-mix()`, which only Firefox keeps
+ * - `currentColor` and any `color-mix()`, which only Firefox keeps, and
+ *   `contrast-color()`
  * - a gradient, even of system colors, which is removed
  * - a mask and a background in different rules, when both have the same flat
  *   selector, or one narrows the other, such as `&.b`

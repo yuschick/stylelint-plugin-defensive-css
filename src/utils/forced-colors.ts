@@ -1,20 +1,14 @@
+import { colorFunctions } from './color-functions';
+
 /**
  * Functions that give a color of the author's own, which Forced Colors Mode
  * may replace even when it holds a system color
- * https://drafts.csswg.org/css-color/#color-functions
+ * https://drafts.csswg.org/css-color-5/
  */
 export const authorColorFunctions: ReadonlySet<string> = new Set([
-  'color',
+  ...colorFunctions,
   'color-mix',
-  'hsl',
-  'hsla',
-  'hwb',
-  'lab',
-  'lch',
-  'oklab',
-  'oklch',
-  'rgb',
-  'rgba',
+  'contrast-color',
 ]);
 
 /**
