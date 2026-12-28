@@ -45,6 +45,7 @@ New here? Start with [Getting Started](./guides/getting-started.md). Already set
 | [`require-background-repeat`](../src/rules/require-background-repeat/README.md)               | Decide whether a background or mask image repeats.               |     ✅      |               |   ✅   |     |
 | [`require-custom-property-fallback`](../src/rules/require-custom-property-fallback/README.md) | Give every custom property a fallback for when it isn't defined. |             |               |   ✅   |     |
 | [`require-dynamic-viewport-height`](../src/rules/require-dynamic-viewport-height/README.md)   | Use viewport units that know about the mobile address bar.       |     ⚠️      |               |   ✅   | 🔧  |
+| [`require-field-sizing-limits`](../src/rules/require-field-sizing-limits/README.md)           | Let form fields grow, but only so far.                           |             |               |   ✅   |     |
 | [`require-flex-wrap`](../src/rules/require-flex-wrap/README.md)                               | Say what a flex container does when its items run out of room.   |     ✅      |               |   ✅   |     |
 | [`require-focus-visible`](../src/rules/require-focus-visible/README.md)                       | Show focus styles to the people who need them.                   |     ✅      |      ✅       |   ✅   |     |
 | [`require-forced-colors-focus`](../src/rules/require-forced-colors-focus/README.md)           | Keep focus visible in Forced Colors Mode.                        |     ✅      |      ✅       |   ✅   |     |
