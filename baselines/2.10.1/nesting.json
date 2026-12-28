@@ -89,6 +89,38 @@
       "rule": "require-background-repeat"
     },
     {
+      "code": ".a { &::before { background-image: url(\"image.jpg\"); background-repeat: no-repeat; } }",
+      "expected": "pass",
+      "label": "Both in `&::before`",
+      "reason": "They share one rule",
+      "actual": "pass",
+      "rule": "require-background-repeat"
+    },
+    {
+      "code": ".a { background-repeat: no-repeat; &::before { background-image: url(\"image.jpg\"); } }",
+      "expected": "report",
+      "label": "Trigger in `&::before`, requirement in the parent",
+      "reason": "A pseudo-element is a different element",
+      "actual": "report",
+      "rule": "require-background-repeat"
+    },
+    {
+      "code": ".a { background-repeat: no-repeat; &:before { background-image: url(\"image.jpg\"); } }",
+      "expected": "report",
+      "label": "Trigger in `&:before`, requirement in the parent",
+      "reason": "`:before` is the same pseudo-element as `::before`",
+      "actual": "report",
+      "rule": "require-background-repeat"
+    },
+    {
+      "code": ".a { background-image: url(\"image.jpg\"); &::before { background-repeat: no-repeat; } }",
+      "expected": "report",
+      "label": "Trigger in the parent, requirement in `&::before`",
+      "reason": "A pseudo-element is a different element",
+      "actual": "pass",
+      "rule": "require-background-repeat"
+    },
+    {
       "code": ".a { display: flex; flex-wrap: wrap; }",
       "expected": "pass",
       "label": "Both in one rule",
@@ -173,6 +205,38 @@
       "expected": "report",
       "label": "Trigger in the parent, requirement in `&.b`",
       "reason": "A plain `.a` lacks it",
+      "actual": "pass",
+      "rule": "require-flex-wrap"
+    },
+    {
+      "code": ".a { &::before { display: flex; flex-wrap: wrap; } }",
+      "expected": "pass",
+      "label": "Both in `&::before`",
+      "reason": "They share one rule",
+      "actual": "pass",
+      "rule": "require-flex-wrap"
+    },
+    {
+      "code": ".a { flex-wrap: wrap; &::before { display: flex; } }",
+      "expected": "report",
+      "label": "Trigger in `&::before`, requirement in the parent",
+      "reason": "A pseudo-element is a different element",
+      "actual": "report",
+      "rule": "require-flex-wrap"
+    },
+    {
+      "code": ".a { flex-wrap: wrap; &:before { display: flex; } }",
+      "expected": "report",
+      "label": "Trigger in `&:before`, requirement in the parent",
+      "reason": "`:before` is the same pseudo-element as `::before`",
+      "actual": "report",
+      "rule": "require-flex-wrap"
+    },
+    {
+      "code": ".a { display: flex; &::before { flex-wrap: wrap; } }",
+      "expected": "report",
+      "label": "Trigger in the parent, requirement in `&::before`",
+      "reason": "A pseudo-element is a different element",
       "actual": "pass",
       "rule": "require-flex-wrap"
     },
@@ -265,6 +329,38 @@
       "rule": "require-overscroll-behavior"
     },
     {
+      "code": ".a { &::before { overflow: auto; overscroll-behavior: contain; } }",
+      "expected": "pass",
+      "label": "Both in `&::before`",
+      "reason": "They share one rule",
+      "actual": "pass",
+      "rule": "require-overscroll-behavior"
+    },
+    {
+      "code": ".a { overscroll-behavior: contain; &::before { overflow: auto; } }",
+      "expected": "report",
+      "label": "Trigger in `&::before`, requirement in the parent",
+      "reason": "A pseudo-element is a different element",
+      "actual": "report",
+      "rule": "require-overscroll-behavior"
+    },
+    {
+      "code": ".a { overscroll-behavior: contain; &:before { overflow: auto; } }",
+      "expected": "report",
+      "label": "Trigger in `&:before`, requirement in the parent",
+      "reason": "`:before` is the same pseudo-element as `::before`",
+      "actual": "report",
+      "rule": "require-overscroll-behavior"
+    },
+    {
+      "code": ".a { overflow: auto; &::before { overscroll-behavior: contain; } }",
+      "expected": "report",
+      "label": "Trigger in the parent, requirement in `&::before`",
+      "reason": "A pseudo-element is a different element",
+      "actual": "pass",
+      "rule": "require-overscroll-behavior"
+    },
+    {
       "code": ".a { overflow: auto; scrollbar-gutter: stable; }",
       "expected": "pass",
       "label": "Both in one rule",
@@ -351,6 +447,38 @@
       "reason": "A plain `.a` lacks it",
       "actual": "pass",
       "rule": "require-scrollbar-gutter"
+    },
+    {
+      "code": ".a { &::before { overflow: auto; scrollbar-gutter: stable; } }",
+      "expected": "pass",
+      "label": "Both in `&::before`",
+      "reason": "They share one rule",
+      "actual": "pass",
+      "rule": "require-scrollbar-gutter"
+    },
+    {
+      "code": ".a { scrollbar-gutter: stable; &::before { overflow: auto; } }",
+      "expected": "report",
+      "label": "Trigger in `&::before`, requirement in the parent",
+      "reason": "A pseudo-element is a different element",
+      "actual": "report",
+      "rule": "require-scrollbar-gutter"
+    },
+    {
+      "code": ".a { scrollbar-gutter: stable; &:before { overflow: auto; } }",
+      "expected": "report",
+      "label": "Trigger in `&:before`, requirement in the parent",
+      "reason": "`:before` is the same pseudo-element as `::before`",
+      "actual": "report",
+      "rule": "require-scrollbar-gutter"
+    },
+    {
+      "code": ".a { overflow: auto; &::before { scrollbar-gutter: stable; } }",
+      "expected": "report",
+      "label": "Trigger in the parent, requirement in `&::before`",
+      "reason": "A pseudo-element is a different element",
+      "actual": "pass",
+      "rule": "require-scrollbar-gutter"
     }
   ],
   "forms": [
@@ -409,6 +537,18 @@
       "kind": "reject",
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "nested": ".btn { &:hover { color: red } }",
+      "nestedCount": 1,
+      "rule": "no-accidental-hover",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
+      "flat": ".btn:hover::before { color: red }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".btn:hover { &::before { color: red } }",
       "nestedCount": 1,
       "rule": "no-accidental-hover",
       "status": "equivalent",
@@ -694,6 +834,18 @@
       "kind": "accept",
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "nested": "@media (hover: hover) { .btn { &:hover { color: red } } }",
+      "nestedCount": 0,
+      "rule": "no-accidental-hover",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
+      "flat": "@media (hover: hover) { .btn:hover::before { color: red } }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "@media (hover: hover) { .btn:hover { &::before { color: red } } }",
       "nestedCount": 0,
       "rule": "no-accidental-hover",
       "status": "equivalent",
@@ -995,6 +1147,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "@media (min-width: 125px) and (max-width: 500px) { .class::before { width: 10px } }",
+      "flatCount": 2,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "@media (min-width: 125px) and (max-width: 500px) { .class { &::before { width: 10px } } }",
+      "nestedCount": 2,
+      "rule": "no-fixed-sizes",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": "@media (min-width: 125px) and (max-width: 500px) { .p .class, .q .class { width: 10px } }",
       "flatCount": 2,
       "group": "native",
@@ -1280,6 +1444,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "@media (min-width: 125rem) { .class::before { width: 10rem } }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "@media (min-width: 125rem) { .class { &::before { width: 10rem } } }",
+      "nestedCount": 0,
+      "rule": "no-fixed-sizes",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": "@media (min-width: 125rem) { .p .class, .q .class { width: 10rem } }",
       "flatCount": 0,
       "group": "native",
@@ -1560,6 +1736,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "ul::before { list-style: none }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "ul { &::before { list-style: none } }",
+      "nestedCount": 1,
+      "rule": "no-list-style-none",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p ul, .q ul { list-style: none }",
       "flatCount": 1,
       "group": "native",
@@ -1828,6 +2016,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "no-list-style-none",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { list-style-type: \"\" }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { list-style-type: \"\" } }",
+      "nestedCount": 0,
+      "rule": "no-list-style-none",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { list-style-type: \"\" }",
@@ -2105,6 +2305,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "input::-webkit-input-placeholder::before, input::-moz-placeholder::before { color: #222 }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "input::-webkit-input-placeholder, input::-moz-placeholder { &::before { color: #222 } }",
+      "nestedCount": 1,
+      "rule": "no-mixed-vendor-prefixes",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p input::-webkit-input-placeholder, .q input::-webkit-input-placeholder, .p input::-moz-placeholder, .q input::-moz-placeholder { color: #222 }",
       "flatCount": 1,
       "group": "native",
@@ -2375,6 +2587,18 @@
       "syntax": "css"
     },
     {
+      "flat": "input::-webkit-input-placeholder::before { color: #222 }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "input::-webkit-input-placeholder { &::before { color: #222 } }",
+      "nestedCount": 0,
+      "rule": "no-mixed-vendor-prefixes",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p input::-webkit-input-placeholder, .q input::-webkit-input-placeholder { color: #222 }",
       "flatCount": 0,
       "group": "native",
@@ -2597,7 +2821,7 @@
       "label": "Explicit `& .b`",
       "nested": ".p { & .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2609,7 +2833,7 @@
       "label": "Compound `&.b`",
       "nested": ".p { &.title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2621,7 +2845,7 @@
       "label": "Implicit `.a { .b {} }`",
       "nested": ".p { .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2633,7 +2857,7 @@
       "label": "Parent after `.b &`",
       "nested": ".p { .title & { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2641,8 +2865,20 @@
       "group": "native",
       "kind": "reject",
       "label": "Pseudo-class nested `.b { &:hover {} }`",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".title::before { font-size: clamp(10px, 5vw, 50px) }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".title { &::before { font-size: clamp(10px, 5vw, 50px) } }",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .title, .q .title { font-size: clamp(10px, 5vw, 50px) }",
@@ -2652,7 +2888,7 @@
       "label": "Parent list `.p, .q { & .b {} }`",
       "nested": ".p, .q { & .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2664,7 +2900,7 @@
       "label": "`&` inside `:is()`",
       "nested": ".p { :is(&) .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2676,7 +2912,7 @@
       "label": "Two levels deep",
       "nested": ".p { .q { & .title { font-size: clamp(10px, 5vw, 50px) } } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2688,7 +2924,7 @@
       "label": "`@media` inside a rule",
       "nested": ".title { @media (min-width: 1px) { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2700,7 +2936,7 @@
       "label": "Rule, `@supports`, then `&`",
       "nested": ".p { @supports (display: grid) { & .title { font-size: clamp(10px, 5vw, 50px) } } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2712,7 +2948,7 @@
       "label": "`@container` inside a rule",
       "nested": ".title { @container (min-width: 1px) { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2724,7 +2960,7 @@
       "label": "`@layer` inside a rule",
       "nested": ".title { @layer nested { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2736,7 +2972,7 @@
       "label": "`@scope`",
       "nested": "@scope (.p) { .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2748,7 +2984,7 @@
       "label": "`@scope` with `:scope`",
       "nested": "@scope (.p) { :scope .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2760,7 +2996,7 @@
       "label": "Legacy `@nest`",
       "nested": ".p { @nest .title & { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2768,21 +3004,21 @@
       "group": "guard",
       "kind": "reject",
       "label": "Condition inside the rule",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
       "group": "guard",
       "kind": "reject",
       "label": "Condition inside the rule, pseudo-class nested",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
       "group": "guard",
       "kind": "reject",
       "label": "Condition outside, pseudo-class nested",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
@@ -2793,7 +3029,7 @@
       "label": "SCSS `&__element`",
       "nested": ".title { &__el { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
@@ -2805,7 +3041,7 @@
       "label": "SCSS `#{&}`",
       "nested": ".p { #{&} .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
@@ -2817,7 +3053,7 @@
       "label": "SCSS `@at-root`",
       "nested": ".p { @at-root .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
@@ -2829,7 +3065,7 @@
       "label": "SCSS variable before nesting",
       "nested": "$gap: 1rem;\n.p { & .title { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
@@ -2841,7 +3077,7 @@
       "label": "Less mixin",
       "nested": ".mixin() { color: inherit; }\n.title { .mixin(); font-size: clamp(10px, 5vw, 50px) }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "less"
     },
@@ -2853,7 +3089,7 @@
       "label": "Less guard",
       "nested": "@mode: dark;\n.title when (@mode = dark) { font-size: clamp(10px, 5vw, 50px) }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "less"
     },
@@ -2865,55 +3101,55 @@
       "label": "Less `&-suffix`",
       "nested": ".title { &-el { font-size: clamp(10px, 5vw, 50px) } }",
       "nestedCount": 1,
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "less"
     },
     {
       "flat": ".p .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Explicit `& .b`",
       "nested": ".p { & .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".p.title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Compound `&.b`",
       "nested": ".p { &.title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".p .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Implicit `.a { .b {} }`",
       "nested": ".p { .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".title .p { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Parent after `.b &`",
       "nested": ".p { .title & { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -2921,126 +3157,138 @@
       "group": "native",
       "kind": "accept",
       "label": "Pseudo-class nested `.b { &:hover {} }`",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
+      "flat": ".title::before { font-size: 1.5rem }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".title { &::before { font-size: 1.5rem } }",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .title, .q .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Parent list `.p, .q { & .b {} }`",
       "nested": ".p, .q { & .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ":is(.p) .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "`&` inside `:is()`",
       "nested": ".p { :is(&) .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".p .q .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Two levels deep",
       "nested": ".p { .q { & .title { font-size: 1.5rem } } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": "@media (min-width: 1px) { .title { font-size: 1.5rem } }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "`@media` inside a rule",
       "nested": ".title { @media (min-width: 1px) { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": "@supports (display: grid) { .p .title { font-size: 1.5rem } }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Rule, `@supports`, then `&`",
       "nested": ".p { @supports (display: grid) { & .title { font-size: 1.5rem } } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": "@container (min-width: 1px) { .title { font-size: 1.5rem } }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "`@container` inside a rule",
       "nested": ".title { @container (min-width: 1px) { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": "@layer nested { .title { font-size: 1.5rem } }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "`@layer` inside a rule",
       "nested": ".title { @layer nested { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".p .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "`@scope`",
       "nested": "@scope (.p) { .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".p .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "`@scope` with `:scope`",
       "nested": "@scope (.p) { :scope .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
     {
       "flat": ".title .p { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "native",
       "kind": "accept",
       "label": "Legacy `@nest`",
       "nested": ".p { @nest .title & { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "css"
     },
@@ -3048,104 +3296,104 @@
       "group": "guard",
       "kind": "accept",
       "label": "Condition inside the rule",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
       "group": "guard",
       "kind": "accept",
       "label": "Condition inside the rule, pseudo-class nested",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
       "group": "guard",
       "kind": "accept",
       "label": "Condition outside, pseudo-class nested",
-      "rule": "no-unsafe-clamp-font-size",
+      "rule": "no-unsafe-fluid-font-size",
       "status": "not-applicable"
     },
     {
       "flat": ".title__el { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "SCSS `&__element`",
       "nested": ".title { &__el { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
     {
       "flat": ".p .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "SCSS `#{&}`",
       "nested": ".p { #{&} .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
     {
       "flat": ".title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "SCSS `@at-root`",
       "nested": ".p { @at-root .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
     {
       "flat": ".p .title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "SCSS variable before nesting",
       "nested": "$gap: 1rem;\n.p { & .title { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "scss"
     },
     {
       "flat": ".title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "Less mixin",
       "nested": ".mixin() { color: inherit; }\n.title { .mixin(); font-size: 1.5rem }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "less"
     },
     {
       "flat": ".title { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "Less guard",
       "nested": "@mode: dark;\n.title when (@mode = dark) { font-size: 1.5rem }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "less"
     },
     {
       "flat": ".title-el { font-size: 1.5rem }",
-      "flatCount": 0,
+      "flatCount": 1,
       "group": "preprocessor",
       "kind": "accept",
       "label": "Less `&-suffix`",
       "nested": ".title { &-el { font-size: 1.5rem } }",
-      "nestedCount": 0,
-      "rule": "no-unsafe-clamp-font-size",
+      "nestedCount": 1,
+      "rule": "no-unsafe-fluid-font-size",
       "status": "equivalent",
       "syntax": "less"
     },
@@ -3198,6 +3446,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "no-unsafe-will-change",
       "status": "not-applicable"
+    },
+    {
+      "flat": "div::before { will-change: transform, opacity, perspective }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "div { &::before { will-change: transform, opacity, perspective } }",
+      "nestedCount": 1,
+      "rule": "no-unsafe-will-change",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p div, .q div { will-change: transform, opacity, perspective }",
@@ -3463,6 +3723,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "no-unsafe-will-change",
       "status": "not-applicable"
+    },
+    {
+      "flat": "div::before { will-change: auto }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "div { &::before { will-change: auto } }",
+      "nestedCount": 0,
+      "rule": "no-unsafe-will-change",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p div, .q div { will-change: auto }",
@@ -3733,6 +4005,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "no-user-select-none",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { user-select: none }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { user-select: none } }",
+      "nestedCount": 1,
+      "rule": "no-user-select-none",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { user-select: none }",
@@ -4015,6 +4299,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".class::before { user-select: auto }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { user-select: auto } }",
+      "nestedCount": 0,
+      "rule": "no-user-select-none",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .class, .q .class { user-select: auto }",
       "flatCount": 0,
       "group": "native",
@@ -4290,6 +4586,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "div::before { color: red }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "div { &::before { color: red } }",
+      "nestedCount": 1,
+      "rule": "require-at-layer",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p div, .q div { color: red }",
       "flatCount": 1,
       "group": "native",
@@ -4553,6 +4861,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-at-layer",
       "status": "not-applicable"
+    },
+    {
+      "flat": "@layer components { div::before { color: red } }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "@layer components { div { &::before { color: red } } }",
+      "nestedCount": 0,
+      "rule": "require-at-layer",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": "@layer components { .p div, .q div { color: red } }",
@@ -4828,6 +5148,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-background-repeat",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".a::before { background-image: url(\"image.jpg\") }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { background-image: url(\"image.jpg\") } }",
+      "nestedCount": 2,
+      "rule": "require-background-repeat",
+      "status": "differs",
+      "syntax": "css"
     },
     {
       "flat": ".p .a, .q .a { background-image: url(\"image.jpg\") }",
@@ -5110,6 +5442,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".a::before { background-image: url(\"image.jpg\"); background-repeat: no-repeat }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { background-image: url(\"image.jpg\"); background-repeat: no-repeat } }",
+      "nestedCount": 0,
+      "rule": "require-background-repeat",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .a, .q .a { background-image: url(\"image.jpg\"); background-repeat: no-repeat }",
       "flatCount": 0,
       "group": "native",
@@ -5388,6 +5732,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-custom-property-fallback",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { color: var(--primary-color) }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { color: var(--primary-color) } }",
+      "nestedCount": 1,
+      "rule": "require-custom-property-fallback",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { color: var(--primary-color) }",
@@ -5670,6 +6026,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".class::before { color: var(--primary-color, blue) }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { color: var(--primary-color, blue) } }",
+      "nestedCount": 0,
+      "rule": "require-custom-property-fallback",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .class, .q .class { color: var(--primary-color, blue) }",
       "flatCount": 0,
       "group": "native",
@@ -5948,6 +6316,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-dynamic-viewport-height",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { height: 100vh }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { height: 100vh } }",
+      "nestedCount": 1,
+      "rule": "require-dynamic-viewport-height",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { height: 100vh }",
@@ -6230,6 +6610,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".class::before { height: 100dvh }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { height: 100dvh } }",
+      "nestedCount": 0,
+      "rule": "require-dynamic-viewport-height",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .class, .q .class { height: 100dvh }",
       "flatCount": 0,
       "group": "native",
@@ -6508,6 +6900,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-flex-wrap",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".a::before { display: flex }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { display: flex } }",
+      "nestedCount": 2,
+      "rule": "require-flex-wrap",
+      "status": "differs",
+      "syntax": "css"
     },
     {
       "flat": ".p .a, .q .a { display: flex }",
@@ -6790,6 +7194,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".a::before { display: flex; flex-wrap: wrap }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { display: flex; flex-wrap: wrap } }",
+      "nestedCount": 0,
+      "rule": "require-flex-wrap",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .a, .q .a { display: flex; flex-wrap: wrap }",
       "flatCount": 0,
       "group": "native",
@@ -7069,6 +7485,18 @@
       "kind": "reject",
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "nested": ".btn { &:focus { outline: 2px solid blue } }",
+      "nestedCount": 1,
+      "rule": "require-focus-visible",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
+      "flat": ".btn:focus::before { outline: 2px solid blue }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".btn:focus { &::before { outline: 2px solid blue } }",
       "nestedCount": 1,
       "rule": "require-focus-visible",
       "status": "equivalent",
@@ -7360,6 +7788,18 @@
       "syntax": "css"
     },
     {
+      "flat": ".btn:focus-visible::before { outline: 2px solid blue }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".btn:focus-visible { &::before { outline: 2px solid blue } }",
+      "nestedCount": 0,
+      "rule": "require-focus-visible",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .btn:focus-visible, .q .btn:focus-visible { outline: 2px solid blue }",
       "flatCount": 0,
       "group": "native",
@@ -7639,6 +8079,18 @@
       "kind": "reject",
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "nested": ".btn { &:focus-visible { outline: none; box-shadow: 0 0 0 2px blue } }",
+      "nestedCount": 1,
+      "rule": "require-forced-colors-focus",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
+      "flat": ".btn:focus-visible::before { outline: none; box-shadow: 0 0 0 2px blue }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".btn:focus-visible { &::before { outline: none; box-shadow: 0 0 0 2px blue } }",
       "nestedCount": 1,
       "rule": "require-forced-colors-focus",
       "status": "equivalent",
@@ -7930,6 +8382,18 @@
       "syntax": "css"
     },
     {
+      "flat": ".btn:focus-visible::before { outline: 2px solid transparent; box-shadow: 0 0 0 2px blue }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".btn:focus-visible { &::before { outline: 2px solid transparent; box-shadow: 0 0 0 2px blue } }",
+      "nestedCount": 0,
+      "rule": "require-forced-colors-focus",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .btn:focus-visible, .q .btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px blue }",
       "flatCount": 0,
       "group": "native",
@@ -8208,6 +8672,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-grid-minmax",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { display: grid; grid-template-columns: 1fr 250px }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { display: grid; grid-template-columns: 1fr 250px } }",
+      "nestedCount": 1,
+      "rule": "require-grid-minmax",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { display: grid; grid-template-columns: 1fr 250px }",
@@ -8490,6 +8966,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".class::before { display: grid; grid-template-columns: subgrid }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { display: grid; grid-template-columns: subgrid } }",
+      "nestedCount": 0,
+      "rule": "require-grid-minmax",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .class, .q .class { display: grid; grid-template-columns: subgrid }",
       "flatCount": 0,
       "group": "native",
@@ -8768,6 +9256,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-named-grid-lines",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { grid-template-columns: 1fr 2fr }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { grid-template-columns: 1fr 2fr } }",
+      "nestedCount": 1,
+      "rule": "require-named-grid-lines",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { grid-template-columns: 1fr 2fr }",
@@ -9050,6 +9550,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".class::before { grid-template-columns: [start] 1fr [end] }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { grid-template-columns: [start] 1fr [end] } }",
+      "nestedCount": 0,
+      "rule": "require-named-grid-lines",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .class, .q .class { grid-template-columns: [start] 1fr [end] }",
       "flatCount": 0,
       "group": "native",
@@ -9328,6 +9840,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-overscroll-behavior",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".a::before { overflow: auto }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { overflow: auto } }",
+      "nestedCount": 2,
+      "rule": "require-overscroll-behavior",
+      "status": "differs",
+      "syntax": "css"
     },
     {
       "flat": ".p .a, .q .a { overflow: auto }",
@@ -9610,6 +10134,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".a::before { overflow: auto; overscroll-behavior: contain }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { overflow: auto; overscroll-behavior: contain } }",
+      "nestedCount": 0,
+      "rule": "require-overscroll-behavior",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .a, .q .a { overflow: auto; overscroll-behavior: contain }",
       "flatCount": 0,
       "group": "native",
@@ -9888,6 +10424,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-prefers-reduced-motion",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".box::before { transition: all 0.3s }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".box { &::before { transition: all 0.3s } }",
+      "nestedCount": 1,
+      "rule": "require-prefers-reduced-motion",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .box, .q .box { transition: all 0.3s }",
@@ -10170,6 +10718,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "@media (prefers-reduced-motion: no-preference) { .box::before { transition: all 0.3s } }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "@media (prefers-reduced-motion: no-preference) { .box { &::before { transition: all 0.3s } } }",
+      "nestedCount": 0,
+      "rule": "require-prefers-reduced-motion",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": "@media (prefers-reduced-motion: no-preference) { .p .box, .q .box { transition: all 0.3s } }",
       "flatCount": 0,
       "group": "native",
@@ -10450,6 +11010,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": "div::before { color: red }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": "div { &::before { color: red } }",
+      "nestedCount": 1,
+      "rule": "require-pure-selectors",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p div, .q div { color: red }",
       "flatCount": 0,
       "group": "native",
@@ -10718,6 +11290,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-pure-selectors",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".class::before { color: red }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".class { &::before { color: red } }",
+      "nestedCount": 0,
+      "rule": "require-pure-selectors",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .class, .q .class { color: red }",
@@ -11000,6 +11584,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".a::before { overflow: auto }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { overflow: auto } }",
+      "nestedCount": 2,
+      "rule": "require-scrollbar-gutter",
+      "status": "differs",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .a, .q .a { overflow: auto }",
       "flatCount": 1,
       "group": "native",
@@ -11278,6 +11874,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-scrollbar-gutter",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".a::before { overflow: auto; scrollbar-gutter: stable }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".a { &::before { overflow: auto; scrollbar-gutter: stable } }",
+      "nestedCount": 0,
+      "rule": "require-scrollbar-gutter",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .a, .q .a { overflow: auto; scrollbar-gutter: stable }",
@@ -11560,6 +12168,18 @@
       "status": "not-applicable"
     },
     {
+      "flat": ".heading::before { font-family: \"Fira Sans\" }",
+      "flatCount": 1,
+      "group": "native",
+      "kind": "reject",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".heading { &::before { font-family: \"Fira Sans\" } }",
+      "nestedCount": 1,
+      "rule": "require-system-font-fallback",
+      "status": "equivalent",
+      "syntax": "css"
+    },
+    {
       "flat": ".p .heading, .q .heading { font-family: \"Fira Sans\" }",
       "flatCount": 1,
       "group": "native",
@@ -11838,6 +12458,18 @@
       "label": "Pseudo-class nested `.b { &:hover {} }`",
       "rule": "require-system-font-fallback",
       "status": "not-applicable"
+    },
+    {
+      "flat": ".heading::before { font-family: \"Fira Sans\", sans-serif }",
+      "flatCount": 0,
+      "group": "native",
+      "kind": "accept",
+      "label": "Pseudo-element nested `.b { &::before {} }`",
+      "nested": ".heading { &::before { font-family: \"Fira Sans\", sans-serif } }",
+      "nestedCount": 0,
+      "rule": "require-system-font-fallback",
+      "status": "equivalent",
+      "syntax": "css"
     },
     {
       "flat": ".p .heading, .q .heading { font-family: \"Fira Sans\", sans-serif }",

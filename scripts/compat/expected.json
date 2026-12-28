@@ -70,9 +70,184 @@
     "severity": "error"
   },
   {
+    "column": 12,
+    "file": "fixture.css",
+    "line": 36,
+    "rule": "defensive-css/no-concatenated-unit",
+    "severity": "error"
+  },
+  {
+    "column": 18,
+    "file": "fixture.css",
+    "line": 41,
+    "rule": "defensive-css/no-cyclic-custom-property",
+    "severity": "error"
+  },
+  {
+    "column": 18,
+    "file": "fixture.css",
+    "line": 46,
+    "rule": "defensive-css/no-hidden-caret",
+    "severity": "error"
+  },
+  {
+    "column": 17,
+    "file": "fixture.css",
+    "line": 51,
+    "rule": "defensive-css/no-list-style-none",
+    "severity": "error"
+  },
+  {
+    "column": 9,
+    "file": "fixture.css",
+    "line": 56,
+    "rule": "defensive-css/no-mixed-vendor-prefixes",
+    "severity": "error"
+  },
+  {
+    "column": 16,
+    "file": "fixture.css",
+    "line": 62,
+    "rule": "defensive-css/no-unsafe-fluid-font-size",
+    "severity": "error"
+  },
+  {
+    "column": 18,
+    "file": "fixture.css",
+    "line": 67,
+    "rule": "defensive-css/no-unsafe-will-change",
+    "severity": "error"
+  },
+  {
+    "column": 18,
+    "file": "fixture.css",
+    "line": 72,
+    "rule": "defensive-css/no-user-select-none",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 77,
+    "rule": "defensive-css/require-background-repeat",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 82,
+    "rule": "defensive-css/require-contain-intrinsic-size",
+    "severity": "error"
+  },
+  {
+    "column": 15,
+    "file": "fixture.css",
+    "line": 87,
+    "rule": "defensive-css/require-content-alt",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 92,
+    "rule": "defensive-css/require-field-sizing-limits",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 98,
+    "rule": "defensive-css/require-forced-colors-focus",
+    "severity": "error"
+  },
+  {
+    "column": 23,
+    "file": "fixture.css",
+    "line": 98,
+    "rule": "defensive-css/no-fixed-sizes",
+    "severity": "warning"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 104,
+    "rule": "defensive-css/require-forced-colors-mask",
+    "severity": "error"
+  },
+  {
+    "column": 12,
+    "file": "fixture.css",
+    "line": 109,
+    "rule": "defensive-css/require-if-else",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 114,
+    "rule": "defensive-css/require-overscroll-behavior",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 114,
+    "rule": "defensive-css/require-scrollbar-gutter",
+    "severity": "error"
+  },
+  {
+    "column": 5,
+    "file": "fixture.css",
+    "line": 119,
+    "rule": "defensive-css/require-position-try",
+    "severity": "error"
+  },
+  {
+    "column": 17,
+    "file": "fixture.css",
+    "line": 124,
+    "rule": "defensive-css/require-prefers-reduced-motion",
+    "severity": "error"
+  },
+  {
+    "column": 25,
+    "file": "fixture.css",
+    "line": 129,
+    "rule": "defensive-css/require-prefers-reduced-motion",
+    "severity": "error"
+  },
+  {
+    "column": 18,
+    "file": "fixture.css",
+    "line": 140,
+    "rule": "defensive-css/require-system-font-fallback",
+    "severity": "error"
+  },
+  {
+    "column": 3,
+    "file": "fixture.css",
+    "line": 144,
+    "rule": "defensive-css/require-pure-selectors",
+    "severity": "error"
+  },
+  {
+    "column": 16,
+    "file": "fixture.css",
+    "line": 145,
+    "rule": "defensive-css/no-fixed-root-font-size",
+    "severity": "error"
+  },
+  {
+    "column": 16,
+    "file": "fixture.css",
+    "line": 145,
+    "rule": "defensive-css/no-fixed-sizes",
+    "severity": "error"
+  },
+  {
     "column": 1,
     "file": "fixture.css",
-    "line": 44,
+    "line": 158,
     "rule": "defensive-css/require-at-layer",
     "severity": "error"
   },

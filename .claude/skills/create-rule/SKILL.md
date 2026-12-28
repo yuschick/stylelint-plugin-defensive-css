@@ -62,6 +62,8 @@ Fill in the rule's `README.md` with the [`write-rule-docs`](../write-rule-docs/S
 
 ## 6. Verify
 
+Add CSS the rule reports to `scripts/compat/fixture.css`, then run `npm run test:compat -- --update` and read the diff of `scripts/compat/expected.json`. The conformance test requires a case for every rule.
+
 Check the change against the checklists in [docs/conventions/](../../../docs/conventions/README.md).
 
 ```bash

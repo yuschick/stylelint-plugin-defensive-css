@@ -11,6 +11,7 @@ import stylelint from 'stylelint';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
+import compatProblems from '../scripts/compat/expected.json';
 import plugins from '../src';
 import { readPage } from './docs-pages';
 import { toRegisteredRule } from './registered-rule';
@@ -451,6 +452,15 @@ describe('rule registration', () => {
     expect(registeredRules.map(({ ruleName }) => ruleName).sort()).toEqual(
       ruleFolders.map(toRuleName),
     );
+  });
+
+  it('reports every rule in the packed package test', () => {
+    const reportedRules = new Set(compatProblems.map(({ rule }) => rule));
+
+    expect(
+      ruleFolders.map(toRuleName).filter((name) => !reportedRules.has(name)),
+      'Add CSS each rule reports to scripts/compat/fixture.css, and run `npm run test:compat -- --update`',
+    ).toEqual([]);
   });
 });
 
