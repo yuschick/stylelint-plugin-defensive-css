@@ -53,8 +53,16 @@ testRule({
       description: 'calculated limits',
     },
     {
-      code: '.field { field-sizing: content; min-width: 100%; max-width: max-content; width: 50%; }',
-      description: 'a width beside a limit that does nothing',
+      code: '.field { field-sizing: content; min-width: 0; max-width: none; }',
+      description: 'limits that change nothing, which are an explicit choice',
+    },
+    {
+      code: '.field { field-sizing: content; min-width: min-content; max-width: max-content; }',
+      description: 'limits taken from the content, which are a choice too',
+    },
+    {
+      code: '.field { field-sizing: content; flex: 1; min-width: 0; max-width: 100%; }',
+      description: 'limits on a flex item',
     },
     {
       code: '.field { field-sizing: content; width: var(--width); }',
@@ -128,26 +136,6 @@ testRule({
       message: messages.rejected(both, '.block-size'),
     },
     {
-      code: '.zero { «field-sizing: content»; min-width: 0; max-width: 100%; }',
-      description: 'a minimum of zero',
-      message: messages.rejected(minimum, '.zero'),
-    },
-    {
-      code: '.zero-unit { «field-sizing: content»; min-width: 0px; max-width: 100%; }',
-      description: 'a minimum of zero with a unit',
-      message: messages.rejected(minimum, '.zero-unit'),
-    },
-    {
-      code: '.no-op { «field-sizing: content»; min-width: auto; max-width: none; }',
-      description: 'the initial values',
-      message: messages.rejected(both, '.no-op'),
-    },
-    {
-      code: '.keywords { «field-sizing: content»; min-width: min-content; max-width: max-content; }',
-      description: 'limits taken from the content',
-      message: messages.rejected(both, '.keywords'),
-    },
-    {
       code: '.auto { «field-sizing: content»; width: auto; }',
       description: 'an automatic width',
       message: messages.rejected(both, '.auto'),
@@ -163,110 +151,24 @@ testRule({
       message: messages.rejected(both, '.moz-fit'),
     },
     {
-      code: '.reset { «field-sizing: content»; width: unset; min-width: initial; max-width: revert; }',
-      description: 'values that reset to the default',
+      code: '.reset { «field-sizing: content»; width: unset; }',
+      description: 'a width that resets to the default',
       message: messages.rejected(both, '.reset'),
     },
-  ],
-});
-
-/* Limits from a flex container */
-testRule({
-  caseVariants: true,
-  config: [true],
-  parsers: ['scss', 'less'],
-  ruleName: name,
-
-  accept: [
     {
-      code: '.field { field-sizing: content; flex: 1; min-width: 0; }',
-      description: 'a flex item that fills its row and may shrink',
+      code: '.auto-min { «field-sizing: content»; width: auto; min-width: 10ch; }',
+      description: 'an automatic width beside a minimum',
+      message: messages.rejected(maximum, '.auto-min'),
     },
     {
-      code: '.field { field-sizing: content; flex: 1; min-inline-size: 0; }',
-      description: 'the same with a logical property',
+      code: '.flex { «field-sizing: content»; flex: 1; }',
+      description: 'a flex item, which says nothing about its limits',
+      message: messages.rejected(both, '.flex'),
     },
     {
-      code: '.field { field-sizing: content; flex: 1; min-width: 10ch; }',
-      description: 'any minimum lets a flex item shrink that far',
-    },
-    {
-      code: '.field { field-sizing: content; flex: auto; min-width: 0; }',
-      description: 'the auto keyword, which is 1 1 auto',
-    },
-    {
-      code: '.field { field-sizing: content; flex: 1 1 auto; min-width: 0; }',
-      description: 'all three values',
-    },
-    {
-      code: '.field { field-sizing: content; flex: 1 100%; min-width: 0; }',
-      description: 'a basis as the second value',
-    },
-    {
-      code: '.field { field-sizing: content; flex: 10rem; min-width: 0; }',
-      description: 'only a basis, which grows by 1',
-    },
-    {
-      code: '.field { field-sizing: content; flex: 1 0 0; min-width: 0; }',
-      description: 'no shrinking, but it starts from nothing',
-    },
-    {
-      code: '.field { field-sizing: content; flex: 1 0; min-width: 0; }',
-      description: 'no shrinking, with the default basis of zero',
-    },
-    {
-      code: '.field { field-sizing: content; flex-grow: 1; min-width: 0; }',
-      description: 'the longhand',
-    },
-    {
-      code: '.field { field-sizing: content; flex: 1; max-width: 100%; }',
-      description: 'growing as the minimum, beside a maximum',
-    },
-    {
-      code: '.field { field-sizing: content; flex: var(--flex); min-width: 0; }',
-      description: 'a flex value that is unknown',
-    },
-    {
-      code: '.field { field-sizing: content; flex-grow: var(--grow); min-width: 0; }',
-      description: 'a longhand that is unknown',
-    },
-  ],
-
-  reject: [
-    {
-      code: '.grow { «field-sizing: content»; flex: 1; }',
-      description: 'a flex item is never narrower than its content by default',
-      message: messages.rejected(maximum, '.grow'),
-    },
-    {
-      code: '.grow-auto { «field-sizing: content»; flex: 1; min-width: auto; }',
-      description: 'the default minimum, written out',
-      message: messages.rejected(maximum, '.grow-auto'),
-    },
-    {
-      code: '.grow-content { «field-sizing: content»; flex: 1; min-width: min-content; }',
-      description: 'a minimum taken from the content',
-      message: messages.rejected(maximum, '.grow-content'),
-    },
-    {
-      code: '.rigid { «field-sizing: content»; flex: 1 0 auto; min-width: 0; }',
-      description: 'an item that starts from its content and never shrinks',
-      message: messages.rejected(maximum, '.rigid'),
-    },
-    {
-      code: '.no-grow { «field-sizing: content»; flex: 0 1 auto; min-width: 0; }',
-      description: 'an item that never grows, so it collapses',
-      message: messages.rejected(both, '.no-grow'),
-    },
-    {
-      code: '.flex-none { «field-sizing: content»; flex: none; min-width: 0; }',
-      description: 'the none keyword, which is 0 0 auto',
-      message: messages.rejected(both, '.flex-none'),
-    },
-    {
-      code: '.grow-zero { «field-sizing: content»; flex-grow: 0; max-width: 100%; }',
-      description: 'a longhand of zero',
-      message: messages.rejected(minimum, '.grow-zero'),
+      code: '.flex-min { «field-sizing: content»; flex: 1; min-width: 0; }',
+      description: 'a flex item with only a minimum',
+      message: messages.rejected(maximum, '.flex-min'),
     },
   ],
 });
@@ -431,10 +333,6 @@ testRule({
     {
       code: '.field { field-sizing: content; width: $width; }',
       description: 'an SCSS variable as the width',
-    },
-    {
-      code: '.field { field-sizing: content; flex: $grow 1 0; min-width: 0; }',
-      description: 'an SCSS variable in flex',
     },
     {
       code: '.field { field-sizing: content; @include limits; }',

@@ -110,11 +110,11 @@ textarea {
   max-width: 100%;
 }
 
-/* A chat box that fills its row */
-.message {
+/* No limits is fine too, when we choose it */
+.code {
   field-sizing: content;
-  flex: 1;
   min-width: 0;
+  max-width: none;
 }
 
 /* The width comes from the parent rule */
@@ -131,8 +131,9 @@ textarea {
 
 - **A `width` counts as both limits.** For a `textarea` it's usually all you need, since the height still grows with the text.
 - **Tall fields are up to you.** The rule only asks about width, because growing taller is often the whole point. A long message can still push the rest of the page a long way down, so I'd add something like `max-height: 10lh` too.
-- **Some limits don't limit anything.** `min-width: 0`, `max-width: none` and `width: fit-content` leave the field as wide as its content, so they don't count.
-- **`flex: 1` is only half of it.** It gives an empty field some room, but a flex item won't get narrower than its content until we say it can. That's what `min-width: 0` is for. The rule can't see the container, so it takes your word that there is a flex row.
+- **The values are your call.** The rule checks that both limits are there, not what they are. `min-width: 0` and `max-width: none` pass, but the field will still collapse and overflow, so save them for when that's what you want.
+- **`width: auto` and `width: fit-content` don't count.** They leave the field as wide as its content, which is where we started.
+- **Flex items need limits too.** `flex: 1` alone doesn't stop a long value from stretching the field, so a chat box in a row still needs both, such as `min-width: 0` and `max-width: 100%`.
 - **`size`, `cols` and `rows` won't save it.** Browsers ignore all three with `field-sizing: content`.
 - **A `select` is fine on its own.** It's normally as wide as its longest option, even when a short one is chosen, so sizing it by its content only makes it smaller. The rule needs to see `select` in the selector to know, so a class such as `.sort-by` is still reported.
 - **Limits in another rule aren't seen.** The rule can't know that `.auto` is always used with `.field`. Nest it as `.field { &.auto {} }`, or use `ignore`.

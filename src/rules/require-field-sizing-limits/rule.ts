@@ -13,13 +13,7 @@ import { normalizeProperty } from '@package-utils/property';
 import type { ListOption, SeverityProps } from '@package-utils/types';
 
 import { messages, meta, name } from './meta';
-import {
-  isFlexible,
-  isMaximum,
-  isMinimum,
-  isMinWidth,
-  isSelect,
-} from './utils';
+import { isMaximum, isMinimum, isSelect } from './utils';
 
 const { report } = stylelint.utils;
 
@@ -39,17 +33,7 @@ const pairs = [
     limits: '"min-width" and "max-width"',
   },
   { isRequirement: isMinimum, isTrigger, limits: '"min-width"' },
-  // Without a maximum, a flex item needs both of these to stay in its row
-  {
-    isRequirement: (decl: Declaration) => isMaximum(decl) || isFlexible(decl),
-    isTrigger,
-    limits: '"max-width"',
-  },
-  {
-    isRequirement: (decl: Declaration) => isMaximum(decl) || isMinWidth(decl),
-    isTrigger,
-    limits: '"max-width"',
-  },
+  { isRequirement: isMaximum, isTrigger, limits: '"max-width"' },
 ];
 
 /**
@@ -60,16 +44,14 @@ const pairs = [
  * - `field-sizing: content` that applies anywhere a minimum or a maximum width
  *   doesn't, among the declarations that style the same element, once, naming
  *   the limits that are missing
- * - a limit that does nothing, such as `min-width: 0`, `max-width: none` or
- *   `width: fit-content`, as if it weren't there
+ * - a `width` that depends on the content, such as `auto` or `fit-content`, as
+ *   if it weren't there
  * - a field with limits only on its height, because its width still collapses
  *
  * Allows:
- * - a `width` or `inline-size`, which is both limits
- * - a flex item that grows, such as `flex: 1`, as the minimum, and as the
- *   maximum too when a `min-width`, such as `0`, lets it be narrower than its
- *   content. The plugin can't see the container, so it's taken to be a flex
- *   row. `flex: 1 0 auto` isn't a maximum, because it never shrinks.
+ * - any `min-width` and `max-width`, or their logical versions, including `0`
+ *   and `none`, which are an explicit choice
+ * - any other `width` or `inline-size`, which is both limits
  * - a style rule whose flat selectors all style a `select`, which is as wide as
  *   its longest option without `field-sizing: content`
  * - limits from a rule that styles the same element: a nested `& {}`, or the
