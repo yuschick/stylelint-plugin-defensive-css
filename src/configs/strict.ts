@@ -26,6 +26,7 @@ const config: Config = {
       true,
       { properties: { 'min-block-size': true, 'min-height': true } },
     ],
+    'defensive-css/require-field-sizing-limits': true,
     'defensive-css/require-flex-wrap': true,
     'defensive-css/require-focus-visible': true,
     'defensive-css/require-forced-colors-focus': true,

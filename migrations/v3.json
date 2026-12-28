@@ -550,5 +550,11 @@
     "pullRequest": 355,
     "change": "`require-if-else` is a new rule, turned on as an error in the `strict` preset. It reports an `if()` without an `else`, such as `color: if(style(--featured: true): gold)`, also inside another function or in a custom property. When no condition matches, the declaration is lost, and an earlier one doesn't replace it.",
     "action": "Add an `else` with the value to use when nothing matches, such as `if(style(--featured: true): gold; else: gray)`. If part of a value should be left out instead, write an empty `else:`. To turn the rule off, set it to `null`."
+  },
+  {
+    "id": "require-field-sizing-limits",
+    "pullRequest": 356,
+    "change": "`require-field-sizing-limits` is a new rule, turned on as an error in the `strict` preset. It reports `field-sizing: content` without a minimum and a maximum width. An empty field collapses to a few pixels, and a long value overflows its container. A `select` is allowed.",
+    "action": "Add a `width`, or both a `min-width` and a `max-width`, such as `min-width: 10ch` and `max-width: 100%`. If the limits are in another rule, add the selector to the rule's `ignore` option. To turn the rule off, set it to `null`."
   }
 ]

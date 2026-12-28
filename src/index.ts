@@ -15,6 +15,7 @@ import { requireAtLayerPlugin } from './rules/require-at-layer';
 import { requireBackgroundRepeatPlugin } from './rules/require-background-repeat';
 import { requireCustomPropertyFallbackPlugin } from './rules/require-custom-property-fallback';
 import { requireDynamicViewportHeightPlugin } from './rules/require-dynamic-viewport-height';
+import { requireFieldSizingLimitsPlugin } from './rules/require-field-sizing-limits';
 import { requireFlexWrapPlugin } from './rules/require-flex-wrap';
 import { requireFocusVisiblePlugin } from './rules/require-focus-visible';
 import { requireForcedColorsFocusPlugin } from './rules/require-forced-colors-focus';
@@ -44,6 +45,7 @@ const plugins: Plugin[] = [
   requireBackgroundRepeatPlugin,
   requireCustomPropertyFallbackPlugin,
   requireDynamicViewportHeightPlugin,
+  requireFieldSizingLimitsPlugin,
   requireFlexWrapPlugin,
   requireFocusVisiblePlugin,
   requireForcedColorsFocusPlugin,
