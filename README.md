@@ -91,6 +91,7 @@ card.css
 | [`require-grid-minmax`](src/rules/require-grid-minmax/README.md)                           | Stop long content from stretching a grid column.                 |     ✅      |               |   ✅   | 🔧  |
 | [`require-named-grid-lines`](src/rules/require-named-grid-lines/README.md)                 | Name grid lines instead of counting them.                        |     ✅      |               |   ✅   |     |
 | [`require-overscroll-behavior`](src/rules/require-overscroll-behavior/README.md)           | Keep scrolling inside the thing being scrolled.                  |             |               |   ✅   |     |
+| [`require-position-try`](src/rules/require-position-try/README.md)                         | Give tooltips and menus somewhere else to go.                    |             |               |   ✅   |     |
 | [`require-prefers-reduced-motion`](src/rules/require-prefers-reduced-motion/README.md)     | Only move things for people who are okay with motion.            |     ✅      |      ✅       |   ✅   |     |
 | [`require-pure-selectors`](src/rules/require-pure-selectors/README.md)                     | Style classes instead of the markup they happen to be on.        |     ✅      |               |   ✅   |     |
 | [`require-scrollbar-gutter`](src/rules/require-scrollbar-gutter/README.md)                 | Save a spot for the scrollbar before it shows up.                |             |               |   ✅   |     |

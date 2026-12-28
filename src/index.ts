@@ -21,6 +21,7 @@ import { requireForcedColorsFocusPlugin } from './rules/require-forced-colors-fo
 import { requireGridMinmaxPlugin } from './rules/require-grid-minmax';
 import { requireNamedGridLinesPlugin } from './rules/require-named-grid-lines';
 import { requireOverscrollBehaviorPlugin } from './rules/require-overscroll-behavior';
+import { requirePositionTryPlugin } from './rules/require-position-try';
 import { requirePrefersReducedMotionPlugin } from './rules/require-prefers-reduced-motion';
 import { requirePureSelectorsPlugin } from './rules/require-pure-selectors';
 import { requireScrollbarGutterPlugin } from './rules/require-scrollbar-gutter';
@@ -48,6 +49,7 @@ const plugins: Plugin[] = [
   requireGridMinmaxPlugin,
   requireNamedGridLinesPlugin,
   requireOverscrollBehaviorPlugin,
+  requirePositionTryPlugin,
   requirePrefersReducedMotionPlugin,
   requirePureSelectorsPlugin,
   requireScrollbarGutterPlugin,

@@ -32,6 +32,7 @@ const config: Config = {
     'defensive-css/require-grid-minmax': true,
     'defensive-css/require-named-grid-lines': true,
     'defensive-css/require-overscroll-behavior': true,
+    'defensive-css/require-position-try': true,
     'defensive-css/require-prefers-reduced-motion': true,
     'defensive-css/require-pure-selectors': true,
     'defensive-css/require-scrollbar-gutter': true,

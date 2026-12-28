@@ -3,6 +3,7 @@
  * for every read of a value's parts.
  */
 
+export { getAnchorSides } from './anchor-sides';
 export type { Dimension } from './dimensions';
 export { getDimensions } from './dimensions';
 export { findFixedFontSize } from './fixed-font-size';
