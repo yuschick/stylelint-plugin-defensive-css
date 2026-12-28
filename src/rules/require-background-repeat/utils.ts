@@ -1,7 +1,5 @@
 import type { ListItem } from '@package-lib/css-values';
-
-/** Functions that give an image with a size of its own, which can tile */
-const imageFunctions = new Set(['-webkit-image-set', 'image-set', 'url']);
+import { imageFunctions } from '@package-utils/image-functions';
 
 /** https://drafts.csswg.org/css-backgrounds/#typedef-repeat-style */
 const repeatKeywords = new Set([

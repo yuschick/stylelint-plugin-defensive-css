@@ -7,6 +7,7 @@ import {
   getCondition,
   getCoverage,
   getElementKeys,
+  getOverrides,
   getOwnDeclarations,
   getParentDeclarations,
   isOwnedByParent,
@@ -331,21 +332,4 @@ function getWinningCondition({
       },
     ],
   };
-}
-
-interface GetOverridesOptions {
-  decl: Declaration;
-  /** In cascade order, `decl` included */
-  decls: readonly Declaration[];
-}
-
-// The declarations that win over `decl` where both apply
-function getOverrides({ decl, decls }: GetOverridesOptions): Declaration[] {
-  const declIndex = decls.lastIndexOf(decl);
-
-  return decls.filter((other, index) =>
-    Boolean(other.important) === Boolean(decl.important)
-      ? index > declIndex
-      : other.important,
-  );
 }

@@ -6,6 +6,7 @@ import {
   getCondition,
   getCoverage,
   getElementKeys,
+  getOverrides,
   getOwner,
 } from '@package-lib/css-context';
 import { normalizeProperty } from '@package-utils/property';
@@ -106,7 +107,7 @@ export function canPlay({
     if (part.kind !== 'transition') {
       return canApply({
         nodes: [decl, decl],
-        overrides: getOverrides({
+        overrides: getMotionOverrides({
           ...context,
           canOverride: getOverrideTest(decl),
           decl,
@@ -127,13 +128,13 @@ export function canPlay({
         canApply({
           nodes: [decl, durationDecl],
           overrides: [
-            ...getOverrides({
+            ...getMotionOverrides({
               ...context,
               canOverride: (other) =>
                 isTransitionSetter({ decl: other, longhand: 'property' }),
               decl,
             }),
-            ...getOverrides({
+            ...getMotionOverrides({
               ...context,
               canOverride: (other) =>
                 isTransitionSetter({ decl: other, longhand: 'duration' }),
@@ -161,8 +162,12 @@ function canScroll({
 
   return elementDecls.filter(isAnimationSetter).some((nameDecl) => {
     const overrides = [
-      ...getOverrides({ ...context, canOverride: isTimelineSetter, decl }),
-      ...getOverrides({
+      ...getMotionOverrides({
+        ...context,
+        canOverride: isTimelineSetter,
+        decl,
+      }),
+      ...getMotionOverrides({
         ...context,
         canOverride: (other) =>
           isAnimationSetter(other) ||
@@ -249,27 +254,21 @@ interface ElementDeclarations {
   resetDecls: readonly Declaration[];
 }
 
-interface GetOverridesOptions extends ElementDeclarations {
+interface GetMotionOverridesOptions extends ElementDeclarations {
   canOverride: (other: Declaration) => boolean;
   decl: Declaration;
 }
 
 // The declarations that win over `decl` where both apply. Any selector is more
 // specific than `*`, so a reset wins only when it alone is `!important`
-function getOverrides({
+function getMotionOverrides({
   canOverride,
   decl,
   elementDecls,
   resetDecls,
-}: GetOverridesOptions): Declaration[] {
-  const declIndex = elementDecls.indexOf(decl);
-
+}: GetMotionOverridesOptions): Declaration[] {
   return [
-    ...elementDecls.filter((other, index) =>
-      Boolean(other.important) === Boolean(decl.important)
-        ? index > declIndex
-        : other.important,
-    ),
+    ...getOverrides({ decl, decls: elementDecls }),
     ...resetDecls.filter((other) => other.important && !decl.important),
   ].filter(canOverride);
 }

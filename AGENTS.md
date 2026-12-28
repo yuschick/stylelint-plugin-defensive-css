@@ -101,6 +101,7 @@ Rules read CSS through `src/lib/` and `src/utils/` instead of by hand. Each modu
 | Collecting a rule's declarations by hand          | `getOwnDeclarations()`, and treat its `unresolved` as unknown                                                                    |
 | Pairing a declaration with one it needs           | `uncoveredTriggers()`                                                                                                            |
 | Comparing conditions                              | `getCoverage()`                                                                                                                  |
+| Comparing order and `!important` by hand          | `getOverrides()`                                                                                                                 |
 | Regular expressions on values                     | `findKeywords()`, `getFunctions()`, `getDimensions()` or another reader in `css-values`                                          |
 | Regular expressions on selectors                  | `getSelectors()`, `getFlatSelectors()`, `resolveSelector()`, `getCompound()`, `getUsedAttributes()` and `getUsedPseudoClasses()` |
 | `word` in `report()`, or a range counted by hand  | `index` and `endIndex`, from `getValueOffset()` and `getValueEnd()`                                                              |

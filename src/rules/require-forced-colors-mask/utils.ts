@@ -13,6 +13,10 @@ import {
   systemColors,
 } from '@package-utils/forced-colors';
 import { globalKeywords } from '@package-utils/global-keywords';
+import {
+  gradientPattern,
+  imageFunctions,
+} from '@package-utils/image-functions';
 import { normalizeProperty, toUnprefixed } from '@package-utils/property';
 
 /** What a background is painted with. An image is drawn over the color. */
@@ -54,16 +58,7 @@ const colorlessKeywords: ReadonlySet<string> = new Set([
   'transparent',
 ]);
 
-const urlFunctions: ReadonlySet<string> = new Set([
-  '-webkit-image-set',
-  'image-set',
-  'url',
-]);
-
 const unknownFunctions: ReadonlySet<string> = new Set(['attr', 'env', 'var']);
-
-/** `linear-gradient` or `-webkit-radial-gradient`, but not `gradient-map` */
-const gradientPattern = /-gradient$/;
 
 /** A variable or interpolation, such as `$color` or `#{$color}`, but not `#00f` */
 const preprocessorPattern = /[$@]|#\{/;
@@ -130,7 +125,7 @@ function hasUnknownArgument(decl: Declaration): boolean {
   return getFunctions(decl).some(
     ({ args, name }) =>
       unknownFunctions.has(name) ||
-      (!urlFunctions.has(name) &&
+      (!imageFunctions.has(name) &&
         args.some((argument) => preprocessorPattern.test(argument))),
   );
 }
@@ -212,7 +207,7 @@ export function isImageMask(decl: Declaration): boolean {
 
   return (
     items.some(({ functions }) =>
-      functions.some((name) => urlFunctions.has(name)),
+      functions.some((name) => imageFunctions.has(name)),
     ) &&
     !items.some(
       ({ functions, isUnknown }) =>
