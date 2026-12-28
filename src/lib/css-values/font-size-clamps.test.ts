@@ -62,6 +62,7 @@ describe('getFontSizeClamps', () => {
     ['(1rem)', 'calculated'],
     ['1rem * 2', 'calculated'],
     ['MAX(1rem, calc(2px + (3px / 2)))', 'calculated'],
+    ['calc(1rem * pow(1.25, 3))', 'calculated'],
     ['var(--a)', 'unknown'],
     ['calc(var(--a) * 2)', 'unknown'],
     ['(1rem * pi)', 'unknown'],

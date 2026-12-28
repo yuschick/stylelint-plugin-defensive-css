@@ -122,6 +122,11 @@ testRule({
       message: messages.rejected('%', 'var(--n)'),
     },
     {
+      code: '.a { width: «pow(var(--n), 2)px»; }',
+      description: 'a unit after a math function other than calc()',
+      message: messages.rejected('px', 'pow(var(--n), 2)'),
+    },
+    {
       code: '.a { width: «VAR(--n)PX»; }',
       description: 'var() and the unit in uppercase',
       message: messages.rejected('PX', 'VAR(--n)'),

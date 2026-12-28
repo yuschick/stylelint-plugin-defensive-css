@@ -39,16 +39,32 @@ export const absoluteUnits: ReadonlySet<string> = new Set([
 /** A viewport unit, such as `vw` or `dvmin`, but not a container's `cqw` */
 const viewportUnitPattern = /^[dls]?v(?:b|h|i|max|min|w)$/i;
 
-// Not `rem()`, which is often a Sass or PostCSS function that converts to `rem`
+/**
+ * Every function that calculates a number, in lowercase, except `rem()`, which
+ * is often a Sass or PostCSS function that converts to `rem`
+ * https://drafts.csswg.org/css-values/#math
+ */
 const mathFunctions: ReadonlySet<string> = new Set([
   'abs',
+  'acos',
+  'asin',
+  'atan',
+  'atan2',
   'calc',
   'clamp',
+  'cos',
+  'exp',
   'hypot',
+  'log',
   'max',
   'min',
   'mod',
+  'pow',
   'round',
+  'sign',
+  'sin',
+  'sqrt',
+  'tan',
 ]);
 
 /**

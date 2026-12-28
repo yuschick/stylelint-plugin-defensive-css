@@ -22,6 +22,7 @@ describe('findFixedFontSize', () => {
     ['12PT'],
     ['16Q'],
     ['calc((10px + 6px) * 2)'],
+    ['calc(16px * pow(1.25, 2))'],
     ['clamp(14px, 1vw, 18px)'],
     ['CALC(12px + 0.5DVMIN)'],
   ])('finds `%s`', (value) => {

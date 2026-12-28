@@ -25,6 +25,7 @@ describe('findViewportFontSize', () => {
     ['calc(3vw - 1vw)'],
     ['calc((1vw + 1vh) * 2 / 3)'],
     ['calc((4 / 3) * 2vw)'],
+    ['calc(2vw * pow(1.25, 2))'],
     ['min(5vw, 3rem)'],
     ['MIN(3rem, var(--max), 5vw)'],
     ['max(2vw, 2vh)'],
