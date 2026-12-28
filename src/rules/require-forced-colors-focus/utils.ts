@@ -15,6 +15,10 @@ import {
 } from '@package-lib/css-selectors';
 import type { ValuePart } from '@package-lib/css-values';
 import { findKeywords, getValueParts } from '@package-lib/css-values';
+import {
+  authorColorFunctions,
+  systemColors,
+} from '@package-utils/forced-colors';
 import { globalKeywords } from '@package-utils/global-keywords';
 import { normalizeProperty } from '@package-utils/property';
 
@@ -129,78 +133,15 @@ function hasKeyword({ keywords, part }: HasKeywordOptions): boolean {
   return part.kind === 'keyword' && keywords.has(part.keyword);
 }
 
-/**
- * Functions that give a color of the author's own, never a system color
- * https://drafts.csswg.org/css-color/#color-functions
- */
-const authorColorFunctions = new Set([
-  'color',
-  'color-mix',
-  'hsl',
-  'hsla',
-  'hwb',
-  'lab',
-  'lch',
-  'oklab',
-  'oklch',
-  'rgb',
-  'rgba',
-]);
-
 function isAuthorColorFunction(part: ValuePart): boolean {
   return part.kind === 'function' && authorColorFunctions.has(part.name);
 }
 
-/**
- * Keywords that are, or may be, a system color, which forced colors keep. The
- * deprecated names are system colors too.
- * https://drafts.csswg.org/css-color/#css-system-colors
- */
+/** Keywords that are, or may be, a system color, which forced colors keep */
 const possibleSystemColors = new Set([
   ...globalKeywords,
-  'accentcolor',
-  'accentcolortext',
-  'activeborder',
-  'activecaption',
-  'activetext',
-  'appworkspace',
-  'background',
-  'buttonborder',
-  'buttonface',
-  'buttonhighlight',
-  'buttonshadow',
-  'buttontext',
-  'canvas',
-  'canvastext',
-  'captiontext',
+  ...systemColors,
   'currentcolor',
-  'field',
-  'fieldtext',
-  'graytext',
-  'highlight',
-  'highlighttext',
-  'inactiveborder',
-  'inactivecaption',
-  'inactivecaptiontext',
-  'infobackground',
-  'infotext',
-  'linktext',
-  'mark',
-  'marktext',
-  'menu',
-  'menutext',
-  'scrollbar',
-  'selecteditem',
-  'selecteditemtext',
-  'threeddarkshadow',
-  'threedface',
-  'threedhighlight',
-  'threedlightshadow',
-  'threedshadow',
-  'visitedtext',
-  'window',
-  'windowframe',
-  'windowtext',
 ]);
 
 // Such as `blue`, `#00f` or `transparent`, which forced colors replace

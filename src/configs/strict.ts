@@ -31,6 +31,7 @@ const config: Config = {
     'defensive-css/require-flex-wrap': true,
     'defensive-css/require-focus-visible': true,
     'defensive-css/require-forced-colors-focus': true,
+    'defensive-css/require-forced-colors-mask': true,
     'defensive-css/require-grid-minmax': true,
     'defensive-css/require-if-else': true,
     'defensive-css/require-named-grid-lines': true,
