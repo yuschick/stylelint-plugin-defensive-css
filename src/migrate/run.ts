@@ -4,6 +4,8 @@ import { basename, resolve } from 'node:path';
 import { isObject } from '@package-utils/is-object';
 
 import { migrateConfig, migratedEntries } from './config';
+import { getIgnoreNotes, getIgnoreNotesFromText } from './ignore-patterns';
+import { getRuleTexts } from './rule-texts';
 
 interface RunOptions {
   /** What follows the command's name, such as `['migrate', '.stylelintrc']` */
@@ -63,16 +65,30 @@ function getConfigPaths(cwd: string): string[] {
   );
 }
 
-// What the script would have done, in the register's words
-function getManualChanges(): string[] {
+// What the script would have done to the rules and options the text mentions,
+// in the register's words
+function getManualChanges(text: string): string[] {
   const register: unknown = JSON.parse(readFileSync(registerUrl, 'utf8'));
   const entries = Array.isArray(register) ? register.filter(isObject) : [];
 
-  return migratedEntries.map(({ id, ruleNames }) => {
+  return migratedEntries.flatMap(({ id, optionName, ruleNames }) => {
     const entry = entries.find((candidate) => candidate.id === id);
+    const foundNames = ruleNames.filter((ruleName) =>
+      getRuleTexts({ ruleName, text }).some(
+        (ruleText) =>
+          optionName === undefined ||
+          new RegExp(`\\b${optionName}\\b`).test(ruleText),
+      ),
+    );
 
-    return `${ruleNames.join(', ')}: ${String(entry?.action)}`;
+    return foundNames.length === 0
+      ? []
+      : [`${foundNames.join(', ')}: ${String(entry?.action)}`];
   });
+}
+
+function toChecks(notes: string[]): string {
+  return notes.length === 0 ? '' : `  Check by hand:\n${toList(notes)}`;
 }
 
 function migrateFile({ cwd, path }: { cwd: string; path: string }): string {
@@ -81,7 +97,13 @@ function migrateFile({ cwd, path }: { cwd: string; path: string }): string {
   const parsed = parseJson(text);
 
   if (!parsed) {
-    return `${path}: not changed, because only JSON can be edited. If it has any of these, change them by hand:\n${toList(getManualChanges())}`;
+    const notes = [...getManualChanges(text), ...getIgnoreNotesFromText(text)];
+
+    return `${path}: not changed, because only JSON can be edited. ${
+      notes.length === 0
+        ? 'Nothing in it looks like it needs to change.\n'
+        : `It may need these changes:\n${toList(notes)}`
+    }`;
   }
 
   const { value } = parsed;
@@ -89,12 +111,12 @@ function migrateFile({ cwd, path }: { cwd: string; path: string }): string {
     basename(path) === 'package.json' &&
     isObject(value) &&
     'stylelint' in value;
-  const { changes, value: config } = migrateConfig(
-    isPackage ? value.stylelint : value,
-  );
+  const oldConfig = isPackage ? value.stylelint : value;
+  const { changes, value: config } = migrateConfig(oldConfig);
+  const checks = toChecks(getIgnoreNotes(oldConfig));
 
   if (changes.length === 0) {
-    return `${path}: nothing to change.\n`;
+    return `${path}: ${checks === '' ? 'nothing to change' : 'not changed'}.\n${checks}`;
   }
 
   const indent = /^[\t ]+/m.exec(text)?.[0] ?? '  ';
@@ -102,7 +124,7 @@ function migrateFile({ cwd, path }: { cwd: string; path: string }): string {
 
   writeFileSync(filePath, `${JSON.stringify(migrated, null, indent)}\n`);
 
-  return `${path}: updated.\n${toList(changes)}`;
+  return `${path}: updated.\n${toList(changes)}${checks}`;
 }
 
 /** Runs the package's command, and returns what to print */

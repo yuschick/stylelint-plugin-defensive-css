@@ -81,15 +81,15 @@ function migrateOldConfig(projectDir: string) {
   const configPath = join(projectDir, 'v2.json');
 
   writeFileSync(configPath, toConfigText([true, { fix: true }]));
+  // Can't be edited, so what to change comes from the packed register
+  writeFileSync(
+    join(projectDir, 'v2.config.mjs'),
+    "export default { rules: { 'defensive-css/no-unsafe-clamp-font-size': true } };\n",
+  );
 
   const { status, stderr, stdout } = spawnSync(
     'npx',
-    [
-      'stylelint-plugin-defensive-css',
-      'migrate',
-      'v2.json',
-      'stylelint.config.mjs',
-    ],
+    ['stylelint-plugin-defensive-css', 'migrate', 'v2.json', 'v2.config.mjs'],
     { cwd: projectDir, encoding: 'utf8' },
   );
 

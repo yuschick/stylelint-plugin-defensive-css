@@ -13,6 +13,8 @@ interface OptionMigration {
   id: string;
   /** The change, or nothing when the options don't need it */
   migrate: (options: Options) => OptionChange | undefined;
+  /** The option it changes */
+  optionName: string;
   ruleNames: string[];
 }
 
@@ -42,6 +44,7 @@ const optionMigrations: OptionMigration[] = [
           }
         : { change: 'removed `fix`.', options };
     },
+    optionName: 'fix',
     ruleNames: [
       'defensive-css/no-list-style-none',
       'defensive-css/require-dynamic-viewport-height',
@@ -53,6 +56,7 @@ const optionMigrations: OptionMigration[] = [
     migrate({ x, ...options }) {
       return x === undefined ? undefined : { change: 'removed `x`.', options };
     },
+    optionName: 'x',
     ruleNames: ['defensive-css/require-scrollbar-gutter'],
   },
   {
@@ -63,6 +67,7 @@ const optionMigrations: OptionMigration[] = [
           "To keep requiring a generic family, turn on Stylelint's `font-family-no-missing-generic-family-keyword`.",
         options,
       }),
+    optionName: 'strict',
     ruleNames: ['defensive-css/require-system-font-fallback'],
   },
   {
@@ -73,6 +78,7 @@ const optionMigrations: OptionMigration[] = [
           "To keep rejecting every element, turn on Stylelint's `selector-max-type` with `0`.",
         options,
       }),
+    optionName: 'strict',
     ruleNames: ['defensive-css/require-pure-selectors'],
   },
   {
@@ -92,14 +98,27 @@ const optionMigrations: OptionMigration[] = [
         },
       };
     },
+    optionName: 'ignoreAttributeSelectors',
     ruleNames: ['defensive-css/require-pure-selectors'],
   },
 ];
 
-/** What `migrateConfig()` handles: entries of `migrations/v3.json`, by ID */
-export const migratedEntries = [
+interface MigratedEntry {
+  /** The entry in `migrations/v3.json` */
+  id: string;
+  /** The option that changed, or nothing when it's the rule itself */
+  optionName?: string;
+  ruleNames: string[];
+}
+
+/** What `migrateConfig()` handles */
+export const migratedEntries: MigratedEntry[] = [
   { id: RENAME_ID, ruleNames: [oldRuleName] },
-  ...optionMigrations.map(({ id, ruleNames }) => ({ id, ruleNames })),
+  ...optionMigrations.map(({ id, optionName, ruleNames }) => ({
+    id,
+    optionName,
+    ruleNames,
+  })),
 ];
 
 function withoutStrict({
