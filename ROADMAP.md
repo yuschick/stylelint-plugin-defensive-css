@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 29, 2026, after Milestone 8. Update this section when a pull request finishes one of the items below.
+Last updated December 29, 2026, after Milestone 9. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -15,8 +15,8 @@ Last updated December 29, 2026, after Milestone 8. Update this section when a pu
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
 - **Done:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json`, a skill for writing CSS and checking it with Stylelint, and the `migrate` command, which updates a v2 config. A second skill, installed from GitHub, walks an agent through the upgrade, and a guide covers popular agent tools. An MCP server and a dedicated migration agent were evaluated and decided against. The register of breaking changes stays open until 3.0.0.
-- **In progress:** [Milestone 9](#milestone-9-custom-property-resolution), now a pilot on one rule that uses Stylelint's own `referenceFiles`.
-- **Not started:** Milestone 10.
+- **Done:** [Milestone 9](#milestone-9-custom-property-resolution). Linting tokens by their values was piloted on one rule and decided against.
+- **Not started:** Milestone 10, which is next.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -75,7 +75,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | Breaking changes | Anything that changes what gets reported or fixed ships in 3.0.0. Consistency and Stylelint's conventions are reasons enough to break something, as long as the migration guide covers it and the migration tools handle it where they can. |
 | Conditions | Conditions are evaluated, not pattern matched, so an inverse form such as `not (prefers-reduced-motion: no-preference)` gives the same result as `(prefers-reduced-motion: reduce)`. |
 | Hover | Any input that can hover counts. `(any-hover: hover)` is a guard as well as `(hover: hover)`, because the rules check for hover, not for a mouse. |
-| Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. Milestone 9 pilots reading definitions from the files in Stylelint's `referenceFiles`, which the user sets. A value that stays unknown is never reported. |
+| Custom properties | A `var()` is never guessed. Fallbacks and `@property` types are checked from Milestone 3. A value that stays unknown is never reported. Reading definitions from Stylelint's `referenceFiles` was piloted in Milestone 9 and decided against. |
 | Stylelint first | Anything Stylelint provides for every rule, such as severity, messages, fixes and option validation, is left to Stylelint, following the patterns of its built-in rules. Handling of our own is added only where Stylelint has no equivalent (`RULE-05`). |
 | Scope | The plugin supplements Stylelint. Its presets enable only its own rules, never Stylelint's built-in rules. Where a rule overlaps a built-in, the overlapping mode is removed and the docs point to the built-in (#309). |
 | Parsing | Values and conditions use the `@csstools` stack Stylelint's newer rules use: `css-tokenizer` and `css-parser-algorithms` for values, and `media-query-list-parser` for `@media`. Stylelint has no parser for `@supports` or `@container`, so their conditions are evaluated from the same component values. Selectors keep `postcss-selector-parser`. One tokenizer for values and conditions gives one model, with exact token types such as dimension, percentage and number. It costs about 1 µs per value, and selectors, at about 4 µs each, are where caching matters. `postcss-value-parser` is not used: it is faster and shared with every Stylelint version, but Stylelint's newer rules, such as `value-no-invalid` and `media-feature-range-notation`, use the tokenizer instead, and it would mean a second model beside the media parser. |
@@ -99,7 +99,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | 9 | Custom property resolution | Mar | 5 |
 | 10 | Beta, release candidate and 3.0.0 | Mar | All |
 
-Milestones 7 and 9 can continue in 3.x if time runs short. New rules are not breaking changes unless they join an existing preset, and custom property resolution applies only with `referenceFiles`.
+Milestone 7 can continue in 3.x if time runs short, because new rules are not breaking changes unless they join an existing preset.
 
 ---
 
@@ -392,7 +392,7 @@ Conditions are evaluated with one model instead of pattern matching, so an inver
 - Read `@property` registrations in the same file. A `syntax` such as `<length>` rules out values a rule looks for, such as `fr`, even when the value itself is unknown. No rule needs this yet, because an unknown value is never reported, so it waits for one that does (`GEN-03`).
 - Leave a value that is still unknown unreported. `require-grid-minmax` does, including a `1fr` in arithmetic or an unfamiliar function (#286). The other rules follow in their audits.
 
-Definitions of custom properties come in Milestone 9.
+Reading the definitions of custom properties was explored in Milestone 9 and decided against.
 
 ### Performance
 
@@ -876,25 +876,29 @@ Consumers get help with the migration itself, not only a document about it. The 
 
 ## Milestone 9: Custom property resolution
 
-**Outcome:** we know from a pilot on one rule whether linting design tokens by their values is worth having, and 3.0.0 ships it only if it is.
+**Outcome:** explored and decided against. A `var()` whose value the plugin can't read stays unknown, and is never reported.
 
-Every rule skips a `var()` it can't read, so `transition: transform var(--duration)` isn't reported even when the duration is 300ms. Stylelint now has what's needed to know such a value. Its [`referenceFiles`](https://stylelint.io/user-guide/configure/#referencefiles) configuration property, stable since 18.0 and experimental since 17.9, names the files that define a project's custom properties, and Stylelint gives them, parsed, to every rule. Since 18.3, `--cache` also lints a file again when a token file changes.
+The idea was to lint design tokens by their values, so `transition: transform var(--duration)` is reported when the duration is 300ms. Stylelint already has the hard part: its [`referenceFiles`](https://stylelint.io/user-guide/configure/#referencefiles) configuration property, stable since 18.0, gives every rule the files that define a project's tokens. So a pilot used it, with no option of our own (`RULE-05`).
 
-So the plugin adds no option, no file loading and no cache of its own (`RULE-05`). Setting `referenceFiles` is the opt-in. Without it, or on an older Stylelint, nothing changes.
+- [x] Measure what every rule would gain. Filling in the tokens of six published design systems added 140 reports to about 10,100, from three rules: `no-fixed-sizes` (83), `require-prefers-reduced-motion` (54) and `require-background-repeat` (3). For `no-fixed-sizes`, a token is often the fix, and most of its reports were for 1px borders.
+- [x] Pilot it on `require-prefers-reduced-motion`, in #378, which was closed without merging.
+- [x] Check the pilot's reports by hand, and decide.
 
-An experiment on six published design systems filled in every token whose definitions agree, and linted them with `strict`, without `require-custom-property-fallback`. It added 140 reports to about 10,100, from three rules: `no-fixed-sizes` (83), `require-prefers-reduced-motion` (54) and `require-background-repeat` (3). No existing report went away. That's too narrow to change every rule at once.
+| Stylesheets | Without | With | New reports |
+| --- | --- | --- | --- |
+| Polaris | 1 | 38 | 37 real |
+| Radix | 13 | 16 | 3 real |
+| Pico | 4 | 19 | 15 false alarms, because the rule doesn't recognize its global reset |
+| Bootstrap, Primer and Spectrum | 30 | 30 | None |
+| A real site | 0 | 0 | None |
 
-- [x] Decide how the token files are named and shared across rules: with `referenceFiles`, and nothing of our own.
-- [ ] Pilot it on `require-prefers-reduced-motion`. A token is used only when every definition the plugin can see agrees, in the reference files and in the file being linted. Any other stays unknown, and is never reported.
-- [ ] Check the pilot's reports by hand, on the design systems and on a real site, and decide whether to keep it.
-- [ ] If it's kept, ship it in 3.0.0, because in 3.x anyone who already uses `referenceFiles` would get new reports in a minor release. Then document it, and decide whether the `migrate-defensive-css` skill should mention it.
-- [ ] Add another rule only when real CSS shows that it finds problems.
+Why it isn't worth it:
 
-Left out:
+- **The gain is narrow.** Nearly every real report came from one library.
+- **It can punish good code.** A token set to `0s` for `reduce`, in a file that isn't in `referenceFiles`, gives a false alarm on every transition that uses it.
+- **It's the wrong kind of question.** Other rules mostly use `referenceFiles` to look up whether a name exists, which the files can answer. Ours ask what a value is once the cascade, themes and resets have applied, which they can't.
 
-- **`no-fixed-sizes`:** a token is often the fix for a fixed size, and most of what it reported were 1px borders.
-- **Tokens defined in the same file only:** with tokens in files of their own, as most design systems have them, between none and 14% of `var()` uses could be known this way. The linted file's definitions still count beside the reference files.
-- **`@csstools/css-calc`:** no rule needs it yet (`GEN-03`).
+A future rule that asks whether a name exists somewhere, such as a container or a layer, should use `referenceFiles`.
 
 ---
 
@@ -909,6 +913,7 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 | Release ready | `next` | Migration skill verified on at least 2 real projects, with no open blockers |
 | 3.0.0 | `latest` | At least 2 weeks of RCs with no breaking issues, then run the official release |
 
+- [ ] Decide whether `require-prefers-reduced-motion` should recognize a global reset on nearly every element, such as Pico's `*:not([aria-busy=true])`. It gives false alarms today, found in Milestone 9.
 - [ ] Test RCs on real projects, and ask existing users for feedback at the public testing checkpoint.
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
