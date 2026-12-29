@@ -885,6 +885,9 @@ Every rule skips a `var()` today, because its value can't be known reliably. A t
 - [ ] Simplify `calc()` with `@csstools/css-calc` once its values are known.
 - [ ] Keep both off by default, so this is not a breaking change and can ship in 3.x if time runs short.
 - [ ] Name the token and the file it came from in any report that depends on a resolved value.
+- [ ] Revisit the migration once the token file option has its final shape. The `migrate-defensive-css` skill could look for a project's token stylesheets, such as files that mostly define custom properties on `:root`, and ask whether to add them to the config. It would only ask, because the option is opt-in and can bring new reports. Then check:
+  - whether the `defensive-css` skill and the migration guide should mention the option too
+  - whether finding tokens across packages is enough work to reconsider the dedicated migration agent, which Milestone 8 decided against
 
 ---
 
