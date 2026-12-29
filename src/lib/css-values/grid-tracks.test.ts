@@ -158,6 +158,15 @@ describe('getGridTracks', () => {
     );
   });
 
+  // Reading every copy of every level takes 100 times longer per level
+  it.each([
+    ['repeat(2, repeat(2, 1fr))', []],
+    ['repeat(2, 1fr repeat(2, 2fr)) 3fr', ['columns unknown 3fr']],
+    [`${'repeat(100, '.repeat(8)}1fr${')'.repeat(8)}`, []],
+  ])('does not read `repeat()` inside `repeat()` in `%s`', (value, tracks) => {
+    expect(readTracks({ value })).toEqual(tracks);
+  });
+
   it('reads the rows of `grid-template-rows`', () => {
     expect(readTracks({ prop: 'Grid-Template-Rows', value: '1fr' })).toEqual([
       'rows unnamed 1fr',
