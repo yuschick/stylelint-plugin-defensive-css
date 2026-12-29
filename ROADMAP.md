@@ -64,7 +64,7 @@ Every item is done. The first group blocked Milestone 4, because every audit use
 | --- | --- |
 | Stylelint support | 16 and newer. Drop 14 and 15. The exact 16.x floor is set by CI in Milestone 1. |
 | Module format | ESM only. Stylelint 17 and 18 are ESM-only, and 16 can load ESM plugins. |
-| v2 | Frozen at 2.10.0. All fixes ship in v3, and the accuracy gains are a reason to upgrade. |
+| v2 | Frozen at 2.10.0. All fixes ship in v3, and the accuracy gains are a reason to upgrade. The exception is [security fixes](SECURITY.md), until three months after 3.0.0. |
 | Branching | All v3 work happens on `release/v3.0.0`, which acts as the release's main branch. `main` stays on v2 until 3.0.0 ships, so v2 work needs no cherry-picking. |
 | Testing releases | Each qualifying merge into `release/v3.0.0` stages an RC for the `next` dist-tag, which goes live once approved, so `latest` stays on v2 until 3.0.0. |
 | Landing v3 | The official release workflow publishes 3.0.0 and merges the branch into `main` with a merge commit, preserving the history. |
