@@ -1,8 +1,8 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.avif" type="image/avif">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner--dark.webp" type="image/webp">
-  <source srcset="./assets/banner--light.avif" type="image/avif">
-  <img src="./assets/banner--light.webp" width="1920" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yuschick/stylelint-plugin-defensive-css/a703fe9236051fd651edbeb37443ec4aa1aabf35/assets/banner--dark.avif" type="image/avif">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yuschick/stylelint-plugin-defensive-css/a703fe9236051fd651edbeb37443ec4aa1aabf35/assets/banner--dark.webp" type="image/webp">
+  <source srcset="https://raw.githubusercontent.com/yuschick/stylelint-plugin-defensive-css/a703fe9236051fd651edbeb37443ec4aa1aabf35/assets/banner--light.avif" type="image/avif">
+  <img src="https://raw.githubusercontent.com/yuschick/stylelint-plugin-defensive-css/a703fe9236051fd651edbeb37443ec4aa1aabf35/assets/banner--light.webp" width="1920" alt="Defensive CSS, a Stylelint plugin: lint rules that catch layout and accessibility bugs before they ship.">
 </picture>
 
 [![License](https://img.shields.io/github/license/yuschick/stylelint-plugin-defensive-css?style=for-the-badge)](./LICENSE)
