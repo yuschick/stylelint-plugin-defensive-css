@@ -20,6 +20,7 @@ export interface Linter {
     code: string;
     config: Config;
     customSyntax?: string;
+    fix?: boolean;
   }) => Promise<LinterResult>;
 }
 
@@ -85,6 +86,37 @@ export function getRuleNames(plugins: Config['plugins']): string[] {
       return typeof ruleName === 'string' ? [ruleName] : [];
     })
     .sort();
+}
+
+/** Rules that were renamed, by their current name */
+const previousNames: Record<string, string> = {
+  [`${NAMESPACE}/no-unsafe-fluid-font-size`]: `${NAMESPACE}/no-unsafe-clamp-font-size`,
+};
+
+/** The current name of a rule that may have been recorded under an older one */
+export function toCurrentName(ruleName: string): string {
+  const [currentName] =
+    Object.entries(previousNames).find(
+      ([, previousName]) => previousName === ruleName,
+    ) ?? [];
+
+  return currentName ?? ruleName;
+}
+
+/**
+ * The name the subject registers a rule under, which may be an older one.
+ * Without this, a renamed rule is unknown to Stylelint and reports nothing.
+ */
+export function findRegisteredName({
+  plugins,
+  ruleName,
+}: {
+  plugins: Config['plugins'];
+  ruleName: string;
+}): string | undefined {
+  return getRuleNames(plugins).find(
+    (registeredName) => toCurrentName(registeredName) === ruleName,
+  );
 }
 
 export function makeTempDir(purpose: string): string {

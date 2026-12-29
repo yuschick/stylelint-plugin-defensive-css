@@ -941,9 +941,9 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 | Package | Tarball and unpacked size, install footprint, shipped JavaScript raw and gzipped, runtime dependencies, module conditions, types, and the Stylelint and Node ranges | Recorded for 2.10.1 |
 | Tests | Test count per rule, and results on the lowest and latest release of every Stylelint major the version claims to support | Recorded for 2.10.1 |
 | Nesting | Whether every nesting form matches its flat equivalent, and coverage cases for pairing rules | Recorded for 2.10.1 |
-| Correctness | v3's rule tests run against each version, by category, such as letter case, strings and comments, `var()`, inverse conditions and nesting | Needs the Milestone 3 test utilities |
-| Autofix | Whether each fix gives valid CSS, is stable when run twice, and matches the expected output | Comes with correctness |
-| Options | Whether custom messages with arguments, `disableFix`, `ignore` patterns and `severity` work, per rule | Comes with `testStandardOptions()` |
+| Correctness | v3's rule tests run against each version, by category, such as letter case, strings and comments, `var()`, inverse conditions and nesting | Recorded for 2.10.1 |
+| Autofix | Whether each fix gives valid CSS, is stable when run twice, and matches the expected output | Recorded for 2.10.1, as part of correctness |
+| Options | Whether custom messages with arguments, `disableFix`, `ignore` patterns and `severity` work, per rule | Not recorded. The rule tests cover it for v3 |
 | Real-world CSS | Problems reported per rule on vendored, MIT-licensed stylesheets: Bootstrap 5 as CSS and SCSS, Open Props, Pico CSS and modern-normalize | Recorded for 2.10.1 |
 | Performance | Each rule's time and the total, as the median of several runs over the same stylesheets | Recorded for 2.10.1 |
 
@@ -955,11 +955,11 @@ What 2.10.1 already shows:
 Tasks:
 
 - [x] Record inventory, package, tests and nesting for 2.10.1.
-- [ ] Correctness: collect every case from the rule tests through a collecting `testRule`, and run each against a published version. Compare problem counts, positions and fixed output, but not message text, which can change. Count cases that need a v3-only option separately, not as failures.
+- [x] Correctness: collect every case from the rule tests through a collecting `testRule`, and run each against a published version. Compare problem counts, positions and fixed output, but not message text, which can change. Cases that set an option are left out, because an option may not exist in an older version, or may mean something else there.
 - [x] Decide whether to group correctness results by category, and to report autofix and options separately. Decided against both, because the total is what the launch post needs.
 - [x] Real-world CSS and performance, recorded with the Milestone 3 benchmark for 2.10.1 (#300). The current code is recorded beside it at launch, on the same machine.
 - [x] Decide whether to classify a sample of real-world reports by hand as real problems or false alarms. Decided against it. Migrating real projects answers the same question.
-- [ ] Add `npm run baseline:compare -- 2.10.1 3.0.0`, which turns two baselines into a summary of percentages and changes for the release notes.
+- [x] Add `npm run baseline:compare -- 2.10.1 3.0.0`, which turns two baselines into a summary of percentages and changes for the release notes.
 - [ ] Record 2.10.1 again whenever a part's cases change, so comparisons stay like for like.
 - [ ] At launch, record 2.10.1 and 3.0.0 on one machine in one session, since timings vary between machines and over time.
 
