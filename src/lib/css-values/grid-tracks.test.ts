@@ -1,22 +1,31 @@
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
+import { getAreaLines } from './grid-areas';
 import { getGridTracks } from './grid-tracks';
 import { getValueSource } from './source';
 
 interface ReadTracksOptions {
+  areas?: string;
   prop?: string;
   value: string;
 }
 
 // Each track as `axis startLine text`, such as `columns named 1fr`
 function readTracks({
+  areas,
   prop = 'grid-template-columns',
   value,
 }: ReadTracksOptions): string[] {
   const decl = postcss.decl({ prop, value });
 
-  return getGridTracks(decl).map(
+  const areaLines = getAreaLines(
+    areas === undefined
+      ? []
+      : [postcss.decl({ prop: 'grid-template-areas', value: areas })],
+  );
+
+  return getGridTracks({ areaLines, decl }).map(
     ({ axis, end, start, startLine }) =>
       `${axis} ${startLine} ${getValueSource(decl).slice(start, end)}`,
   );
@@ -123,6 +132,30 @@ describe('getGridTracks', () => {
   ])('reads each axis of the shorthand `%s`', (value, tracks) => {
     expect(readTracks({ prop: 'grid', value })).toEqual(tracks);
     expect(readTracks({ prop: 'GRID-TEMPLATE', value })).toEqual(tracks);
+  });
+
+  it.each([
+    ['"a b"', '1fr 2fr 3fr', ['named 1fr', 'named 2fr', 'unnamed 3fr']],
+    ['"a a"', '1fr 2fr', ['named 1fr', 'unnamed 2fr']],
+    ['"a a" "b c"', '1fr 2fr', ['named 1fr', 'named 2fr']],
+    ['". a"', '1fr 2fr', ['unnamed 1fr', 'named 2fr']],
+    ['"a b"', 'repeat(2, 1fr)', ['named 1fr']],
+    ['"a b"', 'repeat(3, 1fr)', ['unnamed 1fr']],
+    ['"a b c"', 'repeat(2, 1fr) 2fr', ['named 1fr', 'named 2fr']],
+    ['"a b"', 'repeat(auto-fill, 1px)', ['unknown 1px']],
+    ['"a b"', 'repeat(101, 1px) 2px', ['unnamed 1px', 'unknown 2px']],
+    ['"a b"', 'repeat(var(--count), 1fr) 2fr', ['named 1fr', 'unknown 2fr']],
+    [
+      '"a b c"',
+      '1fr var(--b) 2fr 3fr',
+      ['named 1fr', 'unknown 2fr', 'unknown 3fr'],
+    ],
+    ['var(--areas)', '1fr', ['unknown 1fr']],
+    ['none', '1fr', ['unnamed 1fr']],
+  ])('reads lines named by the areas `%s` in `%s`', (areas, value, tracks) => {
+    expect(readTracks({ areas, value })).toEqual(
+      tracks.map((track) => `columns ${track}`),
+    );
   });
 
   it('reads the rows of `grid-template-rows`', () => {

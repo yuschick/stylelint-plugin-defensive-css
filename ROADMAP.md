@@ -1001,7 +1001,7 @@ Tasks:
 | `require-grid-minmax` reports each raw `1fr` on its own, rather than once per declaration | None beyond fixing what is reported |
 | `require-named-grid-lines` reports each unnamed track on its own, with the severity of its axis, and its message names the track and the property | Update any custom message that uses the old argument |
 | `require-named-grid-lines` checks `grid-template`, and a single unnamed row in `grid`, and judges `repeat()` as if it were written out, so `repeat(2, [a] 1fr 2fr)` is reported for `2fr` | Name each newly reported track |
-| `require-named-grid-lines` no longer reports `none`, `inherit`, `var(--columns)`, the sizes beside `auto-flow`, or a row named by its area, such as `"head" 40px` | No change needed |
+| `require-named-grid-lines` no longer reports `none`, `inherit`, `var(--columns)`, the sizes beside `auto-flow`, a row named by its area, such as `"head" 40px`, or a track where an area starts or ends | No change needed |
 | `no-mixed-vendor-prefixes` reads prefixes in any letter case, and reports a nested rule whose prefix differs from its parent's, such as `a:-webkit-b { &:-moz-c {} }` | Put each prefix in its own top-level rule |
 | `no-mixed-vendor-prefixes` reports the first pseudo-class or pseudo-element whose prefix differs, rather than the whole selector, and its message lists the prefixes | Move any disable comment to the reported line |
 | `no-mixed-vendor-prefixes` no longer reports a prefix in a class, ID, element, attribute or string, or inside `:is()` and `:where()` | No change needed |

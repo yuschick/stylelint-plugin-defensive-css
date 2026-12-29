@@ -106,6 +106,46 @@ testRule({
       description: 'rows named by their areas, without columns',
     },
     {
+      code: '.class { grid-template: "main aside" auto "body aside" 1fr / 1fr 250px; }',
+      description: 'columns named by the areas in the shorthand',
+    },
+    {
+      code: '.class { grid: "head head" 40px "main side" 1fr / repeat(2, 1fr); }',
+      description: 'a repeat() whose copies are each named by an area',
+    },
+    {
+      code: '.class { grid-template-areas: "main side"; grid-template-columns: 1fr 250px; }',
+      description: 'columns named by grid-template-areas',
+    },
+    {
+      code: '.class { grid-template-columns: 1fr 250px; grid-template-areas: "main side"; }',
+      description: 'grid-template-areas after the columns',
+    },
+    {
+      code: '.class { grid-template-areas: "head" "main"; grid-template-rows: auto 1fr; }',
+      description: 'rows named by grid-template-areas',
+    },
+    {
+      code: '.class { grid-template: auto 1fr / 1fr; grid-template-areas: "head" "main"; }',
+      description: 'grid-template-areas after a shorthand',
+    },
+    {
+      code: '.class { grid-template: "main side" / 1fr 250px; @media (width > 40em) { grid-template-columns: 2fr 1fr; } }',
+      description: 'areas from outside the media query',
+    },
+    {
+      code: '.class { grid-template-areas: "main side"; &.wide { grid-template-columns: 1fr 1fr; } }',
+      description: 'areas from the rule a nested rule narrows',
+    },
+    {
+      code: '.class { grid-template-areas: var(--areas); grid-template-columns: 1fr 1fr; }',
+      description: 'areas in a var(), which are unknown',
+    },
+    {
+      code: '.class { grid-template-columns: 1fr; @media (width < 40em) { grid-template-areas: "a"; } @media (width >= 40em) { grid-template-areas: "b"; } }',
+      description: 'areas in media queries that may cover every case',
+    },
+    {
       code: '.class { grid-template-columns: var(--columns); }',
       description: 'a var(), whose value is unknown',
     },
@@ -200,9 +240,34 @@ testRule({
       ],
     },
     {
-      code: '.class { grid: "head" 40px / «1fr»; }',
-      description: 'areas, which only name the rows',
-      message: messages.rejected('1fr', 'grid'),
+      code: '.class { grid: "head head" 40px / 1fr «2fr»; }',
+      description: 'a line inside an area, which has no name',
+      message: messages.rejected('2fr', 'grid'),
+    },
+    {
+      code: '.class { grid: "head" 40px / 1fr «2fr»; }',
+      description: 'a column beyond the areas',
+      message: messages.rejected('2fr', 'grid'),
+    },
+    {
+      code: '.class { grid-template-areas: ". main"; grid-template-columns: «1fr» 2fr; }',
+      description: 'a line beside an empty cell',
+      message: messages.rejected('1fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid-template-areas: "main"; grid-template: none / «1fr»; }',
+      description: 'a shorthand, which resets the areas before it',
+      message: messages.rejected('1fr', 'grid-template'),
+    },
+    {
+      code: '.class { grid-template-columns: «1fr»; @media print { grid-template-areas: "main"; } }',
+      description: 'areas that only apply in a media query',
+      message: messages.rejected('1fr', 'grid-template-columns'),
+    },
+    {
+      code: '.class { grid-template-areas: "main"; .item { grid-template-columns: «1fr»; } }',
+      description: 'areas of a different element',
+      message: messages.rejected('1fr', 'grid-template-columns'),
     },
   ],
 });
@@ -239,6 +304,14 @@ testRule({
     {
       code: '.class { grid-template-columns: minmax(#{$min}, 1fr) 1fr; }',
       description: 'SCSS interpolation',
+    },
+    {
+      code: '.class { @include areas; grid-template-columns: 1fr; }',
+      description: 'an @include, which may set areas',
+    },
+    {
+      code: '.class { grid-template-areas: "#{$a} b"; grid-template-columns: 1fr 1fr; }',
+      description: 'interpolated areas',
     },
     {
       code: '$grid-template-columns: 1fr;',

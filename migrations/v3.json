@@ -332,7 +332,7 @@
     "id": "require-named-grid-lines-shorthands",
     "handledBy": "lint",
     "pullRequest": 318,
-    "change": "`require-named-grid-lines` checks the `grid-template` shorthand, and reports a single unnamed row in a shorthand, such as `grid: 1fr / [a] 1fr`, as it does in `grid-template-rows`. It no longer reports a row that follows an area, such as `\"head\" 40px`, because the area names its lines, or the sizes beside `auto-flow`, which can't have names.",
+    "change": "`require-named-grid-lines` checks the `grid-template` shorthand, and reports a single unnamed row in a shorthand, such as `grid: 1fr / [a] 1fr`, as it does in `grid-template-rows`. It no longer reports a row that follows an area, such as `\"head\" 40px`, because the area names its lines, or the sizes beside `auto-flow`, which can't have names. For the same reason, it no longer reports a track where a grid area starts or ends, such as the columns in `\"main aside\" 1fr / 1fr 200px` or beside `grid-template-areas`.",
     "action": "Name each newly reported track, as in `grid: [row] 1fr / [a] 1fr`."
   },
   {

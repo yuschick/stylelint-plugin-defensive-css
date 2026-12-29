@@ -49,7 +49,7 @@ If the file already exists, lint it now with the command in [step 3](#3-check-yo
 - **`require-forced-colors-mask`:** When a background color shows through an image mask, such as in an icon, set it to a system color in `@media (forced-colors: active)`: `ButtonText` in a button, `LinkText` in a link, or else `CanvasText`.
 - **`require-grid-minmax`:** Use `minmax(0, 1fr)` instead of `1fr` in `grid-template-columns` and `grid-auto-columns`.
 - **`require-if-else`:** End every `if()` with an `else`, even when the other conditions seem to cover every case.
-- **`require-named-grid-lines`:** Name the line before every grid track, as in `[main] 1fr [aside] 250px`, for columns and rows, and inside `repeat()` too.
+- **`require-named-grid-lines`:** Name the line before every grid track, as in `[main] 1fr [aside] 250px`, for columns and rows, and inside `repeat()` too. A line where a grid area starts or ends already has a name.
 - **`require-overscroll-behavior`:** Wherever `overflow` is `auto` or `scroll`, set `overscroll-behavior`. Use `contain` to keep the page behind from scrolling.
 - **`require-position-try`:** When you place an element beside its anchor, with `position-area` or `anchor()`, set `position-try-fallbacks`, such as `flip-block`.
 - **`require-prefers-reduced-motion`:** Put every `animation`, even a fade, inside `@media (prefers-reduced-motion: no-preference)`, and every `transition` of something that changes size or place, `box-shadow` included. The same goes for smooth scrolling, view transitions and `background-attachment: fixed`. Always name the properties in a `transition`. Colors, `opacity`, `filter`, `display` and `overlay` can transition anywhere.

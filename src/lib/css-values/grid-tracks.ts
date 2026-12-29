@@ -16,6 +16,7 @@ import {
 import type { Declaration } from 'postcss';
 
 import { getTopLevelValues } from './component-values';
+import type { AreaLines } from './grid-areas';
 import type { ValueRange } from './parts';
 import {
   findDelimiter,
@@ -62,6 +63,22 @@ const trackFunctions = new Set([
 /** Counts that repeat a list as often as it fits */
 const autoRepeatKeywords = new Set(['auto-fill', 'auto-fit']);
 
+/** The copies of a `repeat()` that are read, far more than a layout names */
+const maxCopies = 100;
+
+/** Where a track list has been read to */
+interface Position {
+  line: StartLine;
+  /** How many tracks came before, unless something unreadable did */
+  trackIndex: number | undefined;
+}
+
+interface GetGridTracksOptions {
+  /** The lines that grid areas name, from `getAreaLines()` */
+  areaLines: AreaLines | 'unknown';
+  decl: Declaration;
+}
+
 /**
  * Every track that `decl` sizes, in source order, for `grid-template-columns`,
  * `grid-template-rows` and the `grid` and `grid-template` shorthands.
@@ -70,7 +87,8 @@ const autoRepeatKeywords = new Set(['auto-fill', 'auto-fit']);
  * `repeat(2, [a] 1fr 2fr)` is unnamed, and so is `1fr` in
  * `repeat(2, 1fr [a])`, because nothing names the first copy's line. Each is
  * given once. A row that follows an area string, as in `"head head" 40px`, is
- * named, because its area names the line.
+ * named, because its area names the line, and so is any track whose line is in
+ * `areaLines`.
  *
  * It leaves out what isn't an explicit track, such as `none`, `subgrid` and
  * the sizes beside `auto-flow`, and what it can't read, such as `var()`. A
@@ -79,25 +97,35 @@ const autoRepeatKeywords = new Set(['auto-fill', 'auto-fit']);
  * https://drafts.csswg.org/css-grid/#track-sizing
  *
  * @example
- * getGridTracks(decl).some(({ startLine }) => startLine === 'unnamed');
+ * getGridTracks({ areaLines, decl }).some(
+ *   ({ startLine }) => startLine === 'unnamed',
+ * );
  */
-export function getGridTracks(decl: Declaration): GridTrack[] {
+export function getGridTracks({
+  areaLines,
+  decl,
+}: GetGridTracksOptions): GridTrack[] {
   const parts = getTopLevelValues(decl);
 
   switch (decl.prop.toLowerCase()) {
     case 'grid-template-columns':
-      return getAxisTracks({ axis: 'columns', parts });
+      return getAxisTracks({ areaLines, axis: 'columns', parts });
     case 'grid-template-rows':
-      return getAxisTracks({ axis: 'rows', parts });
+      return getAxisTracks({ areaLines, axis: 'rows', parts });
     case 'grid':
     case 'grid-template':
-      return getShorthandTracks(parts);
+      return getShorthandTracks({ areaLines, parts });
     default:
       return [];
   }
 }
 
-function getShorthandTracks(parts: ComponentValue[]): GridTrack[] {
+type GetShorthandTracksOptions = Omit<GetAxisTracksOptions, 'axis'>;
+
+function getShorthandTracks({
+  areaLines,
+  parts,
+}: GetShorthandTracksOptions): GridTrack[] {
   const slashIndex = parts.findIndex(isSlash);
 
   // More than one is arithmetic, such as SCSS `100% / 3`, so which one
@@ -107,105 +135,203 @@ function getShorthandTracks(parts: ComponentValue[]): GridTrack[] {
   }
 
   return [
-    ...getAxisTracks({ axis: 'rows', parts: parts.slice(0, slashIndex) }),
-    ...getAxisTracks({ axis: 'columns', parts: parts.slice(slashIndex + 1) }),
+    ...getAxisTracks({
+      areaLines,
+      axis: 'rows',
+      parts: parts.slice(0, slashIndex),
+    }),
+    ...getAxisTracks({
+      areaLines,
+      axis: 'columns',
+      parts: parts.slice(slashIndex + 1),
+    }),
   ];
 }
 
 interface GetAxisTracksOptions {
+  areaLines: AreaLines | 'unknown';
   axis: GridTrack['axis'];
   parts: ComponentValue[];
 }
 
-function getAxisTracks({ axis, parts }: GetAxisTracksOptions): GridTrack[] {
+function getAxisTracks({
+  areaLines,
+  axis,
+  parts,
+}: GetAxisTracksOptions): GridTrack[] {
   // Sizes beside `auto-flow` are for implicit tracks, which can't have names
   if (parts.some((part) => hasKeyword({ keywords: autoFlowKeywords, part }))) {
     return [];
   }
 
-  return readTracks({ parts, startLine: 'unnamed' }).tracks.map((track) => ({
-    ...track,
-    axis,
-  }));
+  return readTracks({
+    namedLines: areaLines === 'unknown' ? 'unknown' : areaLines[axis],
+    parts,
+    position: { line: 'unnamed', trackIndex: 0 },
+  }).tracks.map((track) => ({ ...track, axis }));
 }
 
 interface ReadTracksOptions {
+  /** The lines of this axis that grid areas name */
+  namedLines: ReadonlySet<number> | 'unknown';
   parts: ComponentValue[];
-  /** The line before the first part */
-  startLine: StartLine;
+  /** Where the first part is */
+  position: Position;
 }
 
 interface TrackList {
-  /** The line after the last part */
-  endLine: StartLine;
+  /** Where the last part ends */
+  end: Position;
   tracks: Track[];
 }
 
-function readTracks({ parts, startLine }: ReadTracksOptions): TrackList {
+function readTracks({
+  namedLines,
+  parts,
+  position,
+}: ReadTracksOptions): TrackList {
   const tracks: Track[] = [];
-  let endLine = startLine;
+  let end = position;
   let previousPart: ComponentValue | undefined;
 
   for (const part of withoutWhitespace(parts)) {
     if (isLineNames(part) || isAreaString(part)) {
-      endLine = 'named';
+      end = { ...end, line: 'named' };
     } else if (isRepeat(part)) {
-      const repeated = readRepeat({ parts: part.value, startLine: endLine });
+      const repeated = readRepeat({
+        namedLines,
+        parts: part.value,
+        position: end,
+      });
 
       tracks.push(...repeated.tracks);
-      ({ endLine } = repeated);
+      ({ end } = repeated);
     } else if (
       isTrackSize(part) &&
       // Part of arithmetic, such as `*`, or of an SCSS variable, such as `$`
       findDelimiter(previousPart) === undefined
     ) {
-      tracks.push({ ...getRange(part), startLine: endLine });
-      endLine = 'unnamed';
+      tracks.push({
+        ...getRange(part),
+        startLine: getStartLine({ namedLines, position: end }),
+      });
+      end = {
+        line: 'unnamed',
+        trackIndex:
+          end.trackIndex === undefined ? undefined : end.trackIndex + 1,
+      };
     } else {
-      endLine = 'unknown';
+      end = { line: 'unknown', trackIndex: undefined };
     }
 
     previousPart = part;
   }
 
-  return { endLine, tracks };
+  return { end, tracks };
+}
+
+// The line at a position, which an area may name when nothing else does
+function getStartLine({
+  namedLines,
+  position: { line, trackIndex },
+}: Omit<ReadTracksOptions, 'parts'>): StartLine {
+  if (line !== 'unnamed') {
+    return line;
+  }
+
+  if (namedLines === 'unknown') {
+    return 'unknown';
+  }
+
+  if (trackIndex === undefined) {
+    return namedLines.size > 0 ? 'unknown' : 'unnamed';
+  }
+
+  return namedLines.has(trackIndex) ? 'named' : 'unnamed';
 }
 
 function isRepeat(part: ComponentValue): part is FunctionNode {
   return isFunctionNode(part) && part.getName().toLowerCase() === 'repeat';
 }
 
-function readRepeat({ parts, startLine }: ReadTracksOptions): TrackList {
+function readRepeat({
+  namedLines,
+  parts,
+  position,
+}: ReadTracksOptions): TrackList {
   const commaIndex = parts.findIndex(isComma);
 
   if (commaIndex === -1) {
-    return { endLine: 'unknown', tracks: [] };
+    return { end: { line: 'unknown', trackIndex: undefined }, tracks: [] };
   }
 
+  const count = getRepeatCount(parts.slice(0, commaIndex));
   const repeatedParts = parts.slice(commaIndex + 1);
-  const firstCopy = readTracks({ parts: repeatedParts, startLine });
+  let { end, tracks } = readTracks({
+    namedLines,
+    parts: repeatedParts,
+    position,
+  });
 
-  // Every later copy starts at the line the one before it ends with, so an
-  // unnamed one there leaves the first track unnamed in those copies
-  if (
-    firstCopy.endLine === 'unnamed' &&
-    isRepeated(parts.slice(0, commaIndex))
-  ) {
-    return readTracks({ parts: repeatedParts, startLine: 'unnamed' });
+  // Every later copy starts at the line the one before it ends with
+  for (let copy = 2; copy <= Math.min(count.copies, maxCopies); copy += 1) {
+    const nextCopy = readTracks({
+      namedLines,
+      parts: repeatedParts,
+      position: count.isExact ? end : { ...end, trackIndex: undefined },
+    });
+
+    const copiedTracks = [...tracks, ...nextCopy.tracks];
+
+    tracks = tracks.map((track) => ({
+      ...track,
+      startLine: getLeastNamed(
+        copiedTracks
+          .filter(({ start }) => start === track.start)
+          .map(({ startLine }) => startLine),
+      ),
+    }));
+    ({ end } = nextCopy);
   }
 
-  return firstCopy;
+  return {
+    end:
+      count.isExact && count.copies <= maxCopies
+        ? end
+        : { ...end, trackIndex: undefined },
+    tracks,
+  };
 }
 
-// Whether a count is known to repeat, unlike `1` or `var(--count)`
-function isRepeated(count: ComponentValue[]): boolean {
-  return count.some(
-    (part) =>
-      hasKeyword({ keywords: autoRepeatKeywords, part }) ||
-      (isTokenNode(part) &&
-        isTokenNumber(part.value) &&
-        part.value[4].value > 1),
-  );
+// A track in `repeat()` is given once, so one unnamed copy makes it unnamed
+function getLeastNamed(startLines: StartLine[]): StartLine {
+  if (startLines.includes('unnamed')) {
+    return 'unnamed';
+  }
+
+  return startLines.includes('unknown') ? 'unknown' : 'named';
+}
+
+interface RepeatCount {
+  /** The copies known to exist */
+  copies: number;
+  /** Whether there are no more, unlike `auto-fill` or `var(--count)` */
+  isExact: boolean;
+}
+
+function getRepeatCount(count: ComponentValue[]): RepeatCount {
+  for (const part of count) {
+    // As many as fit, which is judged as at least two
+    if (hasKeyword({ keywords: autoRepeatKeywords, part })) {
+      return { copies: 2, isExact: false };
+    }
+
+    if (isTokenNode(part) && isTokenNumber(part.value)) {
+      return { copies: part.value[4].value, isExact: true };
+    }
+  }
+
+  return { copies: 1, isExact: false };
 }
 
 // Names such as `[start]`, but not an empty `[]`, which names nothing

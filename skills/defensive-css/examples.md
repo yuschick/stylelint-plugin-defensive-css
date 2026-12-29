@@ -1318,6 +1318,11 @@ textarea {
 .shorthand {
   grid: auto / 1fr 1fr;
 }
+
+/* The header spans both columns, so nothing names the line between them */
+.areas {
+  grid-template: "header header" 40px / 1fr 200px;
+}
 ```
 
 ✅ Passing:
@@ -1335,12 +1340,12 @@ textarea {
   grid-template-columns: repeat(2, [label] 1fr [value] 2fr);
 }
 
-/* An area already names its row */
+/* The areas already name every line here */
 .areas {
   grid-template:
     "header header" 40px
     "main aside" 1fr
-    / [main] 1fr [aside] 200px;
+    / 1fr 200px;
 }
 
 /* These tracks come from the parent grid */
