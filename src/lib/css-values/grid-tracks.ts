@@ -261,7 +261,9 @@ function readRepeat({
 }: ReadTracksOptions): TrackList {
   const commaIndex = parts.findIndex(isComma);
 
-  if (commaIndex === -1) {
+  // CSS doesn't allow `repeat()` inside `repeat()`, and reading every copy of
+  // every level would take 100 times longer for each one
+  if (commaIndex === -1 || parts.some(isRepeat)) {
     return { end: { line: 'unknown', trackIndex: undefined }, tracks: [] };
   }
 
@@ -281,15 +283,13 @@ function readRepeat({
       position: count.isExact ? end : { ...end, trackIndex: undefined },
     });
 
-    const copiedTracks = [...tracks, ...nextCopy.tracks];
-
-    tracks = tracks.map((track) => ({
+    // Each copy has the same tracks in the same order
+    tracks = tracks.map((track, index) => ({
       ...track,
-      startLine: getLeastNamed(
-        copiedTracks
-          .filter(({ start }) => start === track.start)
-          .map(({ startLine }) => startLine),
-      ),
+      startLine: getLeastNamed([
+        track.startLine,
+        nextCopy.tracks[index]?.startLine,
+      ]),
     }));
     ({ end } = nextCopy);
   }
@@ -304,7 +304,7 @@ function readRepeat({
 }
 
 // A track in `repeat()` is given once, so one unnamed copy makes it unnamed
-function getLeastNamed(startLines: StartLine[]): StartLine {
+function getLeastNamed(startLines: (StartLine | undefined)[]): StartLine {
   if (startLines.includes('unnamed')) {
     return 'unnamed';
   }
