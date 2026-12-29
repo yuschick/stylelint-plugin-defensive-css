@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isObject } from '@package-utils/is-object';
 
+import migrations from '../migrations/v3.json';
 import plugins from '../src';
 import type { CodeBlock, DocsPage } from './docs-pages';
 import {
@@ -31,6 +32,12 @@ import {
 import { lintWithConfig } from './lint';
 
 const EXAMPLE_LANGUAGES = ['css', 'less', 'scss'];
+
+/** Who handles a breaking change during a migration, described in AGENTS.md */
+const MIGRATION_HANDLERS = ['lint', 'none', 'review', 'script'];
+
+/** `None.` and `None. Remove any…`, but not `None beyond fixing…` */
+const noActionPattern = /^None\.(?: |$)/;
 
 /** `src/rules/require-flex-wrap/README.md`, but not a guide */
 const rulePagePattern = /^src\/rules\/([\w-]+)\/README\.md$/;
@@ -230,6 +237,22 @@ it.each([
     await generate(),
     'Run `npm run docs:update`, and review what changed',
   ).toMatchFileSnapshot(join(ROOT, path));
+});
+
+describe('migrations/v3.json', () => {
+  it('has a unique ID for every breaking change', () => {
+    const ids = migrations.map(({ id }) => id);
+
+    expect(ids).toEqual([...new Set(ids)]);
+  });
+
+  it.each(migrations)(
+    'says who handles $id, and what to do unless nobody has to',
+    ({ action, handledBy }) => {
+      expect(MIGRATION_HANDLERS).toContain(handledBy);
+      expect(noActionPattern.test(action)).toBe(handledBy === 'none');
+    },
+  );
 });
 
 it('has every image it shows in both color schemes', () => {

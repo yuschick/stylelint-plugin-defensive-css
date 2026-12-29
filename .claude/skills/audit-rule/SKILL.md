@@ -59,7 +59,7 @@ A change to what the rule reports or fixes ships in 3.0.0, so the pull request i
 
 - Mark the title with `!`, such as `fix(require-flex-wrap)!: report the range of the display value`.
 - Open the description with the exact `BREAKING CHANGE:` footer, ready to paste into the merge dialog.
-- Add an entry to [`migrations/v3.json`](../../../migrations/v3.json).
+- Add an entry to [`migrations/v3.json`](../../../migrations/v3.json), with the `handledBy` that [AGENTS.md](../../../AGENTS.md#pull-requests-and-commits) describes.
 - Add a row to **Breaking changes so far** in the roadmap when users must act.
 
 A rule that now reports new problems on the same code is breaking, even when the old result was a bug.
