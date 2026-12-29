@@ -24,7 +24,9 @@ Lint before you change anything, and save the report outside the project, or som
 npx stylelint "src/**/*.css" --formatter json --output-file /tmp/stylelint-v2.json
 ```
 
-Run it once more with `--report-needless-disables` and another file name, for step 7. Problems make Stylelint exit with `2`, which is fine. If v3 is already installed, there's nothing to compare with. Carry on without this report, and mention it at the end.
+- Problems make Stylelint exit with `2`, which is fine.
+- Run it once more with `--report-needless-disables` and another file name. You'll need that report in step 7.
+- If v3 is already installed, there's nothing to compare with. Carry on without the reports, and mention it at the end.
 
 ## 3. Upgrade
 
@@ -48,19 +50,19 @@ It edits JSON, and prints what it did. For any other format it prints a list ins
 
 `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size`. The command renames it only in configs, so search the styles for the old name and update every `stylelint-disable` comment that uses it. Stylelint doesn't warn about those. The comment stops working, and the problem it covered comes back.
 
-Then read the changes that depend on the project:
+The other changes are in `node_modules/stylelint-plugin-defensive-css/migrations/v3.json`, which lists every breaking change with what to do about it. It's long, so read only the ones that depend on the project:
 
 ```bash
-node -p "JSON.parse(fs.readFileSync('node_modules/stylelint-plugin-defensive-css/migrations/v3.json')).filter((entry) => entry.handledBy === 'review').map((entry) => entry.id + '\n' + entry.change + '\nWhat to do: ' + entry.action).join('\n\n')"
+node -p "require('./node_modules/stylelint-plugin-defensive-css/migrations/v3.json').filter(({ handledBy }) => handledBy === 'review')"
 ```
 
 Go through each one, and apply it only if this project's config or tooling is affected. These need the most care:
 
-- **`ignore` patterns.** v2 read every string as a regular expression that could match anywhere. v3 matches a plain string exactly, and reads a string between slashes as a regular expression. Work out what each pattern was there to ignore, from its text and the styles it matches. The new pattern has to cover everything the old one covers in the project today. If it leaves out something the old one could have matched later, say so in your summary.
-- **`ignore` patterns for selectors.** They're now compared with the flat selector, so `.list { .handle {} }` is `.list .handle`. The `no-user-select-none-ignore` entry has recipes, and the [Ignoring Patterns](https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/docs/guides/ignoring-patterns.md#recipes-for-selectors) guide explains them.
+- **`ignore` patterns.** v2 read every string as a regular expression that could match anywhere. v3 matches a plain string exactly, and reads a string between slashes as a regular expression. Work out what each pattern was there to ignore, from its text and the styles it matches. The new pattern has to cover everything the old one covers in the project today. When its intent isn't clear, choose the wider pattern, which is closer to v2. If it leaves out something the old one could have matched later, say so in your summary.
+- **`ignore` patterns for selectors.** They're now compared with the flat selector, so `.list { .handle {} }` is `.list .handle`. A pattern that starts with `^` no longer matches a nested selector, so it usually has to lose the `^`. The `no-user-select-none-ignore` entry has recipes, and the [Ignoring Patterns](https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/docs/guides/ignoring-patterns.md#recipes-for-selectors) guide explains them.
 - **Severity.** Some rules reported warnings on their own in v2, and now report errors unless the config says otherwise. If the project's own `rules` turn one on without a severity, keep what it had:
   - `require-dynamic-viewport-height` reported only warnings, so set `"severity": "warning"` on the rule.
-  - `no-fixed-sizes` reported both, so don't set it on the whole rule. Under `properties`, give `[true, { "severity": "warning" }]` to `line-height`, `letter-spacing`, `word-spacing`, `gap`, `row-gap`, `column-gap`, and `margin`, `padding`, `scroll-margin` and `scroll-padding` with their longhands, such as `padding-top` and `padding-inline-start`. Everything else was an error, `font-size` included.
+  - `no-fixed-sizes` reported both, so don't set it on the whole rule. Under `properties`, give `[true, { "severity": "warning" }]` to `line-height`, `letter-spacing`, `word-spacing`, `gap`, `row-gap`, `column-gap`, and `margin`, `padding`, `scroll-margin` and `scroll-padding` with their longhands, such as `padding-top` and `padding-inline-start`. The rule's `strict` preset in `node_modules/stylelint-plugin-defensive-css/rules.json` lists the longhands. Everything else was an error, `font-size` included.
 - **`strict` options.** If the command removed `strict: true`, the project lost that check. Turn on the Stylelint rule it names, unless the config already has it.
 
 ## 5. Compare
@@ -75,15 +77,15 @@ Fix the config first. `invalidOptionWarnings`, or a problem with the text `Unkno
 
 Then compare the two reports by file and rule, only for rules that start with `defensive-css/`. Don't match on the text, because every message was rewritten, or on the exact position, because v3 points at a smaller part of the code. One old problem can also become several, one for each value. If a check moved to another rule, such as from `strict` to one of Stylelint's own, compare it under its new name.
 
-For a rule with new problems, read why:
+For a rule with new problems, read why in the same file. Each `id` about a rule starts with its name:
 
 ```bash
-node -p "JSON.parse(fs.readFileSync('node_modules/stylelint-plugin-defensive-css/migrations/v3.json')).filter((entry) => entry.id.startsWith('require-flex-wrap')).map((entry) => entry.change + '\nWhat to do: ' + entry.action).join('\n\n')"
+node -p "require('./node_modules/stylelint-plugin-defensive-css/migrations/v3.json').filter(({ id }) => id.startsWith('require-flex-wrap'))"
 ```
 
 ## 6. Sort what's new
 
-Problems v2 already reported aren't part of the upgrade. Leave them, and count them separately in your summary. Put each new problem in one of these groups:
+Problems v2 already reported aren't part of the upgrade. Leave them, and count them separately in your summary. Put each new problem in one of these groups. Look for exceptions first, before `--fix` changes them:
 
 1. **Fixable.** `no-list-style-none`, `require-dynamic-viewport-height` and `require-grid-minmax` can be fixed with `--fix`, so run it on the files with new problems from these rules. It fixes everything it can in a file, older problems and other rules' included. Read the diff, and mention those.
 2. **Needs review.** The problem is real, and someone has to choose the fix. Suggest one for each, or for each pattern when many are alike.
@@ -99,7 +101,11 @@ Some of the comments that kept v2 quiet aren't needed anymore:
 npx stylelint "src/**/*.css" --report-needless-disables
 ```
 
-Compare it with the report from step 2, and remove only those that name a `defensive-css/` rule and became needless with v3. Mention the ones that already were. First check that the comment didn't just end up in the wrong place: if the line's problem is now reported a line or two away, move the comment instead.
+Look only at comments that name a `defensive-css/` rule, and compare them with the report from step 2:
+
+- **The problem is now reported a line or two away:** move the comment there.
+- **The problem is gone with v3:** remove the comment.
+- **It was already needless in v2:** leave it, even if the breaking change says to remove it, and mention it.
 
 ## 8. Report back
 

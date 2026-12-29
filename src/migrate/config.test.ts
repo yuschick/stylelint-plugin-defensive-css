@@ -118,6 +118,17 @@ describe('migrateConfig', () => {
     expect([...invalidOptionWarnings, ...warnings]).toEqual([]);
   });
 
+  it('says that the old rule is removed when a config has both names', () => {
+    const { changes } = migrateConfig({
+      rules: {
+        'defensive-css/no-unsafe-clamp-font-size': true,
+        'defensive-css/no-unsafe-fluid-font-size': true,
+      },
+    });
+
+    expect(changes).toEqual([expect.stringContaining(': removed, because')]);
+  });
+
   it('updates overrides, and keeps everything else', () => {
     const { changes, value } = migrateConfig({
       extends: ['stylelint-config-standard'],

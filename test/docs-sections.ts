@@ -185,9 +185,21 @@ function getSection({ name, path }: { name: string; path: string }): string {
   return getPresetConfig(presetName);
 }
 
+// Formatted as `npm run format` would, so the generated file passes that too
+async function formatFile({
+  path,
+  text,
+}: {
+  path: string;
+  text: string;
+}): Promise<string> {
+  const filepath = join(ROOT, path);
+
+  return format(text, { ...(await resolveConfig(filepath)), filepath });
+}
+
 /** `rules.json` as it should be: every rule, with each preset's setting for it */
-export async function generateManifest(): Promise<string> {
-  const filePath = join(ROOT, 'rules.json');
+export function generateManifest(): Promise<string> {
   const manifest = getRules().map(
     ({ description, isFixable, name, options, url }) => {
       const ruleName = `defensive-css/${name}`;
@@ -209,18 +221,14 @@ export async function generateManifest(): Promise<string> {
     },
   );
 
-  return format(JSON.stringify(manifest), {
-    ...(await resolveConfig(filePath)),
-    filepath: filePath,
-  });
+  return formatFile({ path: 'rules.json', text: JSON.stringify(manifest) });
 }
 
 /**
  * The skill's `examples.md` as it should be: the failing and passing examples
  * from each rule's page, which `docs.test.ts` lints there
  */
-export async function generateSkillExamples(): Promise<string> {
-  const filePath = join(ROOT, SKILL_EXAMPLES_PATH);
+export function generateSkillExamples(): Promise<string> {
   const sections = getRules().map(({ name, page }) => {
     const examples = readPage(page)
       .blocks.filter(({ heading }) =>
@@ -234,27 +242,23 @@ export async function generateSkillExamples(): Promise<string> {
     return [`## ${name}`, ...examples].join('\n\n');
   });
 
-  return format(
-    [
+  return formatFile({
+    path: SKILL_EXAMPLES_PATH,
+    text: [
       '# Examples',
       "Generated from each rule's page. ❌ is reported and ✅ passes, with the rule set to `true`.",
       ...sections,
     ].join('\n\n'),
-    { ...(await resolveConfig(filePath)), filepath: filePath },
-  );
+  });
 }
 
 /** The page as it should be, with each generated section written again */
-export async function regeneratePage(path: string): Promise<string> {
-  const filePath = join(ROOT, path);
-  const source = readFileSync(filePath, 'utf8').replace(
+export function regeneratePage(path: string): Promise<string> {
+  const text = readFileSync(join(ROOT, path), 'utf8').replace(
     sectionPattern,
     (_match, start: string, name: string, end: string) =>
       `${start}\n${getSection({ name, path })}\n\n${end}`,
   );
 
-  return format(source, {
-    ...(await resolveConfig(filePath)),
-    filepath: filePath,
-  });
+  return formatFile({ path, text });
 }

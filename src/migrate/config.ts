@@ -3,10 +3,9 @@ import { isObject } from '@package-utils/is-object';
 type Options = Record<string, unknown>;
 
 interface OptionChange {
-  /** What the project may still have to do */
-  followUp?: string;
+  /** What changed, and anything the project may still have to do */
+  change: string;
   options: Options;
-  summary: string;
 }
 
 interface OptionMigration {
@@ -38,10 +37,10 @@ const optionMigrations: OptionMigration[] = [
 
       return fix === false
         ? {
+            change: 'replaced `fix: false` with `disableFix: true`.',
             options: { ...options, disableFix: true },
-            summary: 'replaced `fix: false` with `disableFix: true`',
           }
-        : { options, summary: 'removed `fix`' };
+        : { change: 'removed `fix`.', options };
     },
     ruleNames: [
       'defensive-css/no-list-style-none',
@@ -52,7 +51,7 @@ const optionMigrations: OptionMigration[] = [
   {
     id: 'require-scrollbar-gutter-x-option',
     migrate({ x, ...options }) {
-      return x === undefined ? undefined : { options, summary: 'removed `x`' };
+      return x === undefined ? undefined : { change: 'removed `x`.', options };
     },
     ruleNames: ['defensive-css/require-scrollbar-gutter'],
   },
@@ -84,13 +83,13 @@ const optionMigrations: OptionMigration[] = [
       }
 
       return {
+        change:
+          'renamed `ignoreAttributeSelectors` to `ignoreAttributeModifiers`.',
         // As in v2, the new name wins when a config has both
         options: {
           ignoreAttributeModifiers: ignoreAttributeSelectors,
           ...options,
         },
-        summary:
-          'renamed `ignoreAttributeSelectors` to `ignoreAttributeModifiers`',
       };
     },
     ruleNames: ['defensive-css/require-pure-selectors'],
@@ -102,10 +101,6 @@ export const migratedEntries = [
   { id: RENAME_ID, ruleNames: [oldRuleName] },
   ...optionMigrations.map(({ id, ruleNames }) => ({ id, ruleNames })),
 ];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return isObject(value);
-}
 
 function withoutStrict({
   followUp,
@@ -120,9 +115,9 @@ function withoutStrict({
 
   return {
     // Without `strict: true`, the check was off, so nothing is lost
-    followUp: strict === true ? followUp : undefined,
+    change:
+      strict === true ? `removed \`strict\`. ${followUp}` : 'removed `strict`.',
     options,
-    summary: 'removed `strict`',
   };
 }
 
@@ -141,7 +136,7 @@ function migrateSetting({
   const items: unknown[] = setting;
   const [primary, secondary] = items;
 
-  if (!isRecord(secondary)) {
+  if (!isObject(secondary)) {
     return { changes: [], value: setting };
   }
 
@@ -149,15 +144,13 @@ function migrateSetting({
   const changes: string[] = [];
 
   for (const { migrate, ruleNames } of optionMigrations) {
-    const change = ruleNames.includes(ruleName) ? migrate(options) : undefined;
+    const migrated = ruleNames.includes(ruleName)
+      ? migrate(options)
+      : undefined;
 
-    if (change) {
-      options = change.options;
-      changes.push(
-        [`${ruleName}: ${change.summary}.`, change.followUp ?? []]
-          .flat()
-          .join(' '),
-      );
+    if (migrated) {
+      options = migrated.options;
+      changes.push(`${ruleName}: ${migrated.change}`);
     }
   }
 
@@ -182,12 +175,14 @@ function migrateRules(rules: Record<string, unknown>): MigratedValue {
       return [[ruleName, migrated.value]];
     }
 
+    // A config that already has the new name keeps that setting
+    const isReplaced = newRuleName in rules;
+
     changes.push(
-      `${oldRuleName}: renamed to \`${newRuleName}\`. Rename it in any \`stylelint-disable\` comments too.`,
+      `${oldRuleName}: ${isReplaced ? 'removed, because the config already has' : 'renamed to'} \`${newRuleName}\`. Rename it in any \`stylelint-disable\` comments too.`,
     );
 
-    // A config that already has the new name keeps that setting
-    return newRuleName in rules ? [] : [[newRuleName, setting]];
+    return isReplaced ? [] : [[newRuleName, setting]];
   });
 
   return { changes, value: Object.fromEntries(entries) };
@@ -198,14 +193,14 @@ function migrateRules(rules: Record<string, unknown>): MigratedValue {
  * in its own rules and those of its overrides, and a line about each change.
  */
 export function migrateConfig(config: unknown): MigratedValue {
-  if (!isRecord(config)) {
+  if (!isObject(config)) {
     return { changes: [], value: config };
   }
 
   const migrated = { ...config };
   const changes: string[] = [];
 
-  if (isRecord(config.rules)) {
+  if (isObject(config.rules)) {
     const rules = migrateRules(config.rules);
 
     changes.push(...rules.changes);
