@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 28, 2026, after the first step of Milestone 8. Update this section when a pull request finishes one of the items below.
+Last updated December 29, 2026, during Milestone 8. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -14,7 +14,7 @@ Last updated December 28, 2026, after the first step of Milestone 8. Update this
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
-- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS. The verification loop is next.
+- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS and checking it with Stylelint. Usage docs for agent tools are next.
 - **Not started:** Milestones 9 and 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -848,7 +848,7 @@ Left as they are:
 
 - [x] Generate a `rules.json` manifest from rule metadata. It ships in the package as `stylelint-plugin-defensive-css/rules.json`, and gives each rule's name, description, options, autofix, page and setting in each preset. `npm run docs:update` writes it, the tests fail when it's stale, and the conformance test checks that each page describes exactly the options its rule accepts.
 - [x] Ship `skills/defensive-css/SKILL.md`, generated from the rule docs, covering what to write before any lint runs. Each rule's page has an `instruction` in its front matter, one or two sentences that say what to write, and the skill lists them. `examples.md` beside it holds the tested examples from every page. In a trial with one brief and no linting, an agent with the skill wrote CSS with no problems on `strict`, and one without it wrote CSS with 139.
-- [ ] Document a verification loop: lint with the JSON formatter, fix, and repeat.
+- [x] Document a verification loop: lint with the JSON formatter, fix, and repeat. It's the last step of the skill, and covers what makes an unfinished run look clean: the report goes to stderr, warnings exit with `0`, and an ignored file has no problems. Stylelint 16.7.0 and 18 behave the same in each case.
 - [ ] Publish usage docs for popular agent tools.
 - [ ] Evaluate an MCP server after the skill ships. It would validate code after generation, so it comes second.
 
