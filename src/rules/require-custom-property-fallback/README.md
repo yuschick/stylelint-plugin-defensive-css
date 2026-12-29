@@ -96,6 +96,7 @@ Custom properties that don't need a fallback. This is the one to reach for with 
 
 ## Good to Know
 
+- **If you use design tokens, you may want a different rule.** A fallback for every token means writing its value a second time, which is what the token was there to avoid. Stylelint's own [`no-unknown-custom-properties`](https://stylelint.io/user-guide/rules/no-unknown-custom-properties/) checks that each name exists instead, so it still catches the typos. Tell it where your tokens live with [`referenceFiles`](https://stylelint.io/user-guide/configure/#referencefiles), and turn this rule off with `null`.
 - **Defining one custom property with another is fine.** If `--brand` is missing, `--button-background` becomes invalid too, and the fallback on `.button` steps in.
 - **An SCSS variable is different.** Sass copies `$background: var(--brand)` to wherever `$background` is used, where this rule can't follow it. So that one is reported.
 
