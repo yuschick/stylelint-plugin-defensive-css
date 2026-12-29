@@ -74,6 +74,7 @@ export function getPagePaths(): string[] {
       'docs/README.md',
       'docs/guides/*.md',
       'docs/migrations/*.md',
+      'docs/release-notes/*.md',
       'skills/*/SKILL.md',
       'src/rules/*/README.md',
     ],

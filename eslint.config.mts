@@ -291,14 +291,19 @@ export default defineConfig(
   },
   // Stylelint and config tools load these files by their default export
   {
-    files: ['src/index.ts', 'src/configs/*.ts', '**/*.config.{js,mjs,ts,mts}'],
+    files: [
+      '.release-it.mjs',
+      'src/index.ts',
+      'src/configs/*.ts',
+      '**/*.config.{js,mjs,ts,mts}',
+    ],
     rules: {
       'import-x/no-default-export': 'off',
     },
   },
   // Readable order matters more than sorted keys in configs and test cases
   {
-    files: ['**/*.config.{js,mjs,ts,mts}', '**/*.test.ts'],
+    files: ['.release-it.mjs', '**/*.config.{js,mjs,ts,mts}', '**/*.test.ts'],
     rules: {
       'sort-keys': 'off',
     },

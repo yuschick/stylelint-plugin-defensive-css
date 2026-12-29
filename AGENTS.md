@@ -55,7 +55,8 @@ baselines/              Measurements of released versions, for comparing release
 docs/
 ├── conventions/        Code conventions, each with a permanent ID
 ├── guides/             Guides for the plugin's users
-└── migrations/         A migration guide for each major version
+├── migrations/         A migration guide for each major version
+└── release-notes/      Written notes for a release that needs more than a list of commits
 rules.json              Every rule with its options and presets, generated and shipped for other tools
 skills/                 Skills for its users' agents, not for this repository
 ```
@@ -199,7 +200,7 @@ Most of these are enforced by ESLint and TypeScript. Fix violations instead of s
 - Branch from `release/v3.0.0` and open pull requests against it.
 - Pull requests are squash merged, so the title becomes the changelog entry. Titles must follow Conventional Commits, scoped to the rule when one rule changes, such as `fix(require-flex-wrap): handle nested rules`.
 - `feat`, `fix`, `perf`, `revert` and `docs` appear in the changelog. `build`, `chore`, `ci`, `refactor`, `style` and `test` don't.
-- Mark a breaking change with `!`, and explain what users must do in a `BREAKING CHANGE:` footer in the squash commit body. That footer becomes the release note.
+- Mark a breaking change with `!`, and explain what users must do in a `BREAKING CHANGE:` footer in the squash commit body. That footer becomes the release note, unless the release has [written notes](#releases).
 - Squash merges keep only the title, so the footer must be typed into GitHub's merge dialog. A breaking pull request opens its description with the exact footer, ready to paste.
 - A breaking pull request also adds an entry to [`migrations/v3.json`](migrations/v3.json), the register the migration guide and skill are built from. Its `handledBy` says who handles the change during a migration:
   - `script`: a config change that needs no judgment, such as a removed or renamed option. `src/migrate/config.ts` makes it, and a test checks that it handles every one.
@@ -217,7 +218,7 @@ Releases are automated by `.github/workflows/release.yaml`, and never published 
 - **Official releases:** the repository owner runs the **Release** workflow on the release branch.
 - **Approval:** every version, RC or official, goes live only when the owner approves it with 2FA under **Staged Packages** on npmjs.com.
 
-Run `npm run changelog:preview` to see the notes the next release will generate.
+Run `npm run changelog:preview` to see the notes the next release will publish. They list its commits, unless `docs/release-notes/<version>.md` exists. That page then replaces the list in both `CHANGELOG.md` and the GitHub release, as it does for 3.0.0, so a change that belongs in the notes has to be added to it.
 
 ## Skills
 
