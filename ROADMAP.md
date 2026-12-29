@@ -920,7 +920,7 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [x] Compare the generated release notes with `migrations/v3.json`, because each `BREAKING CHANGE:` footer was typed in by hand. Five breaking changes had no footer, including the Stylelint, Node and ES module requirements, and #271's was lost when it merged through #270. Most fixes were titled after our audit. The notes for 3.0.0 are written by hand instead, in `docs/release-notes/3.0.0.md`.
 - [ ] Add the baseline comparison to the 3.0.0 release notes, and read them once more before the release.
 - [ ] Publish the migration guide and release notes together.
-- [ ] Point Dependabot's `target-branch` back at `main`.
+- [x] Point Dependabot back at `main`, by removing its `target-branch`. GitHub reads the config from `main`, so it takes effect when 3.0.0 is merged there.
 - [x] Add a README note pointing v2 users to the migration guide.
 - [ ] Check the README's banner on npmjs.com in a release candidate. If the relative paths in its `srcset` don't load there, use absolute URLs, which resolve once `assets/` is on `main`.
 - [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`. It doesn't hold up the release.
