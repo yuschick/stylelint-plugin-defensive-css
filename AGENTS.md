@@ -41,6 +41,7 @@ src/
 ├── lib/css-context/    Tree traversal and the conditions that apply to a node
 ├── lib/css-selectors/  What a selector tests, such as the pseudo-classes it uses
 ├── lib/css-values/     What a value contains, such as its functions
+├── migrate/            The `migrate` command, which updates a v2 config
 ├── rules/<rule-name>/  One folder per rule
 └── utils/              Helpers shared by two or more rules
 test/
@@ -59,7 +60,7 @@ rules.json              Every rule with its options and presets, generated and s
 skills/                 Skills the package ships for its users' agents, not for this repository
 ```
 
-`src/index.ts`, `src/configs/*` and the generated `rules.json` are the only public entry points.
+`src/index.ts`, `src/configs/*` and the generated `rules.json` are the only public entry points to import. The package's one command, `npx stylelint-plugin-defensive-css migrate`, is `src/migrate/`.
 
 ## Rule anatomy
 
@@ -201,7 +202,7 @@ Most of these are enforced by ESLint and TypeScript. Fix violations instead of s
 - Mark a breaking change with `!`, and explain what users must do in a `BREAKING CHANGE:` footer in the squash commit body. That footer becomes the release note.
 - Squash merges keep only the title, so the footer must be typed into GitHub's merge dialog. A breaking pull request opens its description with the exact footer, ready to paste.
 - A breaking pull request also adds an entry to [`migrations/v3.json`](migrations/v3.json), the register the migration guide and skill are built from. Its `handledBy` says who handles the change during a migration:
-  - `script`: a config change that needs no judgment, such as a removed or renamed option.
+  - `script`: a config change that needs no judgment, such as a removed or renamed option. `src/migrate/config.ts` makes it, and a test checks that it handles every one.
   - `review`: something outside the CSS, such as a config or a tool, where the right change depends on the project.
   - `lint`: CSS that Stylelint reports once v3 is installed, to fix by hand or with `--fix`.
   - `none`: nothing to do, and its `action` starts with `None.`

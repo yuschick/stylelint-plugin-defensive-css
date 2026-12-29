@@ -6,10 +6,12 @@
   "author": "Daniel Yuschick <daniel.yuschick@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/yuschick/stylelint-plugin-defensive-css",
+  "bin": "./dist/migrate/index.mjs",
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "files": [
     "dist",
+    "migrations",
     "rules.json",
     "skills"
   ],

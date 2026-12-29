@@ -52,6 +52,7 @@ import { matchesIgnorePattern } from '../../utils/ignore';
 
 - `src/lib/` answers questions about CSS: when a node applies, what a selector tests and what a value contains. Each module's `index.ts` lists what rules may use.
 - `src/utils/` holds what else two or more rules share: how a rule is made, how its options are read, and small facts about CSS, such as `globalKeywords`.
+- `src/migrate/` is the package's `migrate` command. Rules never import from it.
 - Helpers for tests go in `test/`.
 
 ### RX-04 · Named Exports & Default Export Prohibition

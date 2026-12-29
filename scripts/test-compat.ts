@@ -3,7 +3,8 @@
  * installs the tarball into a new project for each supported Stylelint
  * version, and lints the fixtures in `compat/` with Stylelint's CLI through
  * the `strict` preset. Every version must report exactly the problems in
- * `compat/expected.json`.
+ * `compat/expected.json`. It also runs the package's `migrate` command on a v2
+ * config.
  *
  * Usage: npm run test:compat [-- --update]
  *
@@ -71,6 +72,36 @@ function toProblems(report: unknown): Problem[] {
     );
 }
 
+function toConfigText(setting: unknown): string {
+  return `${JSON.stringify({ rules: { 'defensive-css/no-list-style-none': setting } }, null, 2)}\n`;
+}
+
+// The command reads a file from the package, so only the packed one proves it
+function migrateOldConfig(projectDir: string) {
+  const configPath = join(projectDir, 'v2.json');
+
+  writeFileSync(configPath, toConfigText([true, { fix: true }]));
+
+  const { status, stderr, stdout } = spawnSync(
+    'npx',
+    [
+      'stylelint-plugin-defensive-css',
+      'migrate',
+      'v2.json',
+      'stylelint.config.mjs',
+    ],
+    { cwd: projectDir, encoding: 'utf8' },
+  );
+
+  if (
+    status !== 0 ||
+    readFileSync(configPath, 'utf8') !== toConfigText(true) ||
+    !stdout.includes('  - defensive-css/no-unsafe-clamp-font-size: Replace')
+  ) {
+    throw new Error(`The migrate command failed:\n${stdout}${stderr}`);
+  }
+}
+
 function lintWithStylelint({
   tarball,
   version,
@@ -105,6 +136,8 @@ function lintWithStylelint({
         copyFileSync(join(COMPAT_DIR, file), join(projectDir, file));
       }
     }
+
+    migrateOldConfig(projectDir);
 
     // Stylelint exits with 2 when it reports problems, which the fixtures do
     const lint = spawnSync(

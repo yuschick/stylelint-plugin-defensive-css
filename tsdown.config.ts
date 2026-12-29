@@ -7,6 +7,7 @@ export default defineConfig({
     'configs/recommended': 'src/configs/recommended.ts',
     'configs/strict': 'src/configs/strict.ts',
     index: 'src/index.ts',
+    'migrate/index': 'src/migrate/index.ts',
   },
   format: ['es'],
 });
