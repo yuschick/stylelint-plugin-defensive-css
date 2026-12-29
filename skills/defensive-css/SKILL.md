@@ -7,7 +7,7 @@ description: Write CSS, SCSS and Less that passes stylelint-plugin-defensive-css
 
 `stylelint-plugin-defensive-css` catches layout and accessibility bugs. Follow its rules while you write, so there is little left for the linter to find. Then run it, because it catches what you missed.
 
-## 1. Find the rules this project uses
+## 1. Before you write
 
 List the rules in the config Stylelint resolves for the file you're about to write:
 
@@ -18,6 +18,8 @@ npx stylelint --print-config path/to/file.css | grep '"defensive-css/'
 - Follow each rule it lists, whether it reports errors or warnings. A rule that's missing or `null` is off, so don't apply it.
 - A rule's options can change what it asks for or name what it ignores. Look for them in the project's own config rather than in the full output, which is long. The rule's page explains them: `https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/<rule-name>/README.md`.
 - Don't change the config unless you're asked to.
+
+If the file already exists, lint it now with the command in [step 3](#3-check-your-work), so you know later which problems were there before you.
 
 ## 2. Write the styles
 
@@ -67,7 +69,7 @@ Then keep these in mind:
 
 ## 3. Check your work
 
-Lint a file before you change it, so you know which problems were already there. After your change, lint again, fix what you caused, and repeat until none of it is left:
+Lint every file you changed, fix what you caused, and repeat until none of it is left:
 
 ```bash
 npx stylelint --formatter json path/to/file.css path/to/other.css 2>&1
@@ -98,7 +100,11 @@ The report is one line of JSON with an entry for each file. Shortened and format
 ```
 
 1. **Read the report, not the exit code.** You're done when every file you changed has an entry, and its `warnings` hold nothing but problems that were there before. The exit code is `0` even when there are problems, if all of them have the severity `warning`.
-2. **Make sure the file was really checked.** Without a report, the text says why Stylelint couldn't run, such as a path that matches no files. `CssSyntaxError` means the file couldn't be read, so no other rule has checked it yet. `Unknown rule` and `invalidOptionWarnings` are about the config. An entry with `"ignored": true` has no warnings because the config skips that file, so follow the rules there by hand. Fix a wrong path or a syntax error of your own, and tell the user about the rest instead of changing the config.
+2. **Make sure the file was really checked.** Fix the first two of these yourself. Tell the user about the others instead of changing the config.
+   - **No report:** Stylelint couldn't run, and the text says why, such as a path that matches no files.
+   - **`CssSyntaxError`:** the file couldn't be read, so no other rule has checked it yet. If you didn't write the error, tell the user.
+   - **`Unknown rule` or `invalidOptionWarnings`:** something is wrong in the config.
+   - **`"ignored": true`:** the config skips this file, so having no warnings means nothing. Follow the rules there by hand.
 3. **Fix the problems your change caused.** Go to the `line` and `column`, and follow the rule's instruction above. If that isn't enough, read its examples or its page. Other plugins' and Stylelint's own rules are in the same report, and count too. Leave the problems that were already there alone, unless you're asked to fix them.
 4. **Use `--fix` only on a file that's all yours.** It fixes every problem it can in the whole file, not only in the lines you changed. The report then lists what's left to fix by hand. Read the diff afterward.
 5. **Lint again after every round,** since a fix for one rule can break another. If the same problem is still there after three rounds, stop and explain what's in the way.

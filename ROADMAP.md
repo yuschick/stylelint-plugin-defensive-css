@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 29, 2026, during Milestone 8. Update this section when a pull request finishes one of the items below.
+Last updated December 29, 2026, after Milestone 8. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -14,8 +14,8 @@ Last updated December 29, 2026, during Milestone 8. Update this section when a p
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
-- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS and checking it with Stylelint. A guide shows how to add the skill to popular agent tools. An MCP server was evaluated and decided against. For the migration, every breaking change is marked with who handles it, and `npx stylelint-plugin-defensive-css migrate` updates a JSON config. The `migrate-defensive-css` skill runs that command and handles the rest. Deciding on a dedicated migration agent is what's left, and the register stays open until 3.0.0.
-- **Not started:** Milestones 9 and 10.
+- **Done:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json`, a skill for writing CSS and checking it with Stylelint, and the `migrate` command, which updates a v2 config. A second skill, installed from GitHub, walks an agent through the upgrade, and a guide covers popular agent tools. An MCP server and a dedicated migration agent were evaluated and decided against. The register of breaking changes stays open until 3.0.0.
+- **Not started:** Milestones 9 and 10. Milestone 9 is next.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -865,10 +865,10 @@ Consumers get help with the migration itself, not only a document about it. The 
   - sorts new warnings into autofixable, needs review, and worth a suppression comment
   - summarizes the changes for the developer to review
 - [x] Make the skill available to consumers, not only in this repository. It's installed from GitHub with `npx skills add`, which supports every agent in the [AI Agents](docs/guides/ai-agents.md) guide. The package leaves it out, because a skill that arrives with v3 comes too late to lint with v2 first, and would stay in every project after its one use.
-- [ ] Decide whether a dedicated migration agent adds anything to the skill, such as migrating several packages of a monorepo on its own.
+- [x] Decide whether a dedicated migration agent adds anything to the skill, such as migrating several packages of a monorepo on its own. Decided against one. The skill already covers every config in a monorepo, and an agent would repeat its instructions in a second place.
 - [x] Automate the config changes that need no judgment, such as removed and renamed options, with a script that works without an agent. The skill runs the same script, and handles what needs judgment. `npx stylelint-plugin-defensive-css migrate` edits JSON configs, and `package.json`. For YAML and JavaScript it lists the changes to make by hand, because editing those safely needs more parsers. Worth expanding if people ask.
 - [x] Mark each entry in the register as automatic or needing review, so the script, the skill and the guide agree on which is which. Two labels weren't enough, so `handledBy` has four, described in [AGENTS.md](AGENTS.md#pull-requests-and-commits). Of 99 entries, 6 are for the script, 14 need review, 63 are CSS that Stylelint reports, and 16 need nothing.
-- [x] Test the skill and the script against fixture projects with known expected configs. Tests cover the script. The skill was tried by an agent on a project with the published 2.10.1 and a JavaScript config, and what it found unclear is fixed. An agent's result varies, so the skill has no automated test.
+- [x] Test the skill and the script against fixture projects with known expected configs. Tests cover the script. The skill was tried twice by an agent on a project with the published 2.10.1 and a JavaScript config, and what it found unclear is fixed. An agent's result varies, so the skill has no automated test.
 - [x] Publish the human migration guide from the same register, and open it with how to run the skill and the script.
 
 ---
@@ -885,6 +885,9 @@ Every rule skips a `var()` today, because its value can't be known reliably. A t
 - [ ] Simplify `calc()` with `@csstools/css-calc` once its values are known.
 - [ ] Keep both off by default, so this is not a breaking change and can ship in 3.x if time runs short.
 - [ ] Name the token and the file it came from in any report that depends on a resolved value.
+- [ ] Revisit the migration once the token file option has its final shape. The `migrate-defensive-css` skill could look for a project's token stylesheets, such as files that mostly define custom properties on `:root`, and ask whether to add them to the config. It would only ask, because the option is opt-in and can bring new reports. Then check:
+  - whether the `defensive-css` skill and the migration guide should mention the option too
+  - whether finding tokens across packages is enough work to reconsider the dedicated migration agent, which Milestone 8 decided against
 
 ---
 

@@ -52,11 +52,7 @@ function parseJson(text: string): { value: unknown } | undefined {
 function hasStylelintConfig(packagePath: string): boolean {
   const parsed = parseJson(readFileSync(packagePath, 'utf8'));
 
-  return (
-    isObject(parsed?.value) &&
-    'stylelint' in parsed.value &&
-    isObject(parsed.value.stylelint)
-  );
+  return isObject(parsed?.value) && isObject(parsed.value.stylelint);
 }
 
 function getConfigPaths(cwd: string): string[] {
@@ -70,16 +66,12 @@ function getConfigPaths(cwd: string): string[] {
 // What the script would have done, in the register's words
 function getManualChanges(): string[] {
   const register: unknown = JSON.parse(readFileSync(registerUrl, 'utf8'));
-  const entries: unknown[] = Array.isArray(register) ? register : [];
+  const entries = Array.isArray(register) ? register.filter(isObject) : [];
 
-  return migratedEntries.flatMap(({ id, ruleNames }) => {
-    const entry = entries
-      .filter(isObject)
-      .find((candidate) => 'id' in candidate && candidate.id === id);
+  return migratedEntries.map(({ id, ruleNames }) => {
+    const entry = entries.find((candidate) => candidate.id === id);
 
-    return entry && 'action' in entry
-      ? [`${ruleNames.join(', ')}: ${String(entry.action)}`]
-      : [];
+    return `${ruleNames.join(', ')}: ${String(entry?.action)}`;
   });
 }
 
