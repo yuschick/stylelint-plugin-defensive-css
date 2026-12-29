@@ -1,4 +1,4 @@
-import type { Declaration } from 'postcss';
+import type { Declaration, Root } from 'postcss';
 import type { Rule } from 'stylelint';
 import stylelint from 'stylelint';
 
@@ -14,6 +14,11 @@ import type { SeverityProps } from '@package-utils/types';
 import type { MotionDeclarations } from './cascade';
 import { canPlay, groupByElement } from './cascade';
 import { messages, meta, name } from './meta';
+import {
+  getReferenceDefinitions,
+  resolveTokens,
+  toWrittenRange,
+} from './tokens';
 import type { Keyframes } from './utils';
 import { getMotionParts, groupKeyframes } from './utils';
 
@@ -54,7 +59,8 @@ const motionPropertyPattern =
  *   `@keyframes` are in another file
  * - a transition that moves nothing: a color, `opacity`, `filter`, or a
  *   property that switches at once, such as `visibility` or `display`
- * - a value the plugin can't read, such as `var(--transition)`, SCSS
+ * - a value the plugin can't read, such as `var(--transition)` without one
+ *   certain value in Stylelint's `referenceFiles` and the file itself, SCSS
  *   `$duration` or `calc()`, and a transition of a custom property, which may
  *   drive anything. What is certain beside it is still reported, such as
  *   `transform` in `transform 1s var(--easing)`.
@@ -63,17 +69,17 @@ const motionPropertyPattern =
  */
 export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
   lint: ({ result, root }) => {
-    const decls: Declaration[] = [];
+    const resolvedDecls = resolveTokens({
+      getDecls: getMotionDecls,
+      referenceDefinitions: getReferenceDefinitions({
+        referenceRoots: result.stylelint.referenceRoots,
+      }),
+      root,
+    });
     let keyframes: Keyframes | undefined;
     let motionDecls: MotionDeclarations | undefined;
 
-    root.walkDecls(motionPropertyPattern, (decl) => {
-      if (!isUnrelatedNavigation(decl)) {
-        decls.push(decl);
-      }
-    });
-
-    for (const decl of decls) {
+    for (const { decl, original, replacements } of resolvedDecls) {
       const motionParts = isStandardSyntaxDeclaration(decl)
         ? getMotionParts(decl)
         : [];
@@ -84,21 +90,25 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
 
       // Most files have no motion, so nothing is grouped until one does
       keyframes ??= groupKeyframes(root);
-      motionDecls ??= groupByElement(decls);
+      motionDecls ??= groupByElement(
+        resolvedDecls.map((resolved) => resolved.decl),
+      );
 
-      const valueOffset = getValueOffset(decl);
+      const valueOffset = getValueOffset(original);
 
       for (const part of motionParts) {
         if (!canPlay({ decl, keyframes, motionDecls, part })) {
           continue;
         }
 
+        const { end, start } = toWrittenRange({ range: part, replacements });
+
         report({
-          endIndex: valueOffset + part.end,
-          index: valueOffset + part.start,
+          endIndex: valueOffset + end,
+          index: valueOffset + start,
           message: messages[part.kind],
           messageArgs: part.messageArgs,
-          node: decl,
+          node: original,
           result,
           ruleName: name,
         });
@@ -109,6 +119,18 @@ export const requirePrefersReducedMotion: Rule = createRule<SeverityProps>({
   meta,
   name,
 });
+
+function getMotionDecls(root: Root): Declaration[] {
+  const decls: Declaration[] = [];
+
+  root.walkDecls(motionPropertyPattern, (decl) => {
+    if (!isUnrelatedNavigation(decl)) {
+      decls.push(decl);
+    }
+  });
+
+  return decls;
+}
 
 // `navigation` causes motion only as the `@view-transition` descriptor
 function isUnrelatedNavigation(decl: Declaration): boolean {
