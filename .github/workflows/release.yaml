@@ -11,6 +11,7 @@ on:
     branches:
       - 'release/**'
     paths:
+      - 'migrations/**'
       - 'skills/**'
       - 'src/**'
       - 'package.json'

@@ -14,6 +14,7 @@ import { isObject } from '@package-utils/is-object';
 
 import migrations from '../migrations/v3.json';
 import plugins from '../src';
+import { migratedEntries } from '../src/migrate/config';
 import type { CodeBlock, DocsPage } from './docs-pages';
 import {
   getPagePaths,
@@ -244,6 +245,16 @@ describe('migrations/v3.json', () => {
     const ids = migrations.map(({ id }) => id);
 
     expect(ids).toEqual([...new Set(ids)]);
+  });
+
+  it('leaves to the script exactly what the script handles', () => {
+    const scriptIds = migrations
+      .filter(({ handledBy }) => handledBy === 'script')
+      .map(({ id }) => id);
+
+    expect(scriptIds.sort()).toEqual(
+      migratedEntries.map(({ id }) => id).sort(),
+    );
   });
 
   it.each(migrations)(
