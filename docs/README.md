@@ -20,6 +20,7 @@ New here? Start with [Getting Started](./guides/getting-started.md). Already set
 - [Presets](./guides/presets.md): what each preset turns on
 - [Nesting and Custom Syntaxes](./guides/nesting-and-custom-syntaxes.md): nested CSS, SCSS and Less
 - [Ignoring Patterns](./guides/ignoring-patterns.md): make exceptions, with recipes to copy
+- [AI Agents](./guides/ai-agents.md): teach an agent to write CSS that passes
 - [Troubleshooting](./guides/troubleshooting.md): when something isn't working
 
 ## Rules
