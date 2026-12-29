@@ -13,7 +13,7 @@
     "dist",
     "migrations",
     "rules.json",
-    "skills"
+    "skills/defensive-css"
   ],
   "exports": {
     ".": {

@@ -549,8 +549,8 @@
     "id": "no-fixed-sizes-severity",
     "handledBy": "review",
     "pullRequest": 326,
-    "change": "`no-fixed-sizes` takes its severity from Stylelint, so it reports errors unless `severity`, `defaultSeverity` or a property's own `severity` says otherwise. Spacing and typography properties used to default to `warning`. The `strict` preset still reports them as warnings. The rule has one message, `rejected`, instead of one for each severity.",
-    "action": "Set `severity: 'warning'` on the rule, or on each property, to keep warnings. Replace uses of `messages.error` or `messages.warning`."
+    "change": "`no-fixed-sizes` takes its severity from Stylelint, so it reports errors unless `severity`, `defaultSeverity` or a property's own `severity` says otherwise. Spacing properties, `line-height`, `letter-spacing` and `word-spacing` used to default to `warning`, and the rest to `error`. The `strict` preset still reports them as warnings. The rule has one message, `rejected`, instead of one for each severity.",
+    "action": "Set `severity: 'warning'` on each of those properties to keep warnings, or on the rule to turn every problem into one. Replace uses of `messages.error` or `messages.warning`."
   },
   {
     "id": "no-fixed-sizes-each-length",

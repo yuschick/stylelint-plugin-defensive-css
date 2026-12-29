@@ -14,7 +14,7 @@ Last updated December 29, 2026, during Milestone 8. Update this section when a p
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
-- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS and checking it with Stylelint. A guide shows how to add the skill to popular agent tools. An MCP server was evaluated and decided against. For the migration, every breaking change is marked with who handles it, and `npx stylelint-plugin-defensive-css migrate` updates a JSON config. The migration skill is next.
+- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS and checking it with Stylelint. A guide shows how to add the skill to popular agent tools. An MCP server was evaluated and decided against. For the migration, every breaking change is marked with who handles it, and `npx stylelint-plugin-defensive-css migrate` updates a JSON config. The `migrate-defensive-css` skill runs that command and handles the rest. Deciding on a dedicated migration agent is what's left, and the register stays open until 3.0.0.
 - **Not started:** Milestones 9 and 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -857,19 +857,19 @@ Left as they are:
 Consumers get help with the migration itself, not only a document about it. The guide, the skill and any script all come from one register, so they can't disagree.
 
 - [ ] Keep a register of every breaking change in `migrations/v3.json`. Started in Milestone 3, and each breaking pull request adds its entry.
-- [ ] Ship a migration skill that reads the register and:
+- [x] Ship a migration skill that reads the register, `skills/migrate-defensive-css/SKILL.md`, and:
   - updates the Stylelint config and peer version
   - replaces `fix` options with `disableFix`
   - corrects `ignore` patterns
   - runs Stylelint before and after
   - sorts new warnings into autofixable, needs review, and worth a suppression comment
   - summarizes the changes for the developer to review
-- [ ] Make the skill available to consumers, not only in this repository. Decide how it's installed, such as a Claude Code plugin or a file shipped in the package, and support other agent tools where the same instructions work.
+- [x] Make the skill available to consumers, not only in this repository. It's installed from GitHub with `npx skills add`, which supports every agent in the [AI Agents](docs/guides/ai-agents.md) guide. The package leaves it out, because a skill that arrives with v3 comes too late to lint with v2 first, and would stay in every project after its one use.
 - [ ] Decide whether a dedicated migration agent adds anything to the skill, such as migrating several packages of a monorepo on its own.
 - [x] Automate the config changes that need no judgment, such as removed and renamed options, with a script that works without an agent. The skill runs the same script, and handles what needs judgment. `npx stylelint-plugin-defensive-css migrate` edits JSON configs, and `package.json`. For YAML and JavaScript it lists the changes to make by hand, because editing those safely needs more parsers. Worth expanding if people ask.
 - [x] Mark each entry in the register as automatic or needing review, so the script, the skill and the guide agree on which is which. Two labels weren't enough, so `handledBy` has four, described in [AGENTS.md](AGENTS.md#pull-requests-and-commits). Of 99 entries, 6 are for the script, 14 need review, 63 are CSS that Stylelint reports, and 16 need nothing.
-- [ ] Test the skill and the script against fixture projects with known expected configs.
-- [ ] Publish the human migration guide from the same register, and open it with how to run the skill and the script.
+- [x] Test the skill and the script against fixture projects with known expected configs. Tests cover the script. The skill was tried by an agent on a project with the published 2.10.1 and a JavaScript config, and what it found unclear is fixed. An agent's result varies, so the skill has no automated test.
+- [x] Publish the human migration guide from the same register, and open it with how to run the skill and the script.
 
 ---
 
