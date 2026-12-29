@@ -63,7 +63,7 @@ Leave out marketing words ("powerful", "seamless", "game-changing"), absolutes w
 
 ## 5. Images
 
-Images come from `assets/`. Anything with a `--light` and a `--dark` version goes in a `<picture>` with both, as in the root `README.md`. Give a wide image a `width` but no `height`, because GitHub shrinks only the width and distorts it. `icon.svg` works on either. Every image needs an `alt`, or a link's destination when it is the link. Use relative links and paths throughout.
+Images come from `assets/`. Anything with a `--light` and a `--dark` version goes in a `<picture>` with both, as in the root `README.md`. Give a wide image a `width` but no `height`, because GitHub shrinks only the width and distorts it. `icon.svg` works on either. Every image needs an `alt`, or a link's destination when it is the link. Use relative links and paths throughout, except for the banner in the root `README.md`. npm shows that page too and can't load relative paths there, so its URLs name a commit. After changing the banner, merge the new images, then put that commit in all four URLs.
 
 ## 6. Verify
 

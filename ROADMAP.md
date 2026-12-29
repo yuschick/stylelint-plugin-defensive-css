@@ -922,8 +922,8 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [ ] Publish the migration guide and release notes together.
 - [x] Point Dependabot back at `main`, by removing its `target-branch`. GitHub reads the config from `main`, so it takes effect when 3.0.0 is merged there.
 - [x] Add a README note pointing v2 users to the migration guide.
-- [ ] Check the README's banner on npmjs.com in a release candidate. If the relative paths in its `srcset` don't load there, use absolute URLs, which resolve once `assets/` is on `main`.
-- [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`. It doesn't hold up the release.
+- [ ] Check the README's banner on npmjs.com in a release candidate. It was broken in `3.0.0-rc.98`, so its URLs are now absolute and name a commit, which works before and after `assets/` is on `main`. Check it again in the next one.
+- [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`, then the commit in the README's banner URLs. It doesn't hold up the release.
 - [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 6 pages land there.
 - [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
 - [x] Decide whether the official release workflow should commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`. Decided against it. Timings only compare when both versions run on one machine in one session, so the baselines are recorded locally and committed.
