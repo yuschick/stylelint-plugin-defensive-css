@@ -8,7 +8,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 Last updated December 29, 2026, during Milestone 10. Update this section when a pull request finishes one of the items below.
 
-- **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
+- **Done:** Milestones 1 and 2. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
 - **Done:** Milestone 4. All 21 rules are audited against the same checklist and use the shared modules, each in its own pull request, listed in [Rules audited](#rules-audited). ESLint now keeps `.parent`, `walkRules` and type assertions from coming back (#328).
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
@@ -272,10 +272,10 @@ Do Parts B and C at any time. Do Part A on the day you merge the pull request th
 - [x] Show a **Breaking Changes** section generated from `!` and `BREAKING CHANGE:` footers.
 - [x] Hide `build`, `ci`, `chore`, `refactor`, `style` and `test`, so tooling work stays out of user-facing notes. A breaking commit of a hidden type still appears, under both **Breaking Changes** and its own section.
 - [x] Publish the same content to `CHANGELOG.md` and the GitHub release.
-- [ ] Link the migration guide from the 3.0.0 release notes.
+- [x] Link the migration guide from the 3.0.0 release notes.
 - [x] Generate the 3.0.0 changelog from the latest v2 tag on the branch to the release commit. RCs create no tags, so it reads as one complete summary. Once `main` is merged in, that tag is `v2.10.1`, so fixes already shipped in v2 aren't repeated.
 
-The changelog is generated, and the migration guide is written by hand. Commits explain what changed, while the guide explains what to do about it.
+The changelog is generated, apart from 3.0.0's, and the migration guide is written by hand. Commits explain what changed, while the guide explains what to do about it.
 
 ---
 
@@ -915,9 +915,10 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 
 - [x] Decide whether `require-prefers-reduced-motion` should recognize a global reset on nearly every element, such as Pico's `*:not([aria-busy=true])`. It gives false alarms today, found in Milestone 9. Deferred to 3.x, because recognizing it only removes reports, so it isn't a breaking change.
 - [ ] Test RCs on real projects. The owner's portfolio, a monorepo with a shared JavaScript config, comes first, and daily work in it decides when 3.0.0 is ready. A second project with a JSON config follows.
-- [ ] Open a pinned issue that asks existing users to try `next` and report false alarms. The release doesn't wait for answers.
+- [x] Open a pinned issue that asks existing users to try `next` and report false alarms (#382). The release doesn't wait for answers.
 - [ ] Rehearse the official release again with a dry run, since the last one was before most of v3.
-- [ ] Compare the generated release notes with `migrations/v3.json`, because each `BREAKING CHANGE:` footer was typed in by hand.
+- [x] Compare the generated release notes with `migrations/v3.json`, because each `BREAKING CHANGE:` footer was typed in by hand. Five breaking changes had no footer, including the Stylelint, Node and ES module requirements, and #271's was lost when it merged through #270. Most fixes were titled after our audit. The notes for 3.0.0 are written by hand instead, in `docs/release-notes/3.0.0.md`.
+- [ ] Add the baseline comparison to the 3.0.0 release notes, and read them once more before the release.
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
 - [x] Add a README note pointing v2 users to the migration guide.
