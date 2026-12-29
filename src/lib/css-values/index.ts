@@ -15,6 +15,8 @@ export { findFontFamilies } from './font-families';
 export type { FontSizeClamp } from './font-size-clamps';
 export { getFontSizeClamps } from './font-size-clamps';
 export { getFunctions } from './functions';
+export type { AreaLines } from './grid-areas';
+export { getAreaLines, isGridAreas } from './grid-areas';
 export { getGridTracks } from './grid-tracks';
 export { getIfsWithoutElse } from './ifs-without-else';
 export { findKeywords } from './keywords';

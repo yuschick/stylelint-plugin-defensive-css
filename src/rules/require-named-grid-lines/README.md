@@ -1,7 +1,7 @@
 ---
 title: require-named-grid-lines
 description: Name grid lines instead of counting them.
-instruction: "Name the line before every grid track, as in `[main] 1fr [aside] 250px`, for columns and rows, and inside `repeat()` too."
+instruction: "Name the line before every grid track, as in `[main] 1fr [aside] 250px`, for columns and rows, and inside `repeat()` too. A line where a grid area starts or ends already has a name."
 ---
 
 <a href="../../../README.md"><img src="../../../assets/icon.svg" width="64" height="64" alt="Stylelint Plugin Defensive CSS"></a>
@@ -94,6 +94,11 @@ The same, for rows.
 .shorthand {
   grid: auto / 1fr 1fr;
 }
+
+/* The header spans both columns, so nothing names the line between them */
+.areas {
+  grid-template: "header header" 40px / 1fr 200px;
+}
 ```
 
 ### ✅ Passing Examples
@@ -111,12 +116,12 @@ The same, for rows.
   grid-template-columns: repeat(2, [label] 1fr [value] 2fr);
 }
 
-/* An area already names its row */
+/* The areas already name every line here */
 .areas {
   grid-template:
     "header header" 40px
     "main aside" 1fr
-    / [main] 1fr [aside] 200px;
+    / 1fr 200px;
 }
 
 /* These tracks come from the parent grid */
@@ -127,6 +132,7 @@ The same, for rows.
 
 ## Good to Know
 
+- **Grid areas name lines for us.** An area called `main` gives us `main-start` and `main-end`, for columns and rows. It works with `grid-template-areas` too, as long as the areas apply wherever the tracks do.
 - **`repeat()` is read as if it were written out,** so every copy needs its names.
 - **Implicit tracks aren't checked.** `grid-auto-rows` and the sizes beside `auto-flow` can't have names.
 - **This one is about maintainability, not a broken layout.** The [recommended preset](../../../docs/guides/presets.md#recommended) reports rows as warnings for that reason.
