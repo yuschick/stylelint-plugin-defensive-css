@@ -6,7 +6,7 @@ v3 makes the plugin accurate first and larger second. Every existing rule is aud
 
 ## Where things stand
 
-Last updated December 29, 2026, after Milestone 9. Update this section when a pull request finishes one of the items below.
+Last updated December 29, 2026, during Milestone 10. Update this section when a pull request finishes one of the items below.
 
 - **Done:** Milestones 1 and 2, apart from linking the migration guide from the 3.0.0 release notes. Merges into `release/v3.0.0` stage release candidates for approval on npm.
 - **Done:** Milestone 3. The parsing foundations are `css-context`, `css-selectors` and `css-values` in `src/lib/`, and `createRule()` and `normalizeProperty()` in `src/utils/`. Every rule calls `testStandardOptions()` and `testNesting()`, the packed package is tested on each supported Stylelint version, and every test run is recorded.
@@ -16,7 +16,7 @@ Last updated December 29, 2026, after Milestone 9. Update this section when a pu
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
 - **Done:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json`, a skill for writing CSS and checking it with Stylelint, and the `migrate` command, which updates a v2 config. A second skill, installed from GitHub, walks an agent through the upgrade, and a guide covers popular agent tools. An MCP server and a dedicated migration agent were evaluated and decided against. The register of breaking changes stays open until 3.0.0.
 - **Done:** [Milestone 9](#milestone-9-custom-property-resolution). Linting tokens by their values was piloted on one rule and decided against.
-- **Not started:** Milestone 10, which is next.
+- **In progress:** [Milestone 10](#milestone-10-release). The first project is being migrated with `3.0.0-rc.95`. Only fixes for what release candidates turn up go in from here.
 
 Measured with `npm run baseline -- --only nesting`:
 
@@ -913,16 +913,19 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 | Release ready | `next` | Migration skill verified on at least 2 real projects, with no open blockers |
 | 3.0.0 | `latest` | At least 2 weeks of RCs with no breaking issues, then run the official release |
 
-- [ ] Decide whether `require-prefers-reduced-motion` should recognize a global reset on nearly every element, such as Pico's `*:not([aria-busy=true])`. It gives false alarms today, found in Milestone 9.
-- [ ] Test RCs on real projects, and ask existing users for feedback at the public testing checkpoint.
+- [x] Decide whether `require-prefers-reduced-motion` should recognize a global reset on nearly every element, such as Pico's `*:not([aria-busy=true])`. It gives false alarms today, found in Milestone 9. Deferred to 3.x, because recognizing it only removes reports, so it isn't a breaking change.
+- [ ] Test RCs on real projects. The owner's portfolio, a monorepo with a shared JavaScript config, comes first, and daily work in it decides when 3.0.0 is ready. A second project with a JSON config follows.
+- [ ] Open a pinned issue that asks existing users to try `next` and report false alarms. The release doesn't wait for answers.
+- [ ] Rehearse the official release again with a dry run, since the last one was before most of v3.
+- [ ] Compare the generated release notes with `migrations/v3.json`, because each `BREAKING CHANGE:` footer was typed in by hand.
 - [ ] Publish the migration guide and release notes together.
 - [ ] Point Dependabot's `target-branch` back at `main`.
 - [x] Add a README note pointing v2 users to the migration guide.
 - [ ] Check the README's banner on npmjs.com in a release candidate. If the relative paths in its `srcset` don't load there, use absolute URLs, which resolve once `assets/` is on `main`.
-- [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`.
+- [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`. It doesn't hold up the release.
 - [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 6 pages land there.
 - [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
-- [ ] Have the official release workflow commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`.
+- [x] Decide whether the official release workflow should commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`. Decided against it. Timings only compare when both versions run on one machine in one session, so the baselines are recorded locally and committed.
 - [ ] Write a launch post covering what the audit found and why accuracy was the priority, using the baseline comparison as its data.
 
 ## Baselines
@@ -952,10 +955,9 @@ Tasks:
 
 - [x] Record inventory, package, tests and nesting for 2.10.1.
 - [ ] Correctness: collect every case from the rule tests through a collecting `testRule`, and run each against a published version. Compare problem counts, positions and fixed output, but not message text, which can change. Count cases that need a v3-only option separately, not as failures.
-- [ ] Group correctness results by the categories the shared test utilities generate.
-- [ ] Autofix and options, as parts of correctness.
+- [x] Decide whether to group correctness results by category, and to report autofix and options separately. Decided against both, because the total is what the launch post needs.
 - [x] Real-world CSS and performance, recorded with the Milestone 3 benchmark for 2.10.1 (#300). The current code is recorded beside it at launch, on the same machine.
-- [ ] Decide at launch whether to classify a sample of real-world reports by hand as real problems or false alarms.
+- [x] Decide whether to classify a sample of real-world reports by hand as real problems or false alarms. Decided against it. Migrating real projects answers the same question.
 - [ ] Add `npm run baseline:compare -- 2.10.1 3.0.0`, which turns two baselines into a summary of percentages and changes for the release notes.
 - [ ] Record 2.10.1 again whenever a part's cases change, so comparisons stay like for like.
 - [ ] At launch, record 2.10.1 and 3.0.0 on one machine in one session, since timings vary between machines and over time.
