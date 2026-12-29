@@ -30,4 +30,4 @@ A rule that reports good CSS, or misses bad CSS, is a regular bug, and [a public
 
 ## What Happens Next
 
-I maintain this plugin on my own, so I can't promise a reply by a certain day, but I'll get to it as soon as I can. If the problem is confirmed, I'll work on the fix in private, release it, and then publish an advisory. If you reported it privately, the advisory will credit you, unless you'd rather not be named.
+I maintain this plugin on my own, so I can't promise a reply by a certain day, but I'll get to it as soon as I can. If the problem is confirmed, I'll work on the fix in private, release it, and then publish an advisory. If you reported it privately, I won't name you unless you ask me to. If the report was public, I'll credit you unless you'd rather I didn't.
