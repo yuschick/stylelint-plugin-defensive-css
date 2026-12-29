@@ -13,6 +13,8 @@ A rule that reports good CSS, or misses bad CSS, is a bug. [Open an issue](https
 - What you expected, and what happened
 - Your versions of Stylelint and the plugin
 
+If the bug is a security problem, please [report it privately](./SECURITY.md) instead.
+
 ## Suggest a Rule
 
 The best rules start with a real bug. Tell us about the CSS that broke, when it broke and what would have prevented it.
