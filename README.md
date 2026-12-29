@@ -110,6 +110,7 @@ card.css
 - [Presets](./docs/guides/presets.md): what each preset turns on
 - [Nesting and Custom Syntaxes](./docs/guides/nesting-and-custom-syntaxes.md): nested CSS, SCSS and Less
 - [Ignoring Patterns](./docs/guides/ignoring-patterns.md): make exceptions, with recipes to copy
+- [AI Agents](./docs/guides/ai-agents.md): teach an agent to write CSS that passes
 - [Troubleshooting](./docs/guides/troubleshooting.md): when something isn't working
 - [Migrating to v3](./docs/migrations/v3.md): what changed since v2
 
