@@ -14,7 +14,7 @@ Last updated December 29, 2026, during Milestone 8. Update this section when a p
 - **Done:** [Milestone 5](#milestone-5-code-refinement). The code is refined as a whole: the package is smaller, the four pairing rules take about half the time, and tools check the conventions that were broken more than once. The [result](#result) compares it with the start. One defect it found, with [legacy pseudo-elements](#legacy-pseudo-elements), is fixed in #346.
 - **Done:** [Milestone 6](#milestone-6-documentation). Every rule has a page, the guides and the migration guide are written, and a test lints every example.
 - **Done:** [Milestone 7](#milestone-7-new-rule-development). The plugin has 10 new rules, `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size` and covers plain viewport sizes, and `require-prefers-reduced-motion` covers scroll-driven animations. A [closing audit](#closing-audit) checked them together.
-- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS and checking it with Stylelint. A guide shows how to add the skill to popular agent tools. Evaluating an MCP server is next.
+- **In progress:** [Milestone 8](#milestone-8-agent-integrations-and-migration). The package ships `rules.json` and a skill for writing CSS and checking it with Stylelint. A guide shows how to add the skill to popular agent tools. An MCP server was evaluated and decided against. For the migration, every breaking change is marked with who handles it, and the script is next.
 - **Not started:** Milestones 9 and 10.
 
 Measured with `npm run baseline -- --only nesting`:
@@ -850,7 +850,7 @@ Left as they are:
 - [x] Ship `skills/defensive-css/SKILL.md`, generated from the rule docs, covering what to write before any lint runs. Each rule's page has an `instruction` in its front matter, one or two sentences that say what to write, and the skill lists them. `examples.md` beside it holds the tested examples from every page. In a trial with one brief and no linting, an agent with the skill wrote CSS with no problems on `strict`, and one without it wrote CSS with 139.
 - [x] Document a verification loop: lint with the JSON formatter, fix, and repeat. It's the last step of the skill, and covers what makes an unfinished run look clean: the report goes to stderr, warnings exit with `0`, and an ignored file has no problems. Stylelint 16.7.0 and 18 behave the same in each case.
 - [x] Publish usage docs for popular agent tools. The [AI Agents](docs/guides/ai-agents.md) guide covers Claude Code, Codex, Gemini CLI, GitHub Copilot and Grok Build, formerly Cursor. `npx skills sync` finds the skill in the installed package and links to it, so the skill always matches the plugin's version.
-- [ ] Evaluate an MCP server after the skill ships. It would validate code after generation, so it comes second.
+- [x] Evaluate an MCP server after the skill ships. Decided against one. The skill already has agents run Stylelint and read its JSON report, so a server would run the same check in another package to maintain. Linting is Stylelint's job, and its maintainers [left an MCP server to the community](https://github.com/stylelint/stylelint/issues/8676), where `stylelint-mcp` exists. Worth another look if people ask for one, or if a popular agent can't run commands.
 
 ### v2 to v3 migration
 
@@ -867,7 +867,7 @@ Consumers get help with the migration itself, not only a document about it. The 
 - [ ] Make the skill available to consumers, not only in this repository. Decide how it's installed, such as a Claude Code plugin or a file shipped in the package, and support other agent tools where the same instructions work.
 - [ ] Decide whether a dedicated migration agent adds anything to the skill, such as migrating several packages of a monorepo on its own.
 - [ ] Automate the config changes that need no judgment, such as removed and renamed options, with a script that works without an agent. The skill runs the same script, and handles what needs judgment.
-- [ ] Mark each entry in the register as automatic or needing review, so the script, the skill and the guide agree on which is which.
+- [x] Mark each entry in the register as automatic or needing review, so the script, the skill and the guide agree on which is which. Two labels weren't enough, so `handledBy` has four, described in [AGENTS.md](AGENTS.md#pull-requests-and-commits). Of 99 entries, 6 are for the script, 14 need review, 63 are CSS that Stylelint reports, and 16 need nothing.
 - [ ] Test the skill and the script against fixture projects with known expected configs.
 - [ ] Publish the human migration guide from the same register, and open it with how to run the skill and the script.
 

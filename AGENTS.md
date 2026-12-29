@@ -200,7 +200,11 @@ Most of these are enforced by ESLint and TypeScript. Fix violations instead of s
 - `feat`, `fix`, `perf`, `revert` and `docs` appear in the changelog. `build`, `chore`, `ci`, `refactor`, `style` and `test` don't.
 - Mark a breaking change with `!`, and explain what users must do in a `BREAKING CHANGE:` footer in the squash commit body. That footer becomes the release note.
 - Squash merges keep only the title, so the footer must be typed into GitHub's merge dialog. A breaking pull request opens its description with the exact footer, ready to paste.
-- A breaking pull request also adds an entry to [`migrations/v3.json`](migrations/v3.json), the register the migration guide and skill are built from.
+- A breaking pull request also adds an entry to [`migrations/v3.json`](migrations/v3.json), the register the migration guide and skill are built from. Its `handledBy` says who handles the change during a migration:
+  - `script`: a config change that needs no judgment, such as a removed or renamed option.
+  - `review`: something outside the CSS, such as a config or a tool, where the right change depends on the project.
+  - `lint`: CSS that Stylelint reports once v3 is installed, to fix by hand or with `--fix`.
+  - `none`: nothing to do, and its `action` starts with `None.`
 - Keep one rule per pull request when changing rule behavior.
 - Never push to `main` or force-push a shared branch.
 
