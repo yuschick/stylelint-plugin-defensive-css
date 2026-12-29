@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { measureBundle, toBundleSection } from './bundle.ts';
+import { measureCorrectness, toCorrectnessSection } from './correctness.ts';
 import { measureInventory, toInventorySection } from './inventory.ts';
 import { measureNesting, toNestingSection } from './nesting.ts';
 import { measurePerformance, toPerformanceSection } from './performance.ts';
@@ -61,6 +62,14 @@ const parts: Part[] = [
       return { data, section: toNestingSection(data) };
     },
     name: 'nesting',
+  },
+  {
+    measure: async (subject) => {
+      const data = await measureCorrectness(subject);
+
+      return { data, section: toCorrectnessSection(data) };
+    },
+    name: 'correctness',
   },
   {
     measure: async (subject) => {

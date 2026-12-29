@@ -51,6 +51,7 @@
     "check:unused": "knip",
     "check:package": "publint && attw --pack . --profile esm-only",
     "baseline": "node scripts/baseline/index.ts",
+    "baseline:compare": "node scripts/baseline/compare.ts",
     "test:compat": "node scripts/test-compat.ts",
     "test:history": "node scripts/test-history.ts"
   },

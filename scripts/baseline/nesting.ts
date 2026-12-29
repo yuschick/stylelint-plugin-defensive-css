@@ -10,7 +10,7 @@ import type { Config } from 'stylelint';
 import type { DeclarationPair, Seed, Syntax } from './nesting-forms.ts';
 import { forms, getCoverageCases, findFormCase } from './nesting-forms.ts';
 import type { Linter, Subject } from './subject.ts';
-import { NAMESPACE, repositoryRequire } from './subject.ts';
+import { findRegisteredName, NAMESPACE, repositoryRequire } from './subject.ts';
 
 type SeedKind = 'accept' | 'reject';
 type FormStatus = 'crash' | 'differs' | 'equivalent' | 'not-applicable';
@@ -247,7 +247,15 @@ export async function measureNesting(subject: Subject) {
   const coverageResults = [];
 
   for (const [rule, ruleSeeds] of Object.entries(seeds)) {
-    const ruleName = `${NAMESPACE}/${rule}`;
+    const ruleName = findRegisteredName({
+      plugins: subject.plugins,
+      ruleName: `${NAMESPACE}/${rule}`,
+    });
+
+    if (ruleName === undefined) {
+      throw new Error(`${rule} is not in ${subject.version}`);
+    }
+
     const context = {
       linter: subject.linter,
       plugins: subject.plugins,
