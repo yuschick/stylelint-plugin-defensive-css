@@ -54,6 +54,10 @@ cp -R node_modules/stylelint-plugin-defensive-css/skills/defensive-css .claude/s
 
 For the other tools below, use `.agents/skills` in place of `.claude/skills`. A copy doesn't update itself, so replace it when you update the plugin.
 
+## Coming From v2?
+
+There's a second skill for that, and you only need it once. The [migration guide](../migrations/v3.md#two-shortcuts) shows how to add it.
+
 ## Use It
 
 Most of the time there's nothing to do. Ask for a card or a menu, and the agent picks up the skill when it sees the work involves styles. You can also ask for it by name:

@@ -57,7 +57,7 @@ docs/
 ├── guides/             Guides for the plugin's users
 └── migrations/         A migration guide for each major version
 rules.json              Every rule with its options and presets, generated and shipped for other tools
-skills/                 Skills the package ships for its users' agents, not for this repository
+skills/                 Skills for its users' agents, not for this repository
 ```
 
 `src/index.ts`, `src/configs/*` and the generated `rules.json` are the only public entry points to import. The package's one command, `npx stylelint-plugin-defensive-css migrate`, is `src/migrate/`.
@@ -221,7 +221,7 @@ Run `npm run changelog:preview` to see the notes the next release will generate.
 
 ## Skills
 
-The skills in `skills/` are for users of the plugin. Skills for working on this repository live in `.claude/skills/`:
+The skills in `skills/` are for users of the plugin. The package ships `defensive-css`. `migrate-defensive-css` is needed once, before the upgrade, so users install it from GitHub instead. Skills for working on this repository live in `.claude/skills/`:
 
 - `audit-rule`: audit an existing rule against the checklist every rule meets.
 - `create-rule`: plan, scaffold, implement and test a new rule.
