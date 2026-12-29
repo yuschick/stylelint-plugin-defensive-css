@@ -46,7 +46,7 @@ Run the plugin's command for the changes that need no judgment. Name each config
 npx stylelint-plugin-defensive-css migrate path/to/.stylelintrc.json
 ```
 
-It edits JSON, and prints what it did. For any other format it prints a list instead, so make those changes yourself where they apply. Keep the file's formatting and comments.
+It edits JSON, and prints what it did. For any other format it prints what may need to change, from the rules and options it finds in the file, so make those changes yourself where they apply. It can't see options that come from another file. Keep the file's formatting and comments.
 
 `no-unsafe-clamp-font-size` is now `no-unsafe-fluid-font-size`. The command renames it only in configs, so search the styles for the old name and update every `stylelint-disable` comment that uses it. Stylelint doesn't warn about those. The comment stops working, and the problem it covered comes back.
 
@@ -58,7 +58,7 @@ node -p "require('./node_modules/stylelint-plugin-defensive-css/migrations/v3.js
 
 Go through each one, and apply it only if this project's config or tooling is affected. These need the most care:
 
-- **`ignore` patterns.** v2 read every string as a regular expression that could match anywhere. v3 matches a plain string exactly, and reads a string between slashes as a regular expression. Work out what each pattern was there to ignore, from its text and the styles it matches. The new pattern has to cover everything the old one covers in the project today. When its intent isn't clear, choose the wider pattern, which is closer to v2. If it leaves out something the old one could have matched later, say so in your summary.
+- **`ignore` patterns.** v2 read every string as a regular expression that could match anywhere. v3 matches a plain string exactly, and reads a string between slashes as a regular expression. Work out what each pattern was there to ignore, from its text and the styles it matches. Then check that v3 still needs it: if linting without the pattern reports nothing new, remove it, as with a pattern for a `var()` in `require-system-font-fallback`. The new pattern has to cover everything the old one covers in the project today. When its intent isn't clear, choose the wider pattern, which is closer to v2. If it leaves out something the old one could have matched later, say so in your summary.
 - **`ignore` patterns for selectors.** They're now compared with the flat selector, so `.list { .handle {} }` is `.list .handle`. A pattern that starts with `^` no longer matches a nested selector, so it usually has to lose the `^`. The `no-user-select-none-ignore` entry has recipes, and the [Ignoring Patterns](https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/docs/guides/ignoring-patterns.md#recipes-for-selectors) guide explains them.
 - **Severity.** Some rules reported warnings on their own in v2, and now report errors unless the config says otherwise. If the project's own `rules` turn one on without a severity, keep what it had:
   - `require-dynamic-viewport-height` reported only warnings, so set `"severity": "warning"` on the rule.

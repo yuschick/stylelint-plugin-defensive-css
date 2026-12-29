@@ -80,19 +80,99 @@ describe('run', () => {
   });
 
   it.each([
-    ['stylelint.config.mjs', 'export default { rules: {} };\n'],
-    ['.stylelintrc.yaml', 'rules:\n  color-no-invalid-hex: true\n'],
-    ['.stylelintrc', 'rules:\n  color-no-invalid-hex: true\n'],
-    ['.stylelintrc.json', '{\n  // A comment\n  "rules": {}\n}\n'],
-  ])('leaves %s alone, and lists what to change', (name, text) => {
+    [
+      'stylelint.config.mjs',
+      "export default { rules: { 'defensive-css/no-list-style-none': [true, { fix: true }] } };\n",
+    ],
+    [
+      '.stylelintrc.yaml',
+      'rules:\n  defensive-css/no-list-style-none:\n    - true\n    - fix: true\n',
+    ],
+    [
+      '.stylelintrc',
+      'rules:\n  defensive-css/no-list-style-none:\n    - true\n    - fix: true\n',
+    ],
+    [
+      '.stylelintrc.json',
+      '{\n  // A comment\n  "rules": { "defensive-css/no-list-style-none": [true, { "fix": true }] }\n}\n',
+    ],
+  ])('leaves %s alone, and lists what may change', (name, text) => {
     const { exitCode, files, output } = migrateProject({
       files: { [name]: text },
     });
 
     expect(files).toEqual({ [name]: text });
     expect(output).toContain(`${name}: not changed`);
-    expect(output.match(/^ {2}- defensive-css/gm)).toHaveLength(6);
+    expect(output.match(/^ {2}- .*?:/gm)).toEqual([
+      '  - defensive-css/no-list-style-none:',
+    ]);
     expect(exitCode).toBe(0);
+  });
+
+  it('lists only the changes a JavaScript config may need', () => {
+    const { output } = migrateProject({
+      files: {
+        'stylelint.config.js': `export default { rules: {
+          'defensive-css/no-unsafe-clamp-font-size': true,
+          'defensive-css/require-pure-selectors-too': [true, { strict: true }],
+          'defensive-css/require-pure-selectors': [true, { ignoreElements: ['a'] }],
+          'defensive-css/require-system-font-fallback': [true, { ignore: ['var'] }],
+        } };`,
+      },
+    });
+
+    expect(output.match(/^ {2}- .*?:/gm)).toEqual([
+      '  - defensive-css/no-unsafe-clamp-font-size:',
+      '  - defensive-css/require-system-font-fallback:',
+    ]);
+  });
+
+  it('says when a JavaScript config looks ready', () => {
+    const { output } = migrateProject({
+      files: { 'stylelint.config.js': 'export default { rules: {} };' },
+    });
+
+    expect(output).toContain('Nothing in it looks like it needs to change.');
+    expect(output).not.toContain('  - ');
+  });
+
+  it('points out `ignore` patterns that v3 reads differently', () => {
+    const rule = 'defensive-css/require-system-font-fallback';
+    const text = JSON.stringify({
+      overrides: [{ rules: { [rule]: [true, { ignore: 'Icons' }] } }],
+      rules: {
+        'defensive-css/no-unsafe-will-change': [true, { ignore: ['top'] }],
+        'defensive-css/require-grid-minmax': [true, { ignore: ['/^\\.a/i'] }],
+        [rule]: [true, { ignore: ['var\\(--ds-.*\\)', '/^Brand/'] }],
+      },
+    });
+    const { files, output } = migrateProject({
+      files: { '.stylelintrc.json': text },
+    });
+
+    expect(files['.stylelintrc.json']).toBe(text);
+    expect(output).toContain('.stylelintrc.json: not changed.');
+    expect(output.match(/^ {2}- .*?\. /gm)).toEqual([
+      `  - ${rule}: \`ignore\` has var\\(--ds-.*\\). `,
+      `  - ${rule}: \`ignore\` has Icons. `,
+    ]);
+  });
+
+  it('updates a config and points out its `ignore` patterns', () => {
+    const { output } = migrateProject({
+      files: {
+        '.stylelintrc.json': JSON.stringify({
+          rules: {
+            'defensive-css/require-grid-minmax': [
+              true,
+              { fix: true, ignore: ['.legacy'] },
+            ],
+          },
+        }),
+      },
+    });
+
+    expect(output).toMatch(/updated\.\n.*removed `fix`\.\n {2}Check by hand:/);
   });
 
   it('leaves a config with nothing to change as it was written', () => {
