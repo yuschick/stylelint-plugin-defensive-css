@@ -1,11 +1,11 @@
 ---
 name: defensive-css
-description: Write CSS, SCSS and Less that passes stylelint-plugin-defensive-css the first time. Use when writing, changing or reviewing styles in a project whose Stylelint config uses the plugin or one of its presets.
+description: Write CSS, SCSS and Less that passes stylelint-plugin-defensive-css, then lint it and fix what is left. Use when writing, changing or reviewing styles in a project whose Stylelint config uses the plugin or one of its presets.
 ---
 
 # Write defensive CSS
 
-`stylelint-plugin-defensive-css` catches layout and accessibility bugs. Follow its rules while you write, so there is nothing left for the linter to find.
+`stylelint-plugin-defensive-css` catches layout and accessibility bugs. Follow its rules while you write, so there is little left for the linter to find. Then run it, because it catches what you missed.
 
 ## 1. Find the rules this project uses
 
@@ -64,3 +64,43 @@ Then keep these in mind:
 - **Keep declarations that need each other together.** Stylelint reads one file at a time. A `flex-wrap` in another file, or in a media query that covers only some screens, doesn't count for the `display: flex` it belongs to.
 - **Choose a value, don't silence the rule.** `flex-wrap: nowrap`, `overscroll-behavior: auto` and `content: "→" / ""` all pass because they say what you meant. Use them when the design asks for it.
 - **Leave exceptions to the people who own the code.** If a rule can't be followed, say why instead of adding a `stylelint-disable` comment or an `ignore` pattern on your own.
+
+## 3. Check your work
+
+Lint a file before you change it, so you know which problems were already there. After your change, lint again, fix what you caused, and repeat until none of it is left:
+
+```bash
+npx stylelint --formatter json path/to/file.css path/to/other.css 2>&1
+```
+
+Keep the `2>&1`. Stylelint writes the report to stderr, so without it a pipe gets nothing, which looks like a clean run.
+
+The report is one line of JSON with an entry for each file. Shortened and formatted, it looks like this. Errors are listed in `warnings` too:
+
+```json
+[
+  {
+    "source": "/project/card.css",
+    "errored": true,
+    "warnings": [
+      {
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 16,
+        "rule": "defensive-css/require-flex-wrap",
+        "severity": "error",
+        "text": "Expected \"flex-wrap\" with the flex container in \".card\" (defensive-css/require-flex-wrap)"
+      }
+    ]
+  }
+]
+```
+
+1. **Read the report, not the exit code.** You're done when every file you changed has an entry, and its `warnings` hold nothing but problems that were there before. The exit code is `0` even when there are problems, if all of them have the severity `warning`.
+2. **Make sure the file was really checked.** Without a report, the text says why Stylelint couldn't run, such as a path that matches no files. `CssSyntaxError` means the file couldn't be read, so no other rule has checked it yet. `Unknown rule` and `invalidOptionWarnings` are about the config. An entry with `"ignored": true` has no warnings because the config skips that file, so follow the rules there by hand. Fix a wrong path or a syntax error of your own, and tell the user about the rest instead of changing the config.
+3. **Fix the problems your change caused.** Go to the `line` and `column`, and follow the rule's instruction above. If that isn't enough, read its examples or its page. Other plugins' and Stylelint's own rules are in the same report, and count too. Leave the problems that were already there alone, unless you're asked to fix them.
+4. **Use `--fix` only on a file that's all yours.** It fixes every problem it can in the whole file, not only in the lines you changed. The report then lists what's left to fix by hand. Read the diff afterward.
+5. **Lint again after every round,** since a fix for one rule can break another. If the same problem is still there after three rounds, stop and explain what's in the way.
+
+When you finish, say which files were linted and which were ignored, and list any problem you left and why.
