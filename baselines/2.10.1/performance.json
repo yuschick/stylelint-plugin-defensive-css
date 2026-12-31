@@ -1,0 +1,122 @@
+{
+  "builtInRules": [
+    {
+      "medianMs": 5.568,
+      "name": "declaration-block-no-duplicate-properties"
+    },
+    {
+      "medianMs": 67.821,
+      "name": "declaration-property-value-no-unknown"
+    },
+    {
+      "medianMs": 2.636,
+      "name": "font-family-no-missing-generic-family-keyword"
+    },
+    {
+      "medianMs": 4.82,
+      "name": "media-feature-name-no-unknown"
+    },
+    {
+      "medianMs": 162.492,
+      "name": "no-descending-specificity"
+    },
+    {
+      "medianMs": 18.923,
+      "name": "selector-max-type"
+    },
+    {
+      "medianMs": 17.591,
+      "name": "selector-pseudo-class-no-unknown"
+    }
+  ],
+  "builtInTotalMs": 279.851,
+  "fileCount": 96,
+  "rules": [
+    {
+      "medianMs": 3.515,
+      "name": "defensive-css/no-accidental-hover"
+    },
+    {
+      "medianMs": 11.606,
+      "name": "defensive-css/no-fixed-sizes"
+    },
+    {
+      "medianMs": 4.221,
+      "name": "defensive-css/no-list-style-none"
+    },
+    {
+      "medianMs": 2.595,
+      "name": "defensive-css/no-mixed-vendor-prefixes"
+    },
+    {
+      "medianMs": 1.993,
+      "name": "defensive-css/no-unsafe-clamp-font-size"
+    },
+    {
+      "medianMs": 1.452,
+      "name": "defensive-css/no-unsafe-will-change"
+    },
+    {
+      "medianMs": 1.812,
+      "name": "defensive-css/no-user-select-none"
+    },
+    {
+      "medianMs": 7.097,
+      "name": "defensive-css/require-at-layer"
+    },
+    {
+      "medianMs": 3.433,
+      "name": "defensive-css/require-background-repeat"
+    },
+    {
+      "medianMs": 19.586,
+      "name": "defensive-css/require-custom-property-fallback"
+    },
+    {
+      "medianMs": 4.985,
+      "name": "defensive-css/require-dynamic-viewport-height"
+    },
+    {
+      "medianMs": 4.405,
+      "name": "defensive-css/require-flex-wrap"
+    },
+    {
+      "medianMs": 1.986,
+      "name": "defensive-css/require-focus-visible"
+    },
+    {
+      "medianMs": 4.188,
+      "name": "defensive-css/require-forced-colors-focus"
+    },
+    {
+      "medianMs": 1.876,
+      "name": "defensive-css/require-grid-minmax"
+    },
+    {
+      "medianMs": 1.818,
+      "name": "defensive-css/require-named-grid-lines"
+    },
+    {
+      "medianMs": 3.288,
+      "name": "defensive-css/require-overscroll-behavior"
+    },
+    {
+      "medianMs": 3.432,
+      "name": "defensive-css/require-prefers-reduced-motion"
+    },
+    {
+      "medianMs": 48.118,
+      "name": "defensive-css/require-pure-selectors"
+    },
+    {
+      "medianMs": 3.503,
+      "name": "defensive-css/require-scrollbar-gutter"
+    },
+    {
+      "medianMs": 1.867,
+      "name": "defensive-css/require-system-font-fallback"
+    }
+  ],
+  "runs": 5,
+  "totalMs": 136.776
+}

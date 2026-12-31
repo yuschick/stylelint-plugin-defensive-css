@@ -1,0 +1,11 @@
+coverage/
+dist/
+package-lock.json
+
+# Generated, archived, or a table too wide to pad
+CHANGELOG.md
+ROADMAP.md
+docs/archive/
+
+# Third-party stylesheets, kept exactly as published
+scripts/baseline/fixtures/

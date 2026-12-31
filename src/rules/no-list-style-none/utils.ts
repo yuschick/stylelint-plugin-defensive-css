@@ -1,96 +1,36 @@
-export const listStyleProperties = {
-  listStyle: 'list-style',
-  listStyleType: 'list-style-type',
-};
+import type { Node, Selector } from 'postcss-selector-parser';
+import parser from 'postcss-selector-parser';
 
-/* Check if selector is within a nav element */
-export function isNavSelector(selector: string): boolean {
-  if (!/\bnav\b/.test(selector)) {
-    return false;
-  }
+/**
+ * Whether `selector` styles only elements inside a `nav` element, or the
+ * `nav` itself, whose lists keep their semantics in Safari. A `nav` counts on
+ * the subject or on a compound joined to the next by a descendant or child
+ * combinator, so `nav ul` and `nav div + ul` count, while `nav + ul`, a class
+ * such as `.nav`, and `nav` inside `:has()` or `:is()` don't.
+ */
+export function isInsideNav(selector: Selector): boolean {
+  const compounds: Node[][] = [[]];
+  const combinators: string[] = [];
 
-  if (/:not\([^)]*\bnav\b[^)]*\)/.test(selector)) {
-    return false;
-  }
-
-  return true;
-}
-
-interface ValueToken {
-  start: number;
-  text: string;
-}
-
-const listStylePositionKeywords = ['inside', 'outside'];
-
-const imageFunctionPattern =
-  /^(?:-webkit-)?(?:url|image|image-set|cross-fade|element|(?:repeating-)?(?:linear|radial|conic)-gradient)\(/i;
-
-/* Split a value on whitespace outside of functions and quoted strings */
-function tokenizeValue(value: string): ValueToken[] {
-  const tokens: ValueToken[] = [];
-  let depth = 0;
-  let quote: string | null = null;
-  let start = -1;
-
-  for (let i = 0; i <= value.length; i++) {
-    const char = value[i];
-    const isBoundary = char === undefined || (/\s/.test(char) && depth === 0 && !quote);
-
-    if (isBoundary) {
-      if (start !== -1) {
-        tokens.push({ start, text: value.slice(start, i) });
-        start = -1;
-      }
+  for (const node of selector.nodes) {
+    if (parser.isCombinator(node)) {
+      compounds.push([]);
+      combinators.push(node.value.trim());
       continue;
     }
 
-    if (start === -1) start = i;
-
-    if (quote) {
-      if (char === '\\') i++;
-      else if (char === quote) quote = null;
-    } else if (char === '"' || char === "'") {
-      quote = char;
-    } else if (char === '(') {
-      depth++;
-    } else if (char === ')') {
-      depth = Math.max(0, depth - 1);
-    }
+    compounds.at(-1)?.push(node);
   }
 
-  return tokens;
+  return compounds.some((compound, index) => {
+    // The subject has no combinator after it
+    const combinator = combinators[index] ?? '>';
+    const isAncestorOrSelf = combinator === '' || combinator === '>';
+
+    return isAncestorOrSelf && compound.some(isNavElement);
+  });
 }
 
-/**
- * Find the `none` keyword that sets `list-style-type` to `none`, if any.
- *
- * In the `list-style` shorthand a `none` only applies to `list-style-type` when no
- * other value provides the type; otherwise it sets `list-style-image` (CSS Lists 3).
- * Returns the character offset of that `none`, or -1 when the type is not `none`.
- */
-export function findListStyleTypeNone(prop: string, value: string): number {
-  const tokens = tokenizeValue(value);
-
-  if (prop === listStyleProperties.listStyleType) {
-    return tokens.length === 1 && tokens[0].text.toLowerCase() === 'none'
-      ? tokens[0].start
-      : -1;
-  }
-
-  const noneTokens = tokens.filter((token) => token.text.toLowerCase() === 'none');
-
-  if (noneTokens.length === 0) return -1;
-
-  const hasTypeValue = tokens.some((token) => {
-    const text = token.text.toLowerCase();
-
-    return (
-      text !== 'none' &&
-      !listStylePositionKeywords.includes(text) &&
-      !imageFunctionPattern.test(text)
-    );
-  });
-
-  return hasTypeValue ? -1 : noneTokens[0].start;
+function isNavElement(node: Node): boolean {
+  return parser.isTag(node) && node.value.toLowerCase() === 'nav';
 }

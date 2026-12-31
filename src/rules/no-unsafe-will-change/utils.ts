@@ -1,17 +1,19 @@
-import { Globals, PropertiesHyphen, VendorLonghandPropertiesHyphen } from 'csstype';
+import type { Declaration } from 'postcss';
+import type { Node, Selector } from 'postcss-selector-parser';
+import parser from 'postcss-selector-parser';
 
-export const globals: Globals[] = [
-  '-moz-initial',
-  'inherit',
-  'initial',
-  'revert',
-  'revert-layer',
-  'unset',
-];
-export const defaultValues = ['auto', 'contents', 'scroll-position'] as const;
+import { getOwner } from '@package-lib/css-context';
+import {
+  getFlatSelectors,
+  getSubject,
+  isMatchesAny,
+  toSelectorText,
+} from '@package-lib/css-selectors';
+import { globalKeywords } from '@package-utils/global-keywords';
+import { toUnprefixed } from '@package-utils/property';
 
-// Standard composite properties (create separate layers)
-const standardCompositeProperties: (keyof PropertiesHyphen)[] = [
+const safeNames: ReadonlySet<string> = new Set([
+  // Properties the browser can animate on the GPU
   'backdrop-filter',
   'filter',
   'opacity',
@@ -21,47 +23,59 @@ const standardCompositeProperties: (keyof PropertiesHyphen)[] = [
   'transform',
   'transform-origin',
   'translate',
-] as const;
+  // Keywords of `will-change` itself
+  'auto',
+  'contents',
+  'scroll-position',
+  ...globalKeywords,
+]);
 
-// Vendor-prefixed versions of composite properties that are in csstype
-const vendorPrefixedProperties: (keyof VendorLonghandPropertiesHyphen)[] = [
-  // -webkit- prefixes
-  '-webkit-backdrop-filter',
-  '-webkit-filter',
-  '-webkit-perspective',
-  '-webkit-transform',
-  '-webkit-transform-origin',
+/**
+ * Whether `prop`, normalized, is safe in `will-change`: a property the browser
+ * composites, with or without a vendor prefix, or a keyword such as `auto`.
+ */
+export function isSafeName(prop: string): boolean {
+  return safeNames.has(toUnprefixed(prop));
+}
 
-  // -moz- prefixes
-  '-moz-perspective',
-  '-moz-transform',
-  '-moz-transform-origin',
+/**
+ * The flat selectors of the rule that holds `decl` which match every element,
+ * such as `*` or `.card > *`, without repeats. A nested selector only a
+ * preprocessor can resolve is read as written.
+ */
+export function getUniversalSelectors(decl: Declaration): string[] {
+  const owner = getOwner(decl);
 
-  // -ms- prefixes
-  '-ms-filter',
-  '-ms-transform',
-  '-ms-transform-origin',
-];
+  if (owner.kind !== 'style-rule') {
+    return [];
+  }
 
-// Additional vendor prefixes not in csstype but valid in CSS
-const additionalVendorPrefixes = [
-  '-moz-backdrop-filter',
-  '-moz-filter',
-  '-ms-perspective',
-  '-o-transform',
-  '-o-transform-origin',
-] as const;
+  const { ruleNode } = owner;
+  const universalSelectors = getFlatSelectors({ ruleNode })
+    .filter(isUniversal)
+    .map(toSelectorText);
 
-// Combined list of all valid composite properties
-export const compositeProperties: (
-  | keyof VendorLonghandPropertiesHyphen
-  | keyof PropertiesHyphen
-  | string
-)[] = [
-  ...standardCompositeProperties,
-  ...vendorPrefixedProperties,
-  ...additionalVendorPrefixes,
-];
+  return [...new Set(universalSelectors)];
+}
 
-export type CompositeProperty = (typeof compositeProperties)[number];
-export type DefaultValue = Globals & (typeof defaultValues)[number];
+// Whether the selector styles every element, or a pseudo-element of each
+function isUniversal(selector: Selector): boolean {
+  const [first, ...rest] = getSubject(selector);
+
+  return (
+    first !== undefined &&
+    matchesEveryElement(first) &&
+    rest.every(
+      (node) => matchesEveryElement(node) || parser.isPseudoElement(node),
+    )
+  );
+}
+
+// `*`, or a list with it, such as `:is(.a > *)`, which nesting also creates
+function matchesEveryElement(node: Node): boolean {
+  if (node.type === 'pseudo') {
+    return isMatchesAny(node) && node.nodes.some(isUniversal);
+  }
+
+  return node.type === 'universal';
+}

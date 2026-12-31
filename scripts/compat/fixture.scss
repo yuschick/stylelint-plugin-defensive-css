@@ -1,0 +1,25 @@
+// Each block names the rule it should trigger, or why it should pass
+$gap: 1rem;
+
+@layer components {
+  // require-flex-wrap
+  .card {
+    display: flex;
+    gap: $gap;
+
+    // require-focus-visible
+    &:focus {
+      outline: 2px solid blue;
+    }
+
+    // no-accidental-hover, whatever `&__title` resolves to
+    &__title:hover {
+      color: red;
+    }
+  }
+
+  // Passes: a placeholder styles whatever extends it
+  %row {
+    display: flex;
+  }
+}

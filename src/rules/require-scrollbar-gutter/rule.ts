@@ -1,124 +1,93 @@
-/**
- * @author Daniel Yuschick
- * @fileoverview Rule to require scrollbar-gutter property when using scrollable overflow.
- * @license MIT
- */
+import type { Declaration } from 'postcss';
+import type { Rule } from 'stylelint';
+import stylelint from 'stylelint';
 
-import stylelint, { Rule, Severity } from 'stylelint';
+import { uncoveredTriggers } from '@package-lib/css-context';
+import { getValueEnd } from '@package-lib/css-values';
+import { createRule } from '@package-utils/create-rule';
+import type { PossibleOptions } from '@package-utils/create-rule';
+import { getScrollableAxes } from '@package-utils/overflow';
+import { normalizeProperty } from '@package-utils/property';
+import type { ToggleOption } from '@package-utils/toggle-option';
+import { isToggleOption, toToggle } from '@package-utils/toggle-option';
+import type { SeverityProps } from '@package-utils/types';
+
 import { messages, meta, name } from './meta';
-import { getOverflowAxis, isScrollableOverflow } from './utils';
-import { severityOption, SeverityProps } from '../../utils/types';
-import { validateBasicOption } from '../../utils/validation';
 
-const { report, validateOptions } = stylelint.utils;
+const { report } = stylelint.utils;
 
 interface SecondaryOptions extends SeverityProps {
-  x?: boolean | [boolean, SeverityProps];
-  y?: boolean | [boolean, SeverityProps];
+  y?: ToggleOption;
 }
 
-export const requireScrollbarGutter: Rule = (
-  primaryOption,
-  secondaryOptions: SecondaryOptions = {},
-) => {
-  return (root, result) => {
-    const validOptions = validateOptions(
-      result,
-      name,
-      {
-        actual: primaryOption,
-        possible: [true, false],
-      },
-      {
-        actual: secondaryOptions,
-        optional: true,
-        possible: {
-          ...severityOption,
-          x: [(value: unknown) => validateBasicOption(value)],
-          y: [(value: unknown) => validateBasicOption(value)],
-        },
-      },
-    );
-
-    if (!validOptions) return;
-
-    // Default both to true
-    const checkX = secondaryOptions.x !== false;
-    const checkY = secondaryOptions.y !== false;
-
-    // If both are disabled, nothing to check
-    if (!checkX && !checkY) return;
-
-    const { severity } = secondaryOptions;
-    const xSeverity: Severity | undefined = Array.isArray(secondaryOptions.x)
-      ? secondaryOptions.x[1].severity
-      : severity;
-    const ySeverity: Severity | undefined = Array.isArray(secondaryOptions.y)
-      ? secondaryOptions.y[1].severity
-      : severity;
-
-    root.walkRules((ruleNode) => {
-      let hasScrollableOverflowX = false;
-      let hasScrollableOverflowY = false;
-      let hasScrollbarGutter = false;
-      let overflowNode = null;
-
-      // Collect all declarations in this rule
-      ruleNode.walkDecls((decl) => {
-        const { prop, value } = decl;
-
-        const axis = getOverflowAxis(prop);
-
-        // Check for scrollable overflow properties
-        if (axis && isScrollableOverflow(value)) {
-          overflowNode = decl;
-
-          if (axis === 'x') {
-            hasScrollableOverflowX = true;
-          } else if (axis === 'y') {
-            hasScrollableOverflowY = true;
-          } else if (axis === 'both') {
-            // overflow shorthand affects both axes
-            hasScrollableOverflowX = true;
-            hasScrollableOverflowY = true;
-          }
-        }
-
-        // Check for scrollbar-gutter property
-        if (prop === 'scrollbar-gutter') {
-          hasScrollbarGutter = true;
-        }
-      });
-
-      if (checkX && hasScrollableOverflowX && !hasScrollbarGutter && overflowNode) {
-        report({
-          message: messages.rejected(ruleNode.selector),
-          node: overflowNode,
-          result,
-          ruleName: name,
-          severity: xSeverity,
-          word: ruleNode.selector,
-        });
-
-        return;
-      }
-
-      if (checkY && hasScrollableOverflowY && !hasScrollbarGutter && overflowNode) {
-        report({
-          message: messages.rejected(ruleNode.selector),
-          node: overflowNode,
-          result,
-          ruleName: name,
-          severity: ySeverity,
-          word: ruleNode.selector,
-        });
-
-        return;
-      }
-    });
-  };
+const possibleOptions: PossibleOptions<SecondaryOptions> = {
+  y: isToggleOption,
 };
 
-requireScrollbarGutter.ruleName = name;
-requireScrollbarGutter.messages = messages;
-requireScrollbarGutter.meta = meta;
+/**
+ * Requires `scrollbar-gutter` wherever a box can scroll vertically, so a
+ * scrollbar that appears as content grows doesn't shift the layout.
+ *
+ * Reports:
+ * - an `overflow`, `overflow-y` or `overflow-block` of `auto`, `scroll` or
+ *   `overlay` on the y axis where a `scrollbar-gutter` doesn't apply
+ *   everywhere the overflow does, among the declarations that style the same
+ *   element. The shorthand's second value, or its only one, is the y axis.
+ *
+ * Allows:
+ * - overflow only on the x axis, such as `overflow-x: auto` or `overflow:
+ *   auto hidden`, because `scrollbar-gutter` reserves space only for the
+ *   scrollbar at the inline edges, which is the vertical one
+ *   https://drafts.csswg.org/css-overflow/#scrollbar-gutter-property
+ * - any `scrollbar-gutter` value, including `auto`, which is an explicit
+ *   choice
+ * - the rule turned off for the y axis with `y: false`
+ * - `scrollbar-gutter` from a rule that styles the same element: a nested
+ *   `& {}`, or the parent of a rule that narrows it, such as `&.b` or
+ *   `&:hover`, but not `&::before`, which is a different element
+ * - `scrollbar-gutter` under a condition the plugin can't compare with the
+ *   overflow's
+ * - an overflow the plugin can't read, such as `var(--overflow)`
+ * - a rule with content the plugin can't read, such as `@include`
+ * - a rule only a preprocessor reads, such as an SCSS `%placeholder` or a Less
+ *   mixin such as `.mixin()`, and a keyframe, which isn't an element
+ *
+ * A logical property is read in a horizontal writing mode, so block is y.
+ */
+export const requireScrollbarGutter: Rule = createRule<SecondaryOptions>({
+  lint: ({ result, root, secondaryOptions }) => {
+    const { isEnabled, severity } = toToggle(secondaryOptions.y);
+
+    if (!isEnabled) {
+      return;
+    }
+
+    for (const { ruleNode, trigger } of uncoveredTriggers({
+      pairs: [{ isRequirement, isTrigger }],
+      root,
+    })) {
+      report({
+        endIndex: getValueEnd(trigger),
+        index: 0,
+        message: messages.rejected,
+        messageArgs: [ruleNode.selector],
+        node: trigger,
+        result,
+        ruleName: name,
+        severity,
+      });
+    }
+  },
+  messages,
+  meta,
+  name,
+  possibleOptions,
+});
+
+function isTrigger(decl: Declaration): boolean {
+  return getScrollableAxes(decl).includes('y');
+}
+
+function isRequirement(decl: Declaration): boolean {
+  return normalizeProperty(decl.prop) === 'scrollbar-gutter';
+}

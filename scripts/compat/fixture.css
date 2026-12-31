@@ -1,0 +1,160 @@
+/* Each block names the rule it should trigger, or why it should pass */
+@layer components {
+  /* require-flex-wrap */
+  .row {
+    display: flex;
+  }
+
+  /* no-accidental-hover */
+  .link:hover {
+    color: red;
+  }
+
+  /* require-focus-visible */
+  .button:focus {
+    outline: 2px solid blue;
+  }
+
+  /* require-dynamic-viewport-height */
+  .hero {
+    height: 100vh;
+  }
+
+  /* require-custom-property-fallback */
+  .title {
+    color: var(--brand);
+  }
+
+  /* require-grid-minmax and require-named-grid-lines */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 250px;
+  }
+
+  /* no-concatenated-unit */
+  .box {
+    width: var(--size, 10) px;
+  }
+
+  /* no-cyclic-custom-property */
+  .cycle {
+    --size: calc(var(--size, 1rem) * 2);
+  }
+
+  /* no-hidden-caret */
+  .search {
+    caret-color: transparent;
+  }
+
+  /* no-list-style-none */
+  .list {
+    list-style: none;
+  }
+
+  /* no-mixed-vendor-prefixes */
+  .field::-webkit-input-placeholder,
+  .field::-moz-placeholder {
+    color: gray;
+  }
+
+  /* no-unsafe-fluid-font-size */
+  .banner {
+    font-size: 5vw;
+  }
+
+  /* no-unsafe-will-change */
+  .panel {
+    will-change: width;
+  }
+
+  /* no-user-select-none */
+  .text {
+    user-select: none;
+  }
+
+  /* require-background-repeat */
+  .photo {
+    background-image: url('photo.jpg');
+  }
+
+  /* require-contain-intrinsic-size */
+  .section {
+    content-visibility: auto;
+  }
+
+  /* require-content-alt, for a symbol matched with the `v` flag */
+  .external::after {
+    content: '↗';
+  }
+
+  /* require-field-sizing-limits */
+  .comment {
+    field-sizing: content;
+  }
+
+  /* require-forced-colors-focus */
+  .tab:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px blue;
+  }
+
+  /* require-forced-colors-mask */
+  .icon {
+    mask: url('icon.svg') no-repeat;
+    background-color: blue;
+  }
+
+  /* require-if-else */
+  .badge {
+    color: if(style(--new: true): green);
+  }
+
+  /* require-overscroll-behavior and require-scrollbar-gutter */
+  .scroller {
+    overflow-y: auto;
+  }
+
+  /* require-position-try */
+  .tooltip {
+    position-area: top;
+  }
+
+  /* require-prefers-reduced-motion, for a transition and a scroll-driven animation */
+  .drawer {
+    transition: transform 1s;
+  }
+
+  .reveal {
+    animation: slide-in linear;
+    animation-timeline: view();
+  }
+
+  @keyframes slide-in {
+    from {
+      translate: 0 100%;
+    }
+  }
+
+  /* require-system-font-fallback */
+  .brand {
+    font-family: 'Brand';
+  }
+
+  /* no-fixed-root-font-size and require-pure-selectors */
+  html {
+    font-size: 16px;
+  }
+
+  /* Passes: nested, with wrapping under the same condition */
+  .stack {
+    @media (min-width: 40em) {
+      display: flex;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+/* require-at-layer */
+.outside {
+  color: red;
+}

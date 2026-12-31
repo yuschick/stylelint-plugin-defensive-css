@@ -1,0 +1,387 @@
+[
+  {
+    "description": "Keep hover styles on devices that can actually hover.",
+    "fixable": false,
+    "name": "defensive-css/no-accidental-hover",
+    "options": [],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-accidental-hover/README.md"
+  },
+  {
+    "description": "Give a custom property its unit without breaking it.",
+    "fixable": false,
+    "name": "defensive-css/no-concatenated-unit",
+    "options": [],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-concatenated-unit/README.md"
+  },
+  {
+    "description": "Keep custom properties from depending on themselves.",
+    "fixable": false,
+    "name": "defensive-css/no-cyclic-custom-property",
+    "options": [],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-cyclic-custom-property/README.md"
+  },
+  {
+    "description": "Let the reader's text size reach the whole page.",
+    "fixable": false,
+    "name": "defensive-css/no-fixed-root-font-size",
+    "options": [],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-fixed-root-font-size/README.md"
+  },
+  {
+    "description": "Swap fixed pixel sizes for units that can adapt.",
+    "fixable": false,
+    "name": "defensive-css/no-fixed-sizes",
+    "options": ["properties", "at-rules"],
+    "presets": {
+      "strict": [
+        true,
+        {
+          "properties": {
+            "block-size": true,
+            "font-size": true,
+            "height": true,
+            "inline-size": true,
+            "grid": true,
+            "grid-template-columns": true,
+            "grid-template-rows": true,
+            "max-block-size": true,
+            "max-height": true,
+            "max-inline-size": true,
+            "max-width": true,
+            "width": true,
+            "padding": [true, { "severity": "warning" }],
+            "padding-top": [true, { "severity": "warning" }],
+            "padding-right": [true, { "severity": "warning" }],
+            "padding-bottom": [true, { "severity": "warning" }],
+            "padding-left": [true, { "severity": "warning" }],
+            "padding-inline": [true, { "severity": "warning" }],
+            "padding-block": [true, { "severity": "warning" }],
+            "padding-inline-start": [true, { "severity": "warning" }],
+            "padding-inline-end": [true, { "severity": "warning" }],
+            "padding-block-start": [true, { "severity": "warning" }],
+            "padding-block-end": [true, { "severity": "warning" }],
+            "margin": [true, { "severity": "warning" }],
+            "margin-top": [true, { "severity": "warning" }],
+            "margin-right": [true, { "severity": "warning" }],
+            "margin-bottom": [true, { "severity": "warning" }],
+            "margin-left": [true, { "severity": "warning" }],
+            "margin-inline": [true, { "severity": "warning" }],
+            "margin-block": [true, { "severity": "warning" }],
+            "margin-inline-start": [true, { "severity": "warning" }],
+            "margin-inline-end": [true, { "severity": "warning" }],
+            "margin-block-start": [true, { "severity": "warning" }],
+            "margin-block-end": [true, { "severity": "warning" }],
+            "gap": [true, { "severity": "warning" }],
+            "row-gap": [true, { "severity": "warning" }],
+            "column-gap": [true, { "severity": "warning" }],
+            "scroll-margin": [true, { "severity": "warning" }],
+            "scroll-margin-top": [true, { "severity": "warning" }],
+            "scroll-margin-right": [true, { "severity": "warning" }],
+            "scroll-margin-bottom": [true, { "severity": "warning" }],
+            "scroll-margin-left": [true, { "severity": "warning" }],
+            "scroll-padding": [true, { "severity": "warning" }],
+            "scroll-padding-top": [true, { "severity": "warning" }],
+            "scroll-padding-right": [true, { "severity": "warning" }],
+            "scroll-padding-bottom": [true, { "severity": "warning" }],
+            "scroll-padding-left": [true, { "severity": "warning" }],
+            "scroll-margin-block": [true, { "severity": "warning" }],
+            "scroll-margin-block-start": [true, { "severity": "warning" }],
+            "scroll-margin-block-end": [true, { "severity": "warning" }],
+            "scroll-margin-inline": [true, { "severity": "warning" }],
+            "scroll-margin-inline-start": [true, { "severity": "warning" }],
+            "scroll-margin-inline-end": [true, { "severity": "warning" }],
+            "scroll-padding-block": [true, { "severity": "warning" }],
+            "scroll-padding-block-start": [true, { "severity": "warning" }],
+            "scroll-padding-block-end": [true, { "severity": "warning" }],
+            "scroll-padding-inline": [true, { "severity": "warning" }],
+            "scroll-padding-inline-start": [true, { "severity": "warning" }],
+            "scroll-padding-inline-end": [true, { "severity": "warning" }],
+            "line-height": [true, { "severity": "warning" }],
+            "letter-spacing": [true, { "severity": "warning" }],
+            "word-spacing": [true, { "severity": "warning" }],
+            "border": [true, { "severity": "warning" }],
+            "border-width": [true, { "severity": "warning" }],
+            "border-top-width": [true, { "severity": "warning" }],
+            "border-right-width": [true, { "severity": "warning" }],
+            "border-bottom-width": [true, { "severity": "warning" }],
+            "border-left-width": [true, { "severity": "warning" }],
+            "border-inline-width": [true, { "severity": "warning" }],
+            "border-block-width": [true, { "severity": "warning" }],
+            "border-inline-start-width": [true, { "severity": "warning" }],
+            "border-inline-end-width": [true, { "severity": "warning" }],
+            "border-block-start-width": [true, { "severity": "warning" }],
+            "border-block-end-width": [true, { "severity": "warning" }],
+            "border-radius": [true, { "severity": "warning" }],
+            "border-top-left-radius": [true, { "severity": "warning" }],
+            "border-top-right-radius": [true, { "severity": "warning" }],
+            "border-bottom-right-radius": [true, { "severity": "warning" }],
+            "border-bottom-left-radius": [true, { "severity": "warning" }],
+            "border-start-start-radius": [true, { "severity": "warning" }],
+            "border-start-end-radius": [true, { "severity": "warning" }],
+            "border-end-start-radius": [true, { "severity": "warning" }],
+            "border-end-end-radius": [true, { "severity": "warning" }],
+            "box-shadow": [true, { "severity": "warning" }],
+            "column-rule-width": [true, { "severity": "warning" }],
+            "outline": [true, { "severity": "warning" }],
+            "outline-width": [true, { "severity": "warning" }],
+            "outline-offset": [true, { "severity": "warning" }],
+            "text-shadow": [true, { "severity": "warning" }],
+            "text-decoration-thickness": [true, { "severity": "warning" }],
+            "text-underline-offset": [true, { "severity": "warning" }],
+            "top": [true, { "severity": "warning" }],
+            "right": [true, { "severity": "warning" }],
+            "bottom": [true, { "severity": "warning" }],
+            "left": [true, { "severity": "warning" }],
+            "inset": [true, { "severity": "warning" }],
+            "inset-inline": [true, { "severity": "warning" }],
+            "inset-block": [true, { "severity": "warning" }],
+            "inset-inline-start": [true, { "severity": "warning" }],
+            "inset-inline-end": [true, { "severity": "warning" }],
+            "inset-block-start": [true, { "severity": "warning" }],
+            "inset-block-end": [true, { "severity": "warning" }],
+            "translate": [true, { "severity": "warning" }],
+            "transform": [true, { "severity": "warning" }]
+          }
+        }
+      ]
+    },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-fixed-sizes/README.md"
+  },
+  {
+    "description": "Show people where they are typing.",
+    "fixable": false,
+    "name": "defensive-css/no-hidden-caret",
+    "options": ["ignore"],
+    "presets": { "accessibility": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-hidden-caret/README.md"
+  },
+  {
+    "description": "Hide list markers without hiding the list from VoiceOver.",
+    "fixable": true,
+    "name": "defensive-css/no-list-style-none",
+    "options": [],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-list-style-none/README.md"
+  },
+  {
+    "description": "Give each vendor prefix a rule of its own.",
+    "fixable": false,
+    "name": "defensive-css/no-mixed-vendor-prefixes",
+    "options": [],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-mixed-vendor-prefixes/README.md"
+  },
+  {
+    "description": "Keep fluid type readable when someone zooms in.",
+    "fixable": false,
+    "name": "defensive-css/no-unsafe-fluid-font-size",
+    "options": ["maxRatio", "reportUnresolvable"],
+    "presets": {
+      "accessibility": [
+        true,
+        { "reportUnresolvable": [true, { "severity": "warning" }] }
+      ],
+      "recommended": [
+        true,
+        { "reportUnresolvable": [true, { "severity": "warning" }] }
+      ],
+      "strict": true
+    },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-unsafe-fluid-font-size/README.md"
+  },
+  {
+    "description": "Save will-change for the elements and properties it can help.",
+    "fixable": false,
+    "name": "defensive-css/no-unsafe-will-change",
+    "options": ["maxProperties", "ignore"],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-unsafe-will-change/README.md"
+  },
+  {
+    "description": "Let people select and copy the text on the page.",
+    "fixable": false,
+    "name": "defensive-css/no-user-select-none",
+    "options": ["ignore"],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/no-user-select-none/README.md"
+  },
+  {
+    "description": "Put every style in a cascade layer.",
+    "fixable": false,
+    "name": "defensive-css/require-at-layer",
+    "options": ["supportedLayerNames"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-at-layer/README.md"
+  },
+  {
+    "description": "Decide whether a background or mask image repeats.",
+    "fixable": false,
+    "name": "defensive-css/require-background-repeat",
+    "options": ["background-repeat", "mask-repeat"],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-background-repeat/README.md"
+  },
+  {
+    "description": "Save room for content the browser hasn't drawn yet.",
+    "fixable": false,
+    "name": "defensive-css/require-contain-intrinsic-size",
+    "options": ["ignore"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-contain-intrinsic-size/README.md"
+  },
+  {
+    "description": "Decide what a screen reader says for a symbol.",
+    "fixable": false,
+    "name": "defensive-css/require-content-alt",
+    "options": ["ignore"],
+    "presets": { "accessibility": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-content-alt/README.md"
+  },
+  {
+    "description": "Give every custom property a fallback for when it isn't defined.",
+    "fixable": false,
+    "name": "defensive-css/require-custom-property-fallback",
+    "options": ["ignore"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-custom-property-fallback/README.md"
+  },
+  {
+    "description": "Use viewport units that know about the mobile address bar.",
+    "fixable": true,
+    "name": "defensive-css/require-dynamic-viewport-height",
+    "options": ["properties"],
+    "presets": {
+      "recommended": [true, { "severity": "warning" }],
+      "strict": [
+        true,
+        { "properties": { "min-block-size": true, "min-height": true } }
+      ]
+    },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-dynamic-viewport-height/README.md"
+  },
+  {
+    "description": "Let form fields grow, but only so far.",
+    "fixable": false,
+    "name": "defensive-css/require-field-sizing-limits",
+    "options": ["ignore"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-field-sizing-limits/README.md"
+  },
+  {
+    "description": "Say what a flex container does when its items run out of room.",
+    "fixable": false,
+    "name": "defensive-css/require-flex-wrap",
+    "options": [],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-flex-wrap/README.md"
+  },
+  {
+    "description": "Show focus styles to the people who need them.",
+    "fixable": false,
+    "name": "defensive-css/require-focus-visible",
+    "options": [],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-focus-visible/README.md"
+  },
+  {
+    "description": "Keep focus visible in Forced Colors Mode.",
+    "fixable": false,
+    "name": "defensive-css/require-forced-colors-focus",
+    "options": [],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-forced-colors-focus/README.md"
+  },
+  {
+    "description": "Keep icons made with a mask visible in Forced Colors Mode.",
+    "fixable": false,
+    "name": "defensive-css/require-forced-colors-mask",
+    "options": ["ignore"],
+    "presets": { "accessibility": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-forced-colors-mask/README.md"
+  },
+  {
+    "description": "Stop long content from stretching a grid column.",
+    "fixable": true,
+    "name": "defensive-css/require-grid-minmax",
+    "options": ["ignore"],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-grid-minmax/README.md"
+  },
+  {
+    "description": "Give if() an answer for when nothing matches.",
+    "fixable": false,
+    "name": "defensive-css/require-if-else",
+    "options": [],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-if-else/README.md"
+  },
+  {
+    "description": "Name grid lines instead of counting them.",
+    "fixable": false,
+    "name": "defensive-css/require-named-grid-lines",
+    "options": ["columns", "rows"],
+    "presets": {
+      "recommended": [
+        true,
+        { "columns": true, "rows": [true, { "severity": "warning" }] }
+      ],
+      "strict": true
+    },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-named-grid-lines/README.md"
+  },
+  {
+    "description": "Keep scrolling inside the thing being scrolled.",
+    "fixable": false,
+    "name": "defensive-css/require-overscroll-behavior",
+    "options": ["x", "y"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-overscroll-behavior/README.md"
+  },
+  {
+    "description": "Give tooltips and menus somewhere else to go.",
+    "fixable": false,
+    "name": "defensive-css/require-position-try",
+    "options": ["ignore"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-position-try/README.md"
+  },
+  {
+    "description": "Only move things for people who are okay with motion.",
+    "fixable": false,
+    "name": "defensive-css/require-prefers-reduced-motion",
+    "options": [],
+    "presets": { "accessibility": true, "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-prefers-reduced-motion/README.md"
+  },
+  {
+    "description": "Style classes instead of the markup they happen to be on.",
+    "fixable": false,
+    "name": "defensive-css/require-pure-selectors",
+    "options": ["ignoreElements", "ignoreAttributeModifiers"],
+    "presets": {
+      "recommended": [true, { "ignoreElements": ["*"] }],
+      "strict": true
+    },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-pure-selectors/README.md"
+  },
+  {
+    "description": "Save a spot for the scrollbar before it shows up.",
+    "fixable": false,
+    "name": "defensive-css/require-scrollbar-gutter",
+    "options": ["y"],
+    "presets": { "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-scrollbar-gutter/README.md"
+  },
+  {
+    "description": "End every font list with a font that's sure to be there.",
+    "fixable": false,
+    "name": "defensive-css/require-system-font-fallback",
+    "options": ["ignore"],
+    "presets": { "recommended": true, "strict": true },
+    "url": "https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-system-font-fallback/README.md"
+  }
+]

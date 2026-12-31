@@ -1,18 +1,16 @@
-import stylelint, { RuleMeta } from 'stylelint';
+import type { RuleMeta } from 'stylelint';
+import stylelint from 'stylelint';
 
 const { ruleMessages } = stylelint.utils;
 
 export const name = 'defensive-css/require-dynamic-viewport-height';
 
 export const messages = ruleMessages(name, {
-  error: (prop: string) =>
-    `Avoid using static viewport units on "${prop}". Use dynamic viewport units (100dvh, 100dvb) instead to prevent unexpected behavior on mobile browsers where the address bar, keyboard and other utilities can collapse.`,
-  warning: (prop: string) =>
-    `Avoid using static viewport units on "${prop}". Use dynamic viewport units (100dvh, 100dvb) instead to prevent unexpected behavior on mobile browsers where the address bar, keyboard and other utilities can collapse.`,
+  rejected: (prop: string) => `Expected a dynamic viewport unit for "${prop}"`,
 });
 
 export const meta: RuleMeta = {
   deprecated: false,
   fixable: true,
-  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css',
+  url: 'https://github.com/yuschick/stylelint-plugin-defensive-css/blob/main/src/rules/require-dynamic-viewport-height/README.md',
 };

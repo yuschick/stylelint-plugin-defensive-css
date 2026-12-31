@@ -1,17 +1,9 @@
-import { Severity } from 'stylelint';
+import type { Severity } from 'stylelint';
 
+/** The severity an option may set for its own problems */
 export interface SeverityProps {
   severity?: Severity;
 }
 
-export const severityOption: Record<'severity', Severity[]> = {
-  severity: ['error', 'warning'],
-};
-
-export interface FixProps {
-  fix?: boolean;
-}
-
-export const fixOption: Record<'fix', boolean[]> = {
-  fix: [true, false],
-};
+/** An option that takes one item, or a list of them */
+export type ListOption<Item> = Item | Item[];

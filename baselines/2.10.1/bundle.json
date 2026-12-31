@@ -1,0 +1,24 @@
+{
+  "install": {
+    "packageCount": 3,
+    "size": 515974
+  },
+  "javascript": {
+    "fileCount": 10,
+    "gzipSize": 39476,
+    "size": 188032
+  },
+  "manifest": {
+    "dependencies": ["postcss-selector-parser"],
+    "exportConditions": ["import", "require"],
+    "hasTypes": true,
+    "peerDependencies": {
+      "stylelint": "^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0"
+    }
+  },
+  "tarball": {
+    "fileCount": 21,
+    "size": 53160,
+    "unpackedSize": 256222
+  }
+}

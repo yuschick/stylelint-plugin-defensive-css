@@ -1,0 +1,2 @@
+# Third-party stylesheets for the baseline, left out of language statistics
+scripts/baseline/fixtures/** linguist-vendored
