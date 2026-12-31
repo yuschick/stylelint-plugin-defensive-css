@@ -785,6 +785,22 @@ testRule({
       code: '.p { transition: transform 1s; @media (min-width: 40em) { @media (prefers-reduced-motion: reduce) { transition: none; } } @media (prefers-reduced-motion: reduce) and (width < 40em) { transition: none; } }',
       description: 'conditions that may cover every case together',
     },
+    {
+      code: '.p { animation: slide 1s; } @media (prefers-reduced-motion: reduce) { .p { display: none; } }',
+      description: 'a hidden element',
+    },
+    {
+      code: '@media (prefers-reduced-motion: reduce) { .p { display: none; } } .p { transition: transform 1s; }',
+      description: 'an element hidden before its transition is set',
+    },
+    {
+      code: '.p { display: flex; } .p:before { animation-duration: 1s; } @media (prefers-reduced-motion: reduce) { .p { display: none; } }',
+      description: 'a pseudo-element of a hidden element',
+    },
+    {
+      code: '@keyframes move { to { scale: 2; } } .p { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { display: none; } }',
+      description: 'a scroll-driven animation of a hidden element',
+    },
   ],
 
   reject: [
@@ -792,6 +808,26 @@ testRule({
       code: '@media (prefers-reduced-motion: reduce) { .a { transition: none; } } .a { transition: «transform» 1s; }',
       description: 'a transition turned off before it is set',
       message: messages.transition('transform'),
+    },
+    {
+      code: '.k { display: none; animation: «slide 1s»; } .k.open { display: block; }',
+      description: 'an element that is hidden until something shows it',
+      message: messages.animation,
+    },
+    {
+      code: '.l { animation: «slide 1s»; } @media (prefers-reduced-motion: reduce) { .l { display: none; } } .l { display: block; }',
+      description: 'a hidden element that a later declaration shows',
+      message: messages.animation,
+    },
+    {
+      code: '.m { animation: «slide 1s»; @media (prefers-reduced-motion: reduce) and (min-width: 40em) { display: none; } }',
+      description: 'an element hidden under a narrower condition',
+      message: messages.animation,
+    },
+    {
+      code: '.n { animation: «slide 1s»; } @media (prefers-reduced-motion: reduce) { .n { display: block; } .n::before { display: none; } }',
+      description: 'an element whose pseudo-element is hidden',
+      message: messages.animation,
     },
     {
       code: '.b { transition: «transform» 1s !important; @media (prefers-reduced-motion: reduce) { transition: none; } }',

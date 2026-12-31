@@ -132,6 +132,7 @@ This rule has no options of its own. Like every rule, it accepts [Stylelint's op
 
 - **What counts as motion?** Animations with a duration, scroll-driven animations and transitions of anything that changes size or place, `background-attachment: fixed`, `scroll-behavior: smooth` and view transitions. Transitions and scroll-driven animations of a color, `opacity` or `filter` don't.
 - **A global reset works.** An `!important` rule on `*` that turns off animations and transitions for `reduce` covers the rest of the file. So does a duration of 1ms or less, except for scroll-driven animations.
+- **Hiding it works too.** An element with `display: none` for `reduce` can't move, and neither can its `::before` and `::after`. Make sure nothing important disappears with it.
 - **A tiny duration doesn't stop a scroll-driven animation.** The well-known `animation-duration: 0.01ms` reset works because the animation is over before anyone sees it. When the scroll sets the pace, those 0.01ms stretch over the whole timeline, and everything still moves. Use `animation: none` or `animation-timeline: auto` instead.
 - **The rule only sees one file at a time.** If your reset lives in another one, this file doesn't know about it. If a scroll-driven animation's `@keyframes` do, the rule can't tell what they move, so it doesn't report it.
 - **Turning it off has to cover everywhere the motion applies,** so a `reduce` query limited to `(min-width: 40rem)` isn't enough.
