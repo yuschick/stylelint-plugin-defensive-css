@@ -2,11 +2,12 @@
  * Records a baseline of the plugin, so each release can be compared with
  * the last using real data. See `baselines/README.md` for each part.
  *
- * Usage: npm run baseline -- [--version <published version>] [--only <part,part>]
+ * Usage: npm run baseline -- [--version <published version> | --as <version>] [--only <part,part>]
  *
  * Without `--version` it builds and records this checkout as `local`, which
  * is gitignored. With one, it installs that version from npm and records it
- * in `baselines/<version>/`.
+ * in `baselines/<version>/`. `--as` records this checkout under a version
+ * that isn't published yet, so its release notes can quote the comparison.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -113,16 +114,26 @@ function replaceSections({
 }
 
 const { values } = parseArgs({
-  options: { only: { type: 'string' }, version: { type: 'string' } },
+  options: {
+    as: { type: 'string' },
+    only: { type: 'string' },
+    version: { type: 'string' },
+  },
 });
+
+if (values.as !== undefined && values.version !== undefined) {
+  throw new Error('Use either --as or --version, not both');
+}
+
 const selectedNames = values.only?.split(',');
 const selectedParts = parts.filter(
   (part) => !selectedNames || selectedNames.includes(part.name),
 );
 const subject = await loadSubject(values.version);
+const recordedVersion = values.as ?? subject.version;
 
 try {
-  const outputDir = join(ROOT, 'baselines', subject.version);
+  const outputDir = join(ROOT, 'baselines', recordedVersion);
   const sections = [];
 
   mkdirSync(outputDir, { recursive: true });
@@ -154,7 +165,7 @@ try {
   } else if (!selectedNames) {
     writeFileSync(
       summaryPath,
-      `# Baseline: ${subject.version}
+      `# Baseline: ${recordedVersion}
 
 Recorded by \`npm run baseline\` on ${new Date().toISOString().slice(0, 10)}, with Node ${process.versions.node}. Linting parts use Stylelint ${subject.stylelintVersion}, so the plugin is the only difference between two baselines. The data behind each section is in the JSON file of the same name.
 
@@ -166,7 +177,7 @@ ${sections.join('\n')}`,
     cwd: ROOT,
     stdio: 'ignore',
   });
-  process.stdout.write(`Recorded baselines/${subject.version}/\n`);
+  process.stdout.write(`Recorded baselines/${recordedVersion}/\n`);
 } finally {
   subject.cleanUp();
 }

@@ -23,6 +23,9 @@ npm run baseline -- --version 2.10.1
 # This checkout, written to baselines/local/, which is gitignored
 npm run baseline
 
+# This checkout, as a version that isn't published yet
+npm run baseline -- --as 3.0.0
+
 # Only some parts, replacing just their sections of summary.md
 npm run baseline -- --version 2.10.1 --only nesting,bundle
 ```

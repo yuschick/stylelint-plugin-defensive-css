@@ -1,0 +1,110 @@
+{
+  "commit": "331ac46202323fa6f0371d7f29ec086d1d246eb1",
+  "locked": {
+    "failed": 0,
+    "failedTests": [],
+    "failureExamples": [],
+    "failuresByRule": {},
+    "passed": 15772,
+    "stylelintVersion": "18.3.0",
+    "todo": 136,
+    "total": 15908
+  },
+  "matrix": [
+    {
+      "failed": 0,
+      "failedTests": [],
+      "failureExamples": [],
+      "failuresByRule": {},
+      "passed": 15772,
+      "stylelintVersion": "16.7.0",
+      "todo": 136,
+      "total": 15908
+    },
+    {
+      "failed": 0,
+      "failedTests": [],
+      "failureExamples": [],
+      "failuresByRule": {},
+      "passed": 15772,
+      "stylelintVersion": "16.26.1",
+      "todo": 136,
+      "total": 15908
+    },
+    {
+      "failed": 0,
+      "failedTests": [],
+      "failureExamples": [],
+      "failuresByRule": {},
+      "passed": 15772,
+      "stylelintVersion": "17.0.0",
+      "todo": 136,
+      "total": 15908
+    },
+    {
+      "failed": 0,
+      "failedTests": [],
+      "failureExamples": [],
+      "failuresByRule": {},
+      "passed": 15772,
+      "stylelintVersion": "17.16.0",
+      "todo": 136,
+      "total": 15908
+    },
+    {
+      "failed": 0,
+      "failedTests": [],
+      "failureExamples": [],
+      "failuresByRule": {},
+      "passed": 15772,
+      "stylelintVersion": "18.0.0",
+      "todo": 136,
+      "total": 15908
+    },
+    {
+      "failed": 0,
+      "failedTests": [],
+      "failureExamples": [],
+      "failuresByRule": {},
+      "passed": 15772,
+      "stylelintVersion": "18.3.0",
+      "todo": 136,
+      "total": 15908
+    }
+  ],
+  "peerRange": "^16.7.0 || ^17.0.0 || ^18.0.0",
+  "testsByRule": {
+    "other": 2270,
+    "no-accidental-hover": 363,
+    "no-concatenated-unit": 347,
+    "no-cyclic-custom-property": 338,
+    "no-fixed-root-font-size": 530,
+    "no-fixed-sizes": 881,
+    "no-hidden-caret": 381,
+    "no-list-style-none": 503,
+    "no-mixed-vendor-prefixes": 232,
+    "no-unsafe-fluid-font-size": 609,
+    "no-unsafe-will-change": 415,
+    "require-at-layer": 273,
+    "require-background-repeat": 337,
+    "require-contain-intrinsic-size": 321,
+    "require-content-alt": 336,
+    "require-custom-property-fallback": 298,
+    "require-dynamic-viewport-height": 532,
+    "require-field-sizing-limits": 370,
+    "require-flex-wrap": 452,
+    "no-user-select-none": 360,
+    "require-focus-visible": 316,
+    "require-forced-colors-focus": 759,
+    "require-forced-colors-mask": 571,
+    "require-grid-minmax": 502,
+    "require-if-else": 263,
+    "require-overscroll-behavior": 380,
+    "require-named-grid-lines": 407,
+    "require-position-try": 499,
+    "require-prefers-reduced-motion": 950,
+    "require-pure-selectors": 368,
+    "require-system-font-fallback": 432,
+    "require-scrollbar-gutter": 313
+  }
+}

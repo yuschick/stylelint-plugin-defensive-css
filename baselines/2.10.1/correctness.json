@@ -7639,7 +7639,7 @@
       "skippedForOptions": 5
     },
     {
-      "caseCount": 208,
+      "caseCount": 217,
       "isInVersion": true,
       "results": [
         {
@@ -8101,6 +8101,12 @@
           "reportedCount": 1
         },
         {
+          "code": ".p { transition: border-style 1s, border-inline-start-style 1s allow-discrete, outline-style 1s, column-rule-style 1s, text-decoration-style 1s; }",
+          "expectedCount": 0,
+          "outcome": "false-alarm",
+          "reportedCount": 1
+        },
+        {
           "code": ".p { transition: none 1s; }",
           "expectedCount": 0,
           "outcome": "false-alarm",
@@ -8518,7 +8524,59 @@
           "reportedCount": 1
         },
         {
+          "code": ".p { animation: slide 1s; } @media (prefers-reduced-motion: reduce) { .p { display: none; } }",
+          "expectedCount": 0,
+          "outcome": "false-alarm",
+          "reportedCount": 1
+        },
+        {
+          "code": "@media (prefers-reduced-motion: reduce) { .p { display: none; } } .p { transition: transform 1s; }",
+          "expectedCount": 0,
+          "outcome": "false-alarm",
+          "reportedCount": 1
+        },
+        {
+          "code": ".p { display: flex; } .p:before { animation-duration: 1s; } @media (prefers-reduced-motion: reduce) { .p { display: none; } }",
+          "expectedCount": 0,
+          "outcome": "false-alarm",
+          "reportedCount": 1
+        },
+        {
+          "code": "@keyframes move { to { scale: 2; } } .p { animation: move linear; animation-timeline: view(); @media (prefers-reduced-motion: reduce) { display: none; } }",
+          "expectedCount": 0,
+          "outcome": "correct",
+          "reportedCount": 0
+        },
+        {
           "code": "@media (prefers-reduced-motion: reduce) { .a { transition: none; } } .a { transition: transform 1s; }",
+          "expectedCount": 1,
+          "isPlacedAsExpected": false,
+          "outcome": "correct",
+          "reportedCount": 1
+        },
+        {
+          "code": ".k { display: none; animation: slide 1s; } .k.open { display: block; }",
+          "expectedCount": 1,
+          "isPlacedAsExpected": false,
+          "outcome": "correct",
+          "reportedCount": 1
+        },
+        {
+          "code": ".l { animation: slide 1s; } @media (prefers-reduced-motion: reduce) { .l { display: none; } } .l { display: block; }",
+          "expectedCount": 1,
+          "isPlacedAsExpected": false,
+          "outcome": "correct",
+          "reportedCount": 1
+        },
+        {
+          "code": ".m { animation: slide 1s; @media (prefers-reduced-motion: reduce) and (min-width: 40em) { display: none; } }",
+          "expectedCount": 1,
+          "isPlacedAsExpected": false,
+          "outcome": "correct",
+          "reportedCount": 1
+        },
+        {
+          "code": ".n { animation: slide 1s; } @media (prefers-reduced-motion: reduce) { .n { display: block; } .n::before { display: none; } }",
           "expectedCount": 1,
           "isPlacedAsExpected": false,
           "outcome": "correct",

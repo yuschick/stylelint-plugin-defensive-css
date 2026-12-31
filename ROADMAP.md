@@ -22,10 +22,10 @@ Measured with `npm run baseline -- --only nesting`:
 
 | Measure | 2.10.1 | Now |
 | --- | --- | --- |
-| Nested forms that match their flat equivalent | 840 of 914 | 864 of 914 |
+| Nested forms that match their flat equivalent | 840 of 914 | 863 of 914 |
 | Coverage cases correct, for the four pairing rules | 32 of 60 | 60 of 60 |
 
-No nested form gives a duplicate report any more. The 50 forms that still differ are all deliberate: syntax only a preprocessor can resolve, whose flat form is reported while the nested one is not (`RULE-04`). A Less guard may be false, for example, and `#{&}` is interpolation the plugin can't read. The other 8 rules have none.
+No nested form gives a duplicate report any more. The 51 forms that still differ are all deliberate: syntax only a preprocessor can resolve, whose flat form is reported while the nested one is not (`RULE-04`). A Less guard may be false, for example, and `#{&}` is interpolation the plugin can't read. The other 7 rules have none.
 
 | Rules | Forms that differ, each |
 | --- | --- |
@@ -34,6 +34,7 @@ No nested form gives a duplicate report any more. The 50 forms that still differ
 | `require-forced-colors-focus` | 4: the same without `@nest` |
 | `require-dynamic-viewport-height`, `require-prefers-reduced-motion` | 2: `@nest` and `@at-root` |
 | `require-pure-selectors` | 2: `@at-root` and a Less guard |
+| `require-named-grid-lines` | 1: a Less mixin, which may set `grid-template-areas` |
 
 ### What remains in Milestone 3
 
@@ -916,16 +917,17 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 - [x] Decide whether `require-prefers-reduced-motion` should recognize a global reset on nearly every element, such as Pico's `*:not([aria-busy=true])`. It gives false alarms today, found in Milestone 9. Deferred to 3.x, because recognizing it only removes reports, so it isn't a breaking change.
 - [ ] Test RCs on real projects. The owner's portfolio, a monorepo with a shared JavaScript config, comes first, and daily work in it decides when 3.0.0 is ready. A second project with a JSON config follows.
 - [x] Open a pinned issue that asks existing users to try `next` and report false alarms (#382). The release doesn't wait for answers.
-- [ ] Rehearse the official release again with a dry run, since the last one was before most of v3.
+- [x] Rehearse the official release again with a dry run, since the last one was before most of v3. It passed on December 31, after `main` was merged in (#393).
 - [x] Compare the generated release notes with `migrations/v3.json`, because each `BREAKING CHANGE:` footer was typed in by hand. Five breaking changes had no footer, including the Stylelint, Node and ES module requirements, and #271's was lost when it merged through #270. Most fixes were titled after our audit. The notes for 3.0.0 are written by hand instead, in `docs/release-notes/3.0.0.md`.
-- [ ] Add the baseline comparison to the 3.0.0 release notes, and read them once more before the release.
+- [x] Add the baseline comparison to the 3.0.0 release notes.
+- [ ] Read the release notes once more before the release.
 - [ ] Publish the migration guide and release notes together.
 - [x] Point Dependabot back at `main`, by removing its `target-branch`. GitHub reads the config from `main`, so it takes effect when 3.0.0 is merged there.
 - [x] Add a README note pointing v2 users to the migration guide.
-- [ ] Check the README's banner on npmjs.com in a release candidate. It was broken in `3.0.0-rc.98`, so its URLs are now absolute and name a commit, which works before and after `assets/` is on `main`. Check it again in the next one.
+- [ ] Check the README's banner on npmjs.com in a release candidate. It was broken in `3.0.0-rc.98`, so its URLs are now absolute and name a commit, which works before and after `assets/` is on `main`. Check it again in the next one. The four images load from the URLs in `3.0.0-rc.104`, so only the rendered page is left to look at.
 - [ ] Update the message shown in the banner, which is still the one from v2, in Figma and in `assets/`, then the commit in the README's banner URLs. It doesn't hold up the release.
 - [ ] Once 3.0.0 is on `main`, confirm every rule's `meta.url` resolves. They link to each rule's `README.md` on `main`, so they 404 until the Milestone 6 pages land there.
-- [ ] Record every baseline for 3.0.0 with the same scripts, and compare it with 2.10.1.
+- [x] Record every baseline for 3.0.0 with the same scripts, and [compare it with 2.10.1](baselines/3.0.0/compared-with-2.10.1.md). It's recorded with `--as 3.0.0`, before the version is on npm. Record it again if a rule changes before the release.
 - [x] Decide whether the official release workflow should commit a snapshot of the test run history with the benchmark results to `baselines/<version>/`. Decided against it. Timings only compare when both versions run on one machine in one session, so the baselines are recorded locally and committed.
 - [ ] Write a launch post covering what the audit found and why accuracy was the priority, using the baseline comparison as its data.
 
@@ -937,15 +939,15 @@ RCs are staged for `next` on every qualifying merge from Milestone 2 onward, and
 
 | Part | Measures | Status |
 | --- | --- | --- |
-| Inventory | Rules, fixable rules, deprecated rules, presets, and rules with their own doc page | Recorded for 2.10.1 |
-| Package | Tarball and unpacked size, install footprint, shipped JavaScript raw and gzipped, runtime dependencies, module conditions, types, and the Stylelint and Node ranges | Recorded for 2.10.1 |
-| Tests | Test count per rule, and results on the lowest and latest release of every Stylelint major the version claims to support | Recorded for 2.10.1 |
-| Nesting | Whether every nesting form matches its flat equivalent, and coverage cases for pairing rules | Recorded for 2.10.1 |
-| Correctness | v3's rule tests run against each version, by category, such as letter case, strings and comments, `var()`, inverse conditions and nesting | Recorded for 2.10.1 |
-| Autofix | Whether each fix gives valid CSS, is stable when run twice, and matches the expected output | Recorded for 2.10.1, as part of correctness |
+| Inventory | Rules, fixable rules, deprecated rules, presets, and rules with their own doc page | Recorded for both |
+| Package | Tarball and unpacked size, install footprint, shipped JavaScript raw and gzipped, runtime dependencies, module conditions, types, and the Stylelint and Node ranges | Recorded for both |
+| Tests | Test count per rule, and results on the lowest and latest release of every Stylelint major the version claims to support | Recorded for both |
+| Nesting | Whether every nesting form matches its flat equivalent, and coverage cases for pairing rules | Recorded for both |
+| Correctness | v3's rule tests run against each version, by category, such as letter case, strings and comments, `var()`, inverse conditions and nesting | Recorded for both |
+| Autofix | Whether each fix gives valid CSS, is stable when run twice, and matches the expected output | Recorded for both, as part of correctness |
 | Options | Whether custom messages with arguments, `disableFix`, `ignore` patterns and `severity` work, per rule | Not recorded. The rule tests cover it for v3 |
-| Real-world CSS | Problems reported per rule on vendored, MIT-licensed stylesheets: Bootstrap 5 as CSS and SCSS, Open Props, Pico CSS and modern-normalize | Recorded for 2.10.1 |
-| Performance | Each rule's time and the total, as the median of several runs over the same stylesheets | Recorded for 2.10.1 |
+| Real-world CSS | Problems reported per rule on vendored, MIT-licensed stylesheets: Bootstrap 5 as CSS and SCSS, Open Props, Pico CSS and modern-normalize | Recorded for both |
+| Performance | Each rule's time and the total, as the median of several runs over the same stylesheets | Recorded for both |
 
 What 2.10.1 already shows:
 
@@ -961,7 +963,7 @@ Tasks:
 - [x] Decide whether to classify a sample of real-world reports by hand as real problems or false alarms. Decided against it. Migrating real projects answers the same question.
 - [x] Add `npm run baseline:compare -- 2.10.1 3.0.0`, which turns two baselines into a summary of percentages and changes for the release notes.
 - [ ] Record 2.10.1 again whenever a part's cases change, so comparisons stay like for like.
-- [ ] At launch, record 2.10.1 and 3.0.0 on one machine in one session, since timings vary between machines and over time.
+- [x] At launch, record 2.10.1 and 3.0.0 on one machine in one session, since timings vary between machines and over time. Over repeated runs, the 21 shared rules took 1.4 to 1.6 times as long in 3.0.0, while the built-in rules measured 5 to 8% faster beside it.
 
 ## Breaking changes so far
 
