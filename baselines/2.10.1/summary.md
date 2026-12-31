@@ -1,6 +1,6 @@
 # Baseline: 2.10.1
 
-Recorded by `npm run baseline` on 2026-12-16, with Node 24.15.0. Linting parts use Stylelint 18.2.0, so the plugin is the only difference between two baselines. The data behind each section is in the JSON file of the same name.
+Recorded by `npm run baseline` on 2026-12-31, with Node 24.15.0. Linting parts use Stylelint 18.3.0, so the plugin is the only difference between two baselines. The data behind each section is in the JSON file of the same name.
 
 ## Inventory
 
@@ -68,7 +68,7 @@ The version's own test suite, run from commit `80e5d14`. It claims to support St
 | 17.0.0           | 947 / 947 | 0      | 0    |
 | 17.16.0          | 947 / 947 | 0      | 0    |
 | 18.0.0           | 947 / 947 | 0      | 0    |
-| 18.2.0           | 947 / 947 | 0      | 0    |
+| 18.3.0           | 947 / 947 | 0      | 0    |
 
 Why runs failed, with one example of each kind of error:
 
@@ -252,6 +252,46 @@ Each nested form is linted next to its flat equivalent, and a rule passes a form
 | `require-scrollbar-gutter`    | Trigger in the parent, requirement in `&.b`       | report   | pass   | A plain `.a` lacks it                   |
 | `require-scrollbar-gutter`    | Trigger in the parent, requirement in `&::before` | report   | pass   | A pseudo-element is a different element |
 
+## Correctness
+
+Every case in the current rule tests, linted with this version. The tests define what is right, so a version that made a different decision counts as wrong. Only cases without options are included, which leaves out 233. Every case, with its CSS, is in `correctness.json`.
+
+| Measure                                    | Result      |
+| :----------------------------------------- | :---------- |
+| Correct cases                              | 1122 / 1580 |
+| False alarms, in cases that must pass      | 268 / 944   |
+| Missed, in cases that must be reported     | 138 / 636   |
+| Reported a different number of times       | 52 / 636    |
+| Crashes                                    | 0           |
+| In the right place, of the correct reports | 47 / 312    |
+| Fixed as expected                          | 46 / 57     |
+
+| Rule                                             | Correct   | False alarms | Missed | Different count | Crashes |
+| :----------------------------------------------- | :-------- | -----------: | -----: | --------------: | ------: |
+| `defensive-css/no-accidental-hover`              | 34 / 58   |           14 |      6 |               4 |       0 |
+| `defensive-css/no-fixed-sizes`                   | 128 / 155 |           14 |      5 |               8 |       0 |
+| `defensive-css/no-list-style-none`               | 71 / 86   |            2 |     13 |               0 |       0 |
+| `defensive-css/no-mixed-vendor-prefixes`         | 22 / 32   |            7 |      2 |               1 |       0 |
+| `defensive-css/no-unsafe-fluid-font-size`        | 84 / 108  |           16 |      7 |               1 |       0 |
+| `defensive-css/no-unsafe-will-change`            | 40 / 65   |            9 |     10 |               6 |       0 |
+| `defensive-css/no-user-select-none`              | 20 / 22   |            0 |      2 |               0 |       0 |
+| `defensive-css/require-at-layer`                 | 20 / 32   |           10 |      0 |               2 |       0 |
+| `defensive-css/require-background-repeat`        | 22 / 39   |           10 |      5 |               2 |       0 |
+| `defensive-css/require-custom-property-fallback` | 21 / 30   |            7 |      2 |               0 |       0 |
+| `defensive-css/require-dynamic-viewport-height`  | 63 / 87   |           15 |      7 |               2 |       0 |
+| `defensive-css/require-flex-wrap`                | 45 / 85   |           25 |     11 |               4 |       0 |
+| `defensive-css/require-focus-visible`            | 32 / 48   |            2 |     11 |               3 |       0 |
+| `defensive-css/require-forced-colors-focus`      | 116 / 160 |           23 |     20 |               1 |       0 |
+| `defensive-css/require-grid-minmax`              | 59 / 70   |            5 |      1 |               5 |       0 |
+| `defensive-css/require-named-grid-lines`         | 32 / 65   |           25 |      5 |               3 |       0 |
+| `defensive-css/require-overscroll-behavior`      | 34 / 47   |            6 |      5 |               2 |       0 |
+| `defensive-css/require-prefers-reduced-motion`   | 143 / 217 |           49 |     20 |               5 |       0 |
+| `defensive-css/require-pure-selectors`           | 46 / 59   |           12 |      0 |               1 |       0 |
+| `defensive-css/require-scrollbar-gutter`         | 25 / 39   |            8 |      4 |               2 |       0 |
+| `defensive-css/require-system-font-fallback`     | 65 / 76   |            9 |      2 |               0 |       0 |
+
+Rules this version doesn't have: `defensive-css/no-concatenated-unit`, `defensive-css/no-cyclic-custom-property`, `defensive-css/no-fixed-root-font-size`, `defensive-css/no-hidden-caret`, `defensive-css/require-contain-intrinsic-size`, `defensive-css/require-content-alt`, `defensive-css/require-field-sizing-limits`, `defensive-css/require-forced-colors-mask`, `defensive-css/require-if-else`, `defensive-css/require-position-try`.
+
 ## Real-world CSS
 
 Problems reported with every rule turned on, on published stylesheets kept in `scripts/baseline/fixtures/`. The SCSS column adds up all 92 of Bootstrap's source files.
@@ -289,78 +329,38 @@ The median time of each rule over 5 runs, linting all 96 real-world files, measu
 
 | Rule                                             | Median (ms) |
 | ------------------------------------------------ | ----------: |
-| `defensive-css/require-pure-selectors`           |      41.343 |
-| `defensive-css/require-custom-property-fallback` |      18.054 |
-| `defensive-css/no-fixed-sizes`                   |      10.725 |
-| `defensive-css/require-at-layer`                 |       5.037 |
-| `defensive-css/no-accidental-hover`              |       4.775 |
-| `defensive-css/require-dynamic-viewport-height`  |       4.297 |
-| `defensive-css/no-list-style-none`               |       3.844 |
-| `defensive-css/require-forced-colors-focus`      |       3.582 |
-| `defensive-css/require-scrollbar-gutter`         |       3.224 |
-| `defensive-css/require-prefers-reduced-motion`   |       3.141 |
-| `defensive-css/require-overscroll-behavior`      |       3.056 |
-| `defensive-css/require-flex-wrap`                |       2.926 |
-| `defensive-css/require-background-repeat`        |       2.861 |
-| `defensive-css/no-mixed-vendor-prefixes`         |       2.277 |
-| `defensive-css/require-system-font-fallback`     |       1.818 |
-| `defensive-css/require-focus-visible`            |       1.709 |
-| `defensive-css/no-unsafe-clamp-font-size`        |       1.625 |
-| `defensive-css/require-named-grid-lines`         |       1.623 |
-| `defensive-css/require-grid-minmax`              |       1.591 |
-| `defensive-css/no-user-select-none`              |       1.568 |
-| `defensive-css/no-unsafe-will-change`            |       1.250 |
-| **Total**                                        | **120.326** |
+| `defensive-css/require-pure-selectors`           |      48.118 |
+| `defensive-css/require-custom-property-fallback` |      19.586 |
+| `defensive-css/no-fixed-sizes`                   |      11.606 |
+| `defensive-css/require-at-layer`                 |       7.097 |
+| `defensive-css/require-dynamic-viewport-height`  |       4.985 |
+| `defensive-css/require-flex-wrap`                |       4.405 |
+| `defensive-css/no-list-style-none`               |       4.221 |
+| `defensive-css/require-forced-colors-focus`      |       4.188 |
+| `defensive-css/no-accidental-hover`              |       3.515 |
+| `defensive-css/require-scrollbar-gutter`         |       3.503 |
+| `defensive-css/require-background-repeat`        |       3.433 |
+| `defensive-css/require-prefers-reduced-motion`   |       3.432 |
+| `defensive-css/require-overscroll-behavior`      |       3.288 |
+| `defensive-css/no-mixed-vendor-prefixes`         |       2.595 |
+| `defensive-css/no-unsafe-clamp-font-size`        |       1.993 |
+| `defensive-css/require-focus-visible`            |       1.986 |
+| `defensive-css/require-grid-minmax`              |       1.876 |
+| `defensive-css/require-system-font-fallback`     |       1.867 |
+| `defensive-css/require-named-grid-lines`         |       1.818 |
+| `defensive-css/no-user-select-none`              |       1.812 |
+| `defensive-css/no-unsafe-will-change`            |       1.452 |
+| **Total**                                        | **136.776** |
 
 Built-in rules, for reference:
 
 | Rule                                            | Median (ms) |
 | ----------------------------------------------- | ----------: |
-| `no-descending-specificity`                     |     147.158 |
-| `declaration-property-value-no-unknown`         |      64.096 |
-| `selector-pseudo-class-no-unknown`              |      19.669 |
-| `selector-max-type`                             |      16.118 |
-| `declaration-block-no-duplicate-properties`     |       5.198 |
-| `media-feature-name-no-unknown`                 |       4.243 |
-| `font-family-no-missing-generic-family-keyword` |       2.672 |
-| **Total**                                       | **259.154** |
-
-## Correctness
-
-Every case in the current rule tests, linted with this version. The tests define what is right, so a version that made a different decision counts as wrong. Only cases without options are included, which leaves out 233. Every case, with its CSS, is in `correctness.json`.
-
-| Measure                                    | Result      |
-| :----------------------------------------- | :---------- |
-| Correct cases                              | 1117 / 1571 |
-| False alarms, in cases that must pass      | 264 / 939   |
-| Missed, in cases that must be reported     | 138 / 632   |
-| Reported a different number of times       | 52 / 632    |
-| Crashes                                    | 0           |
-| In the right place, of the correct reports | 47 / 308    |
-| Fixed as expected                          | 46 / 57     |
-
-| Rule                                             | Correct   | False alarms | Missed | Different count | Crashes |
-| :----------------------------------------------- | :-------- | -----------: | -----: | --------------: | ------: |
-| `defensive-css/no-accidental-hover`              | 34 / 58   |           14 |      6 |               4 |       0 |
-| `defensive-css/no-fixed-sizes`                   | 128 / 155 |           14 |      5 |               8 |       0 |
-| `defensive-css/no-list-style-none`               | 71 / 86   |            2 |     13 |               0 |       0 |
-| `defensive-css/no-mixed-vendor-prefixes`         | 22 / 32   |            7 |      2 |               1 |       0 |
-| `defensive-css/no-unsafe-fluid-font-size`        | 84 / 108  |           16 |      7 |               1 |       0 |
-| `defensive-css/no-unsafe-will-change`            | 40 / 65   |            9 |     10 |               6 |       0 |
-| `defensive-css/no-user-select-none`              | 20 / 22   |            0 |      2 |               0 |       0 |
-| `defensive-css/require-at-layer`                 | 20 / 32   |           10 |      0 |               2 |       0 |
-| `defensive-css/require-background-repeat`        | 22 / 39   |           10 |      5 |               2 |       0 |
-| `defensive-css/require-custom-property-fallback` | 21 / 30   |            7 |      2 |               0 |       0 |
-| `defensive-css/require-dynamic-viewport-height`  | 63 / 87   |           15 |      7 |               2 |       0 |
-| `defensive-css/require-flex-wrap`                | 45 / 85   |           25 |     11 |               4 |       0 |
-| `defensive-css/require-focus-visible`            | 32 / 48   |            2 |     11 |               3 |       0 |
-| `defensive-css/require-forced-colors-focus`      | 116 / 160 |           23 |     20 |               1 |       0 |
-| `defensive-css/require-grid-minmax`              | 59 / 70   |            5 |      1 |               5 |       0 |
-| `defensive-css/require-named-grid-lines`         | 32 / 65   |           25 |      5 |               3 |       0 |
-| `defensive-css/require-overscroll-behavior`      | 34 / 47   |            6 |      5 |               2 |       0 |
-| `defensive-css/require-prefers-reduced-motion`   | 138 / 208 |           45 |     20 |               5 |       0 |
-| `defensive-css/require-pure-selectors`           | 46 / 59   |           12 |      0 |               1 |       0 |
-| `defensive-css/require-scrollbar-gutter`         | 25 / 39   |            8 |      4 |               2 |       0 |
-| `defensive-css/require-system-font-fallback`     | 65 / 76   |            9 |      2 |               0 |       0 |
-
-Rules this version doesn't have: `defensive-css/no-concatenated-unit`, `defensive-css/no-cyclic-custom-property`, `defensive-css/no-fixed-root-font-size`, `defensive-css/no-hidden-caret`, `defensive-css/require-contain-intrinsic-size`, `defensive-css/require-content-alt`, `defensive-css/require-field-sizing-limits`, `defensive-css/require-forced-colors-mask`, `defensive-css/require-if-else`, `defensive-css/require-position-try`.
+| `no-descending-specificity`                     |     162.492 |
+| `declaration-property-value-no-unknown`         |      67.821 |
+| `selector-max-type`                             |      18.923 |
+| `selector-pseudo-class-no-unknown`              |      17.591 |
+| `declaration-block-no-duplicate-properties`     |       5.568 |
+| `media-feature-name-no-unknown`                 |       4.820 |
+| `font-family-no-missing-generic-family-keyword` |       2.636 |
+| **Total**                                       | **279.851** |

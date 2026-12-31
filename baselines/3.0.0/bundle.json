@@ -1,0 +1,33 @@
+{
+  "install": {
+    "packageCount": 7,
+    "size": 842908
+  },
+  "javascript": {
+    "fileCount": 7,
+    "gzipSize": 76233,
+    "size": 291093
+  },
+  "manifest": {
+    "dependencies": [
+      "@csstools/css-parser-algorithms",
+      "@csstools/css-tokenizer",
+      "@csstools/media-query-list-parser",
+      "@csstools/selector-resolve-nested",
+      "postcss-selector-parser"
+    ],
+    "engines": {
+      "node": ">=22.12.0"
+    },
+    "exportConditions": ["default", "types"],
+    "hasTypes": true,
+    "peerDependencies": {
+      "stylelint": "^16.7.0 || ^17.0.0 || ^18.0.0"
+    }
+  },
+  "tarball": {
+    "fileCount": 19,
+    "size": 105827,
+    "unpackedSize": 422575
+  }
+}
