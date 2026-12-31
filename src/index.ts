@@ -31,6 +31,9 @@ import { requirePrefersReducedMotionPlugin } from './rules/require-prefers-reduc
 import { requirePureSelectorsPlugin } from './rules/require-pure-selectors';
 import { requireScrollbarGutterPlugin } from './rules/require-scrollbar-gutter';
 import { requireSystemFontFallbackPlugin } from './rules/require-system-font-fallback';
+import { assertNodeVersion } from './utils/node-version';
+
+assertNodeVersion(process.versions.node);
 
 const plugins: Plugin[] = [
   noAccidentalHoverPlugin,

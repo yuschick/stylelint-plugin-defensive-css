@@ -34,7 +34,7 @@ npx stylelint --print-config path/to/file.css
 }
 ```
 
-If the plugin is there, check the spelling. Upgrading from v1? The single `plugin/use-defensive-css` rule became one rule for each pattern in v2.
+If the plugin is there, check the spelling. Upgrading from v1? The single `plugin/use-defensive-css` rule is gone. Replace it with the [`recommended` preset](./presets.md#recommended).
 
 ## Invalid Option
 
@@ -52,6 +52,8 @@ v3 is an ES module, and it needs Node 22.12 and Stylelint 16.7 or newer. Check b
 node --version
 npx stylelint --version
 ```
+
+On an older Node, the plugin stops with `needs Node 22.12.0 or newer`. If that only happens in CI, look at the version set there, often in an `.nvmrc` file.
 
 If your config loads the plugin or a preset with `require()`, use its name as a string instead, and let Stylelint do the loading.
 
