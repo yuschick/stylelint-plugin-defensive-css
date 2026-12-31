@@ -19,9 +19,12 @@ import { getMotionParts, groupKeyframes } from './utils';
 
 const { report } = stylelint.utils;
 
-/** `transition` or `ANIMATION-NAME`, but not `transition-delay` or `--animation` */
+/**
+ * `transition` or `ANIMATION-NAME`, but not `transition-delay` or `--animation`.
+ * `display` hides what moves.
+ */
 const motionPropertyPattern =
-  /^(?:animation(?:-(?:duration|name|play-state|timeline))?|background(?:-attachment)?|navigation|scroll-behavior|transition(?:-(?:duration|property))?|view-transition-name)$/i;
+  /^(?:animation(?:-(?:duration|name|play-state|timeline))?|background(?:-attachment)?|display|navigation|scroll-behavior|transition(?:-(?:duration|property))?|view-transition-name)$/i;
 
 /**
  * Requires motion to respect `prefers-reduced-motion`, so people who ask their
@@ -47,6 +50,8 @@ const motionPropertyPattern =
  * - motion turned off for `reduce`, by a later declaration in the same rule or
  *   for the same selector, or by an `!important` reset such as `* {}`. One that
  *   covers only some widths or some selectors of a list isn't enough.
+ * - motion of an element hidden for `reduce` with `display: none`, or of its
+ *   pseudo-elements, unless a later `display` shows it again
  * - a duration of 1ms or less, even with a delay, as in `transform 0s 1s`
  *   A scroll-driven animation plays in full at any duration, so only `0s`
  *   turns it off.

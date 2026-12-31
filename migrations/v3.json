@@ -542,7 +542,7 @@
     "id": "require-prefers-reduced-motion-opt-out",
     "handledBy": "none",
     "pullRequest": 325,
-    "change": "`require-prefers-reduced-motion` accepts motion that is turned off in `@media (prefers-reduced-motion: reduce)`, by a later declaration in the same rule or for the same selector in the file, or by an `!important` reset for every element. A duration of 1ms or less, as in common resets, counts as off. It used to require motion to be opt-in. When a later declaration replaces motion everywhere, only the later one is reported.",
+    "change": "`require-prefers-reduced-motion` accepts motion that is turned off in `@media (prefers-reduced-motion: reduce)`, by a later declaration in the same rule or for the same selector in the file, or by an `!important` reset for every element. So is motion of an element hidden there with `display: none`. A duration of 1ms or less, as in common resets, counts as off. It used to require motion to be opt-in. When a later declaration replaces motion everywhere, only the later one is reported.",
     "action": "None. Remove any disable comments that are no longer needed."
   },
   {

@@ -9,6 +9,7 @@ import {
   getOverrides,
   getOwner,
 } from '@package-lib/css-context';
+import { findKeywords } from '@package-lib/css-values';
 import { normalizeProperty } from '@package-utils/property';
 
 import type { Keyframes, MotionPart } from './utils';
@@ -21,7 +22,10 @@ import {
   isScrollStop,
 } from './utils';
 
-/** The declarations about motion in a file, by the element they style */
+/**
+ * The declarations about motion in a file, and each `display`, by the element
+ * they style
+ */
 export type MotionDeclarations = ReadonlyMap<
   ElementKey,
   readonly Declaration[]
@@ -98,7 +102,8 @@ export function canPlay({
       typeof elementKey === 'string'
         ? (motionDecls.get(toUniversalKey(elementKey)) ?? [])
         : [];
-    const context = { elementDecls, resetDecls };
+    const hidingDecls = getHidingDeclarations({ elementKey, motionDecls });
+    const context = { elementDecls, hidingDecls, resetDecls };
 
     if (part.kind === 'scrollAnimation') {
       return canScroll({ ...context, decl, keyframes, motionDecls, part });
@@ -153,12 +158,13 @@ interface CanScrollOptions extends CanPlayOptions, ElementDeclarations {}
 function canScroll({
   decl,
   elementDecls,
+  hidingDecls,
   keyframes,
   motionDecls,
   part,
   resetDecls,
 }: CanScrollOptions): boolean {
-  const context = { elementDecls, resetDecls };
+  const context = { elementDecls, hidingDecls, resetDecls };
 
   return elementDecls.filter(isAnimationSetter).some((nameDecl) => {
     const overrides = [
@@ -250,6 +256,8 @@ function canApply({ nodes, overrides }: CanApplyOptions): boolean {
 interface ElementDeclarations {
   /** The declarations for the same selector */
   elementDecls: readonly Declaration[];
+  /** The declarations that hide the element for reduced motion */
+  hidingDecls: readonly Declaration[];
   /** The declarations for every element, such as in `* {}` */
   resetDecls: readonly Declaration[];
 }
@@ -259,18 +267,61 @@ interface GetMotionOverridesOptions extends ElementDeclarations {
   decl: Declaration;
 }
 
-// The declarations that win over `decl` where both apply. Any selector is more
-// specific than `*`, so a reset wins only when it alone is `!important`
+// The declarations that win over `decl` where both apply, or hide its element,
+// which stops any motion. Any selector is more specific than `*`, so a reset
+// wins only when it alone is `!important`
 function getMotionOverrides({
   canOverride,
   decl,
   elementDecls,
+  hidingDecls,
   resetDecls,
 }: GetMotionOverridesOptions): Declaration[] {
   return [
-    ...getOverrides({ decl, decls: elementDecls }),
-    ...resetDecls.filter((other) => other.important && !decl.important),
-  ].filter(canOverride);
+    ...[
+      ...getOverrides({ decl, decls: elementDecls }),
+      ...resetDecls.filter((other) => other.important && !decl.important),
+    ].filter(canOverride),
+    ...hidingDecls,
+  ];
+}
+
+interface GetHidingDeclarationsOptions {
+  elementKey: ElementKey;
+  motionDecls: MotionDeclarations;
+}
+
+// Each `display: none` for `reduce` that hides the element, or the one its
+// pseudo-element is in. Any other is likely to be undone by another selector,
+// such as `.modal.open`.
+function getHidingDeclarations({
+  elementKey,
+  motionDecls,
+}: GetHidingDeclarationsOptions): Declaration[] {
+  const elementKeys =
+    typeof elementKey === 'string'
+      ? new Set([elementKey, elementKey.replace(pseudoElementPattern, '')])
+      : [elementKey];
+
+  return [...elementKeys].flatMap((key) => {
+    const displayDecls = (motionDecls.get(key) ?? []).filter(
+      ({ prop }) => normalizeProperty(prop) === 'display',
+    );
+
+    return displayDecls.filter(
+      (decl) =>
+        isHidden(decl) &&
+        getCoverage({
+          condition: getCondition(decl),
+          within: [{ feature: 'prefers-reduced-motion', value: 'reduce' }],
+        }) === 'covered' &&
+        getOverrides({ decl, decls: displayDecls }).every(isHidden),
+    );
+  });
+}
+
+function isHidden(displayDecl: Declaration): boolean {
+  return findKeywords(displayDecl)?.join(' ') === 'none';
 }
 
 interface IsTransitionSetterOptions {
