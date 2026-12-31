@@ -58,7 +58,7 @@ const motionPropertyPattern =
  * - a scroll-driven animation that only fades or changes color, or whose
  *   `@keyframes` are in another file
  * - a transition that moves nothing: a color, `opacity`, `filter`, or a
- *   property that switches at once, such as `visibility` or `display`
+ *   property that switches at once, such as `visibility` or `border-style`
  * - a value the plugin can't read, such as `var(--transition)`, SCSS
  *   `$duration` or `calc()`, and a transition of a custom property, which may
  *   drive anything. What is certain beside it is still reported, such as

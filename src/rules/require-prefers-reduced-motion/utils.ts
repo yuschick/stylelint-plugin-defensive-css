@@ -413,7 +413,11 @@ function getRange(
 /** A color property, such as `color` or `border-top-color`, but not `colors` */
 const colorPropertyPattern = /^(?:.+-)?color$/;
 
-/** Properties whose change moves nothing, besides colors */
+/** The style of a line, such as `border-top-style`, which switches at once */
+const lineStylePropertyPattern =
+  /^(?:border(?:-.+)?|column-rule|outline|text-decoration)-style$/;
+
+/** Properties whose change moves nothing, besides colors and line styles */
 const safeTransitionProperties = new Set([
   // Taken from elsewhere, so unknown
   ...globalKeywords,
@@ -441,6 +445,7 @@ function isSafeTransitionProperty(prop: string): boolean {
   return (
     prop.startsWith('--') ||
     colorPropertyPattern.test(unprefixed) ||
+    lineStylePropertyPattern.test(unprefixed) ||
     safeTransitionProperties.has(unprefixed)
   );
 }

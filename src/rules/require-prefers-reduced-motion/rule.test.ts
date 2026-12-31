@@ -475,6 +475,10 @@ testRule({
       description: 'discrete properties, which switch without moving',
     },
     {
+      code: '.p { transition: border-style 1s, border-inline-start-style 1s allow-discrete, outline-style 1s, column-rule-style 1s, text-decoration-style 1s; }',
+      description: 'line styles, which switch without moving',
+    },
+    {
       code: '.p { transition: none 1s; }',
       description: 'a transition of no property',
     },
